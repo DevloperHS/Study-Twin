@@ -1,0 +1,5 @@
+{
+  "covers": "This chapter introduces the derivative as both a rate of change and the slope of a curve. It builds essential techniques to compute derivatives using standard algebraic rules, trigonometric, exponential, and logarithmic functions, alongside the product, quotient, chain, and implicit differentiation rules.",
+  "why_it_matters": "Differentiation is the foundation of calculus and is heavily used across both JEE Mathematics and Physics. Developing strong calculation skills here gives you the speed and precision required to solve a wide variety of problem types efficiently.",
+  "leads_to": "This chapter leads directly to Applications of Derivatives, where you will calculate tangents, rates of change, and maximum or minimum values. Key methods like the chain rule return frequently when finding how related quantities change together."
+}

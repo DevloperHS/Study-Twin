@@ -1,0 +1,101 @@
+{
+  "format_version": 1,
+  "chapter": "differentiation",
+  "questions": [
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.a",
+      "concept": "maths.diff.derivative-definition",
+      "purpose": "A",
+      "version": 1,
+      "scenario": "A street vendor heats syrup in a container. The volume of syrup in liters remaining in the tank after $t$ minutes is given by $V(t) = 100 - 6t - t^2$ for $t \\ge 0$.",
+      "prompt": "What is the instantaneous rate of change of volume $\\frac{dV}{dt}$ at $t = 4$ minutes?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$-14\\text{ liters per minute}$"
+        },
+        {
+          "id": "b",
+          "text": "$-22\\text{ liters per minute}$"
+        },
+        {
+          "id": "c",
+          "text": "$-6\\text{ liters per minute}$"
+        },
+        {
+          "id": "d",
+          "text": "$-10\\text{ liters per minute}$"
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b",
+      "concept": "maths.diff.derivative-definition",
+      "purpose": "B",
+      "version": 1,
+      "scenario": "A pedestrian footbridge elevation profile over a railway track is modeled by the function $h(x) = -0.05x^2 + 2x + 5$, where $x$ is the horizontal distance in meters from the start and $h(x)$ is the height in meters.",
+      "prompt": "Which of the following statements correctly describe the slope or elevation change of this footbridge? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The slope of the footbridge at any horizontal position $x$ is given by $h'(x) = -0.1x + 2$."
+        },
+        {
+          "id": "b",
+          "text": "The footbridge reaches its peak height at horizontal position $x = 20\\text{ meters}$."
+        },
+        {
+          "id": "c",
+          "text": "At horizontal position $x = 10\\text{ meters}$, the height increases at a rate of $1\\text{ meter per meter}$."
+        },
+        {
+          "id": "d",
+          "text": "The average slope between $x = 0$ and $x = 20\\text{ meters}$ is equal to $0$."
+        },
+        {
+          "id": "e",
+          "text": "If $h'(x) > 0$, the height of the footbridge decreases as $x$ increases."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.c",
+      "concept": "maths.diff.derivative-definition",
+      "purpose": "C",
+      "version": 1,
+      "scenario": "A cup of filter coffee sitting on a cafe table cools down over time. Its temperature in degrees Celsius after $t$ minutes is given by $T(t) = 25 + 65e^{-0.1t}$.",
+      "prompt": "Which of the following statements about the derivative and rate of change of temperature are mathematically correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The instantaneous rate of change of temperature at time $t$ is given by the derivative $T'(t)$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative $\\frac{dT}{dt}$ is computed as a simple ratio $\\frac{\\Delta T}{\\Delta t}$ without taking any limit."
+        },
+        {
+          "id": "c",
+          "text": "Because temperature is decreasing over time, the derivative $\\frac{dT}{dt}$ must be positive."
+        },
+        {
+          "id": "d",
+          "text": "The instantaneous rate of change of temperature at $t = 0\\text{ minutes}$ is $-6.5^\\circ\\text{C per minute}$."
+        },
+        {
+          "id": "e",
+          "text": "The average rate of cooling between $t = 0$ and $t = 10\\text{ minutes}$ equals $-6.5^\\circ\\text{C per minute}$."
+        }
+      ]
+    }
+  ]
+}
