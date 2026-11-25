@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from content_topic.ids import block_uuid, concept_uuid, question_uuid
 from content_topic.importer import ContentInvalid, ImportConflict, import_tree
 from db.models import AnswerKey, Concept, ConceptEdge, LessonBlock, Question
-from tests.integration.content_topic.conftest import FIXTURES
+from tests.integration.content_topic.conftest import FIXTURES, approve_everything
 from tests.unit.content_topic.builders import edit_json
 
 
@@ -88,20 +88,6 @@ def test_unapproved_change_updates_the_same_row(owner_engine, content_root):
     assert count(owner_engine, Question) == 15
     with Session(owner_engine) as s:
         assert s.get(Question, question_uuid("fx.rate.qc", 1)).stem.endswith("New words?")
-
-
-def approve_everything(root, reviewer="Dr Rao"):
-    for chapter in ("mini-diff", "mini-apps"):
-        d = root / "maths" / chapter
-
-        def change(data, key=None):
-            for k in ("concepts", "blocks", "questions"):
-                for item in data.get(k, []):
-                    item.update(status="approved", approved_by=reviewer)
-            if "overview" in data:
-                data.update(status="approved", approved_by=reviewer)
-        for name in ("chapter", "lessons", "questions"):
-            edit_json(d, name, change)
 
 
 def test_changing_an_approved_item_adds_a_version_and_keeps_the_old_row(owner_engine, content_root):

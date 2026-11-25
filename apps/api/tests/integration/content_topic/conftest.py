@@ -12,7 +12,7 @@ from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
 
 from db import config as dbconfig
-from tests.unit.content_topic.builders import chapter_files, write_chapter
+from tests.unit.content_topic.builders import chapter_files, edit_json, write_chapter
 
 API_DIR = Path(__file__).resolve().parents[3]
 FIXTURES = API_DIR / "tests" / "fixtures" / "content"
@@ -67,3 +67,17 @@ def approved_chapter(root: Path, reviewer: str = "Dr Rao") -> Path:
     graph = {"ap.base": [], "ap.next": ["ap.base"]}
     write_chapter(root, "physics", "approved-ch", chapter_files("physics", "approved-ch", graph, "approved", reviewer))
     return root
+
+
+def approve_everything(root, reviewer="Dr Rao"):
+    for chapter in ("mini-diff", "mini-apps"):
+        d = root / "maths" / chapter
+
+        def change(data):
+            for k in ("concepts", "blocks", "questions"):
+                for item in data.get(k, []):
+                    item.update(status="approved", approved_by=reviewer)
+            if "overview" in data:
+                data.update(status="approved", approved_by=reviewer)
+        for name in ("chapter", "lessons", "questions"):
+            edit_json(d, name, change)

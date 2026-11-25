@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -26,11 +26,13 @@ from content_topic.ids import (
     block_uuid,
     chapter_uuid,
     concept_uuid,
+    ordinal_of,
     question_uuid,
 )
 from content_topic.loader import ChapterBundle, Issue, load_tree, resolve_root
 from content_topic.models import Chapter
 from content_topic.models import Question as FileQuestion
+from content_topic.status import change_status
 from content_topic.validate import validate_bundles
 from db import config
 from db.models import AnswerKey, Concept, ConceptEdge, LessonBlock, Question
@@ -299,6 +301,22 @@ def _import_questions(session: Session, bundles: list[ChapterBundle], report: Im
     session.flush()
 
 
+def _pull_superseded(session: Session, bundles: list[ChapterBundle]) -> None:
+    """When a newer version of a block or question is approved, pull the older approved ones."""
+    ids = [concept_uuid(c.id) for b in bundles for c in b.chapter.concepts]
+    for item_type, model, slot in (
+        ("lesson_block", LessonBlock, lambda r: (r.concept_id, ordinal_of(r.position))),
+        ("question", Question, lambda r: (r.concept_id, r.purpose)),
+    ):
+        groups = defaultdict(list)
+        for row in session.scalars(select(model).where(model.concept_id.in_(ids), model.status == "approved")):
+            groups[slot(row)].append(row)
+        for rows in groups.values():
+            newest = max(r.version for r in rows)
+            for row in (r for r in rows if r.version != newest):
+                change_status(session, item_type, row, "pulled", "importer")
+
+
 # --- entry points -----------------------------------------------------------------------------
 
 
@@ -308,6 +326,7 @@ def import_bundles(session: Session, bundles: list[ChapterBundle]) -> ImportRepo
     _import_edges(session, bundles)
     _import_blocks(session, bundles, report)
     _import_questions(session, bundles, report)
+    _pull_superseded(session, bundles)
     return report
 
 
