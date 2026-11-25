@@ -25,8 +25,11 @@ npm run test:e2e     # builds, starts on :3200, runs the phone flow in Playwrigh
 | `app/theme.css` | All design tokens (colours, radii, shadows, fonts). Source: `docs/ui/UI-SPEC.md` |
 | `app/layout.tsx` | Poppins and Roboto through `next/font`, metadata, service worker registration |
 | `app/page.tsx` | Onboarding 1, Welcome |
-| `app/subjects/page.tsx` | Onboarding 2, Pick Your Subjects |
-| `app/consent/page.tsx` | Placeholder until the consent screen is built |
+| `app/subjects/page.tsx` | Onboarding 2, Pick Your Subject (one subject, radio group) |
+| `app/subjects/[subject]/page.tsx` | Topics for one subject (`/subjects/physics`, ...) |
+| `src/data/physics-topics.ts` | The Physics topic list. Add a topic here |
+| `lib/topics.ts` | Which subject has which topic list (others show "Topics coming soon") |
+| `app/consent/page.tsx` | Placeholder until the consent screen is built (not linked from the flow for now) |
 | `lib/copy.ts` | Screen text |
 | `lib/subjects.ts` | Subject ids (match the API), labels, exam tags |
 | `app/manifest.ts`, `public/sw.js` | PWA manifest and service worker (production builds only) |
