@@ -1,6 +1,7 @@
 """All models. Import from here: `from db.models import Student, Attempt, ...`."""
 
 from db.models.content import AnswerKey, Concept, ConceptEdge, ExplanationCache, LessonBlock, Question
+from db.models.events import LearningEvent
 from db.models.student import (
     AiCall,
     Attempt,
@@ -13,6 +14,6 @@ from db.models.student import (
 )
 
 __all__ = [
-    "AiCall", "AnswerKey", "Attempt", "Concept", "ConceptEdge", "ExplanationCache", "LessonBlock",
+    "AiCall", "AnswerKey", "Attempt", "Concept", "ConceptEdge", "ExplanationCache", "LearningEvent", "LessonBlock",
     "MasteryState", "Misconception", "Question", "Report", "RevisionPlan", "Student", "StudySession",
 ]
