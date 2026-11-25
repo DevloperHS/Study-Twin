@@ -6,8 +6,8 @@ from sqlalchemy import text
 
 from db.session import student_session
 from identity_consent import data_rights
-from search.erasure import erase_notes
-from tests.integration.search.test_embeddings import put_vector
+from search.erasure import erase_note_vectors
+from tests.integration.search.test_embeddings import put_vector, vector_state
 
 
 def note_count(owner_engine, student_id) -> int:
@@ -16,20 +16,20 @@ def note_count(owner_engine, student_id) -> int:
 
 
 def test_the_hook_is_registered_with_identity_consent():
-    assert erase_notes in data_rights._hooks
+    assert erase_note_vectors in data_rights._hooks
 
 
-def test_the_hook_removes_that_students_notes_and_vectors_only(student, other_student, app_engine, owner_engine):
+def test_the_hook_clears_that_students_vectors_only(student, other_student, app_engine, owner_engine):
     mine = student.save_note("erase this narwhal note")
     put_vector(owner_engine, mine["id"])
-    other_student.save_note("keep this walrus note")
+    theirs = other_student.save_note("keep this walrus note")
+    put_vector(owner_engine, theirs["id"])
 
     with student_session(app_engine, student.id) as session:
-        erase_notes(session, student.id)
+        erase_note_vectors(session, student.id)
 
-    assert note_count(owner_engine, student.id) == 0
-    assert note_count(owner_engine, other_student.id) == 1
-    assert student.get("/notes").json()["notes"] == []  # the student row itself is still there
+    assert vector_state(owner_engine, mine["id"])[0] is False
+    assert vector_state(owner_engine, theirs["id"])[0] is True
 
 
 def test_deleting_the_student_removes_notes_and_they_leave_search(student, other_student, owner_engine):
@@ -60,4 +60,4 @@ def test_deleting_twice_is_fine(student, owner_engine):
 def test_a_student_id_that_does_not_exist_has_nothing_to_erase(app_engine):
     ghost = uuid.uuid4()
     with student_session(app_engine, ghost) as session:
-        erase_notes(session, ghost)  # no error
+        erase_note_vectors(session, ghost)  # no error
