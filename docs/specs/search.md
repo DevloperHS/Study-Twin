@@ -96,3 +96,10 @@ from search import router, reindex_pending, Embedder, get_embedder
 # reindex_pending(engine, student_id, limit, embedder) -> int   (async)
 ```
 The coordinator mounts `router` behind `require_consent`. Production dependency `get_embedder` builds `Embedder` from env (`GEMINI_API_KEY`, `GEMINI_MODEL_EMBED`) with `DbAiCallSink` and a `LimitGate(DbCounterStore)`.
+
+## 9. Review notes (final)
+
+- Reviewed for: student scoping (every student query goes through `scoped()` in `student_session`), approved-only concepts and lessons, no answer keys, no transaction open during an AI call, no text or key in logs (only the error class), size caps on notes and queries.
+- Simplified: one `fuse`, one `Embedder`, shared Annotated dependencies, one candidate list per source.
+- Known gaps: `saved_notes` has no `kind` or embedding-status column (see section 5); the stored kind is derived. `rows_deleted.saved_notes` in the `DELETE /me` reply reads 0 because identity_consent counts rows after the hooks run. Keyword search uses `websearch_to_tsquery` (all words must match; `or` and quotes work). `MIN_SIMILARITY` (0.5) was checked against real vectors in one hybrid test only. No `task_type` is sent with embeddings.
+- Found in another component: the events details guard reads a uuid whose last group is 12 digits as a phone number (about 1 in 280 ids), so any event that puts a raw uuid in `details` can fail at random. search avoids it by not putting ids in details.
