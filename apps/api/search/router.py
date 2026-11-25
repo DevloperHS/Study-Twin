@@ -9,17 +9,21 @@ from __future__ import annotations
 
 import uuid
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import Engine
 from starlette.concurrency import run_in_threadpool
 
 from common.auth import current_student_id, get_engine
-from search import notes
+from search import notes, query
 from search.deps import get_embedder
 from search.embedding import Embedder
-from search.schemas import NoteIn, NoteList, NoteOut, NotePatch
+from search.reindex import reindex_pending
+from search.schemas import NoteIn, NoteList, NoteOut, NotePatch, ResultType, SearchResponse
 
 router = APIRouter(prefix="/api/v1")
+
+REINDEX_BATCH = 10
+KEYWORD_ONLY_NOTICE = "Meaning-based search is not available right now, so these are keyword matches only."
 
 
 async def _embed_note(engine: Engine, embedder: Embedder, student_id: uuid.UUID, note: NoteOut) -> NoteOut:
@@ -78,3 +82,30 @@ def delete_note(
 ):
     notes.delete_note(engine, student_id, note_id)
     return Response(status_code=204)
+
+
+@router.get("/search", response_model=SearchResponse)
+async def search(
+    q: str = Query(min_length=1, max_length=200),
+    subject: str | None = Query(None, max_length=50),
+    chapter_id: uuid.UUID | None = None,
+    type_: ResultType | None = Query(None, alias="type"),
+    limit: int = Query(20, ge=1, le=50),
+    student_id: uuid.UUID = Depends(current_student_id),
+    engine: Engine = Depends(get_engine),
+    embedder: Embedder = Depends(get_embedder),
+):
+    """Keywords always; meaning too when the query can be embedded. The AI is only asked when the
+    student has notes with vectors (or notes waiting for one), so a student with none costs no quota."""
+    vector = None
+    notice = None
+    if query.searches_notes(type_):
+        await reindex_pending(engine, student_id, REINDEX_BATCH, embedder)
+        if await run_in_threadpool(query.has_embedded_notes, engine, student_id):
+            [vector] = await embedder.embed([q], student_id, purpose="search_query")
+            notice = None if vector else KEYWORD_ONLY_NOTICE
+    results = await run_in_threadpool(
+        lambda: query.search(engine, student_id, q, subject=subject, chapter_id=chapter_id, type_=type_,
+                             limit=limit, query_vector=vector)
+    )
+    return SearchResponse(query=q, mode="hybrid" if vector else "keyword_only", notice=notice, results=results)

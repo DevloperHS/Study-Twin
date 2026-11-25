@@ -5,6 +5,7 @@ path, no network). Tests marked `gemini` switch to the real Gemini API with the 
 """
 
 import dataclasses
+import itertools
 import json
 import os
 import time
@@ -254,16 +255,20 @@ def content(owner_engine: Engine) -> SimpleNamespace:
     return ids
 
 
+_question_versions = itertools.count(1)
+
+
 def seed_mistake(engine: Engine, student_id: uuid.UUID, content: SimpleNamespace, *, stem: str, belief: str,
-                 hypothesis: str, concept: str = "slope") -> None:
-    """One wrong attempt on an approved question, and one named misconception, for `student_id`."""
-    qid = question_uuid(f"q-{uuid.uuid4().hex[:8]}", 1)
+                 hypothesis: str, concept: str = "slope", attempts: int = 1) -> None:
+    """`attempts` wrong attempts on one approved question, and one named misconception, for `student_id`."""
+    version = next(_question_versions)  # a concept holds one question per (purpose, version)
+    qid = question_uuid("seeded-question", version)
     with Session(engine) as s, s.begin():
-        s.add(Question(id=qid, concept_id=content.concept[concept], purpose="A", kind="mcq", stem=stem,
+        s.add(Question(id=qid, concept_id=content.concept[concept], purpose="A", kind="mcq", stem=stem, version=version,
                        options=[{"id": k, "text": f"option {k}"} for k in "abcd"], status="approved",
                        approved_by="reviewer"))
         s.flush()
-        s.add(Attempt(student_id=student_id, question_id=qid, question_version=1, response={"chosen": ["b"]},
-                      is_correct=False, score=0))
+        s.add_all(Attempt(student_id=student_id, question_id=qid, question_version=version,
+                          response={"chosen": ["b"]}, is_correct=False, score=0) for _ in range(attempts))
         s.add(Misconception(student_id=student_id, concept_id=content.concept[concept],
                             belief_key=f"b-{uuid.uuid4().hex[:6]}", belief=belief, hypothesis=hypothesis))
