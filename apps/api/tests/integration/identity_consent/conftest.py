@@ -1,0 +1,103 @@
+"""Real everything: a throwaway migrated Postgres database, the app role, signed JWTs, the real app."""
+
+import time
+import uuid
+from collections.abc import Iterator
+from pathlib import Path
+
+import jwt
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.engine import make_url
+
+from app import create_app
+from common import auth
+from db import config as dbconfig
+
+API_DIR = Path(__file__).resolve().parents[3]
+SECRET = "test-secret-which-is-long-enough-for-hs256-use"
+
+
+def token_for(auth_user_id: str) -> str:
+    claims = {"sub": auth_user_id, "aud": "authenticated", "exp": int(time.time()) + 3600}
+    return jwt.encode(claims, SECRET, algorithm="HS256")
+
+
+def migrate_to_head(engine: Engine) -> None:
+    cfg = Config(str(API_DIR / "alembic.ini"))
+    cfg.set_main_option("script_location", str(API_DIR / "db" / "migrations"))
+    with engine.begin() as conn:
+        cfg.attributes["connection"] = conn
+        command.upgrade(cfg, "head")
+
+
+@pytest.fixture(scope="module")
+def owner_engine() -> Iterator[Engine]:
+    """Owner engine of a fresh database migrated to head. Used to seed and to look from outside RLS."""
+    admin = create_engine(dbconfig.test_owner_url(), isolation_level="AUTOCOMMIT")
+    name = f"studytwin_t_{uuid.uuid4().hex[:12]}"
+    with admin.connect() as conn:
+        conn.execute(text(f'CREATE DATABASE "{name}"'))
+    engine = create_engine(make_url(dbconfig.test_owner_url()).set(database=name))
+    migrate_to_head(engine)
+    yield engine
+    engine.dispose()
+    with admin.connect() as conn:
+        conn.execute(text(f'DROP DATABASE IF EXISTS "{name}" WITH (FORCE)'))
+    admin.dispose()
+
+
+@pytest.fixture(scope="module")
+def app_engine(owner_engine: Engine) -> Iterator[Engine]:
+    engine = create_engine(dbconfig.app_url(owner_engine.url))
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture(scope="module")
+def client(owner_engine: Engine) -> Iterator[TestClient]:
+    mp = pytest.MonkeyPatch()
+    mp.setenv("SUPABASE_JWT_SECRET", SECRET)
+    mp.setenv("APP_DATABASE_URL", dbconfig.app_url(owner_engine.url).render_as_string(hide_password=False))
+    auth.get_engine.cache_clear()
+    yield TestClient(create_app())
+    auth.get_engine.cache_clear()
+    mp.undo()
+
+
+class Student:
+    """A signed-in student: a real token, helpers that call the real API."""
+
+    def __init__(self, client: TestClient):
+        self.client = client
+        self.auth_user_id = f"auth-{uuid.uuid4()}"
+        self.headers = {"Authorization": f"Bearer {token_for(self.auth_user_id)}"}
+
+    def get(self, path, **kw):
+        return self.client.get(f"/api/v1{path}", headers=self.headers, **kw)
+
+    def put(self, path, json=None, **kw):
+        return self.client.put(f"/api/v1{path}", headers=self.headers, json=json, **kw)
+
+    def post(self, path, json=None, **kw):
+        return self.client.post(f"/api/v1{path}", headers=self.headers, json=json, **kw)
+
+    def delete(self, path, **kw):
+        return self.client.delete(f"/api/v1{path}", headers=self.headers, **kw)
+
+    @property
+    def id(self) -> uuid.UUID:
+        return uuid.UUID(self.get("/me/export").json()["tables"]["students"][0]["id"])
+
+
+@pytest.fixture
+def student(client) -> Student:
+    return Student(client)
+
+
+@pytest.fixture
+def other_student(client) -> Student:
+    return Student(client)
