@@ -77,6 +77,11 @@ class GeminiCalls:
     total = 0
 
 
+def pytest_terminal_summary(terminalreporter):
+    if GeminiCalls.total:
+        terminalreporter.write_line(f"search: {GeminiCalls.total} real Gemini embedding call(s) made")
+
+
 @pytest.fixture(scope="module")
 def owner_engine() -> Iterator[Engine]:
     admin = create_engine(dbconfig.test_owner_url(), isolation_level="AUTOCOMMIT")
@@ -120,15 +125,14 @@ def client(owner_engine: Engine, embedders: dict) -> Iterator[TestClient]:
     mp.undo()
 
 
-@pytest.fixture
-def offline(embedders: dict) -> Embedder:
+@pytest.fixture(autouse=True)
+def _offline_by_default(embedders: dict) -> None:
     embedders["current"] = Embedder(OFFLINE, gate=LimitGate())
-    return embedders["current"]
 
 
 @pytest.fixture
-def real_gemini(embedders: dict, app_engine: Engine) -> Iterator[InMemoryAICallSink]:
-    """Switch the app to the real Gemini embedding model. Yields the sink that logs each real call."""
+def gemini(embedders: dict) -> Iterator[SimpleNamespace]:
+    """The real Gemini embedding model. `gemini.use()` points the app at it; `gemini.sink` logs each real call."""
     if not GEMINI_KEY:
         pytest.skip("GEMINI_API_KEY is not set")
     sink = InMemoryAICallSink()
@@ -136,10 +140,9 @@ def real_gemini(embedders: dict, app_engine: Engine) -> Iterator[InMemoryAICallS
         LLMSettings.from_env({**os.environ, "GEMINI_API_KEY": GEMINI_KEY}),
         retry=RetryPolicy(attempts=2, base_delay=8), timeout_seconds=30,
     )
-    embedders["current"] = Embedder(settings, sink=sink, gate=LimitGate())
-    yield sink
+    embedder = Embedder(settings, sink=sink, gate=LimitGate())
+    yield SimpleNamespace(embedder=embedder, sink=sink, use=lambda: embedders.update(current=embedder))
     GeminiCalls.total += len(sink.records)
-    embedders["current"] = Embedder(OFFLINE, gate=LimitGate())
 
 
 class Student:

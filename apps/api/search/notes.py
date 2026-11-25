@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from dataclasses import dataclass
 
 from sqlalchemy import Engine, select, update
 from sqlalchemy.orm import Session
@@ -20,6 +21,7 @@ from search.schemas import NoteIn, NoteOut, NotePatch
 
 BLOCK_KIND_TO_NOTE_KIND = {"formula": "formula", "diagram": "diagram"}
 LIST_LIMIT = 500
+PENDING_SCAN = 200
 
 
 def embed_text(selected: str, note: str) -> str:
@@ -151,11 +153,35 @@ def delete_note(engine: Engine, student_id: uuid.UUID, note_id: uuid.UUID) -> No
         raise _not_found()
 
 
-def set_embedding(engine: Engine, student_id: uuid.UUID, note_id: uuid.UUID, vector: list[float],
-                  *, selected_text: str, note_text: str) -> bool:
-    """Store a vector only if the note still has the text it was made from (an edit may have won the race)."""
+@dataclass(frozen=True, slots=True)
+class PendingNote:
+    id: uuid.UUID
+    selected_text: str
+    note_text: str
+
+    @property
+    def text(self) -> str:
+        return embed_text(self.selected_text, self.note_text)
+
+
+def pending_notes(engine: Engine, student_id: uuid.UUID, limit: int) -> list[PendingNote]:
+    """Newest notes without a vector. Notes with personal data are skipped: they are never embedded,
+    so they must not use up the batch."""
+    stmt = scoped(select(SavedNote.id, SavedNote.selected_text, SavedNote.note_text), SavedNote, student_id)
+    stmt = stmt.where(SavedNote.embedding.is_(None)).order_by(SavedNote.created_at.desc()).limit(PENDING_SCAN)
     with student_session(engine, student_id) as session:
-        stmt = scoped(update(SavedNote), SavedNote, student_id).where(
-            SavedNote.id == note_id, SavedNote.selected_text == selected_text, SavedNote.note_text == note_text,
-        )
-        return session.execute(stmt.values(embedding=vector)).rowcount == 1
+        rows = [PendingNote(*r) for r in session.execute(stmt)]
+    return [n for n in rows if not contains_personal_data(n.text)][:limit]
+
+
+def set_embeddings(engine: Engine, student_id: uuid.UUID, vectors: dict[PendingNote, list[float]]) -> int:
+    """Store each vector only if its note still has the text it was made from (an edit may have won the race)."""
+    stored = 0
+    with student_session(engine, student_id) as session:
+        for note, vector in vectors.items():
+            stmt = scoped(update(SavedNote), SavedNote, student_id).where(
+                SavedNote.id == note.id, SavedNote.selected_text == note.selected_text,
+                SavedNote.note_text == note.note_text,
+            )
+            stored += session.execute(stmt.values(embedding=vector)).rowcount
+    return stored
