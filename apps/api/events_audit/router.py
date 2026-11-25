@@ -5,6 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field
@@ -16,6 +17,7 @@ from common.auth import current_student_id, get_engine
 from common.errors import ApiError
 from db.session import student_session
 from events_audit import tables as t
+from events_audit import timer
 from events_audit.events import ClientEvent
 from events_audit.store import list_events, record_events
 from llm.limits import utc_now
@@ -34,6 +36,19 @@ class Strict(BaseModel):
 class EventBatch(Strict):
     idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9_.:\-]+$")
     events: list[ClientEvent] = Field(min_length=1, max_length=50)
+
+
+class StartBody(Strict):
+    goal: str | None = Field(None, max_length=200)
+    planned_minutes: int = Field(timer.MAX_MINUTES, ge=1, le=timer.MAX_MINUTES)
+
+
+class EndBody(Strict):
+    outcome: Literal["completed", "interrupted"] = "completed"
+
+
+class Empty(Strict):
+    pass
 
 
 class BatchResult(BaseModel):
@@ -89,6 +104,52 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
         return {"events": [
             {"id": r.id, "type": r.type, "occurred_at": r.occurred_at, "concept_id": r.concept_id,
              "session_id": r.session_id, "details": r.details} for r in rows]}
+
+    # --- study timer: the server clock decides every number -----------------------------------
+
+    @router.post("/sessions", status_code=201, response_model=timer.SessionView)
+    def start_session(
+        body: StartBody, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+    ):
+        with student_session(engine, student_id) as s:
+            return timer.start(s, student_id, body.goal, body.planned_minutes, clock())
+
+    @router.get("/sessions/current")
+    def current_session(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)) -> dict:
+        with student_session(engine, student_id) as s:
+            view = timer.current(s, student_id, clock())
+        return {"session": view}
+
+    @router.get("/sessions/{session_id}", response_model=timer.SessionView)
+    def get_session(
+        session_id: uuid.UUID, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+    ):
+        with student_session(engine, student_id) as s:
+            return timer.get(s, student_id, session_id, clock())
+
+    @router.post("/sessions/{session_id}/pause", response_model=timer.SessionView)
+    def pause_session(
+        session_id: uuid.UUID, _: Empty | None = None, student_id: uuid.UUID = Depends(current_student_id),
+        engine: Engine = Depends(get_engine),
+    ):
+        with student_session(engine, student_id) as s:
+            return timer.pause(s, student_id, session_id, clock())
+
+    @router.post("/sessions/{session_id}/resume", response_model=timer.SessionView)
+    def resume_session(
+        session_id: uuid.UUID, _: Empty | None = None, student_id: uuid.UUID = Depends(current_student_id),
+        engine: Engine = Depends(get_engine),
+    ):
+        with student_session(engine, student_id) as s:
+            return timer.resume(s, student_id, session_id, clock())
+
+    @router.post("/sessions/{session_id}/end", response_model=timer.SessionView)
+    def end_session(
+        session_id: uuid.UUID, body: EndBody, student_id: uuid.UUID = Depends(current_student_id),
+        engine: Engine = Depends(get_engine),
+    ):
+        with student_session(engine, student_id) as s:
+            return timer.end(s, student_id, session_id, body.outcome, clock())
 
     return router
 
