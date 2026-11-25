@@ -67,3 +67,13 @@ def test_anon_id_accepts_uuid_and_rejects_names_and_emails():
     for bad in ["asha@example.com", "Asha Rao", "short", "", "x" * 65, "9876543210 "]:
         with pytest.raises(PrivacyViolation):
             validate_anon_id(bad)
+
+
+def test_uuid_with_all_digit_last_group_is_not_a_phone_number():
+    # Real ids from uuid4() end in 12 digits about once in 280 times.
+    assert contains_personal_data("note 3f2b8c1e-5a4d-4e7b-9c3a-123456789012 saved") is None
+    assert contains_personal_data("3f2b8c1e-5a4d-4e7b-9c3a-123456789012") is None
+
+
+def test_phone_next_to_a_uuid_is_still_caught():
+    assert contains_personal_data("id 3f2b8c1e-5a4d-4e7b-9c3a-123456789012 call 98765 43210") == "phone"
