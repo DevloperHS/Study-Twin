@@ -4,6 +4,7 @@ import uuid
 
 import pytest
 
+
 def test_save_links_the_note_to_its_lesson_block(student, content):
     block = content.block[("slope", 1)]
     r = student.post("/notes", {"text": "Slope of the tangent is the derivative.", "kind": "explanation",
@@ -110,7 +111,10 @@ def test_saving_records_a_note_saved_event_with_the_requested_kind(student, cont
     saved = [e for e in events if e["type"] == "note_saved"]
     assert len(saved) == 1
     assert saved[0]["concept_id"] == str(content.concept["slope"])
-    assert saved[0]["details"] == {"kind": "example", "note_id": note["id"]}
+    # No note id in the details: a uuid ending in 12 digits looks like a phone number to the privacy guard,
+    # and the event already points at the concept.
+    assert saved[0]["details"] == {"kind": "example"}
+    assert note["id"] not in str(saved[0])
 
 
 def test_notes_need_a_token_and_consent(client, make_token):

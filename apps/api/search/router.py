@@ -8,6 +8,7 @@ call runs between them, so no transaction is open while the AI is called.
 from __future__ import annotations
 
 import uuid
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy import Engine
@@ -21,6 +22,10 @@ from search.reindex import reindex_pending
 from search.schemas import NoteIn, NoteList, NoteOut, NotePatch, ResultType, SearchResponse
 
 router = APIRouter(prefix="/api/v1")
+
+StudentId = Annotated[uuid.UUID, Depends(current_student_id)]
+Db = Annotated[Engine, Depends(get_engine)]
+Ai = Annotated[Embedder, Depends(get_embedder)]
 
 REINDEX_BATCH = 10
 KEYWORD_ONLY_NOTICE = "Meaning-based search is not available right now, so these are keyword matches only."
@@ -37,63 +42,45 @@ async def _embed_note(engine: Engine, embedder: Embedder, student_id: uuid.UUID,
 
 
 @router.post("/notes", status_code=201, response_model=NoteOut)
-async def save_note(
-    body: NoteIn,
-    student_id: uuid.UUID = Depends(current_student_id),
-    engine: Engine = Depends(get_engine),
-    embedder: Embedder = Depends(get_embedder),
-):
+async def save_note(body: NoteIn, student_id: StudentId, engine: Db, embedder: Ai):
     note = await run_in_threadpool(notes.create_note, engine, student_id, body)
     return await _embed_note(engine, embedder, student_id, note)
 
 
 @router.get("/notes", response_model=NoteList)
 def list_notes(
-    chapter_id: uuid.UUID | None = None,
-    concept_id: uuid.UUID | None = None,
-    student_id: uuid.UUID = Depends(current_student_id),
-    engine: Engine = Depends(get_engine),
+    student_id: StudentId, engine: Db, chapter_id: uuid.UUID | None = None, concept_id: uuid.UUID | None = None
 ):
     return NoteList(notes=notes.list_notes(engine, student_id, chapter_id=chapter_id, concept_id=concept_id))
 
 
 @router.get("/notes/{note_id}", response_model=NoteOut)
-def get_note(
-    note_id: uuid.UUID, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
-):
+def get_note(note_id: uuid.UUID, student_id: StudentId, engine: Db):
     return notes.get_note(engine, student_id, note_id)
 
 
 @router.patch("/notes/{note_id}", response_model=NoteOut)
-async def edit_note(
-    note_id: uuid.UUID,
-    body: NotePatch,
-    student_id: uuid.UUID = Depends(current_student_id),
-    engine: Engine = Depends(get_engine),
-    embedder: Embedder = Depends(get_embedder),
-):
+async def edit_note(note_id: uuid.UUID, body: NotePatch, student_id: StudentId, engine: Db, embedder: Ai):
     note = await run_in_threadpool(notes.edit_note, engine, student_id, note_id, body)
     return await _embed_note(engine, embedder, student_id, note)
 
 
 @router.delete("/notes/{note_id}", status_code=204)
-def delete_note(
-    note_id: uuid.UUID, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
-):
+def delete_note(note_id: uuid.UUID, student_id: StudentId, engine: Db):
     notes.delete_note(engine, student_id, note_id)
     return Response(status_code=204)
 
 
 @router.get("/search", response_model=SearchResponse)
 async def search(
-    q: str = Query(min_length=1, max_length=200),
-    subject: str | None = Query(None, max_length=50),
+    q: Annotated[str, Query(min_length=1, max_length=200)],
+    student_id: StudentId,
+    engine: Db,
+    embedder: Ai,
+    subject: Annotated[str | None, Query(max_length=50)] = None,
     chapter_id: uuid.UUID | None = None,
-    type_: ResultType | None = Query(None, alias="type"),
-    limit: int = Query(20, ge=1, le=50),
-    student_id: uuid.UUID = Depends(current_student_id),
-    engine: Engine = Depends(get_engine),
-    embedder: Embedder = Depends(get_embedder),
+    type_: Annotated[ResultType | None, Query(alias="type")] = None,
+    limit: Annotated[int, Query(ge=1, le=50)] = 20,
 ):
     """Keywords always; meaning too when the query can be embedded. The AI is only asked when the
     student has notes with vectors (or notes waiting for one), so a student with none costs no quota."""

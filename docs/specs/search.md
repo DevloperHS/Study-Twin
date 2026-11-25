@@ -51,17 +51,17 @@ apps/api/search/
 | `DELETE /notes/{id}` | | 204 |
 | `GET /search` | `?q=&subject=&chapter_id=&type=note\|explanation\|concept\|mistake&limit=` | search response |
 
-Note: `{id, source_block_id, concept_id, chapter_id, kind, text, note, created_at, updated_at?, embedding_status, embedding_pending}`.
+Note: `{id, source_block_id, concept_id, chapter_id, kind, text, note, created_at, embedding_status, embedding_pending}`.
 `embedding_status` is `ready`, `pending` (will be embedded later) or `skipped_private` (holds an email or phone number, kept for keyword search only). `embedding_pending` is `status == pending`.
 
-Search: `{query, mode: "hybrid"|"keyword_only", notice: str|null, results: [{type, id, title, snippet, source, score, link: {concept_id, chapter_id, block_id, note_id}}]}`.
+Search: `{query, mode: "hybrid"|"keyword_only", notice: str|null, results: [{type, id, title, snippet, source, score, link: {concept_id, chapter_id, block_id, note_id, question_id}}]}`.
 `type` of a result is `note`, `concept`, `explanation` (approved lesson text) or `mistake`. `source` example: "From your note in Differentiation, saved 3 days ago".
 
 ## 5. Design decisions
 
 - **Never block on the AI.** Saving inserts the row first, then tries to embed in a separate short transaction. Failure leaves `embedding` NULL. No transaction is open during a network call. The embed client for requests uses one attempt and a short timeout (no long backoff in a request).
 - **`embedding IS NULL` is the pending marker.** The table has no status column and no migration is allowed here, so pending is derived. Notes with personal data are `skipped_private` and `reindex_pending` skips them so they never fill its batch.
-- **reindex_pending** takes the engine (not an open session) so it holds no transaction across the AI call: read pending notes, embed them in ONE batch call, write the vectors. Search calls it first (small batch) so fresh notes become findable.
+- **reindex_pending(engine, student_id, limit, embedder)** takes the engine (not an open session) so it holds no transaction across the AI call: read pending notes, embed them in ONE batch call, write the vectors. Search calls it first (small batch) so fresh notes become findable.
 - **Privacy.** `Embedder` runs the llm privacy guard on every text. A text with an email or phone is not sent; the rest of the batch still is. The same guard applies to the search query (keyword-only then).
 - **Limits.** One `LimitGate.acquire(kind="other")` per embed call (per-minute and global cap, not the explanation quota). `LimitReached` falls back like any failure.
 - **Edit re-embeds.** A text edit sets `embedding = NULL` in the same statement (never a stale vector), then tries to embed again.
@@ -69,7 +69,7 @@ Search: `{query, mode: "hybrid"|"keyword_only", notice: str|null, results: [{typ
 - **Mistakes are read-only and own-only**: `scoped()` plus row-level security. Only the question stem and the student's own text are shown, never an answer key.
 - **Kind.** `saved_notes` has no `kind` column and no migration is allowed here, so the requested `kind` (explanation, formula, example, diagram) is validated and recorded in the `note_saved` event; the stored note reports a kind derived from its source block (`formula`, `diagram`, else `explanation`).
 - **Erasure.** `erasure.erase_notes(session, student_id)` is registered with `register_erasure_hook` when `search` is imported. It deletes the student's notes (and so their vectors) explicitly before the cascade.
-- **Events.** Saving a note records `note_saved` through `events_audit.record_event` in the same transaction as the insert.
+- **Events.** Saving a note records `note_saved` (details: the requested `kind` only) through `events_audit.record_event` in the same transaction as the insert. The note id is left out on purpose: a uuid whose last group is all digits is read as a phone number by the privacy guard, which rejects the event.
 
 ## 6. Boundaries
 
@@ -93,5 +93,6 @@ Search: `{query, mode: "hybrid"|"keyword_only", notice: str|null, results: [{typ
 
 ```python
 from search import router, reindex_pending, Embedder, get_embedder
+# reindex_pending(engine, student_id, limit, embedder) -> int   (async)
 ```
 The coordinator mounts `router` behind `require_consent`. Production dependency `get_embedder` builds `Embedder` from env (`GEMINI_API_KEY`, `GEMINI_MODEL_EMBED`) with `DbAiCallSink` and a `LimitGate(DbCounterStore)`.

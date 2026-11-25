@@ -5,10 +5,11 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import Engine, select, update
+from sqlalchemy import Engine, insert, select, update
 from sqlalchemy.orm import Session
 
 from common.errors import ApiError
+from content_topic.chapters import get_chapter
 from content_topic.ids import chapter_uuid
 from db.models import Concept, LessonBlock, SavedNote
 from db.scope import scoped
@@ -16,7 +17,6 @@ from db.session import student_session
 from events_audit import record_event
 from events_audit.events import NoteSaved
 from llm import contains_personal_data
-from search.chapters import resolve_chapter
 from search.schemas import NoteIn, NoteOut, NotePatch
 
 BLOCK_KIND_TO_NOTE_KIND = {"formula": "formula", "diagram": "diagram"}
@@ -92,14 +92,14 @@ def create_note(engine: Engine, student_id: uuid.UUID, body: NoteIn) -> NoteOut:
     with student_session(engine, student_id) as session:
         concept_id = _source(session, body)
         note_id = session.scalar(
-            SavedNote.__table__.insert().returning(SavedNote.id).values(
+            insert(SavedNote).returning(SavedNote.id).values(
                 student_id=student_id, source_block_id=body.source_block_id, concept_id=concept_id,
                 selected_text=body.text, note_text=body.note,
             )
         )
-        record_event(session, student_id, NoteSaved(
-            type="note_saved", concept_id=concept_id, details={"kind": body.kind, "note_id": str(note_id)},
-        ))
+        # No note id in the details: a uuid ending in 12 digits reads as a phone number to the privacy guard.
+        record_event(session, student_id, NoteSaved(type="note_saved", concept_id=concept_id,
+                                                    details={"kind": body.kind}))
         return _view(session.execute(_select(student_id).where(SavedNote.id == note_id)).one())
 
 
@@ -120,7 +120,7 @@ def list_notes(
         if concept_id:
             stmt = stmt.where(SavedNote.concept_id == concept_id)
         if chapter_id:
-            chapter = resolve_chapter(session, chapter_id)
+            chapter = get_chapter(session, chapter_id)
             if chapter is None:
                 return []
             stmt = stmt.where(Concept.subject == chapter.subject, Concept.chapter == chapter.slug)

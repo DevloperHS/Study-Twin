@@ -2,15 +2,9 @@
 
 from __future__ import annotations
 
-import uuid
-
 from sqlalchemy.orm import Session
 
-from content_topic.chapters import ChapterInfo, get_chapter, list_chapters
-
-
-def resolve_chapter(session: Session, chapter_id: uuid.UUID) -> ChapterInfo | None:
-    return get_chapter(session, chapter_id)
+from content_topic.chapters import list_chapters
 
 
 def chapter_titles(session: Session, subjects: set[str]) -> dict[tuple[str, str], str]:

@@ -213,8 +213,8 @@ LESSONS = {
         ("formula", "$f'(x) = \\lim_{h \\to 0} \\frac{f(x+h)-f(x)}{h}$"),
     ]),
     "chain": ("Maths", "differentiation", "Chain rule", [
-        ("text", "To differentiate a composite function, multiply the derivative of the outer function "
-                 "by the derivative of the inner function."),
+        ("text", ("To differentiate a composite function, multiply the derivative of the outer function "
+                  "by the derivative of the inner function.")),
     ]),
     "velocity": ("Physics", "motion", "Velocity", [
         ("text", "Velocity is the rate of change of displacement with time."),
