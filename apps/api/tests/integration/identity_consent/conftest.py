@@ -9,6 +9,7 @@ import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
+from fastapi import APIRouter, Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
@@ -16,6 +17,9 @@ from sqlalchemy.engine import make_url
 from app import create_app
 from common import auth
 from db import config as dbconfig
+from db.session import ensure_student
+from identity_consent.deps import require_consent
+from identity_consent.router import router
 
 API_DIR = Path(__file__).resolve().parents[3]
 SECRET = "test-secret-which-is-long-enough-for-hs256-use"
@@ -63,7 +67,17 @@ def client(owner_engine: Engine) -> Iterator[TestClient]:
     mp.setenv("SUPABASE_JWT_SECRET", SECRET)
     mp.setenv("APP_DATABASE_URL", dbconfig.app_url(owner_engine.url).render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
-    yield TestClient(create_app())
+    app = create_app()
+    app.include_router(router)
+    # What any other component's route looks like when it uses the consent gate.
+    other_component = APIRouter()
+
+    @other_component.get("/api/v1/needs-consent")
+    def needs_consent(student_id: uuid.UUID = Depends(require_consent)):
+        return {"student_id": str(student_id)}
+
+    app.include_router(other_component)
+    yield TestClient(app)
     auth.get_engine.cache_clear()
     mp.undo()
 
@@ -71,8 +85,8 @@ def client(owner_engine: Engine) -> Iterator[TestClient]:
 class Student:
     """A signed-in student: a real token, helpers that call the real API."""
 
-    def __init__(self, client: TestClient):
-        self.client = client
+    def __init__(self, client: TestClient, engine: Engine):
+        self.client, self.engine = client, engine
         self.auth_user_id = f"auth-{uuid.uuid4()}"
         self.headers = {"Authorization": f"Bearer {token_for(self.auth_user_id)}"}
 
@@ -90,14 +104,14 @@ class Student:
 
     @property
     def id(self) -> uuid.UUID:
-        return uuid.UUID(self.get("/me/export").json()["tables"]["students"][0]["id"])
+        return ensure_student(self.engine, self.auth_user_id)
 
 
 @pytest.fixture
-def student(client) -> Student:
-    return Student(client)
+def student(client, app_engine) -> Student:
+    return Student(client, app_engine)
 
 
 @pytest.fixture
-def other_student(client) -> Student:
-    return Student(client)
+def other_student(client, app_engine) -> Student:
+    return Student(client, app_engine)
