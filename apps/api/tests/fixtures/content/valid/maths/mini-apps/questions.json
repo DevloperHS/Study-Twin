@@ -1,0 +1,184 @@
+{
+  "format_version": 1,
+  "chapter": "mini-apps",
+  "questions": [
+    {
+      "id": "fx.max-min.qa",
+      "concept": "fx.max-min",
+      "purpose": "A",
+      "scenario": "Scenario of purpose A about fx.max-min in its own real setting.",
+      "prompt": "Question A for fx.max-min?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.max-min.qa"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.max-min.qa"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.max-min.qa"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.max-min.qa"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.max-min.qb",
+      "concept": "fx.max-min",
+      "purpose": "B",
+      "scenario": "Scenario of purpose B about fx.max-min in its own real setting.",
+      "prompt": "Question B for fx.max-min?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.max-min.qb"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.max-min.qb"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.max-min.qb"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.max-min.qb"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.max-min.qb"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.max-min.qc",
+      "concept": "fx.max-min",
+      "purpose": "C",
+      "scenario": "Scenario of purpose C about fx.max-min in its own real setting.",
+      "prompt": "Question C for fx.max-min?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.max-min.qc"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.max-min.qc"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.max-min.qc"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.max-min.qc"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.max-min.qc"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.qa",
+      "concept": "fx.motion",
+      "purpose": "A",
+      "scenario": "Scenario of purpose A about fx.motion in its own real setting.",
+      "prompt": "Question A for fx.motion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.motion.qa"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.motion.qa"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.motion.qa"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.motion.qa"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.qb",
+      "concept": "fx.motion",
+      "purpose": "B",
+      "scenario": "Scenario of purpose B about fx.motion in its own real setting.",
+      "prompt": "Question B for fx.motion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.motion.qb"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.motion.qb"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.motion.qb"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.motion.qb"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.motion.qb"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.qc",
+      "concept": "fx.motion",
+      "purpose": "C",
+      "scenario": "Scenario of purpose C about fx.motion in its own real setting.",
+      "prompt": "Question C for fx.motion?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.motion.qc"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.motion.qc"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.motion.qc"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.motion.qc"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.motion.qc"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "format_version": 1,
+  "chapter": "nosrc",
+  "blocks": [
+    {
+      "id": "fx.a.b1",
+      "concept": "fx.a",
+      "kind": "text",
+      "body": "Idea of fx.a: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.a"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.a.b2",
+      "concept": "fx.a",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.a.b3",
+      "concept": "fx.a",
+      "kind": "diagram",
+      "body": "Picture for fx.a",
+      "diagram_ref": "diagrams/fx.a.svg",
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.b.b1",
+      "concept": "fx.b",
+      "kind": "text",
+      "body": "Idea of fx.b: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.b"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.b.b2",
+      "concept": "fx.b",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.b.b3",
+      "concept": "fx.b",
+      "kind": "diagram",
+      "body": "Picture for fx.b",
+      "diagram_ref": "diagrams/fx.b.svg",
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

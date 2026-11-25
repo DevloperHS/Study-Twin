@@ -1,0 +1,45 @@
+{
+  "format_version": 1,
+  "id": "mini-apps",
+  "subject": "maths",
+  "title": "Chapter mini-apps",
+  "overview": {
+    "covers": "What it covers.",
+    "why_it_matters": "Why it matters.",
+    "leads_to": "Where it leads."
+  },
+  "status": "draft",
+  "approved_by": null,
+  "concepts": [
+    {
+      "id": "fx.max-min",
+      "name": "Concept fx.max-min",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.max-min"
+        }
+      ],
+      "prerequisites": [
+        "fx.chain"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion",
+      "name": "Concept fx.motion",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.motion"
+        }
+      ],
+      "prerequisites": [
+        "fx.slope"
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

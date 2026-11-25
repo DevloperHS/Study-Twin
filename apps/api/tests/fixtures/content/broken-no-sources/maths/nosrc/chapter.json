@@ -1,0 +1,39 @@
+{
+  "format_version": 1,
+  "id": "nosrc",
+  "subject": "maths",
+  "title": "Chapter nosrc",
+  "overview": {
+    "covers": "What it covers.",
+    "why_it_matters": "Why it matters.",
+    "leads_to": "Where it leads."
+  },
+  "status": "draft",
+  "approved_by": null,
+  "concepts": [
+    {
+      "id": "fx.a",
+      "name": "Concept fx.a",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.a"
+        }
+      ],
+      "prerequisites": [],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.b",
+      "name": "Concept fx.b",
+      "difficulty": 2,
+      "sources": [],
+      "prerequisites": [
+        "fx.a"
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

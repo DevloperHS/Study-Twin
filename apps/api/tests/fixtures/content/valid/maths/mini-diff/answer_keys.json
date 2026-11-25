@@ -1,0 +1,257 @@
+{
+  "format_version": 1,
+  "chapter": "mini-diff",
+  "beliefs": [
+    {
+      "id": "fx.rate.qa.bel-b",
+      "concept": "fx.rate",
+      "name": "Wrong belief b of fx.rate.qa"
+    },
+    {
+      "id": "fx.rate.qa.bel-c",
+      "concept": "fx.rate",
+      "name": "Wrong belief c of fx.rate.qa"
+    },
+    {
+      "id": "fx.rate.qa.bel-d",
+      "concept": "fx.rate",
+      "name": "Wrong belief d of fx.rate.qa"
+    },
+    {
+      "id": "fx.rate.qb.bel-c",
+      "concept": "fx.rate",
+      "name": "Wrong belief c of fx.rate.qb"
+    },
+    {
+      "id": "fx.rate.qb.bel-d",
+      "concept": "fx.rate",
+      "name": "Wrong belief d of fx.rate.qb"
+    },
+    {
+      "id": "fx.rate.qb.bel-e",
+      "concept": "fx.rate",
+      "name": "Wrong belief e of fx.rate.qb"
+    },
+    {
+      "id": "fx.rate.qc.bel-b",
+      "concept": "fx.rate",
+      "name": "Wrong belief b of fx.rate.qc"
+    },
+    {
+      "id": "fx.rate.qc.bel-d",
+      "concept": "fx.rate",
+      "name": "Wrong belief d of fx.rate.qc"
+    },
+    {
+      "id": "fx.rate.qc.bel-e",
+      "concept": "fx.rate",
+      "name": "Wrong belief e of fx.rate.qc"
+    },
+    {
+      "id": "fx.slope.qa.bel-b",
+      "concept": "fx.slope",
+      "name": "Wrong belief b of fx.slope.qa"
+    },
+    {
+      "id": "fx.slope.qa.bel-c",
+      "concept": "fx.slope",
+      "name": "Wrong belief c of fx.slope.qa"
+    },
+    {
+      "id": "fx.slope.qa.bel-d",
+      "concept": "fx.slope",
+      "name": "Wrong belief d of fx.slope.qa"
+    },
+    {
+      "id": "fx.slope.qb.bel-c",
+      "concept": "fx.slope",
+      "name": "Wrong belief c of fx.slope.qb"
+    },
+    {
+      "id": "fx.slope.qb.bel-d",
+      "concept": "fx.slope",
+      "name": "Wrong belief d of fx.slope.qb"
+    },
+    {
+      "id": "fx.slope.qb.bel-e",
+      "concept": "fx.slope",
+      "name": "Wrong belief e of fx.slope.qb"
+    },
+    {
+      "id": "fx.slope.qc.bel-b",
+      "concept": "fx.slope",
+      "name": "Wrong belief b of fx.slope.qc"
+    },
+    {
+      "id": "fx.slope.qc.bel-d",
+      "concept": "fx.slope",
+      "name": "Wrong belief d of fx.slope.qc"
+    },
+    {
+      "id": "fx.slope.qc.bel-e",
+      "concept": "fx.slope",
+      "name": "Wrong belief e of fx.slope.qc"
+    },
+    {
+      "id": "fx.chain.qa.bel-b",
+      "concept": "fx.chain",
+      "name": "Wrong belief b of fx.chain.qa"
+    },
+    {
+      "id": "fx.chain.qa.bel-c",
+      "concept": "fx.chain",
+      "name": "Wrong belief c of fx.chain.qa"
+    },
+    {
+      "id": "fx.chain.qa.bel-d",
+      "concept": "fx.chain",
+      "name": "Wrong belief d of fx.chain.qa"
+    },
+    {
+      "id": "fx.chain.qb.bel-c",
+      "concept": "fx.chain",
+      "name": "Wrong belief c of fx.chain.qb"
+    },
+    {
+      "id": "fx.chain.qb.bel-d",
+      "concept": "fx.chain",
+      "name": "Wrong belief d of fx.chain.qb"
+    },
+    {
+      "id": "fx.chain.qb.bel-e",
+      "concept": "fx.chain",
+      "name": "Wrong belief e of fx.chain.qb"
+    },
+    {
+      "id": "fx.chain.qc.bel-b",
+      "concept": "fx.chain",
+      "name": "Wrong belief b of fx.chain.qc"
+    },
+    {
+      "id": "fx.chain.qc.bel-d",
+      "concept": "fx.chain",
+      "name": "Wrong belief d of fx.chain.qc"
+    },
+    {
+      "id": "fx.chain.qc.bel-e",
+      "concept": "fx.chain",
+      "name": "Wrong belief e of fx.chain.qc"
+    }
+  ],
+  "keys": [
+    {
+      "question": "fx.rate.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.rate.qa.bel-b",
+        "c": "fx.rate.qa.bel-c",
+        "d": "fx.rate.qa.bel-d"
+      },
+      "explanation": "Because fx.rate.qa."
+    },
+    {
+      "question": "fx.rate.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.rate.qb.bel-c",
+        "d": "fx.rate.qb.bel-d",
+        "e": "fx.rate.qb.bel-e"
+      },
+      "explanation": "Because fx.rate.qb."
+    },
+    {
+      "question": "fx.rate.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.rate.qc.bel-b",
+        "d": "fx.rate.qc.bel-d",
+        "e": "fx.rate.qc.bel-e"
+      },
+      "explanation": "Because fx.rate.qc."
+    },
+    {
+      "question": "fx.slope.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.slope.qa.bel-b",
+        "c": "fx.slope.qa.bel-c",
+        "d": "fx.slope.qa.bel-d"
+      },
+      "explanation": "Because fx.slope.qa."
+    },
+    {
+      "question": "fx.slope.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.slope.qb.bel-c",
+        "d": "fx.slope.qb.bel-d",
+        "e": "fx.slope.qb.bel-e"
+      },
+      "explanation": "Because fx.slope.qb."
+    },
+    {
+      "question": "fx.slope.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.slope.qc.bel-b",
+        "d": "fx.slope.qc.bel-d",
+        "e": "fx.slope.qc.bel-e"
+      },
+      "explanation": "Because fx.slope.qc."
+    },
+    {
+      "question": "fx.chain.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.chain.qa.bel-b",
+        "c": "fx.chain.qa.bel-c",
+        "d": "fx.chain.qa.bel-d"
+      },
+      "explanation": "Because fx.chain.qa."
+    },
+    {
+      "question": "fx.chain.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.chain.qb.bel-c",
+        "d": "fx.chain.qb.bel-d",
+        "e": "fx.chain.qb.bel-e"
+      },
+      "explanation": "Because fx.chain.qb."
+    },
+    {
+      "question": "fx.chain.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.chain.qc.bel-b",
+        "d": "fx.chain.qc.bel-d",
+        "e": "fx.chain.qc.bel-e"
+      },
+      "explanation": "Because fx.chain.qc."
+    }
+  ]
+}

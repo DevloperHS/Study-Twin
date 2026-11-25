@@ -1,0 +1,76 @@
+{
+  "format_version": 1,
+  "chapter": "mini-apps",
+  "blocks": [
+    {
+      "id": "fx.max-min.b1",
+      "concept": "fx.max-min",
+      "kind": "text",
+      "body": "Idea of fx.max-min: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.max-min"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.max-min.b2",
+      "concept": "fx.max-min",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.max-min.b3",
+      "concept": "fx.max-min",
+      "kind": "diagram",
+      "body": "Picture for fx.max-min",
+      "diagram_ref": "diagrams/fx.max-min.svg",
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.b1",
+      "concept": "fx.motion",
+      "kind": "text",
+      "body": "Idea of fx.motion: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.motion"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.b2",
+      "concept": "fx.motion",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.motion.b3",
+      "concept": "fx.motion",
+      "kind": "diagram",
+      "body": "Picture for fx.motion",
+      "diagram_ref": "diagrams/fx.motion.svg",
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}
