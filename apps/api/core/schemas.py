@@ -1,0 +1,71 @@
+"""Shared, frozen types used by other components."""
+
+from datetime import datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+
+class ConceptState(StrEnum):
+    NOT_SEEN = "not_seen"
+    SHAKY = "shaky"
+    UNDERSTOOD = "understood"
+    SOLID = "solid"
+
+
+class Confidence(StrEnum):
+    GUESSING = "guessing"
+    FAIRLY_SURE = "fairly_sure"
+    CERTAIN = "certain"
+
+
+class QuestionPurpose(StrEnum):
+    A = "A"  # transfer (MCQ)
+    B = "B"  # true grasp (MSQ)
+    C = "C"  # misconception (MSQ)
+
+
+class BeliefStatus(StrEnum):
+    HYPOTHESIS = "hypothesis"
+    CONFIRMED = "confirmed"
+    RESOLVED = "resolved"
+    CHALLENGED = "challenged"
+
+
+class BKTParams(Frozen):
+    p_init: float = Field(ge=0, le=1)
+    p_learn: float = Field(ge=0, le=1)
+    p_slip: float = Field(ge=0, le=1)
+    p_guess: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _slip_and_guess_leave_room(self) -> "BKTParams":
+        if self.p_slip + self.p_guess >= 1:
+            raise ValueError("p_slip + p_guess must be below 1")
+        return self
+
+
+DEFAULT_BKT = BKTParams(p_init=0.3, p_learn=0.15, p_slip=0.1, p_guess=0.2)
+
+
+class Evidence(Frozen):
+    """One graded answer, as the learner model sees it."""
+
+    question_id: str
+    concept_id: str
+    purpose: QuestionPurpose
+    correct: bool
+    confidence: Confidence
+    occurred_at: datetime
+    belief_id: str | None = None  # wrong belief the chosen wrong option points to
+
+
+class AttemptResult(Frozen):
+    """Outcome of grading. Deliberately has no count of right options."""
+
+    score: float = Field(ge=0, le=1)
+    passed: bool
