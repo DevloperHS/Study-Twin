@@ -1,0 +1,251 @@
+"""Start, read, answer, skip and finish a run. The server decides everything; the client only asks.
+
+Every function takes an open `student_session` (the caller owns the transaction) and the student id from
+the token. The answer key is read in `answer` only, through `db.grading.get_answer_key`.
+"""
+
+from __future__ import annotations
+
+import uuid
+from typing import Any
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from assessment import grading, planning, store, summary
+from assessment.schemas import (
+    AnswerIn,
+    AnswerOut,
+    ConceptRef,
+    DiagnosticStartIn,
+    Progress,
+    QuestionOut,
+    RunOut,
+    SkipIn,
+    SkippedConcept,
+    SkipOut,
+)
+from assessment.store import Item, Run
+from common.errors import ApiError
+from core.schemas import AttemptResult
+from db.content import get_approved_question
+from db.grading import get_answer_key
+from db.models import Concept
+from events_audit.events import DiagnosticAnswered, QuestionAnswered
+from events_audit.store import record_event
+from learner_model.read import concept_status
+from learner_model.schemas import AttemptIn
+from learner_model.service import apply_diagnostic
+
+WITHDRAWN_REPLACED = "A question was withdrawn after a report and replaced by another on the same idea."
+WITHDRAWN_DROPPED = "A question was withdrawn after a report and was left out of this run."
+
+
+# ---- reading -------------------------------------------------------------------------------------------
+
+def _load(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str) -> Run:
+    """The student's own run, locked for this transaction. Another student's run looks like no run."""
+    run = store.get_run(session, student_id, run_id, lock=True)
+    if run is None or run.kind != kind:
+        raise ApiError(404, "run_not_found", "That quiz does not exist.")
+    return run
+
+
+def _names(session: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, str]:
+    return dict(session.execute(select(Concept.id, Concept.name).where(Concept.id.in_(ids))).all()) if ids else {}
+
+
+def _progress(items: list[Item]) -> Progress:
+    return Progress(done=sum(i.status != "pending" for i in items), total=len(items))
+
+
+def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> list[Item]:
+    """Pulled questions disappear from open runs: replace one with another version, or leave it out."""
+    held = {i.question_id for i in items}
+    changed = False
+    for item in items:
+        if item.status != "pending" or get_approved_question(session, item.question_id) is not None:
+            continue
+        replacement = planning.replacement_for(session, item.concept_id, item.purpose, held)
+        if replacement:
+            store.replace_question(session, student_id, run.id, item.position, replacement.id, WITHDRAWN_REPLACED)
+            held.add(replacement.id)
+        else:
+            store.skip_item(session, student_id, run.id, item.position, WITHDRAWN_DROPPED)
+        changed = True
+    return store.items(session, student_id, run.id) if changed else items
+
+
+def _question_out(session: Session, item: Item, names: dict[uuid.UUID, str]) -> QuestionOut:
+    q = get_approved_question(session, item.question_id)
+    assert q is not None  # _refresh_pending replaced or skipped every pending item that was pulled
+    return QuestionOut(id=q.id, concept_id=q.concept_id, concept_name=names.get(q.concept_id, ""), kind=q.kind,
+                       stem=q.stem, options=[{"id": o.id, "text": o.text} for o in q.options], position=item.position)
+
+
+def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item], frequency: str,
+             skipped: list[SkippedConcept] | None = None) -> RunOut:
+    concept_ids = [uuid.UUID(c) for c in run.concept_ids]
+    names = _names(session, list({*concept_ids, *(i.concept_id for i in items)}))
+    pending = next((i for i in items if i.status == "pending"), None)
+    return RunOut(
+        id=run.id, kind=run.kind, status=run.status, chapter_id=run.chapter_id,
+        concepts=[ConceptRef(id=c, name=names.get(c, "")) for c in concept_ids],
+        progress=_progress(items),
+        next_question=_question_out(session, pending, names) if pending and run.status == "in_progress" else None,
+        question_frequency=frequency, notes=[i.note for i in items if i.note], skipped_concepts=skipped or [],
+        next_topic_open=run.kind == "topic_test" and run.status == "finished",
+        summary=run.summary, walk=None,
+    )
+
+
+def _sync(session: Session, student_id: uuid.UUID, run: Run) -> tuple[Run, list[Item]]:
+    """Bring a run up to date (pulled questions, automatic finish) and return it with its items."""
+    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    if run.status == "in_progress" and not any(i.status == "pending" for i in items):
+        _finish(session, student_id, run, items)
+        run = store.get_run(session, student_id, run.id)  # type: ignore[assignment]
+    return run, items
+
+
+def get_run(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, frequency: str) -> RunOut:
+    run, items = _sync(session, student_id, _load(session, student_id, run_id, kind))
+    return _run_out(session, student_id, run, items, frequency)
+
+
+def list_open_runs(session: Session, student_id: uuid.UUID) -> list[tuple[Run, Progress]]:
+    return [(r, _progress(store.items(session, student_id, r.id))) for r in store.list_open(session, student_id)]
+
+
+# ---- starting ------------------------------------------------------------------------------------------
+
+def start_diagnostic(session: Session, student_id: uuid.UUID, body: DiagnosticStartIn,
+                     frequency: str) -> tuple[RunOut, bool]:
+    """Returns the run and whether it was created (False: the open one for this chapter is resumed)."""
+    existing = store.find_open(session, student_id, "diagnostic", chapter_id=body.chapter_id)
+    if existing:
+        return get_run(session, student_id, existing.id, "diagnostic", frequency), False
+    concepts = planning.chapter_concepts(session, body.chapter_id, body.subject)
+    if not concepts:
+        raise ApiError(404, "chapter_not_found", "That chapter does not exist.")
+    specs = planning.diagnostic_specs(session, concepts)
+    if not specs:
+        raise ApiError(409, "no_questions_available", "There are no questions for this chapter yet.")
+    run_id = store.create_run(session, student_id, "diagnostic", body.chapter_id,
+                              list(dict.fromkeys(s.concept_id for s in specs)), specs)
+    return get_run(session, student_id, run_id, "diagnostic", frequency), True
+
+
+# ---- answering -----------------------------------------------------------------------------------------
+
+def _find_item(items: list[Item], question_id: uuid.UUID) -> Item:
+    item = next((i for i in items if i.question_id == question_id), None)
+    if item is None:
+        raise ApiError(409, "not_next_question", "That question is not the next one in this quiz.")
+    return item
+
+
+def _require_next(items: list[Item], item: Item) -> None:
+    first_pending = next((i for i in items if i.status == "pending"), None)
+    if first_pending is None or first_pending.position != item.position:
+        raise ApiError(409, "not_next_question", "That question is not the next one in this quiz.")
+
+
+def _verdict(run: Run, items: list[Item]) -> tuple[bool, Progress]:
+    return run.status == "finished", _progress(items)
+
+
+def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, body: AnswerIn) -> AnswerOut:
+    run = _load(session, student_id, run_id, kind)
+    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    item = _find_item(items, body.question_id)
+
+    if item.status != "pending":  # a retry of an answer we already hold
+        if item.status == "answered" and set(item.selected or []) == set(body.selected):
+            finished, progress = _verdict(run, items)
+            return AnswerOut(passed=bool(item.passed), band=item.band, finished=finished, progress=progress)
+        raise ApiError(409, "already_answered", "That question already has an answer.")
+    if run.status == "finished":
+        raise ApiError(409, "run_finished", "This quiz is finished.")
+    _require_next(items, item)
+
+    question = get_approved_question(session, item.question_id)
+    key = get_answer_key(session, item.question_id)  # the only place a key is read, at submit time
+    if question is None or key is None:
+        raise ApiError(409, "question_unavailable", "That question cannot be answered right now.")
+    try:
+        result = grading.grade(question.kind, [o.id for o in question.options], key.correct_option_ids,
+                               body.selected)
+    except grading.SelectionError as exc:
+        raise ApiError(422, "invalid_selection", str(exc)) from None
+    band = grading.band_for(result)
+
+    attempt = AttemptIn(
+        attempt_id=item.attempt_id, question_id=item.question_id, correct=result.passed, score=result.score,
+        response={"selected": body.selected, "kind": question.kind}, confidence=body.confidence,
+        response_ms=body.response_ms, context="diagnostic" if kind == "diagnostic" else "topic_test")
+    _grade_into_model(session, student_id, kind, attempt)
+    _record_event(session, student_id, run, item, result, body)
+
+    store.mark_answered(session, student_id, run.id, item.position, selected=body.selected,
+                        confidence=body.confidence.value, passed=result.passed, band=band)
+    run, items = _sync(session, student_id, run)
+    finished, progress = _verdict(run, items)
+    return AnswerOut(passed=result.passed, band=band, finished=finished, progress=progress)
+
+
+def _grade_into_model(session: Session, student_id: uuid.UUID, kind: str, attempt: AttemptIn) -> None:
+    if kind == "diagnostic":
+        apply_diagnostic(session, student_id, [attempt])
+
+
+def _record_event(session: Session, student_id: uuid.UUID, run: Run, item: Item, result: AttemptResult,
+                  body: AnswerIn) -> None:
+    details = {"source": "assessment", "kind": run.kind, "purpose": item.purpose, "passed": result.passed,
+               "confidence": body.confidence.value, "run_id": str(run.id)}
+    event = (DiagnosticAnswered(type="diagnostic_answered", concept_id=item.concept_id, details=details)
+             if run.kind == "diagnostic"
+             else QuestionAnswered(type="question_answered", concept_id=item.concept_id, details=details))
+    record_event(session, student_id, event)
+
+
+def skip(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, body: SkipIn) -> SkipOut:
+    """A student may skip a diagnostic question; the app then says what it does not know."""
+    run = _load(session, student_id, run_id, "diagnostic")
+    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    item = _find_item(items, body.question_id)
+    if item.status != "pending":
+        raise ApiError(409, "already_answered", "That question already has an answer.")
+    if run.status == "finished":
+        raise ApiError(409, "run_finished", "This quiz is finished.")
+    _require_next(items, item)
+    store.skip_item(session, student_id, run.id, item.position)
+    record_event(session, student_id, DiagnosticAnswered(
+        type="diagnostic_answered", concept_id=item.concept_id,
+        details={"source": "assessment", "kind": "diagnostic", "purpose": item.purpose, "skipped": True,
+                 "run_id": str(run.id)}))
+    run, items = _sync(session, student_id, run)
+    finished, progress = _verdict(run, items)
+    return SkipOut(finished=finished, progress=progress)
+
+
+# ---- finishing -----------------------------------------------------------------------------------------
+
+def _summarise(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> dict[str, Any]:
+    concept_ids = list(dict.fromkeys(i.concept_id for i in items))
+    answered = {i.concept_id for i in items if i.status == "answered"}
+    statuses = {c: concept_status(session, student_id, c) for c in concept_ids}
+    return summary.diagnostic_summary(
+        [statuses[c] for c in concept_ids if c in answered and statuses[c]],
+        [(c, statuses[c].name if statuses[c] else "") for c in concept_ids if c not in answered])
+
+
+def _finish(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> None:
+    store.finish_run(session, student_id, run.id, _summarise(session, student_id, run, items))
+
+
+def finish(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, frequency: str) -> RunOut:
+    run, items = _sync(session, student_id, _load(session, student_id, run_id, kind))
+    if run.status == "in_progress":
+        raise ApiError(409, "run_not_complete", "Answer the remaining questions first.")
+    return _run_out(session, student_id, run, items, frequency)

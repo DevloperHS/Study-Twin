@@ -114,6 +114,19 @@ class Student:
     def put(self, path, json=None, **kw):
         return self.client.put(f"/api/v1{path}", headers=self.headers, json=json, **kw)
 
+    def start(self, kind: str, body: dict):
+        return self.post(f"/assessment/{kind}", body)
+
+    def run(self, kind: str, run_id: str):
+        return self.get(f"/assessment/{kind}/{run_id}")
+
+    def answer(self, kind: str, run_id: str, q, selected, confidence: str = "fairly_sure", **extra):
+        body = {"question_id": str(q.id), "selected": selected, "confidence": confidence, **extra}
+        return self.post(f"/assessment/{kind}/{run_id}/answers", body)
+
+    def finish(self, kind: str, run_id: str):
+        return self.post(f"/assessment/{kind}/{run_id}/finish", {})
+
     def using(self, client: TestClient) -> "Student":
         """The same student (same token) talking to another (restarted) app."""
         clone = object.__new__(Student)
@@ -162,8 +175,8 @@ class Q:
         return list(self.correct)
 
     def wrong_answer(self) -> list[str]:
-        """Every decision wrong: all wrong options chosen and no right one (score 0)."""
-        return self.wrong
+        """Every decision wrong: all wrong options chosen and no right one (MCQ: one wrong option)."""
+        return self.wrong[:1] if self.purpose == "A" else self.wrong
 
     def one_slip(self) -> list[str]:
         """One wrong decision: the right set plus one wrong option (MSQ pass at exactly 0.6)."""

@@ -45,6 +45,7 @@ def upgrade() -> None:
             position integer NOT NULL,
             concept_id uuid NOT NULL REFERENCES concepts(id),
             question_id uuid NOT NULL REFERENCES questions(id),
+            purpose text NOT NULL,
             attempt_id uuid NOT NULL DEFAULT gen_random_uuid(),
             status text NOT NULL DEFAULT 'pending',
             selected jsonb,
@@ -58,6 +59,7 @@ def upgrade() -> None:
             FOREIGN KEY (student_id, run_id) REFERENCES assessment.runs (student_id, id) ON DELETE CASCADE,
             CONSTRAINT ck_run_items_status CHECK (status IN ('pending', 'answered', 'skipped')),
             CONSTRAINT ck_run_items_position CHECK (position >= 1),
+            CONSTRAINT ck_run_items_purpose CHECK (purpose IN ('A', 'B', 'C')),
             CONSTRAINT ck_run_items_confidence CHECK (confidence IN ('guessing', 'fairly_sure', 'certain')),
             CONSTRAINT ck_run_items_band CHECK (band IN ('passed', 'almost', 'not_yet')))""")
 
