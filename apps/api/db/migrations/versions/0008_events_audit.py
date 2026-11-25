@@ -2,15 +2,15 @@
 
 The tables live in schema `events_audit` so the db component's table list stays exact.
 
-Revision ID: 0007
-Revises: 0006
+Revision ID: 0008
+Revises: 0007
 """
 from alembic import op
 
 from db.config import APP_ROLE
 
-revision = "0007"
-down_revision = "0006"
+revision = "0008"
+down_revision = "0007"
 branch_labels = None
 depends_on = None
 
