@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Notes pages and the libraries they ship with (three.js, KaTeX), copied in as they are.
+    "public/notes/**",
   ]),
 ]);
 

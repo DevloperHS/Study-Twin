@@ -27,7 +27,9 @@ npm run test:e2e     # builds, starts on :3200, runs the phone flow in Playwrigh
 | `app/page.tsx` | Onboarding 1, Welcome |
 | `app/subjects/page.tsx` | Onboarding 2, Pick Your Subject (one subject, radio group) |
 | `app/subjects/[subject]/page.tsx` | Topics for one subject (`/subjects/physics`, ...) |
+| `app/subjects/[subject]/[topic]/page.tsx` | In-app notes reader with Focus mode (`components/NotesReader.tsx`) |
 | `src/data/physics-topics.ts` | The Physics topic list. Add a topic here |
+| `public/notes/` | Notes pages shown in the reader, with their libraries (see `public/notes/README.md`) |
 | `lib/topics.ts` | Which subject has which topic list (others show "Topics coming soon") |
 | `app/consent/page.tsx` | Placeholder until the consent screen is built (not linked from the flow for now) |
 | `lib/copy.ts` | Screen text |

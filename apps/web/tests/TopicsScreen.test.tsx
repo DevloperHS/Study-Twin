@@ -22,14 +22,13 @@ describe("TopicsScreen", () => {
     expect(within(c).queryByRole("link")).toBeNull();
   });
 
-  it("opens the Magnetism notes in a new tab", () => {
+  it("opens the Magnetism notes inside the app", () => {
     render(<TopicsScreen subject={subject("physics")} />);
     const c = card("Magnetism");
     expect(c).toHaveTextContent("NCERT Class 12 · Magnetism and Matter");
-    const link = within(c).getByRole("link", { name: "Open notes (opens in a new tab)" });
-    expect(link).toHaveAttribute("href", "https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    const link = within(c).getByRole("link", { name: "Open notes" });
+    expect(link).toHaveAttribute("href", "/subjects/physics/magnetism");
+    expect(link).not.toHaveAttribute("target");
     expect(link).toHaveAccessibleDescription("Magnetism");
   });
 
@@ -37,9 +36,10 @@ describe("TopicsScreen", () => {
     render(<TopicsScreen subject={subject("physics")} />);
     const c = card("Newton's Laws of Motion");
     expect(c).toHaveTextContent("NCERT Class 11");
-    const link = within(c).getByRole("link", { name: /^Open notes: Resultant of Two Forces/ });
+    const link = within(c).getByRole("link", { name: "Open notes: Resultant of Two Forces (opens in a new tab)" });
     expect(link).toHaveAttribute("href", "https://claude.ai/artifact/XwQmJNvR9zd3zc79toqaAg");
     expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
   it.each(SUBJECTS.filter((s) => s.id !== "Physics").map((s) => s.slug))(

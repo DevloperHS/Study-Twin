@@ -24,3 +24,11 @@ export const TOPICS_COPY = {
   topicsComingSoonBody: "We're still writing the notes for this subject. Physics is ready now.",
   newTab: "(opens in a new tab)",
 } as const;
+
+export const READER_COPY = {
+  focus: "Focus mode",
+  focusOn: "Focus mode on",
+  focusHint: "Tap the top of the screen to show this bar.",
+  focusLimit: "Full screen, screen stays awake. A web app can't lock your phone or block other apps.",
+  exit: "Exit focus",
+} as const;

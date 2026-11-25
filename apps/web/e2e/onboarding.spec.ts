@@ -41,20 +41,63 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   await expect(electro.getByText("Coming soon")).toBeVisible();
 
   const magnetism = page.getByRole("listitem", { name: "Magnetism" }).getByRole("link");
-  await expect(magnetism).toHaveAttribute("href", "https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W");
-  await expect(magnetism).toHaveAttribute("target", "_blank");
+  await expect(magnetism).toHaveAttribute("href", "/subjects/physics/magnetism");
   const newton = page.getByRole("listitem", { name: "Newton's Laws of Motion" }).getByRole("link");
   await expect(newton).toHaveAttribute("href", "https://claude.ai/artifact/XwQmJNvR9zd3zc79toqaAg");
+  await expect(newton).toHaveAttribute("target", "_blank");
   for (const el of [magnetism, newton]) {
     const box = await el.boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(44);
   }
 
-  // A notes button opens a new tab and leaves the topics page in place.
-  await page.context().route("https://claude.ai/**", (route) => route.fulfill({ body: "notes" }));
-  const [popup] = await Promise.all([page.waitForEvent("popup"), magnetism.click()]);
-  expect(popup.url()).toBe("https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W");
-  await expect(page).toHaveURL(/\/subjects\/physics$/);
+  // Magnetism opens inside the app, in the same tab.
+  await magnetism.click();
+  await expect(page).toHaveURL(/\/subjects\/physics\/magnetism$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Magnetism");
+  const notes = page.frameLocator('iframe[title="Magnetism notes"]');
+  await expect(notes.getByRole("heading", { name: "Magnetism and Matter" })).toBeVisible();
+  // Formulas and 3D figures rendered inside the notes.
+  await expect(notes.locator(".katex").first()).toBeVisible();
+  await expect(notes.locator("#cv1 canvas")).toBeVisible();
+});
+
+test("Focus mode: full screen notes, bar hides after 2 s and comes back on a top tap", async ({ page }) => {
+  await page.goto("/subjects/physics/magnetism");
+  const notes = page.frameLocator('iframe[title="Magnetism notes"]');
+  await expect(notes.getByRole("heading", { name: "Magnetism and Matter" })).toBeVisible();
+
+  const focus = page.getByRole("switch", { name: "Focus mode" });
+  await focus.click();
+  await expect(focus).toHaveAttribute("aria-checked", "true");
+  await expect(page.getByRole("link", { name: "Physics" })).toHaveCount(0);
+
+  // The notes fill the whole screen.
+  const vp = page.viewportSize()!;
+  const box = await page.locator('iframe[title="Magnetism notes"]').boundingBox();
+  expect(box).toMatchObject({ x: 0, y: 0, width: vp.width, height: vp.height });
+
+  const bar = page.getByRole("region", { name: "Focus mode on" });
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText("can't lock your phone");
+  await expect(bar).toBeHidden({ timeout: 3500 });
+
+  // A tap lower down (inside the notes) leaves it hidden; a tap at the top brings it back.
+  await page.mouse.click(vp.width / 2, vp.height / 2);
+  await expect(bar).toBeHidden();
+  await page.mouse.click(vp.width / 2, 20);
+  await expect(bar).toBeVisible();
+
+  await focus.click();
+  await expect(focus).toHaveAttribute("aria-checked", "false");
+  await expect(page.getByRole("link", { name: "Physics" })).toBeVisible();
+});
+
+test("notes pages cannot be framed by other sites", async ({ request }) => {
+  const res = await request.get("/notes/magnetism/index.html");
+  expect(res.ok()).toBe(true);
+  expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN");
+  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'self'");
+  expect((await request.get("/subjects")).headers()["x-frame-options"]).toBe("DENY");
 });
 
 test("other subjects show Topics coming soon", async ({ page }) => {
