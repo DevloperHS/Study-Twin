@@ -72,7 +72,9 @@ class ConceptEdge(Base):
     __table_args__ = (CheckConstraint("concept_id <> prerequisite_id", name="no_self_loop"),)
 
     concept_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), primary_key=True)
-    prerequisite_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("concepts.id", ondelete="CASCADE"), primary_key=True)
+    prerequisite_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("concepts.id", ondelete="CASCADE"), primary_key=True, index=True
+    )
 
 
 class LessonBlock(ContentColumns, Base):

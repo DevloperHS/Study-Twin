@@ -36,7 +36,7 @@ apps/api/alembic.ini
 apps/api/db/
   config.py        EMBEDDING_DIM, role names, URL helpers, enum value lists
   base.py          declarative Base with naming convention
-  models.py        every table
+  models/          content.py student.py events.py notes.py (import from db.models)
   session.py       engines, student_session(), system_session(), resolve_student_id()
   scope.py         scoped(stmt, student_id): the in-code lock
   content.py       question/lesson read helpers (never touch answer_keys)
@@ -49,12 +49,14 @@ apps/api/tests/unit/db/  apps/api/tests/integration/db/
 
 - **Two roles.** The owner role (`studytwin`) runs migrations and the content importer. The app role
   `studytwin_app` (NOSUPERUSER, NOBYPASSRLS, no DDL) is what the API connects as. Superusers bypass
-  RLS, so tests and the API must use the app role. Student tables use `FORCE ROW LEVEL SECURITY`.
+  RLS, so tests and the API must use the app role. RLS is enabled but not FORCEd, so the owner role
+  (importer, staff tools, retention job) still sees every row. The API must never connect as owner.
 - **RLS policy.** `student_id = app_student_id()`, where `app_student_id()` reads the transaction
   setting `app.student_id` (set with `set_config(..., true)`, i.e. `SET LOCAL`). Unset means NULL
   means no rows and no inserts. `students` uses `id`.
 - **Sign-in lookup.** The student id is not known before the lookup by Supabase user id. The
   `SECURITY DEFINER` function `app_resolve_student(auth_user_id)` returns only that one id.
+  The role is created only if missing (other suites share the cluster); set `APP_DB_PASSWORD` outside dev.
 - **Content tables** (`concepts`, `concept_edges`, `lesson_blocks`, `questions`, `answer_keys`,
   `explanation_cache`) are not student data. The app role is read-only on them (explanation cache
   also insert/update). An RLS policy shows the app role only `approved` concepts, blocks and
@@ -101,3 +103,18 @@ apps/api/tests/unit/db/  apps/api/tests/integration/db/
 7. RLS and grants for the app role; session helpers; cross-student tests.
 8. `scoped()` helper and Hypothesis property test.
 9. Models/migrations parity test, review, simplify.
+
+## 7. Public API for other components
+
+```python
+from db.models import Student, Concept, Question, Attempt, MasteryState, LearningEvent, SavedNote, ...
+from db.session import (create_app_engine, create_owner_engine, student_session, system_session,
+                        resolve_student_id, ensure_student)
+from db.scope import scoped            # scoped(select(Model), Model, student_id)
+from db.content import list_approved_questions, get_approved_question, list_approved_lesson_blocks, ...
+from db.grading import get_answer_key  # the only reader of answer_keys
+from db.config import EMBEDDING_DIM
+```
+
+Tests build a throwaway database per module on the test server (real migrations, real roles), so
+parallel suites never wipe each other.
