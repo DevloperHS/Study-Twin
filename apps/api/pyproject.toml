@@ -1,0 +1,22 @@
+[project]
+name = "study-twin-api"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "google-genai>=3.6.1",
+    "pydantic>=2.14.4",
+    "tzdata>=2026.6",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib"
+markers = ["gemini: calls the real Gemini API; runs only when GEMINI_API_KEY is set"]
