@@ -5,11 +5,12 @@ import time
 
 import jwt
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app import create_app
 from common import auth
+from common.errors import install_error_handlers
 from content_topic.ids import block_uuid, chapter_uuid, concept_uuid, question_uuid
 from content_topic.importer import import_tree
 from content_topic.router import router
@@ -32,7 +33,8 @@ def hdr(**kw):
 @pytest.fixture
 def make_client(app_engine, monkeypatch):
     monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    app = create_app()
+    app = FastAPI()
+    install_error_handlers(app)
     app.include_router(router)
     app.dependency_overrides[auth.get_engine] = lambda: app_engine
     return TestClient(app)

@@ -1,8 +1,11 @@
 """App factory. Routers are mounted here as components land."""
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 
 from common.errors import install_error_handlers
+from content_topic.router import router as content_router
+from events_audit.router import router as events_router
+from identity_consent.deps import require_consent
 from identity_consent.router import router as identity_consent_router
 
 
@@ -11,6 +14,10 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
 
     app.include_router(identity_consent_router)
+    # Everything below needs consent first (PRD 2.11, US-1).
+    gate = [Depends(require_consent)]
+    app.include_router(content_router, dependencies=gate)
+    app.include_router(events_router, dependencies=gate)
 
     @app.get("/api/v1/health")
     def health() -> dict:
