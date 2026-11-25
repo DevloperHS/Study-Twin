@@ -1,6 +1,9 @@
 """The importer against a real Postgres, using the owner engine, on real content files."""
 
 import json
+import os
+import subprocess
+import sys
 
 import pytest
 from sqlalchemy import func, select, text
@@ -9,7 +12,7 @@ from sqlalchemy.orm import Session
 from content_topic.ids import block_uuid, concept_uuid, question_uuid
 from content_topic.importer import ContentInvalid, ImportConflict, import_tree
 from db.models import AnswerKey, Concept, ConceptEdge, LessonBlock, Question
-from tests.integration.content_topic.conftest import FIXTURES, approve_everything
+from tests.integration.content_topic.conftest import API_DIR, FIXTURES, approve_everything
 from tests.unit.content_topic.builders import edit_json
 
 
@@ -160,3 +163,22 @@ def test_invalid_content_writes_nothing(owner_engine):
 def test_the_app_role_cannot_be_used_to_import(app_engine, content_root):
     with pytest.raises(PermissionError):
         import_tree(app_engine, content_root)
+
+
+def run_importer_cli(owner_engine, path):
+    env = {**os.environ, "ALEMBIC_DATABASE_URL": owner_engine.url.render_as_string(hide_password=False)}
+    return subprocess.run([sys.executable, "-m", "content_topic.importer", str(path)], cwd=API_DIR, env=env,
+                          capture_output=True, text=True, check=False)
+
+
+def test_cli_imports_and_reports(owner_engine, content_root):
+    done = run_importer_cli(owner_engine, content_root)
+    assert done.returncode == 0 and "created" in done.stdout
+    assert count(owner_engine, Question) == 15
+    again = run_importer_cli(owner_engine, content_root)
+    assert again.returncode == 0 and "created: {}" in again.stdout
+
+
+def test_cli_refuses_broken_content(owner_engine):
+    done = run_importer_cli(owner_engine, FIXTURES / "broken-cycle")
+    assert done.returncode == 1 and "prerequisite_cycle" in done.stdout and count(owner_engine, Concept) == 0

@@ -44,15 +44,15 @@ content/
 ```
 
 Every item has `status`: `draft | checks_passed | approved | pulled`. An item with `approved` must have
-`approved_by` (a person's name). `approved_at` is optional. Ids are lowercase `a-z 0-9 . _ -`, unique across the
-whole content tree.
+`approved_by` (a person's name). `approved_at` is optional. Ids are lowercase `a-z 0-9 . _ -`, unique within their kind (chapter, concept, block, question,
+belief) across the whole content tree. Chapter, block and question carry `version` (default 1).
 
 **chapter.json**
 
 ```json
 {
   "format_version": 1, "id": "differentiation", "subject": "maths", "title": "Differentiation",
-  "status": "draft", "approved_by": null,
+  "version": 1, "status": "draft", "approved_by": null,
   "overview": {"covers": "...", "why_it_matters": "...", "leads_to": "..."},
   "concepts": [
     {"id": "maths.diff.chain-rule", "name": "Chain rule", "difficulty": 3,
@@ -107,6 +107,10 @@ Uses the owner engine (`db.session.create_owner_engine`). One transaction. Valid
   stops and asks the author to set its status back first.
 - Edges are replaced per concept. Cycles and unknown concepts are caught by the validator before any write.
 - Answer keys are written with their question and never edited on an approved question.
+- A newer version created by the importer keeps status `draft` until the file's `version` is raised to match it and
+  a person marks it approved. When a version ends up approved, older approved versions of the same block or question
+  are pulled (audit actor `importer`), so students never see both.
+- Items removed from a file are not deleted from the database. Pull them with `set_item_status`.
 
 ## 5. How content maps to the existing tables (no schema change)
 
@@ -144,7 +148,7 @@ The consent dependency from identity_consent is added by the coordinator when it
 
 ```python
 set_item_status(owner_session, item_type, item_id, status, actor, audit=None)   # item_type: question | lesson_block | concept
-pull_reported_target(owner_session, target_type, target_id, actor="system:report")
+pull_reported_target(owner_session, target_type, target_id, actor="system:report", audit=None)
 ```
 
 `status` may be `draft`, `checks_passed` or `pulled`. Setting `approved` is refused: approval is a person editing the
