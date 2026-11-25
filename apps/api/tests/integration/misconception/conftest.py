@@ -117,6 +117,11 @@ def student(client, app_engine) -> Student:
 
 
 @pytest.fixture
+def make_student(client, app_engine):
+    return lambda consent=True: Student(client, app_engine, consent)
+
+
+@pytest.fixture
 def other_student(client, app_engine) -> Student:
     return Student(client, app_engine)
 
@@ -164,9 +169,10 @@ class Content:
     def mastery(self, student_id: uuid.UUID, concept: uuid.UUID, state: str, mastery: float, evidence: int) -> None:
         with self.owner.begin() as c:
             c.execute(text(
-                "INSERT INTO mastery_states (student_id, concept_id, mastery, evidence_count, state, last_practised_at) "
-                "VALUES (:s, :c, :m, :e, :st, :t)"),
-                {"s": student_id, "c": concept, "m": mastery, "e": evidence, "st": state, "t": datetime.now(UTC)})
+                "INSERT INTO mastery_states (student_id, concept_id, mastery, evidence_count, state, misconception_passed, "
+                "last_practised_at) VALUES (:s, :c, :m, :e, :st, :p, :t)"),
+                {"s": student_id, "c": concept, "m": mastery, "e": evidence, "st": state, "p": state in ("understood", "solid"),
+                 "t": datetime.now(UTC)})
 
 
 @pytest.fixture

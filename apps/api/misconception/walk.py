@@ -32,6 +32,11 @@ FAILS_NEEDED = 2
 CHOICES = ("fix_root_now", "carry_on")
 
 
+def concept_exists(session: Session, concept_id: uuid.UUID) -> bool:
+    """Approved concepts only: the database shows the app role nothing else."""
+    return session.scalar(select(Concept.id).where(Concept.id == concept_id)) is not None
+
+
 def failed_twice(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID) -> bool:
     """Two wrong attempts on questions of this concept: the point where the walk starts."""
     stmt = (select(func.count()).select_from(Attempt).join(Question, Question.id == Attempt.question_id)
@@ -111,7 +116,7 @@ def start_root_cause_walk(session: Session, student_id: uuid.UUID, concept_id: u
     student = _student(session, student_id, lock=True)
     walks = _walks(student)
     if str(concept_id) not in walks:
-        if session.scalar(select(Concept.id).where(Concept.id == concept_id)) is None:
+        if not concept_exists(session, concept_id):
             raise ApiError(404, "concept_not_found", "That concept does not exist.")
         walks[str(concept_id)] = {
             "walk_id": str(uuid.uuid4()), "concept_id": str(concept_id), "results": {}, "choice": None,
