@@ -38,9 +38,10 @@ afterEach(() => {
 });
 
 describe("NotesReader", () => {
-  it("shows the notes in an iframe under a header with Back, title and Focus mode off", () => {
+  it("shows the notes in an iframe under a slim header with Back, title and Focus mode off", () => {
     render(<NotesReader {...props} />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Magnetism");
+    expect(screen.getByRole("banner")).toHaveClass("h-12");
     const frame = screen.getByTitle("Magnetism notes");
     expect(frame.tagName).toBe("IFRAME");
     expect(frame).toHaveAttribute("src", "/notes/magnetism/index.html");

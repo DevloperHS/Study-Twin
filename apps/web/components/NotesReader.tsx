@@ -20,18 +20,30 @@ type Props = {
   backHref: string;
 };
 
-function FocusSwitch({ on, onToggle, onTeal }: { on: boolean; onToggle: () => void; onTeal?: boolean }) {
+function FocusSwitch({
+  on,
+  onToggle,
+  onTeal,
+  compact,
+}: {
+  on: boolean;
+  onToggle: () => void;
+  onTeal?: boolean;
+  /** Short visible label ("Focus") for the slim header; the accessible name stays "Focus mode". */
+  compact?: boolean;
+}) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
+      aria-label={compact ? READER_COPY.focus : undefined}
       onClick={onToggle}
       className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2 font-display text-sm font-medium outline-offset-2 focus-visible:outline-3 ${
         onTeal ? "text-white focus-visible:outline-white" : "text-title focus-visible:outline-brand"
       }`}
     >
-      {READER_COPY.focus}
+      {compact ? <span aria-hidden="true">{READER_COPY.focusShort}</span> : READER_COPY.focus}
       <span
         aria-hidden="true"
         className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 ${
@@ -205,22 +217,19 @@ export function NotesReader({ title, meta, src, external = false, backHref }: Pr
         </>
       ) : (
         <>
-          <header className="flex items-center gap-1 bg-brand px-1 pt-[max(4px,env(safe-area-inset-top))] pb-1 text-white">
+          <header className="flex h-12 shrink-0 items-center gap-1 bg-brand pr-1 text-white" title={meta}>
             <button
               type="button"
               onClick={goBack}
               aria-label={READER_COPY.back}
-              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white outline-offset-[-4px] focus-visible:outline-3 focus-visible:outline-white"
+              className="flex size-12 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-white outline-offset-[-6px] focus-visible:outline-3 focus-visible:outline-white"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                 <path d="M19 12H5M11 5l-7 7 7 7" />
               </svg>
             </button>
-            <div className="min-w-0 flex-1">
-              <h1 className="truncate font-display text-base leading-6 font-semibold">{title}</h1>
-              <p className="truncate font-body text-xs leading-4 text-white/80">{meta}</p>
-            </div>
-            <FocusSwitch on={false} onToggle={enterFocus} onTeal />
+            <h1 className="min-w-0 flex-1 truncate font-display text-base leading-6 font-semibold">{title}</h1>
+            <FocusSwitch on={false} onToggle={enterFocus} onTeal compact />
           </header>
           {external && (
             <p className="border-b border-chip bg-page px-4 py-1.5 font-body text-xs leading-5 text-muted">

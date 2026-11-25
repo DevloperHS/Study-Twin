@@ -26,6 +26,7 @@ export const TOPICS_COPY = {
 
 export const READER_COPY = {
   focus: "Focus mode",
+  focusShort: "Focus",
   focusOn: "Focus mode on",
   focusHint: "Tap the top of the screen to show this bar.",
   focusLimit: "Full screen, screen stays awake. A web app can't lock your phone or block other apps.",

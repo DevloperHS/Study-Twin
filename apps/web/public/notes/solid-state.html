@@ -4,81 +4,89 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1c2430;--soft:#4a5568;--paper:#fdfcf8;--rule:#d9d4c5;--red:#c0392b;--blue:#1f5fbf;--teal:#0f766e;
---serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+:root{--ink:#1f2937;--soft:#5b6575;--paper:#fff;--rule:#e6e8ec;--acc:#0b685f;--accb:#e8f3f1;--red:#c0392b;--blue:#1f5fbf;--teal:#0f766e;
+--serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--bar:58px}
 *{box-sizing:border-box}
-html,body{margin:0;background:#171a21;height:100%;overflow:hidden}
-body{font-family:var(--serif);color:var(--ink);background:radial-gradient(1200px 700px at 50% -10%,#2b3040 0%,#171a21 70%) fixed;overflow-x:hidden;-webkit-text-size-adjust:100%}
-#desk{padding:0;height:100vh;height:100dvh}
-#stack{position:relative;width:min(860px,100vw);height:100%;margin:0 auto;perspective:2400px;overflow:hidden;background:#171a21}
-.page{position:absolute;inset:0 0 54px 0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform-origin:left center;transition:transform .62s cubic-bezier(.45,.05,.25,1),opacity .62s ease;backface-visibility:hidden;background:var(--paper);margin:0;
-padding:clamp(18px,4.6vw,46px) clamp(16px,5vw,54px) clamp(40px,6vw,58px);border-radius:0;
-background-image:linear-gradient(90deg,rgba(192,57,43,.20) 0 1px,transparent 1px);background-size:100% 100%;background-position:clamp(10px,3vw,30px) 0;background-repeat:no-repeat}
-.hd{display:flex;justify-content:space-between;gap:10px;font:500 11.5px var(--sans);color:var(--soft);border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:14px}
-.ft{position:static;margin-top:26px;text-align:center;font:500 11.5px var(--sans);color:#8a8678}
-h1{font:700 clamp(21px,4.3vw,30px)/1.25 var(--sans);letter-spacing:-.01em;margin:2px 0 6px;color:#14202e}
-.sub{font:400 clamp(13.5px,2.3vw,15px)/1.6 var(--sans);color:var(--soft);margin:0 0 10px}
-.sub b{color:var(--ink);font-weight:600}
-p{font-size:clamp(15px,2.4vw,16.5px);line-height:1.7;margin:0 0 8px}
-.sec{font:700 15px var(--sans);color:#14202e;margin:14px 0 4px;letter-spacing:.01em}
-.part{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:14px 0 2px}
-ul.pt{margin:4px 0 8px 1.1em;padding:0;font-size:clamp(14.5px,2.3vw,15.5px);line-height:1.65}
-ul.pt li{margin:3px 0}
-.eq{text-align:center;margin:6px 0 8px;font-size:clamp(15px,2.6vw,17px);line-height:1.9;overflow-x:auto;overflow-y:hidden}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8}
+body{font-family:var(--serif);color:var(--ink);-webkit-text-size-adjust:100%}
+#desk{height:100vh;height:100dvh}
+#stack{position:relative;width:min(760px,100vw);height:100%;margin:0 auto;perspective:2200px;overflow:hidden;background:#dfe3e8}
+.page{position:absolute;inset:0 0 var(--bar) 0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform-origin:left center;backface-visibility:hidden;background:var(--paper);margin:0;padding:22px clamp(18px,5.5vw,44px) 36px}
+.hd{display:flex;justify-content:space-between;gap:10px;font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:#8b94a3;margin-bottom:20px}
+.ft{margin-top:28px;text-align:center;font:500 11px var(--sans);color:#a0a7b3}
+h1{position:relative;font:700 clamp(23px,6vw,30px)/1.2 var(--sans);letter-spacing:-.02em;color:#111827;margin:0 0 16px;padding-bottom:14px}
+h1::after{content:'';position:absolute;left:0;bottom:0;width:38px;height:3px;border-radius:2px;background:var(--acc)}
+b,strong{font-weight:600;color:#111827}
+.sub{font:400 15px/1.65 var(--sans);color:var(--soft);margin:0 0 12px}
+.sub b{color:var(--ink)}
+p{font-size:16px;line-height:1.72;margin:0 0 10px}
+.sec{font:700 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin:24px 0 6px}
+.part{font:700 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin:20px 0 4px}
+ul.pt{margin:6px 0 10px;padding-left:1.2em;font-size:15.5px;line-height:1.68}
+ul.pt li{margin:5px 0}
+ul.pt li::marker{color:var(--acc)}
+.eq{text-align:center;margin:8px 0 10px;font-size:17px;line-height:1.9;overflow-x:auto;overflow-y:hidden}
 .eq i,.ro i,.cap i,p i{font-family:var(--serif)}
-.res{border:1.6px solid var(--ink);border-radius:6px;padding:4px 8px;margin:8px 0 10px;background:linear-gradient(180deg,#fff8e6,#fff3d1)}
+.res{background:var(--accb);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;padding:8px 14px;margin:12px 0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
 .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
-.note{font:400 13.5px/1.7 var(--sans);color:#3d4656;background:#eef3fb;border-left:3px solid var(--blue);padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
-.note b{color:#1b3d78;font-weight:600}
-.how{font:400 13.5px/1.65 var(--sans);background:#fff8e6;border:1px solid #ecd9a0;border-radius:6px;padding:8px 12px;margin:8px 0}
-.tag{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;color:#fff;vertical-align:1px;margin-right:6px}
-.t3{background:#1f5fbf}.t2{background:#b45309}
-.key{font:400 12.5px/1.55 var(--sans);color:#3d4656;border:1px dashed #c8c2ae;border-radius:6px;padding:6px 10px;margin:8px 0 4px;background:#fbfaf3}
-.key div{margin:3px 0}
-.fig{margin:6px 0 2px;position:relative}
-.cv{position:relative;width:100%;height:clamp(300px,80vw,400px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.note{font:400 13.5px/1.7 var(--sans);color:#374151;background:#f5f7f9;border-radius:10px;padding:11px 14px;margin:14px 0}
+.note b{color:var(--acc)}
+.how{font:400 13.5px/1.65 var(--sans);color:var(--soft);background:#f5f7f9;border-radius:10px;padding:11px 14px;margin:12px 0 4px}
+.tag{display:none}
+.key div::first-letter{text-transform:uppercase}
+.tcards{margin:12px 0}.tc{border:1px solid #e1e5ea;border-radius:12px;padding:10px 12px;margin:8px 0}.tn{font:700 13.5px var(--sans);color:var(--acc);margin-bottom:5px}.tl{font:400 13px/1.55 var(--sans);display:flex;gap:10px;margin:2px 0}.tl span{flex:0 0 76px;color:#8b94a3;font:600 10.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding-top:3px}.tl i{font-style:normal;color:#374151}
+.key{font:400 12.5px/1.6 var(--sans);color:var(--soft);margin:12px 0 8px;padding:0;border:0;background:none}
+.key div{margin:2px 0}
+.fig{margin:6px 0 0;position:relative;border:1px solid #e1e5ea;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#f3f6f9 100%);overflow:hidden}
+.cv{position:relative;width:100%;height:clamp(280px,78vw,370px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
 .cv:active{cursor:grabbing}
 .cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.vb{position:absolute;left:2px;top:0;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;color:#fff;background:#1f5fbf;pointer-events:none;z-index:2}
-.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:500 13px var(--sans);color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 4px var(--paper);will-change:transform}
-.lab.big{font-size:15px;font-family:var(--serif);font-style:italic}
-.cap{font:400 13px/1.6 var(--sans);color:#2d3748;margin:0 4px 10px;text-align:center}
-.cap b{color:var(--ink);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 8px}
-.chip{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid #c9ccd3;background:#fff;color:#1a2233;cursor:pointer}
-.chip.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}
-.ro{text-align:center;margin:4px 0 10px;line-height:1.95;font-size:14.5px}
-.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;font:500 12px var(--sans);color:#3d4656;margin:2px 0 8px}
-.sl label{display:block}.sl input{width:100%}
-table.tb{border-collapse:collapse;width:100%;font:400 13px/1.45 var(--sans);margin:6px 0}
-table.tb th,table.tb td{border:1px solid #cfc9b6;padding:5px 7px;text-align:center}
-table.tb th{background:#eee9d8;font-weight:600}
-table.tb td:first-child{text-align:left}
-table.tb.sm{font-size:11.5px}table.tb.sm th,table.tb.sm td{padding:4px 4px}
-.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font:500 12.5px var(--sans);margin:6px 0}
-.calc label{display:block;color:#3d4656}
-.calc input,.calc select{width:100%;font:500 14px var(--sans);padding:6px 8px;border:1px solid #c9ccd3;border-radius:6px;background:#fff}
-.bars{margin:6px 0 10px;font:500 12.5px var(--sans)}
-.bars div.r{display:flex;align-items:center;gap:8px;margin:3px 0}
-.bars .nm{flex:0 0 78px}.bars .tr{flex:1;background:#ece8d8;border-radius:4px;height:16px;overflow:hidden}
-.bars .fi{height:100%;background:#9bb7e6;transition:width .3s,background .3s}.bars .on .fi{background:#1f5fbf}.bars .v{flex:0 0 52px;text-align:right}
-canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
+.vb{position:absolute;left:10px;top:10px;font:600 10px var(--sans);letter-spacing:.04em;padding:3px 9px;border-radius:999px;color:#6b7280;background:rgba(255,255,255,.9);border:1px solid #e1e5ea;pointer-events:none;z-index:2}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:600 12.5px var(--sans);color:#1f2937;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;will-change:transform}
+.lab.big{font-size:15px;font-family:var(--serif);font-style:italic;font-weight:600}
+.cap{font:italic 400 12.5px/1.6 var(--serif);color:var(--soft);margin:8px 2px 16px}
+.cap b{font-style:normal;color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:10px 0 4px}
+.chip{font:600 12.5px/1 var(--sans);padding:8px 12px;border-radius:8px;border:1px solid #d6dbe1;background:#fff;color:#374151;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ro{font:400 13.5px/1.75 var(--sans);color:#374151;margin:10px 0 8px;padding-left:12px;border-left:3px solid #cfd6de;text-align:left}
+.ro b{color:#111827}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font:600 12px var(--sans);color:#374151;margin:10px 0 4px}
+.sl label{display:block}.sl input{width:100%;accent-color:var(--acc)}
+table.tb{border-collapse:collapse;width:100%;font:400 13px/1.45 var(--sans);margin:12px 0}
+table.tb th,table.tb td{border:0;border-bottom:1px solid #e6e8ec;padding:7px 6px;text-align:center}
+table.tb th{color:var(--acc);font:700 10.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--acc);background:none}
+table.tb td:first-child,table.tb th:first-child{text-align:left}
+table.tb.sm{font-size:11.5px}table.tb.sm th,table.tb.sm td{padding:6px 3px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;font:600 12px var(--sans);margin:10px 0;color:#374151}
+.calc label{display:block}
+.calc input,.calc select{width:100%;font:500 14px var(--sans);padding:8px 9px;border:1px solid #d6dbe1;border-radius:8px;background:#fff;margin-top:3px;color:#111827}
+.bars{margin:8px 0 10px;font:500 12.5px var(--sans)}
+.bars div.r{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bars .nm{flex:0 0 78px}.bars .tr{flex:1;background:#eceff3;border-radius:6px;height:14px;overflow:hidden}
+.bars .fi{height:100%;background:#b7d3cf;transition:width .3s,background .3s}.bars .on .fi{background:var(--acc)}.bars .v{flex:0 0 52px;text-align:right}
+canvas.plot{width:100%;height:230px;display:block;margin:4px 0}
 @media(max-width:560px){.sl{grid-template-columns:1fr 1fr}}
 .page.show{display:block}
-.page.gone{transform:rotateY(-100deg);opacity:0;pointer-events:none}
-.page.flipping{box-shadow:12px 0 40px rgba(0,0,0,.5)}
-#bar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#10141b;color:#e5e7eb;z-index:10;border-top:1px solid #262c38}
-#bar button{flex:0 0 auto;width:44px;height:38px;border-radius:10px;border:1px solid #2f3646;background:#1a202b;color:#e5e7eb;font:600 20px var(--sans);cursor:pointer}
-#bar button:disabled{opacity:.35}
-#bar select{flex:1 1 auto;min-width:0;height:38px;border-radius:10px;border:1px solid #2f3646;background:#1a202b;color:#e5e7eb;font:500 13px var(--sans);padding:0 8px}
+.page.flipping{box-shadow:8px 0 28px rgba(0,0,0,.32)}
+#shade,#cast{position:absolute;left:0;top:0;right:0;bottom:var(--bar);pointer-events:none;display:none}
+#shade{z-index:4;transform-origin:left center;background:linear-gradient(90deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.14) 62%,rgba(0,0,0,.42) 100%)}
+#cast{z-index:2}
+#bar{position:absolute;left:0;right:0;bottom:0;height:var(--bar);display:flex;align-items:center;gap:6px;padding:0 10px;background:#fff;color:#374151;z-index:10;border-top:1px solid #e1e5ea}
+#bar button,#bar .ic{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:#f1f3f5;color:#374151;font:600 19px/36px var(--sans);text-align:center;cursor:pointer;padding:0}
+#bar button:disabled{opacity:.3}
+#bar .ic select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+#stack.drag .page{user-select:none;-webkit-user-select:none}
+#bg{flex:1 1 auto;min-width:60px;accent-color:var(--acc);margin:0 4px}
+#bt{flex:0 0 auto;font:600 12px var(--sans);color:#6b7280;min-width:44px;text-align:center}
 </style></head>
 <body><div id="desk"><div id="stack">
 
-<section class="page" id="p1"><div class="hd"><span>1.1–1.2 · Solids</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p1"><div class="hd"><span>1.1–1.2 · Solids</span><span>Unit 1</span></div>
 <h1>The Solid State</h1>
-<p class="sub"><b>Unit 1 of NCERT Class 12 Chemistry</b> as paper pages with real 3D figures. Only <b>concepts and numerical theory</b> — the story text of the book is removed, and every figure is built so that you can <i>see</i> the idea without a teacher.</p>
-<div class="how"><span class="tag t3">3D</span> a real 3-D object: <b>drag it</b> to rotate (it also turns slowly by itself). <span class="tag t2">2D</span> a flat graph or diagram. Chips under a figure change what you see; numbers under it are computed from the formulas. <b>Swipe left / right</b> on the page text to turn the page (with a paper sound); swipe up / down to scroll. Dragging a figure only rotates it.</div>
+<p class="sub"><b>NCERT Class 12 Chemistry · Unit 1.</b> Concepts and numerical theory only, with interactive 3D figures you can turn around and see from every side.</p>
+<div class="how"><b>How to use:</b> drag a 3D figure to rotate it. Swipe the page sideways (or tap the page edge) to turn the page. Swipe up/down to scroll.</div>
 <div class="sec">1.1 CHARACTERISTICS OF THE SOLID STATE</div>
 <ul class="pt"><li>Definite <b>mass, volume and shape</b>.</li><li>Intermolecular distances are <b>short</b>; forces are <b>strong</b>.</li><li>Particles (atoms, molecules, ions) have <b>fixed positions</b> and can only <b>oscillate</b> about their mean positions.</li><li>Incompressible and rigid.</li></ul>
 <div class="sec">1.2 AMORPHOUS AND CRYSTALLINE SOLIDS</div>
@@ -97,23 +105,17 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Why anisotropic?</b> A crystal has different arrangements of particles along different directions, so resistance to shear, refractive index, electrical resistance… can differ. An amorphous solid has no long-range order, so every direction looks the same. <b>Polycrystalline</b> solids (e.g. metals) are many tiny crystals pointing every way — they look isotropic although each crystal is anisotropic.</div>
 <div class="ft">Page 1 / 13</div></section>
 
-<section class="page" id="p2"><div class="hd"><span>1.3 · Classification</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p2"><div class="hd"><span>1.3 · Classification</span><span>Unit 1</span></div>
 <h1>Four Types of Crystalline Solids</h1>
 <p>Crystalline solids are classified by the <b>binding force</b> between the particles: van der Waals forces, ionic bonds, metallic bonds, covalent bonds.</p>
 <div class="key"><div><span class="tag t3">3D</span>pick a solid; the figure shows its particles and what holds them. In <i>Metallic</i> the small yellow balls are the mobile electrons (they really move).</div></div>
 <div class="fig"><div class="cv" id="cv2"></div></div><div class="chips" id="ch2"></div><div class="ro" id="ro2"></div>
 <div class="cap"><b>Figs. 1.3 and 1.4.</b> In diamond every C has 4 strong, directional covalent bonds (3-D network). In graphite each C bonds to 3 neighbours in a layer; the 4th electron roams between the layers.</div>
-<table class="tb sm"><tr><th>Type</th><th>Particles</th><th>Force</th><th>Examples</th><th>Hard-ness</th><th>Electrical</th><th>m.p.</th></tr>
-<tr><td>Molecular, non-polar</td><td>molecules</td><td>dispersion (London)</td><td>Ar, H<sub>2</sub>, I<sub>2</sub>, CO<sub>2</sub></td><td>soft</td><td>insulator</td><td>very low</td></tr>
-<tr><td>Molecular, polar</td><td>molecules</td><td>dipole–dipole</td><td>HCl, SO<sub>2</sub></td><td>soft</td><td>insulator</td><td>low</td></tr>
-<tr><td>Molecular, H-bonded</td><td>molecules</td><td>hydrogen bond</td><td>H<sub>2</sub>O (ice)</td><td>hard</td><td>insulator</td><td>low</td></tr>
-<tr><td>Ionic</td><td>cations + anions</td><td>coulombic</td><td>NaCl, MgO, ZnS, CaF<sub>2</sub></td><td>hard, brittle</td><td>insulator solid; conductor molten / aqueous</td><td>high</td></tr>
-<tr><td>Metallic</td><td>+ ions in a sea of electrons</td><td>metallic bond</td><td>Fe, Cu, Ag, Mg</td><td>hard, malleable, ductile</td><td>conductor (solid and molten)</td><td>fairly high</td></tr>
-<tr><td>Covalent (network)</td><td>atoms</td><td>covalent bond</td><td>SiO<sub>2</sub>, SiC, diamond; graphite (exception)</td><td>very hard</td><td>insulator; graphite conductor</td><td>very high</td></tr></table>
+<div class="tcards"><div class="tc"><div class="tn">Molecular · non-polar</div><div class="tl"><span>Particles</span><i>molecules</i></div><div class="tl"><span>Force</span><i>dispersion (London) forces</i></div><div class="tl"><span>Examples</span><i>Ar, H<sub>2</sub>, I<sub>2</sub>, CO<sub>2</sub></i></div><div class="tl"><span>Properties</span><i>soft · insulator · very low m.p.</i></div></div><div class="tc"><div class="tn">Molecular · polar</div><div class="tl"><span>Particles</span><i>molecules</i></div><div class="tl"><span>Force</span><i>dipole–dipole forces</i></div><div class="tl"><span>Examples</span><i>HCl, SO<sub>2</sub></i></div><div class="tl"><span>Properties</span><i>soft · insulator · low m.p.</i></div></div><div class="tc"><div class="tn">Molecular · H-bonded</div><div class="tl"><span>Particles</span><i>molecules</i></div><div class="tl"><span>Force</span><i>hydrogen bonds</i></div><div class="tl"><span>Examples</span><i>H<sub>2</sub>O (ice)</i></div><div class="tl"><span>Properties</span><i>hard · insulator · low m.p.</i></div></div><div class="tc"><div class="tn">Ionic</div><div class="tl"><span>Particles</span><i>cations + anions</i></div><div class="tl"><span>Force</span><i>coulombic (electrostatic)</i></div><div class="tl"><span>Examples</span><i>NaCl, MgO, ZnS, CaF<sub>2</sub></i></div><div class="tl"><span>Properties</span><i>hard, brittle · insulator as solid, conductor when molten / aqueous · high m.p.</i></div></div><div class="tc"><div class="tn">Metallic</div><div class="tl"><span>Particles</span><i>+ ions in a sea of electrons</i></div><div class="tl"><span>Force</span><i>metallic bond</i></div><div class="tl"><span>Examples</span><i>Fe, Cu, Ag, Mg</i></div><div class="tl"><span>Properties</span><i>hard, malleable, ductile · conductor (solid and molten) · fairly high m.p.</i></div></div><div class="tc"><div class="tn">Covalent (network)</div><div class="tl"><span>Particles</span><i>atoms</i></div><div class="tl"><span>Force</span><i>covalent bonds</i></div><div class="tl"><span>Examples</span><i>SiO<sub>2</sub>, SiC, diamond; graphite (exception)</i></div><div class="tl"><span>Properties</span><i>very hard · insulator (graphite conducts) · very high m.p.</i></div></div></div>
 <div class="note"><b>Remember.</b> Ionic solids do not conduct when solid because the ions cannot move; melted or dissolved, the ions are free. Metals conduct through the free electron sea. Graphite is soft and conducting because of its layers and the free 4th electron; layers slide, so it is a solid lubricant.</div>
 <div class="ft">Page 2 / 13</div></section>
 
-<section class="page" id="p3"><div class="hd"><span>1.4 · Lattice and unit cell</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p3"><div class="hd"><span>1.4 · Lattice and unit cell</span><span>Unit 1</span></div>
 <h1>Crystal Lattice and Unit Cell</h1>
 <ul class="pt"><li><b>Crystal lattice (space lattice)</b> = 3-D array of points showing where the particles (the <b>motif</b> / basis: atom, molecule or ion) sit. Each point is a <b>lattice point (site)</b>.</li><li><b>Unit cell</b> = the smallest repeating part of the lattice; shifting it in 3 directions builds the whole crystal.</li><li>A 3-D unit cell has <b>six parameters</b>: edges <i>a, b, c</i> and angles <b>α</b> (between <i>b</i> and <i>c</i>), <b>β</b> (between <i>a</i> and <i>c</i>), <b>γ</b> (between <i>a</i> and <i>b</i>).</li></ul>
 <div class="key"><div><span class="tag t3">3D</span>the cell is drawn from your six numbers. <b>Move the sliders</b> or press a crystal-system chip; the box tells you which of the seven systems it is. Red = <i>a</i>, green = <i>b</i>, blue = <i>c</i>.</div></div>
@@ -130,7 +132,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>7 and 14.</b> <b>Primitive</b> cell: particles only at the 8 corners (7 of them, one per system). <b>Centred</b> cell: extra particles at body-centre (I), face-centres (F) or two opposite faces (C). Bravais showed only <b>14</b> lattices are possible = 7 primitive + 7 centred (cubic 2 + tetragonal 1 + orthorhombic 3 + monoclinic 1).</div>
 <div class="ft">Page 3 / 13</div></section>
 
-<section class="page" id="p4"><div class="hd"><span>1.5 · Atoms per unit cell</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p4"><div class="hd"><span>1.5 · Atoms per unit cell</span><span>Unit 1</span></div>
 <h1>Number of Atoms in a Unit Cell</h1>
 <p>An atom on the cell is shared with the neighbouring cells, so only a <b>fraction</b> of it belongs to one cell:</p>
 <table class="tb"><tr><th>Position</th><th>Shared by</th><th>Share per cell</th></tr>
@@ -142,7 +144,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Z</b> = atoms per unit cell. Coordination number (nearest neighbours): SC 6, BCC 8, FCC 12.</div>
 <div class="ft">Page 4 / 13</div></section>
 
-<section class="page" id="p5"><div class="hd"><span>1.6 · Close packing</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p5"><div class="hd"><span>1.6 · Close packing</span><span>Unit 1</span></div>
 <h1>Close Packed Structures</h1>
 <p>Particles are treated as identical hard spheres packed to leave the least empty space. <b>Coordination number</b> = number of nearest neighbours of a sphere.</p>
 <ul class="pt"><li><b>1-D</b>: spheres in a row touching — coordination number <b>2</b>.</li><li><b>2-D square close packing</b> (AAA…): each sphere touches <b>4</b>; centres of 4 neighbours form a square.</li><li><b>2-D hexagonal close packing</b> (ABAB…): each sphere touches <b>6</b>; more efficient; has two kinds of triangular voids (apex up, apex down).</li><li><b>3-D from square layers</b>, one exactly above another (AAA…) → <b>simple cubic</b> lattice.</li><li><b>3-D from hexagonal layers</b>: layer B sits in the hollows of layer A. The 3rd layer can go <b>over the tetrahedral voids</b> (same as layer A) → <b>ABAB… = hcp</b> (Mg, Zn), or <b>over the octahedral voids</b> (new layer C) → <b>ABCABC… = ccp = fcc</b> (Cu, Ag).</li><li>hcp and ccp: coordination number <b>12</b> (6 in the layer + 3 above + 3 below) and <b>74%</b> of the space filled.</li></ul>
@@ -151,7 +153,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="cap"><b>Figs. 1.17–1.23.</b> Compare the third layer: ABA (hcp, top layer is blue like the bottom) and ABC (ccp, top layer is green).</div>
 <div class="ft">Page 5 / 13</div></section>
 
-<section class="page" id="p6"><div class="hd"><span>1.6.1 · Voids</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p6"><div class="hd"><span>1.6.1 · Voids</span><span>Unit 1</span></div>
 <h1>Voids — Tetrahedral and Octahedral</h1>
 <p>Close-packed spheres still leave empty spaces, called <b>voids</b>. There are two kinds:</p>
 <ul class="pt"><li><b>Tetrahedral void (T)</b> — surrounded by <b>4 spheres</b> whose centres form a <b>tetrahedron</b>. It forms where a sphere of one layer sits over a triangular hollow of the other.</li><li><b>Octahedral void (O)</b> — surrounded by <b>6 spheres</b> (3 from each layer) whose centres form an <b>octahedron</b>. It forms where the hollows of two layers face each other (one apex-up, one apex-down).</li></ul>
@@ -166,7 +168,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <tr><td>Octahedral</td><td>body centre (1) + 12 edge centres, each shared by 4 cells (12 × ¼ = 3)</td><td><b>4</b> = 4 atoms</td></tr></table>
 <div class="ft">Page 6 / 13</div></section>
 
-<section class="page" id="p7"><div class="hd"><span>Voids · size and formula</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p7"><div class="hd"><span>Voids · size and formula</span><span>Unit 1</span></div>
 <h1>Size of a Void and Formula from Voids</h1>
 <div class="sec">How big is each void? (radius of the sphere that just fits, <i>r</i>, in terms of the packed sphere radius <i>R</i>)</div>
 <div class="key"><div><span class="tag t3">3D</span>the big translucent balls (radius <i>R</i>) touch each other; the small solid ball in the middle is the largest sphere that fits the void.</div></div>
@@ -181,7 +183,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>NCERT examples.</b> Ex 1.1: Y ccp, X in <i>all</i> O voids → XY. Ex 1.2: B hcp, A in ⅔ of T voids → A<sub>4</sub>B<sub>3</sub>. Intext 1.16: N ccp, M in ⅓ of T voids → M<sub>2</sub>N<sub>3</sub>. Ex 1.19: O<sup>2−</sup> hcp, Fe<sup>3+</sup> in ⅔ of O voids → Fe<sub>2</sub>O<sub>3</sub>. Use the chips to check them.</div>
 <div class="ft">Page 7 / 13</div></section>
 
-<section class="page" id="p8"><div class="hd"><span>1.7 · Packing efficiency</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p8"><div class="hd"><span>1.7 · Packing efficiency</span><span>Unit 1</span></div>
 <h1>Packing Efficiency</h1>
 <p><b>Packing efficiency</b> = percentage of the cell volume actually filled by the particles. The rest is void space.</p>
 <div class="res"><div class="eq">Packing efficiency = <span class="fr"><span><i>Z</i> × (4/3)π<i>r</i><sup>3</sup></span><span><i>a</i><sup>3</sup></span></span> × 100 %</div></div>
@@ -195,7 +197,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Derivation steps.</b> Triangle on a face: <i>b</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>a</i><sup>2</sup> ⇒ <i>b</i> = √2<i>a</i> (face diagonal). Inside the cube: <i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> = 3<i>a</i><sup>2</sup> ⇒ <i>c</i> = √3<i>a</i> (body diagonal). Then put <i>r</i> in terms of <i>a</i>: SC <i>r</i> = <i>a</i>/2; BCC <i>r</i> = √3<i>a</i>/4; FCC <i>r</i> = <i>a</i>/(2√2). Void space: SC 47.6 %, BCC 32 %, ccp/hcp 26 %.</div>
 <div class="ft">Page 8 / 13</div></section>
 
-<section class="page" id="p9"><div class="hd"><span>1.8 · Density</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p9"><div class="hd"><span>1.8 · Density</span><span>Unit 1</span></div>
 <h1>Calculations with Unit Cell Dimensions</h1>
 <p>Cell edge <i>a</i> (X-ray), density <i>d</i>, molar mass <i>M</i>, atoms per cell <i>Z</i>, Avogadro constant <i>N</i><sub>A</sub> = 6.022 × 10<sup>23</sup> mol<sup>−1</sup>.</p>
 <div class="eq">Volume of cell = <i>a</i><sup>3</sup> &nbsp;|&nbsp; mass of one atom <i>m</i> = <span class="fr"><span><i>M</i></span><span><i>N</i><sub>A</sub></span></span> &nbsp;|&nbsp; mass of cell = <i>Z</i> × <i>m</i></div>
@@ -207,7 +209,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Example 1.3 (steps).</b> BCC, <i>a</i> = 288 pm, <i>d</i> = 7.2 g cm<sup>−3</sup>; atoms in 208 g? Cell volume = (288×10<sup>−10</sup>)<sup>3</sup> = 2.39×10<sup>−23</sup> cm³. Volume of 208 g = 208/7.2 = 28.9 cm³. Cells = 28.9 / 2.39×10<sup>−23</sup> = 1.21×10<sup>24</sup>. Atoms = 2 × 1.21×10<sup>24</sup> = <b>2.42 × 10<sup>24</sup></b>.</div>
 <div class="ft">Page 9 / 13</div></section>
 
-<section class="page" id="p10"><div class="hd"><span>1.9 · Imperfections</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p10"><div class="hd"><span>1.9 · Imperfections</span><span>Unit 1</span></div>
 <h1>Imperfections in Solids</h1>
 <ul class="pt"><li>Real crystals have <b>defects</b> (faster crystallisation → more defects). <b>Point defects</b> = irregularity around a point or atom; <b>line defects</b> = whole rows of lattice points. Only point defects are studied here.</li><li>Three kinds of point defect: <b>stoichiometric</b>, <b>impurity</b>, <b>non-stoichiometric</b>.</li></ul>
 <div class="key"><div><span class="tag t3">3D</span>a rock-salt-type crystal (small ball = cation, big ball = anion; <span style="color:#1f5fbf"><b>blue</b></span> cation, <span style="color:#c0392b"><b>red</b></span> anion). The defect is marked in <b>gold</b>; a dashed ring marks an empty site. Pick a defect.</div></div>
@@ -225,7 +227,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Numbers.</b> NaCl: ≈ 10<sup>6</sup> Schottky pairs per cm³ out of ≈ 10<sup>22</sup> ions → one defect per 10<sup>16</sup> ions. Impurity: each Sr<sup>2+</sup> replaces <b>two</b> Na<sup>+</sup> (one takes the site, one site stays vacant), so <b>cation vacancies = number of Sr<sup>2+</sup> ions</b>.</div>
 <div class="ft">Page 10 / 13</div></section>
 
-<section class="page" id="p11"><div class="hd"><span>1.10 · Electrical properties</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p11"><div class="hd"><span>1.10 · Electrical properties</span><span>Unit 1</span></div>
 <h1>Electrical Properties of Solids</h1>
 <div class="res"><div class="eq"><b>Conductors</b> 10<sup>4</sup>–10<sup>7</sup> &nbsp;|&nbsp; <b>Semiconductors</b> 10<sup>−6</sup>–10<sup>4</sup> &nbsp;|&nbsp; <b>Insulators</b> 10<sup>−20</sup>–10<sup>−10</sup> &nbsp; (ohm<sup>−1</sup> m<sup>−1</sup>)</div></div>
 <div class="sec">Band theory</div>
@@ -240,7 +242,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Uses.</b> n–p combination = <b>diode</b> (rectifier). Sandwich npn / pnp = <b>transistor</b> (detect or amplify radio / audio signals). Solar cell = photo-diode. GaAs (13–15), InSb, AlP; ZnS, CdS, CdSe, HgTe (12–16) simulate the average valence 4 of Si/Ge; their bonds are partly ionic. TiO, CrO<sub>2</sub>, ReO<sub>3</sub> behave like metals (ReO<sub>3</sub> like copper).</div>
 <div class="ft">Page 11 / 13</div></section>
 
-<section class="page" id="p12"><div class="hd"><span>1.11 · Magnetic properties</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p12"><div class="hd"><span>1.11 · Magnetic properties</span><span>Unit 1</span></div>
 <h1>Magnetic Properties of Solids</h1>
 <p>Each electron is a tiny magnet: it has an <b>orbital</b> and a <b>spin</b> magnetic moment (a small current loop). The unit is the <b>Bohr magneton</b>:</p>
 <div class="res"><div class="eq">μ<sub>B</sub> = 9.27 × 10<sup>−24</sup> A m²</div></div>
@@ -256,7 +258,7 @@ canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
 <div class="note"><b>Intext 1.24.</b> Ferromagnetic substances make better permanent magnets — all domains stay aligned in one direction, so the net moment is maximum, whereas ferrimagnets partly cancel.</div>
 <div class="ft">Page 12 / 13</div></section>
 
-<section class="page" id="p13"><div class="hd"><span>Numericals · formula sheet</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<section class="page" id="p13"><div class="hd"><span>Numericals · formula sheet</span><span>Unit 1</span></div>
 <h1>Formula Sheet and NCERT Numericals</h1>
 <table class="tb sm"><tr><th></th><th>SC</th><th>BCC</th><th>FCC (ccp)</th><th>hcp</th></tr>
 <tr><td><i>Z</i></td><td>1</td><td>2</td><td>4</td><td>6 (per hex cell)</td></tr>
@@ -312,7 +314,7 @@ function fmt(x,n){return (+x).toPrecision(n||4)}
 
 var VIZ=[];
 function Viz(id,o){o=o||{};var me=this,host=$(id);this.host=host;this.cv=document.createElement('canvas');host.appendChild(this.cv);this.ctx=this.cv.getContext('2d');
- var tag=document.createElement('div');tag.className='vb';tag.textContent='3D';host.appendChild(tag);
+ var tag=document.createElement('div');tag.className='vb';tag.textContent='↻ drag to rotate';host.appendChild(tag);
  this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(32,1,.1,200);this.scene.add(this.cam);
  this.scene.add(new T.AmbientLight(0xffffff,.62));var dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(.5,.9,.7);this.cam.add(dl);var dl2=new T.DirectionalLight(0xffffff,.25);dl2.position.set(-.8,-.3,.4);this.cam.add(dl2);
  this.root=new T.Group();this.scene.add(this.root);
@@ -368,7 +370,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  function build(m){v.reset();eps=[];v.dist=14.5;var i,j,k,p;
   if(m==='mol'){var r=rng(3);for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<3;k++){var c=V((i-1)*2.2,(j-1)*2.2,(k-1)*2.2),ax=(i+j+k)%3,d=V(ax===0?.38:0,ax===1?.38:0,ax===2?.38:0);v.add(ball(c.clone().add(d),.28,PURP));v.add(ball(c.clone().sub(d),.28,PURP));v.add(stick(c.clone().add(d),c.clone().sub(d),.06,0x4c1d95))}
    v.lab('weak forces between molecules',V(0,-3.7,0));ro('ro2','<b>Molecular solid</b> (e.g. I<sub>2</sub>, CO<sub>2</sub>, Ar, HCl, ice): the particles are molecules held by <b>weak</b> dispersion, dipole–dipole or H-bonds → soft, insulator, low m.p.')}
-  else if(m==='ion'){for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++){var pos=V(i-1.5,j-1.5,k-1.5),pl=(i+j+k)%2===0;v.add(ball(pos.multiplyScalar(1.15),pl?.24:.38,pl?BLUE:RED))}
+  else if(m==='ion'){for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++){var pos=V(i-1.5,j-1.5,k-1.5),pl=(i+j+k)%2===0;v.add(ball(pos.multiplyScalar(1.15),pl?.24:.42,pl?BLUE:RED))}
    v.lab('<span style="color:#1f5fbf">● cation</span> &nbsp; <span style="color:#dc2626">● anion</span>',V(0,-3,0));ro('ro2','<b>Ionic solid</b> (NaCl, MgO, ZnS, CaF<sub>2</sub>): cations and anions held by strong <b>coulombic</b> forces in a 3-D arrangement → hard, brittle, high m.p.; insulator as a solid (ions fixed), conductor when molten or dissolved.')}
   else if(m==='met'){v.dist=13.5;for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++)v.add(ball(V((i-1.5)*1.25,(j-1.5)*1.25,(k-1.5)*1.25),.34,SLATE));
    var rr=rng(5);for(i=0;i<46;i++){var e=ball(V((rr()-.5)*4.6,(rr()-.5)*4.6,(rr()-.5)*4.6),.1,YEL);e.userData.v=V(rr()-.5,rr()-.5,rr()-.5).multiplyScalar(1.6);eps.push(e);v.add(e)}
@@ -441,7 +443,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
    ro('ro5','<b>2-D square close packing (AAA…)</b>: every sphere touches <b>4</b>; neighbour centres form a square.')}
   else if(mode==='hex'){v.dist=12;if(v.auto)v.pitch=.9;layer('A',0,5).forEach(function(q){v.add(ball(q.p,.5,BLUE));if(q.p.distanceTo(V(0,0,0))<1.01)hl(q.p)});hl(V(0,0,0));
    ro('ro5','<b>2-D hexagonal close packing (ABAB…)</b>: every sphere touches <b>6</b>; neighbour centres form a regular hexagon. Less free space than square packing.')}
-  else{var seq=mode==='A'?['A']:mode==='AB'?['A','B']:mode==='hcp'?['A','B','A']:['A','B','C'];v.dist=mode==='A'?11:(mode==='AB'?12:10);var rad=mode==='AB'?4.4:3.1;
+  else{var seq=mode==='A'?['A']:mode==='AB'?['A','B']:mode==='hcp'?['A','B','A']:['A','B','C'];v.dist=mode==='A'?10:(mode==='AB'?11.5:8.6);var rad=mode==='AB'?4.4:3.1;
    seq.forEach(function(L,li){var y=li*H-(seq.length-1)*H/2;layer(L,y,rad).forEach(function(q){all.push(q)})});
    var cp=null,isN={};if(seq.length===3){all.forEach(function(q){if(q.L===seq[1]&&Math.abs(q.p.x-OFF[seq[1]][0])<1e-6&&Math.abs(q.p.z-OFF[seq[1]][1])<1e-6)cp=q.p});
     if(cp)all.forEach(function(q,ix){if(q.p.distanceTo(cp)<1.02)isN[ix]=true})}
@@ -545,7 +547,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
   if(mode==='imp'){A.col=YEL;A.r=.3;C.gone=true;rings.push(P(2,2,2));txt='<b>Impurity defect</b>: Sr²⁺ (gold) takes the site of one Na⁺; to keep neutrality one more Na⁺ site stays <b>vacant</b> (ring). Each Sr²⁺ → <b>1 cation vacancy</b> (it replaces 2 Na⁺).'}
   if(mode==='fc'){B.gone=true;rings.push(P(2,1,2));extras.push({p:P(2,1,2),col:YEL,r:.11});extras.push({p:P(2,1,2),col:YEL,r:.3,o:.3});txt='<b>F-centre</b> (metal excess): an anion site is empty and an electron (yellow) is trapped there. It absorbs visible light → crystal coloured: NaCl yellow, LiCl pink, KCl violet.'}
   if(mode==='def'){A.gone=true;rings.push(P(1,1,2));C.col=YEL;C.r=.2;var D=ions[key(1,2,1)];D.col=YEL;D.r=.2;txt='<b>Metal deficiency</b>: a cation (Fe²⁺) is missing; its charge is made up by two neighbouring cations becoming higher-charged (Fe³⁺, gold) → FeO is Fe<sub>0.95</sub>O.'}
-  for(var kk in ions){var o=ions[kk];if(!o.gone)v.add(ball(P(o.i,o.j,o.k),o.r,o.col))}
+  for(var kk in ions){var o=ions[kk];if(o.gone)continue;v.add(ball(P(o.i,o.j,o.k),o.r,o.col));[[1,0,0],[0,1,0],[0,0,1]].forEach(function(d){var nb=ions[key(o.i+d[0],o.j+d[1],o.k+d[2])];if(nb&&!nb.gone)v.add(stick(P(o.i,o.j,o.k),P(nb.i,nb.j,nb.k),.018,0xb8c0cc,1))})}
   extras.forEach(function(e){if(e.line){v.add(stick(e.line[0],e.line[1],.025,YEL))}else v.add(ball(e.p,e.r,e.col,e.o))});
   rings.forEach(function(p){ring(p)});var mk=rings[0]||(extras[0]&&extras[0].p)||(mode==='imp'?P(1,1,2):null);if(mk&&mode!=='perf')v.lab('<b>defect</b>',mk.clone().add(V(0,.75,0)));
   v.anim=function(){v.root.children.forEach(function(c){if(c.userData.ring)c.lookAt(v.cam.position)})};
@@ -557,11 +559,11 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  function build(){v.reset();car=[];var a=2.4,pts=diamondPts(2,a),i,dop=[];
   function nearest(t){var b=0,bd=1e9;pts.forEach(function(p,ix){var d=p.distanceTo(t);if(d<bd){bd=d;b=ix}});return b}
   if(mode!=='i'){dop=[nearest(V(.9,.3,.3)),nearest(V(-1.1,-.4,-.5))]}
-  pts.forEach(function(p,ix){var isd=dop.indexOf(ix)>=0;v.add(ball(p,isd?.5:.15,isd?YEL:0x4b5563,isd?1:.8))});
+  pts.forEach(function(p,ix){var isd=dop.indexOf(ix)>=0;v.add(ball(p,isd?.3:.2,isd?YEL:0x4b5563,1))});
   bondsOf(pts,a*Math.sqrt(3)/4,.02).forEach(function(b){v.add(stick(pts[b[0]],pts[b[1]],.045,0x9ca3af))});
   dop.forEach(function(ix,di){var p=pts[ix].clone();
-   if(mode==='n'){var e=ball(p.clone().add(V(.6,.6,.3)),.28,0xf59e0b);e.userData={base:p.clone().add(V(.6,.6,.3)),dir:1,ph:di*2};car.push(e);v.add(e)}
-   if(mode==='p'){var h=new T.Mesh(new T.TorusGeometry(1,.14,8,22),mat(0xf3f4f6));h.scale.setScalar(.45);h.position.copy(p.clone().add(V(.6,-.4,.5)));h.userData={base:p.clone().add(V(.6,-.4,.5)),dir:-1,ph:di*2,hole:true};car.push(h);v.add(h)}});
+   if(mode==='n'){var e=ball(p.clone().add(V(.6,.6,.3)),.22,0xf59e0b);e.userData={base:p.clone().add(V(.6,.6,.3)),dir:1,ph:di*2};car.push(e);v.add(e)}
+   if(mode==='p'){var h=new T.Mesh(new T.TorusGeometry(1,.14,8,22),mat(0xf3f4f6));h.scale.setScalar(.34);h.position.copy(p.clone().add(V(.6,-.4,.5)));h.userData={base:p.clone().add(V(.6,-.4,.5)),dir:-1,ph:di*2,hole:true};car.push(h);v.add(h)}});
   if(field){[-1,1].forEach(function(s){var pl=new T.Mesh(new T.PlaneGeometry(7,6),mat(s>0?0xdc2626:0x1f5fbf,.16));pl.rotation.y=Math.PI/2;pl.position.x=s*4.2;v.add(pl);v.lab(s>0?'<b style="font-size:22px;color:#dc2626">+</b>':'<b style="font-size:22px;color:#1f5fbf">−</b>',V(s*4.2,0,0))})}
   v.anim=function(t,dt){car.forEach(function(c){var u=c.userData;if(field){c.position.x+=u.dir*1.4*dt;if(c.position.x>3.8)c.position.x=-3.8;if(c.position.x<-3.8)c.position.x=3.8}else{c.position.set(u.base.x+Math.sin(t*1.7+u.ph)*.18,u.base.y+Math.cos(t*1.3+u.ph)*.18,u.base.z+Math.sin(t*1.1+u.ph)*.18)}if(u.hole)c.lookAt(v.cam.position)})};
   ro('ro11',mode==='i'?'<b>Intrinsic Si/Ge</b>: group 14 → 4 valence electrons, all used in 4 covalent bonds. Very few free carriers → poor conductivity (rises with temperature).':mode==='n'?'<b>n-type</b>: P (group 15, 5 e⁻, gold) replaces Si. 4 e⁻ make bonds, the <b>5th (yellow) is free</b>. With a field it drifts to the <b>+</b> plate. Conduction by negative charge carriers.':'<b>p-type</b>: B (group 13, 3 e⁻, gold) replaces Si → one bond lacks an electron = <b>hole</b> (white ring). Neighbouring electrons fill it, so the hole moves the <b>opposite</b> way → towards the <b>−</b> plate, like a positive charge.')}
@@ -570,7 +572,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
 
 (function(){var lv=1,cvs=$('bd'),ctx=cvs.getContext('2d');
  function draw(){var w=cvs.clientWidth,h=cvs.clientHeight,d=Math.min(window.devicePixelRatio||1,2);cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
-  var pw=w/3,top=26,bot=h-12,names=['Conductor (metal)','Insulator','Semiconductor'],gaps=[0,.46,.14];
+  var pw=w/3,top=38,bot=h-6,names=['Conductor (metal)','Insulator','Semiconductor'],gaps=[0,.46,.14];
   ctx.font='600 11px Inter,sans-serif';ctx.textAlign='center';
   for(var p=0;p<3;p++){var x0=p*pw+pw*.05,bw=pw*.9,H=bot-top,cbH=H*.3,vbH=H*.3,gap=gaps[p]*H;var vb0=bot-vbH,cb1=vb0-gap;
    ctx.fillStyle='#1c2430';ctx.fillText(names[p],p*pw+pw/2,14);
@@ -609,30 +611,54 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  chips('ch12',[['para','Paramagnetic'],['dia','Diamagnetic'],['ferro','Ferromagnetic'],['anti','Antiferromagnetic'],['ferri','Ferrimagnetic']],'para',function(k){type=k;build()});
  chips('ch12b',[['0','Before field'],['1','Field ON'],['2','Field removed']],'0',function(k){st=+k;build()});build()})();
 
-/* ============ book mode: horizontal page turning + sound ============ */
+/* ============ book mode: Play-Books style 3D page curl + sound ============ */
 (function(){
- var stack=$('stack'),pages=[].slice.call(document.querySelectorAll('.page')),n=pages.length,cur=0,busy=false,snd=true,AC=null;
- var bar=document.createElement('div');bar.id='bar';bar.innerHTML='<button id="bp" aria-label="Previous page">‹</button><select id="bs" aria-label="Contents"></select><button id="bm" aria-label="Sound">🔊</button><button id="bn" aria-label="Next page">›</button>';stack.appendChild(bar);
- var sel=$('bs');pages.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+p.querySelector('h1').textContent;sel.appendChild(o)});
+ var stack=$('stack'),pages=[].slice.call(document.querySelectorAll('.page')),n=pages.length,cur=0,snd=true,AC=null,fl=null,anim=null;
+ var shade=document.createElement('div');shade.id='shade';var cast=document.createElement('div');cast.id='cast';stack.appendChild(cast);stack.appendChild(shade);
+ var bar=document.createElement('div');bar.id='bar';
+ bar.innerHTML='<label class="ic" aria-label="Contents">☰<select id="bs"></select></label><button id="bp" aria-label="Previous page">‹</button><input id="bg" type="range" min="1" max="'+n+'" step="1" value="1" aria-label="Page"><span id="bt">1 / '+n+'</span><button id="bn" aria-label="Next page">›</button><button id="bm" aria-label="Sound">🔊</button>';stack.appendChild(bar);
+ var sel=$('bs'),rg=$('bg');pages.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+p.querySelector('h1').textContent;sel.appendChild(o)});
  function actx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
- function sound(){if(!snd)return;var a=actx();if(!a)return;try{var t=a.currentTime,len=.6,N=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,N,a.sampleRate),d=buf.getChannelData(0),i;for(i=0;i<N;i++)d[i]=Math.random()*2-1;
+ function paper(a,t){var len=.62,N=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,N,a.sampleRate),d=buf.getChannelData(0),i;for(i=0;i<N;i++)d[i]=Math.random()*2-1;
   var src=a.createBufferSource();src.buffer=buf;var bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(1500,t);bp.frequency.exponentialRampToValueAtTime(5200,t+.5);
   var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.05);
-  for(i=1;i<8;i++)g.gain.linearRampToValueAtTime(.12+Math.random()*.38*(1-i/8),t+.05+i*.06);g.gain.linearRampToValueAtTime(0,t+.58);
+  for(i=1;i<8;i++)g.gain.linearRampToValueAtTime(.12+Math.random()*.38*(1-i/8),t+.05+i*.06);g.gain.linearRampToValueAtTime(0,t+.6);
   src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(a.destination);src.start(t);
-  var o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(130,t+.4);o.frequency.exponentialRampToValueAtTime(60,t+.52);og.gain.setValueAtTime(0,t+.4);og.gain.linearRampToValueAtTime(.18,t+.42);og.gain.linearRampToValueAtTime(0,t+.55);o.connect(og);og.connect(a.destination);o.start(t+.4);o.stop(t+.6)}catch(e){}}
- function ui(){$('bp').disabled=cur===0;$('bn').disabled=cur===n-1;sel.value=cur;$('bm').textContent=snd?'🔊':'🔇'}
- function done(from,dest,to){from.className='page';from.style.zIndex='';dest.className='page show';dest.style.zIndex='';cur=to;busy=false;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){try{location.hash='page'+(cur+1)}catch(_){}}ui();window.dispatchEvent(new Event('resize'))}
- function go(to){if(busy||to<0||to>=n||to===cur)return;busy=true;sound();var from=pages[cur],dest=pages[to];dest.scrollTop=0;
-  if(to>cur){dest.className='page show';dest.style.zIndex=1;from.style.zIndex=3;from.classList.add('flipping');requestAnimationFrame(function(){requestAnimationFrame(function(){from.classList.add('gone')})})}
-  else{dest.className='page show gone flipping';dest.style.zIndex=3;from.style.zIndex=1;void dest.offsetWidth;requestAnimationFrame(function(){dest.classList.remove('gone')})}
-  setTimeout(function(){done(from,dest,to)},680)}
+  var o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(130,t+.42);o.frequency.exponentialRampToValueAtTime(60,t+.54);og.gain.setValueAtTime(0,t+.42);og.gain.linearRampToValueAtTime(.18,t+.44);og.gain.linearRampToValueAtTime(0,t+.57);o.connect(og);og.connect(a.destination);o.start(t+.42);o.stop(t+.62)}
+ function sound(){if(!snd)return;var a=actx();if(!a)return;try{paper(a,a.currentTime)}catch(e){}}
+ function ui(){$('bp').disabled=cur===0;$('bn').disabled=cur===n-1;sel.value=cur;rg.value=cur+1;$('bt').textContent=(cur+1)+' / '+n;$('bm').textContent=snd?'🔊':'🔇'}
+ function clear(pg){pg.style.transform='';pg.style.zIndex='';pg.style.boxShadow=''}
+ function begin(dir){if(fl)return false;var to=cur+dir;if(to<0||to>=n)return false;var from=pages[cur],dest=pages[to];dest.scrollTop=0;
+  var flipper=dir>0?from:dest,under=dir>0?dest:from;under.className='page show';under.style.zIndex=1;flipper.className='page show flipping';flipper.style.zIndex=3;
+  cast.style.display='block';shade.style.display='block';fl={dir:dir,to:to,from:from,dest:dest,flipper:flipper,under:under,p:0};render(0);return true}
+ /* p: 0..1 progress of the turn. The page edge follows the finger: cos(theta) = 1 - q */
+ function render(p){fl.p=p;var q=fl.dir>0?p:1-p,th=Math.acos(Math.max(0,Math.min(1,1-q))),deg=-th*180/Math.PI,s=Math.sin(th),fx=(1-q)*100;
+  fl.flipper.style.transform='rotateY('+deg.toFixed(2)+'deg)';shade.style.transform='rotateY('+deg.toFixed(2)+'deg)';shade.style.opacity=(.15+.85*s).toFixed(3);
+  cast.style.background='linear-gradient(90deg,rgba(0,0,0,0) '+Math.max(0,fx-1).toFixed(1)+'%,rgba(0,0,0,'+(.34*s).toFixed(3)+') '+fx.toFixed(1)+'%,rgba(0,0,0,0) '+Math.min(100,fx+20).toFixed(1)+'%)'}
+ function finish(ok){var f=fl;fl=null;cast.style.display='none';shade.style.display='none';shade.style.transform='';
+  [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
+  if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
+  ui();window.dispatchEvent(new Event('resize'))}
+ function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
+  (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
+ function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}
+  if(begin(to>cur?1:-1)){sound();run(1,640,true)}}
  function next(){go(cur+1)}function prev(){go(cur-1)}
- $('bn').onclick=next;$('bp').onclick=prev;sel.onchange=function(){go(+sel.value)};$('bm').onclick=function(){snd=!snd;ui();if(snd)actx()};
+ $('bn').onclick=next;$('bp').onclick=prev;sel.onchange=function(){go(+sel.value)};rg.onchange=function(){go(+rg.value-1)};rg.oninput=function(){$('bt').textContent=rg.value+' / '+n};$('bm').onclick=function(){snd=!snd;ui();if(snd)actx()};
  document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
- var sx=0,sy=0,ok=false;stack.addEventListener('pointerdown',function(e){ok=!(e.target.closest&&e.target.closest('.cv,input,select,button,.calc,#bar'));sx=e.clientX;sy=e.clientY});
- stack.addEventListener('pointerup',function(e){if(!ok)return;ok=false;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6){if(dx<0)next();else prev()}});
+ /* drag to turn */
+ var d=null;
+ function wid(){return stack.clientWidth}
+ stack.addEventListener('pointerdown',function(e){if(fl||(e.button&&e.button!==0))return;if(e.target.closest&&e.target.closest('.cv,input,select,button,.calc,#bar,label'))return;d={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,on:false,dir:0,hist:[[e.clientX,performance.now()]]}});
+ stack.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.4){var dir=dx<0?1:-1;if(!begin(dir)){d=null;return}d.on=true;d.dir=dir;stack.classList.add('drag');try{stack.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>14){d=null;return}else return}
+  var p=d.dir>0?-dx/(wid()*.92):dx/(wid()*.92);p=Math.max(0,Math.min(1,p));render(p);d.hist.push([e.clientX,performance.now()]);if(d.hist.length>6)d.hist.shift();e.preventDefault()});
+ function release(e){if(!d||(e&&e.pointerId!==d.id))return;var dd=d;d=null;stack.classList.remove('drag');
+  if(!dd.on){var W=wid(),rx=(e?e.clientX:dd.x),mv=Math.abs((e?e.clientX:dd.x)-dd.x)+Math.abs((e?e.clientY:dd.y)-dd.y);if(e&&mv<8&&performance.now()-dd.t<400&&!(window.getSelection&&String(window.getSelection()))){var r=stack.getBoundingClientRect(),x=(rx-r.left)/W;if(x>.84)next();else if(x<.16)prev()}return}
+  var h=dd.hist,v=0;if(h.length>1){var a=h[0],b=h[h.length-1];v=(b[0]-a[0])/Math.max(1,b[1]-a[1])}var vel=dd.dir>0?-v:v;
+  if(fl.p>.3||vel>.45){sound();run(1,Math.max(160,380*(1-fl.p)+120),false)}else run(0,Math.max(140,300*fl.p+100),false)}
+ stack.addEventListener('pointerup',release);stack.addEventListener('pointercancel',release);
  var m=/page(\d+)/.exec(location.hash||''),st=m?Math.min(n,Math.max(1,+m[1]))-1:0;cur=st;pages[cur].className='page show';ui();
  window.addEventListener('hashchange',function(){var mm=/page(\d+)/.exec(location.hash||'');if(mm)go(Math.min(n,Math.max(1,+mm[1]))-1)});
- window.__book={go:go,next:next,prev:prev}})();
+ window.__book={go:go,next:next,prev:prev,paper:paper,cur:function(){return cur}}})();
 </script></body></html>
