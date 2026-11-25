@@ -17,6 +17,7 @@ dependencies = [
   "pint>=0.24",
   "pyjwt>=2.9",
   "httpx>=0.27",
+  "tzdata>=2024.1",
 ]
 
 [dependency-groups]
@@ -25,6 +26,10 @@ dev = ["pytest>=8", "hypothesis>=6.100", "pytest-asyncio>=0.24", "ruff>=0.6"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "--import-mode=importlib"
+markers = ["gemini: calls the real Gemini API; runs only when GEMINI_API_KEY is set"]
 
 [tool.ruff]
 line-length = 100
