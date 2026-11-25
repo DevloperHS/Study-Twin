@@ -16,6 +16,17 @@ test.describe("home, chapter and lesson", () => {
     expect(await smallTargets(page)).toEqual([]);
   });
 
+  test("revision and the learner model show real stored evidence: due today and prerequisite states", async ({ page, student }) => {
+    const ids = await seededIds(student);
+    student.failConcept("The chain rule");
+    await page.goto("/");
+    const due = page.getByTestId("due-list");
+    await expect(due).toContainText("The chain rule");
+    await expect(due).toContainText("Shaky");
+    await page.goto(`/chapter?id=${ids.appsId}`);
+    await expect(page.getByTestId("prereq-state").first()).toHaveText("Shaky");
+  });
+
   test("chapter overview shows what it covers and prerequisite states", async ({ page, student }) => {
     const ids = await seededIds(student);
     await page.goto(`/chapter?id=${ids.appsId}`);

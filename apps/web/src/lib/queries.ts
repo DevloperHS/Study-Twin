@@ -59,6 +59,34 @@ export const useConcept = (id: string | null) =>
     enabled: !!id,
   });
 
+export type DueItem = {
+  concept_id: string;
+  name: string;
+  chapter: string;
+  subject: string;
+  state: string;
+  reason: string;
+};
+
+export const useDue = () =>
+  useQuery({ queryKey: ["due"], queryFn: () => apiFetch<{ items: DueItem[] }>("/api/v1/revision/due") });
+
+export type ConceptState = "not_seen" | "shaky" | "understood" | "solid";
+
+export const STATE_LABEL: Record<ConceptState, string> = {
+  not_seen: "Not seen",
+  shaky: "Shaky",
+  understood: "Understood",
+  solid: "Solid",
+};
+
+/** The student's state for one concept (learner model). A concept with no evidence is Not seen. */
+export const useConceptState = (id: string) =>
+  useQuery({
+    queryKey: ["concept-state", id],
+    queryFn: () => apiFetch<{ state: ConceptState }>(`/api/v1/learner/concepts/${id}`),
+  });
+
 export const useLesson = (id: string | null) =>
   useQuery({
     queryKey: keys.lesson(id ?? ""),

@@ -5,7 +5,7 @@ import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
 import { lastLesson, type LastLesson } from "@/lib/progress";
-import { useChapters, useSubjects, type SubjectName } from "@/lib/queries";
+import { useChapters, useDue, useSubjects, STATE_LABEL, type ConceptState, type SubjectName } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between border-t border-line py-3 text-lg";
 
@@ -42,6 +42,38 @@ function SubjectChapters({ subject, onFirst }: { subject: SubjectName; onFirst: 
   );
 }
 
+function DueToday() {
+  const due = useDue();
+  return (
+    <section aria-labelledby="due" className="mb-8">
+      <h2 id="due" className="m-0 mb-2 text-xl font-semibold">
+        Due today
+      </h2>
+      <QueryGate query={due} what="your revision list">
+        {({ items }) =>
+          items.length === 0 ? (
+            <p className="m-0 border-t border-line pt-3 text-muted" data-testid="due-empty">
+              Nothing is due. Revision opens once you finish a topic test.
+            </p>
+          ) : (
+            <ul className="m-0 list-none p-0" data-testid="due-list">
+              {items.map((i) => (
+                <li key={i.concept_id}>
+                  <Link href={`/lesson?c=${i.concept_id}`} className={`${rowClass} flex-wrap`}>
+                    <span>{i.name}</span>
+                    <span className="text-sm font-semibold">{STATE_LABEL[i.state as ConceptState] ?? i.state}</span>
+                    <span className="basis-full text-sm text-muted">{i.reason}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </QueryGate>
+    </section>
+  );
+}
+
 function HomeBody() {
   const subjects = useSubjects();
   const [last, setLast] = useState<LastLesson | null>(null);
@@ -52,14 +84,7 @@ function HomeBody() {
     <QueryGate query={subjects} what="your subjects">
       {({ subjects: chosen }) => (
         <>
-          <section aria-labelledby="due" className="mb-8">
-            <h2 id="due" className="m-0 mb-2 text-xl font-semibold">
-              Due today
-            </h2>
-            <p className="m-0 border-t border-line pt-3 text-muted" data-testid="due-empty">
-              Nothing is due. Revision opens once you finish a topic test.
-            </p>
-          </section>
+          <DueToday />
 
           <section aria-labelledby="continue" className="mb-8">
             <h2 id="continue" className="m-0 mb-2 text-xl font-semibold">

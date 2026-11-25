@@ -1,5 +1,7 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
+import { execFileSync } from "node:child_process";
 import crypto from "node:crypto";
+import path from "node:path";
 
 export const API = "http://127.0.0.1:8123";
 const SECRET = "e2e-secret-which-is-long-enough-for-hs256";
@@ -26,6 +28,8 @@ export type Student = {
   signIn: (page: Page) => Promise<void>;
   /** Record consent and pick subjects through the real API. */
   onboard: (subjects?: string[]) => Promise<void>;
+  /** Store three wrong topic-test answers for a concept (stands in for the assessment screen, which does not exist yet). */
+  failConcept: (conceptName: string) => void;
 };
 
 export const test = base.extend<{ student: Student }>({
@@ -54,6 +58,12 @@ export const test = base.extend<{ student: Student }>({
       token,
       api,
       signIn: (page) => page.context().addInitScript(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify(session)]),
+      failConcept: (conceptName) => {
+        execFileSync("uv", ["run", "--frozen", "python", path.resolve(__dirname, "harness/seed_attempts.py"), sub, conceptName], {
+          cwd: path.resolve(__dirname, "../../apps/api"),
+          stdio: "pipe",
+        });
+      },
       onboard: async (subjects = ["Maths"]) => {
         const consent = await api<{ policy: { version: string } }>("/api/v1/consent");
         await api("/api/v1/consent", { method: "POST", body: { policy_version: consent.json.policy.version, ai_processing_acknowledged: true } });

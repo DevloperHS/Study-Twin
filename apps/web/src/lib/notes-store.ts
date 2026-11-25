@@ -68,6 +68,16 @@ export async function markSynced(id: string, serverId: string): Promise<void> {
   if (note) await d.put("notes", { ...note, synced: true, serverId });
 }
 
+type ServerNote = Pick<Note, "text" | "blockId" | "conceptId" | "source" | "createdAt"> & { serverId: string };
+
+/** Copy a note that lives on the server to this device, once. A local edit still waiting to be sent wins. */
+export async function addFromServer(n: ServerNote): Promise<void> {
+  const d = await db();
+  const known = (await d.getAll("notes")).some((x) => x.serverId === n.serverId);
+  if (known) return;
+  await d.put("notes", { ...n, id: crypto.randomUUID(), updatedAt: n.createdAt, synced: true });
+}
+
 export async function clearNotes(): Promise<void> {
   await (await db()).clear("notes");
 }

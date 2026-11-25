@@ -1,6 +1,6 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
-import { clearNotes, listNotes, markSynced, pendingNotes, saveNote, updateNote } from "@/lib/notes-store";
+import { addFromServer, clearNotes, listNotes, markSynced, pendingNotes, saveNote, updateNote } from "@/lib/notes-store";
 
 beforeEach(async () => {
   await clearNotes();
@@ -39,5 +39,24 @@ describe("notes store (IndexedDB)", () => {
 
   it("refuses an empty note", async () => {
     await expect(saveNote({ text: "   ", blockId: "b", conceptId: "c", source: "line" })).rejects.toThrow();
+  });
+});
+
+describe("notes that come from the server", () => {
+  it("adds a server note once, as already synced", async () => {
+    const input = { serverId: "srv-1", text: "from server", blockId: "b1", conceptId: "c1", source: "explanation" as const, createdAt: 1000 };
+    await addFromServer(input);
+    await addFromServer(input);
+    const notes = await listNotes();
+    expect(notes).toHaveLength(1);
+    expect(notes[0]).toMatchObject({ text: "from server", synced: true, serverId: "srv-1" });
+  });
+
+  it("does not overwrite a local edit that is still waiting to be sent", async () => {
+    const n = await saveNote({ text: "v1", blockId: "b", conceptId: "c", source: "line" });
+    await markSynced(n.id, "srv-2");
+    await updateNote(n.id, "v2 edited offline");
+    await addFromServer({ serverId: "srv-2", text: "v1", blockId: "b", conceptId: "c", source: "line", createdAt: 5 });
+    expect((await listNotes())[0].text).toBe("v2 edited offline");
   });
 });

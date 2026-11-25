@@ -75,7 +75,7 @@ export function BlockCard({ block, conceptId, index, onSelect }: Props) {
     const obs = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
-          recordSignal({ type: "lesson_block_opened", concept_id: conceptId, details: { block_id: block.id, position: block.position } });
+          recordSignal({ type: "lesson_block_opened", concept_id: conceptId, details: { position: block.position } });
           obs.disconnect();
         }
       },

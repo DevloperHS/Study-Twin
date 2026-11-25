@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
-import { useChapter } from "@/lib/queries";
+import { STATE_LABEL, useChapter, useConceptState } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between gap-3 border-t border-line py-3";
 
@@ -18,6 +18,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       </h2>
       {children}
     </section>
+  );
+}
+
+function PrereqState({ id }: { id: string }) {
+  const s = useConceptState(id);
+  // No learner record yet means nothing has been seen.
+  const label = s.data ? STATE_LABEL[s.data.state] : "Not seen";
+  return (
+    <span className="text-sm font-semibold" data-testid="prereq-state">
+      {label}
+    </span>
   );
 }
 
@@ -44,13 +55,11 @@ function ChapterBody() {
                   {c.prerequisites.map((p) => (
                     <li key={p.concept_id} className={rowClass}>
                       <span>{p.name}</span>
-                      <span className="text-sm font-semibold" data-testid="prereq-state">
-                        Not seen
-                      </span>
+                      <PrereqState id={p.concept_id} />
                     </li>
                   ))}
                 </ul>
-                <p className="mb-0 mt-2 text-sm text-muted">Your state for each one appears after your first topic test.</p>
+                <p className="mb-0 mt-2 text-sm text-muted">Your state for each one comes from your answers. It stays Not seen until you take a topic test.</p>
               </>
             )}
           </Section>

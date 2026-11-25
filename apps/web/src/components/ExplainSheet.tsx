@@ -62,7 +62,7 @@ export function ExplainSheet({ target, blocks, conceptId, onClose }: Props) {
     setAnswer(null);
     setProblem(null);
     setSavedNote(null);
-    recordSignal({ type: "text_selected", concept_id: conceptId, details: { block_id: target.block.id } });
+    recordSignal({ type: "text_selected", concept_id: conceptId, details: { position: target.block.position } });
   }, [target, conceptId]);
 
   const selected = (() => {

@@ -39,6 +39,26 @@ test.describe("notes and offline", () => {
     await expect(note.getByRole("link", { name: "Open the lesson" })).toHaveAttribute("href", `/lesson?c=${ids.chainId}`);
   });
 
+  test("a saved note reaches the server (POST /notes) and an edit is sent too (PATCH)", async ({ page, student }) => {
+    const ids = await seededIds(student);
+    await page.goto(`/lesson?c=${ids.chainId}`);
+    await press(page.getByTestId("formula-token").first());
+    await page.getByTestId("save-note").click();
+    await expect(page.getByTestId("note-saved")).toHaveText("Saved.");
+    type Notes = { notes: { text: string; concept_id: string | null; source_block_id: string | null }[] };
+    const saved = await student.api<Notes>("/api/v1/notes");
+    expect(saved.json.notes).toEqual([expect.objectContaining({ text: "f(x)=x^2", concept_id: ids.chainId })]);
+    expect(saved.json.notes[0].source_block_id).toBeTruthy();
+
+    await page.keyboard.press("Escape");
+    await page.goto("/notes");
+    const note = page.getByTestId("note").first();
+    await note.getByRole("button", { name: "Edit" }).click();
+    await note.getByLabel("Edit note").fill("edited text");
+    await note.getByRole("button", { name: "Save changes" }).click();
+    await expect.poll(async () => (await student.api<Notes>("/api/v1/notes")).json.notes[0].text).toBe("edited text");
+  });
+
   test("saved notes can be read with no internet", async ({ page, context, student }) => {
     const ids = await seededIds(student);
     await page.goto(`/lesson?c=${ids.chainId}`);

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { MainButton } from "@/components/MainButton";
 import { Screen } from "@/components/Screen";
 import { listNotes, updateNote, type Note } from "@/lib/notes-store";
-import { syncNotes } from "@/lib/notes-sync";
+import { pullNotes, syncNotes } from "@/lib/notes-sync";
 
 const SOURCE_LABEL: Record<Note["source"], string> = {
   explanation: "Explanation",
@@ -75,9 +75,11 @@ function NoteRow({ note, onChange }: { note: Note; onChange: () => void }) {
             <button type="button" onClick={() => setEditing(true)} className="min-h-11 bg-transparent px-0 font-medium underline underline-offset-4">
               Edit
             </button>
-            <Link href={`/lesson?c=${note.conceptId}`} className="inline-flex min-h-11 items-center font-medium text-muted underline underline-offset-4">
-              Open the lesson
-            </Link>
+            {note.conceptId ? (
+              <Link href={`/lesson?c=${note.conceptId}`} className="inline-flex min-h-11 items-center font-medium text-muted underline underline-offset-4">
+                Open the lesson
+              </Link>
+            ) : null}
           </div>
         </>
       )}
@@ -95,8 +97,9 @@ export default function NotesPage() {
 
   useEffect(() => {
     load();
-    void syncNotes().then((r) => {
-      if (r.sent > 0) load();
+    void syncNotes().then(async (r) => {
+      await pullNotes();
+      load();
       if (r.waiting > 0) {
         setStatus(
           r.unavailable
