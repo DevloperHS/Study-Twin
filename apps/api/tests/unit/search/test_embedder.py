@@ -46,3 +46,10 @@ async def test_empty_input_does_nothing():
     embedder, sink = make()
     assert await embedder.embed([], STUDENT) == []
     assert sink.records == []
+
+
+async def test_a_missing_key_means_keyword_search_only():
+    sink = InMemoryAICallSink()
+    embedder = Embedder(LLMSettings(api_key=""), sink=sink)
+    assert await embedder.embed(["anything"], STUDENT) == [None]
+    assert sink.records == []
