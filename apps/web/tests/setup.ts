@@ -3,12 +3,14 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const back = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back }) }));
 
 afterEach(() => {
   cleanup();
   push.mockReset();
+  back.mockReset();
   sessionStorage.clear();
 });
 
-export { push as routerPush };
+export { back as routerBack, push as routerPush };

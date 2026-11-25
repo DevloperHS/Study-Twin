@@ -21,8 +21,7 @@ export const TOPICS_COPY = {
   lead: "Pick a topic to study.",
   comingSoon: "Coming soon",
   topicsComingSoon: "Topics coming soon",
-  topicsComingSoonBody: "We're still writing the notes for this subject. Physics is ready now.",
-  newTab: "(opens in a new tab)",
+  topicsComingSoonBody: "We're still writing the notes for this subject.",
 } as const;
 
 export const READER_COPY = {
@@ -30,5 +29,8 @@ export const READER_COPY = {
   focusOn: "Focus mode on",
   focusHint: "Tap the top of the screen to show this bar.",
   focusLimit: "Full screen, screen stays awake. A web app can't lock your phone or block other apps.",
-  exit: "Exit focus",
+  back: "Back",
+  openNewTab: "Open in new tab",
+  blockedHint: "Notes not showing?",
+  newTab: "(opens in a new tab)",
 } as const;

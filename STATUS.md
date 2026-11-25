@@ -18,7 +18,7 @@ Test numbers are test functions in `apps/api/tests` (Hypothesis cases not counte
 | explain | yes | yes | 17 | 28 |
 | search | yes | yes | 15 | 52 |
 | content_build | yes | yes (1 of 12 Maths concepts generated, 0 approved) | 84 | 12 |
-| web | no (`docs/ui/UI-SPEC.md` for onboarding and topics) | onboarding 1 and 2 (single subject), Physics topics page, Magnetism notes in the app with Focus mode, PWA shell | 38 (Vitest) | 6 (Playwright, phone) |
+| web | no (`docs/ui/UI-SPEC.md` for onboarding and topics) | onboarding 1 and 2 (single subject), topics pages (Physics, Chemistry), Reader screen `/reader/<topic>` with Focus mode (Magnetism, Newton's Laws, The Solid State), PWA shell | 45 (Vitest) | 9 (Playwright, phone) |
 | loop test and release checks | no | no | - | - |
 
 Also: `common` (token check, error shape) has 5 integration tests; `app` has 4.

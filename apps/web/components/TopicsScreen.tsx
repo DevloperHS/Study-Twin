@@ -31,7 +31,7 @@ export function TopicsScreen({ subject }: { subject: Subject }) {
         {topics.length ? (
           <ul className="mx-auto mt-6 flex w-full max-w-[350px] min-h-0 flex-col gap-4 overflow-y-auto px-3 pt-2 pb-6">
             {topics.map((t) => (
-              <TopicCard key={t.id} topic={t} subjectSlug={subject.slug} />
+              <TopicCard key={t.id} topic={t} />
             ))}
           </ul>
         ) : (
