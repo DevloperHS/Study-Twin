@@ -63,3 +63,9 @@ class PreferencesOut(BaseModel):
     question_frequency: str  # what applies now: "off" while the temporary override holds
     saved_frequency: str  # what comes back when "off" ends
     off_until: datetime | None
+
+
+class DeleteOut(BaseModel):
+    deleted: bool
+    deleted_at: datetime
+    rows_deleted: dict[str, int]
