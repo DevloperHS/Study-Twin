@@ -26,6 +26,7 @@ cd apps/api && uv run pytest tests -q -k misconception
 
 | File | Contents |
 |---|---|
+| `rules.py` | pure: confidence numbers and the wording of every diagnosis text |
 | `store.py` | the one place that reads/writes `misconceptions` rows (locked upsert, evidence, confidence) |
 | `beliefs.py` | `record_wrong_option`, `record_belief_pass`, `challenge_belief`, `check_number_mistake` |
 | `walk.py` | root-cause walk: start, submit, choose, resume; state persistence |
@@ -74,7 +75,7 @@ All take an open `student_session` (RLS on) and the student id from the token.
 
 - `GET /api/v1/diagnosis?chapter_id=` returns `{"weak_concepts": [...], "wrong_beliefs": [...], "number_mistakes": [...]}`. Weak concept: `{concept_id, name, chapter, state, mastery, confidence, evidence_count, evidence: [{question_id, at, confidence}], text}`. Belief and number mistake: `{id, kind, concept_id, concept_name, belief, status, confidence, evidence_count, evidence: [{kind, question_id, confidence, at}], text, can_challenge}`.
 - `POST /api/v1/diagnosis/beliefs/{id}/challenge` body `{"reason": "<1..1000 chars>"}` returns the belief item with status `challenged`. 404 for an id that is not the student's.
-- `GET /api/v1/diagnosis/root-cause/{concept_id}` starts or resumes the walk and returns `{walk_id, concept_id, concept_name, complete, root: {concept_id, name}|null, chain: [{concept_id, name}], checked: [id], pending: [{concept_id, name}], depth, choice, message}`. 404 unknown concept, 409 `not_failed_twice`.
+- `GET /api/v1/diagnosis/root-cause/{concept_id}` starts or resumes the walk and returns `{walk_id, concept_id, concept_name, complete, root: {concept_id, name}|null, chain: [{concept_id, name}] (starts at the failed concept, ends at the likely root), checked: [{concept_id, name}], pending: [{concept_id, name}], depth, choice, message}`. 404 unknown concept, 409 `not_failed_twice`.
 - `POST /api/v1/diagnosis/root-cause/{concept_id}/choose` body `{"choice": "fix_root_now"|"carry_on"}` stores the choice and returns the walk. 404 no walk, 409 `walk_not_complete` or `no_root_found`.
 
 ## 7. Boundaries
@@ -85,7 +86,7 @@ All take an open `student_session` (RLS on) and the student id from the token.
 ## 8. Tasks (each: failing test, code, green, commit)
 
 1. Test harness (conftest with throwaway migrated database, JWTs, seeded content) and `store.py` skeleton.
-2. `record_wrong_option` and `record_belief_pass` (Hypothesis, confirm, same question twice, Resolved, reopen).
+2. Pure rules (`rules.py`), then `record_wrong_option` and `record_belief_pass` (Hypothesis, confirm, same question twice, Resolved, reopen).
 3. `challenge_belief` (status, reason, report row).
 4. `check_number_mistake`.
 5. Root-cause walk (start, submit, resume, cycles, missing prerequisites, 3 levels, deepest root).
@@ -99,3 +100,10 @@ All take an open `student_session` (RLS on) and the student id from the token.
 - Walk state would be cleaner in its own table; it sits in `students.preferences` because migrations are out of scope here. identity_consent rewrites `preferences` as a whole but keeps unknown keys, so the walks survive.
 - The `diagnosis_challenged` learning event belongs to events_audit; the challenge also leaves the `reports` row. Once events_audit exists, call it from `challenge_belief`.
 - Answer keys hold only belief keys. A belief catalog (readable names) does not exist; names are derived from the key unless `belief_text` is passed.
+
+## 10. Review decisions
+
+- Unit tests cover only the pure rules; everything that touches state is tested against the real database and the real HTTP API.
+- The restart test uses a second engine (new connection pool), which is what a restarted server has.
+- The walk property test uses its own breadth-first oracle, not `core`, to say which concepts may be reached and which failing one is deepest.
+- A finished walk is never restarted for the same concept; a later new failure streak would need a reset rule from learner_model (not decided here).
