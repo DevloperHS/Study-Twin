@@ -1,5 +1,5 @@
 from content_build.chain_maths import APPLICATION, DIFFERENTIATION
-from content_build.drafts import LessonDraft, BlockDraft, OptionDraft, QuestionDraft, WrongBelief
+from content_build.drafts import BlockDraft, LessonDraft, OptionDraft, QuestionDraft, WrongBelief
 from content_build.prompts import (
     SYSTEM_WRITER,
     blind_prompt,

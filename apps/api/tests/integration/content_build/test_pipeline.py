@@ -6,10 +6,6 @@ from __future__ import annotations
 import json
 
 import pytest
-from content_topic.validate import validate_tree
-from llm import JsonResult, ModelTier, RateLimited
-from llm.client import Usage
-
 from content_build.drafts import (
     BlindAnswer,
     BlindAnswers,
@@ -25,6 +21,10 @@ from content_build.gateway import Gateway
 from content_build.pipeline import Pipeline
 from content_build.spec import ChapterSpec, ConceptSpec
 from content_build.store import BuildLog, JsonStore, ResponseCache
+
+from content_topic.validate import validate_tree
+from llm import JsonResult, ModelTier, RateLimited
+from llm.client import Usage
 
 SRC = [{"title": "Ref", "url": None, "note": "reference only"}]
 SCENES = {

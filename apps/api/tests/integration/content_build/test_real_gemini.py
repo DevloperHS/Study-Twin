@@ -4,15 +4,21 @@ a skip, not a failure. Replies go through the same disk cache the real build use
 import os
 
 import pytest
-from llm import GeminiClient, LLMSettings, ModelTier
-
 from content_build.blind import compare
 from content_build.chain_maths import DIFFERENTIATION
 from content_build.cli import PACKAGE
-from content_build.drafts import BlindAnswers, OptionDraft, OverviewDraft, QuestionDraft, WrongBelief
+from content_build.drafts import (
+    BlindAnswers,
+    OptionDraft,
+    OverviewDraft,
+    QuestionDraft,
+    WrongBelief,
+)
 from content_build.gateway import Gateway, QuotaExhausted
 from content_build.prompts import SYSTEM_CHECKER, SYSTEM_WRITER, blind_prompt, overview_prompt
 from content_build.store import ResponseCache
+
+from llm import GeminiClient, LLMSettings, ModelTier
 
 ENV = dict(os.environ)  # opt in by exporting GEMINI_API_KEY (the build itself reads the repo-root .env)
 

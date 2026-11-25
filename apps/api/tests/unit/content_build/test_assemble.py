@@ -1,13 +1,12 @@
 import json
 
 import pytest
-from content_topic.loader import load_tree
-from content_topic.validate import validate_tree
-from content_topic.models import Chapter
-
 from content_build.assemble import ApprovalLeak, assert_not_approved, build_files, write_chapters
 from content_build.spec import ChapterSpec, ConceptSpec
 
+from content_topic.loader import load_tree
+from content_topic.models import Chapter
+from content_topic.validate import validate_tree
 from tests.unit.content_build.builders import OVERVIEW, record
 
 SRC = [{"title": "Ref", "url": "https://example.org", "note": "reference only"}]

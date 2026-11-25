@@ -13,8 +13,10 @@ import sympy
 from sympy.parsing.sympy_parser import (
     convert_xor,
     implicit_multiplication_application,
-    parse_expr as _sympy_parse,
     standard_transformations,
+)
+from sympy.parsing.sympy_parser import (
+    parse_expr as _sympy_parse,
 )
 
 from content_build.drafts import Claim, LessonDraft, QuestionDraft

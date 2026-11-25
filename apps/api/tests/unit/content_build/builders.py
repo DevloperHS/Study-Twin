@@ -2,7 +2,14 @@
 
 from __future__ import annotations
 
-from content_build.drafts import BlockDraft, LessonDraft, OptionDraft, OverviewDraft, QuestionDraft, WrongBelief
+from content_build.drafts import (
+    BlockDraft,
+    LessonDraft,
+    OptionDraft,
+    OverviewDraft,
+    QuestionDraft,
+    WrongBelief,
+)
 from content_build.records import ConceptRecord
 
 SCENES = {

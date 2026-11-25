@@ -1,7 +1,12 @@
 import pytest
-
 from content_build.chain_maths import MATHS_CHAIN
-from content_build.spec import ChapterSpec, ConceptSpec, chain_problems, concept_index, ordered_concepts
+from content_build.spec import (
+    ChapterSpec,
+    ConceptSpec,
+    chain_problems,
+    concept_index,
+    ordered_concepts,
+)
 
 SRC = [{"title": "NCERT Maths XII, Application of Derivatives", "url": None, "note": "reference only"}]
 

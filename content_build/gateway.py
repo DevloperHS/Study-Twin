@@ -12,11 +12,11 @@ from collections import Counter
 from collections.abc import Awaitable, Callable
 from typing import TypeVar
 
-from llm import LLMClient, LLMError, ModelTier, RateLimited
-from llm.errors import LLMBadResponse
 from pydantic import BaseModel
 
 from content_build.store import ResponseCache, request_key
+from llm import LLMClient, LLMError, ModelTier, RateLimited
+from llm.errors import LLMBadResponse
 
 T = TypeVar("T", bound=BaseModel)
 ANON_ID = "content-build"  # the pipeline sends lesson text only, never anything about a person

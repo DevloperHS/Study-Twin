@@ -46,9 +46,11 @@ def render_state(chapters: list[ChapterSpec], records: dict[str, ConceptRecord],
             lines.append(f"- `{concept.id}`: {note}")
         lines.append("")
     if result.stopped.startswith("quota"):
-        lines += ["The free quota ran out. The Gemini free tier resets at midnight Pacific time (about 12:30 IST).", ""]
+        lines += ["The free quota ran out. The Gemini free tier day resets at midnight Pacific time.", ""]
     if result.remaining:
         lines += ["## How to resume", "", f"`{RESUME}`", "",
-                  "Finished concepts and every earlier model reply are kept on disk, so nothing is asked twice.", ""]
+                  "Finished concepts and every earlier model reply are kept on disk, so nothing is asked twice.",
+                  "Add `--writer <model>` to draft with another model. Check calls always use the check model, and a "
+                  "run stops if that model is down, so a question is never checked by the model that wrote it.", ""]
     lines += ["All items are `checks_passed`. A person approves them (see `docs/REVIEW-QUEUE.md`).", ""]
     return "\n".join(lines)

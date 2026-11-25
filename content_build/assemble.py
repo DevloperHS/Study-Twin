@@ -11,14 +11,18 @@ import re
 from pathlib import Path
 from typing import NamedTuple
 
+from content_build.checks import parse_number
+from content_build.drafts import OverviewDraft, QuestionDraft
+from content_build.records import ConceptRecord
+from content_build.spec import ChapterSpec
 from content_topic.models import (
     AnswerKey,
     AnswerKeys,
     Belief,
     Chapter,
     Concept,
-    Lessons,
     LessonBlock,
+    Lessons,
     NumericKey,
     Option,
     Overview,
@@ -26,11 +30,6 @@ from content_topic.models import (
     Questions,
     Source,
 )
-
-from content_build.checks import parse_number
-from content_build.drafts import OverviewDraft, QuestionDraft
-from content_build.records import ConceptRecord
-from content_build.spec import ChapterSpec
 
 STATUS = "checks_passed"
 ALLOWED = {"draft", "checks_passed"}
