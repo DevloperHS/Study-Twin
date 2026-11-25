@@ -1,0 +1,273 @@
+{
+  "format_version": 1,
+  "chapter": "mini-diff",
+  "questions": [
+    {
+      "id": "fx.rate.qa",
+      "concept": "fx.rate",
+      "purpose": "A",
+      "scenario": "Scenario of purpose A about fx.rate in its own real setting.",
+      "prompt": "Question A for fx.rate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.rate.qa"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.rate.qa"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.rate.qa"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.rate.qa"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.rate.qb",
+      "concept": "fx.rate",
+      "purpose": "B",
+      "scenario": "Scenario of purpose B about fx.rate in its own real setting.",
+      "prompt": "Question B for fx.rate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.rate.qb"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.rate.qb"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.rate.qb"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.rate.qb"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.rate.qb"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.rate.qc",
+      "concept": "fx.rate",
+      "purpose": "C",
+      "scenario": "Scenario of purpose C about fx.rate in its own real setting.",
+      "prompt": "Question C for fx.rate?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.rate.qc"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.rate.qc"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.rate.qc"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.rate.qc"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.rate.qc"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.qa",
+      "concept": "fx.slope",
+      "purpose": "A",
+      "scenario": "Scenario of purpose A about fx.slope in its own real setting.",
+      "prompt": "Question A for fx.slope?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.slope.qa"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.slope.qa"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.slope.qa"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.slope.qa"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.qb",
+      "concept": "fx.slope",
+      "purpose": "B",
+      "scenario": "Scenario of purpose B about fx.slope in its own real setting.",
+      "prompt": "Question B for fx.slope?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.slope.qb"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.slope.qb"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.slope.qb"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.slope.qb"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.slope.qb"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.qc",
+      "concept": "fx.slope",
+      "purpose": "C",
+      "scenario": "Scenario of purpose C about fx.slope in its own real setting.",
+      "prompt": "Question C for fx.slope?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.slope.qc"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.slope.qc"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.slope.qc"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.slope.qc"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.slope.qc"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.qa",
+      "concept": "fx.chain",
+      "purpose": "A",
+      "scenario": "Scenario of purpose A about fx.chain in its own real setting.",
+      "prompt": "Question A for fx.chain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.chain.qa"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.chain.qa"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.chain.qa"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.chain.qa"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.qb",
+      "concept": "fx.chain",
+      "purpose": "B",
+      "scenario": "Scenario of purpose B about fx.chain in its own real setting.",
+      "prompt": "Question B for fx.chain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.chain.qb"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.chain.qb"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.chain.qb"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.chain.qb"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.chain.qb"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.qc",
+      "concept": "fx.chain",
+      "purpose": "C",
+      "scenario": "Scenario of purpose C about fx.chain in its own real setting.",
+      "prompt": "Question C for fx.chain?",
+      "options": [
+        {
+          "id": "a",
+          "text": "Option a of fx.chain.qc"
+        },
+        {
+          "id": "b",
+          "text": "Option b of fx.chain.qc"
+        },
+        {
+          "id": "c",
+          "text": "Option c of fx.chain.qc"
+        },
+        {
+          "id": "d",
+          "text": "Option d of fx.chain.qc"
+        },
+        {
+          "id": "e",
+          "text": "Option e of fx.chain.qc"
+        }
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "format_version": 1,
+  "chapter": "mini-diff",
+  "blocks": [
+    {
+      "id": "fx.rate.b1",
+      "concept": "fx.rate",
+      "kind": "text",
+      "body": "Idea of fx.rate: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.rate"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.rate.b2",
+      "concept": "fx.rate",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.rate.b3",
+      "concept": "fx.rate",
+      "kind": "diagram",
+      "body": "Picture for fx.rate",
+      "diagram_ref": "diagrams/fx.rate.svg",
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.b1",
+      "concept": "fx.slope",
+      "kind": "text",
+      "body": "Idea of fx.slope: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.slope"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.b2",
+      "concept": "fx.slope",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope.b3",
+      "concept": "fx.slope",
+      "kind": "diagram",
+      "body": "Picture for fx.slope",
+      "diagram_ref": "diagrams/fx.slope.svg",
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.b1",
+      "concept": "fx.chain",
+      "kind": "text",
+      "body": "Idea of fx.chain: $x^2$ grows.",
+      "formula_terms": [
+        "x^2"
+      ],
+      "concept_tags": [
+        "fx.chain"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.b2",
+      "concept": "fx.chain",
+      "kind": "formula",
+      "body": "y = x^2",
+      "formula_terms": [
+        "y",
+        "x"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain.b3",
+      "concept": "fx.chain",
+      "kind": "diagram",
+      "body": "Picture for fx.chain",
+      "diagram_ref": "diagrams/fx.chain.svg",
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}

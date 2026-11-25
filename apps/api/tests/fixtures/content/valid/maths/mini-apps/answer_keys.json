@@ -1,0 +1,174 @@
+{
+  "format_version": 1,
+  "chapter": "mini-apps",
+  "beliefs": [
+    {
+      "id": "fx.max-min.qa.bel-b",
+      "concept": "fx.max-min",
+      "name": "Wrong belief b of fx.max-min.qa"
+    },
+    {
+      "id": "fx.max-min.qa.bel-c",
+      "concept": "fx.max-min",
+      "name": "Wrong belief c of fx.max-min.qa"
+    },
+    {
+      "id": "fx.max-min.qa.bel-d",
+      "concept": "fx.max-min",
+      "name": "Wrong belief d of fx.max-min.qa"
+    },
+    {
+      "id": "fx.max-min.qb.bel-c",
+      "concept": "fx.max-min",
+      "name": "Wrong belief c of fx.max-min.qb"
+    },
+    {
+      "id": "fx.max-min.qb.bel-d",
+      "concept": "fx.max-min",
+      "name": "Wrong belief d of fx.max-min.qb"
+    },
+    {
+      "id": "fx.max-min.qb.bel-e",
+      "concept": "fx.max-min",
+      "name": "Wrong belief e of fx.max-min.qb"
+    },
+    {
+      "id": "fx.max-min.qc.bel-b",
+      "concept": "fx.max-min",
+      "name": "Wrong belief b of fx.max-min.qc"
+    },
+    {
+      "id": "fx.max-min.qc.bel-d",
+      "concept": "fx.max-min",
+      "name": "Wrong belief d of fx.max-min.qc"
+    },
+    {
+      "id": "fx.max-min.qc.bel-e",
+      "concept": "fx.max-min",
+      "name": "Wrong belief e of fx.max-min.qc"
+    },
+    {
+      "id": "fx.motion.qa.bel-b",
+      "concept": "fx.motion",
+      "name": "Wrong belief b of fx.motion.qa"
+    },
+    {
+      "id": "fx.motion.qa.bel-c",
+      "concept": "fx.motion",
+      "name": "Wrong belief c of fx.motion.qa"
+    },
+    {
+      "id": "fx.motion.qa.bel-d",
+      "concept": "fx.motion",
+      "name": "Wrong belief d of fx.motion.qa"
+    },
+    {
+      "id": "fx.motion.qb.bel-c",
+      "concept": "fx.motion",
+      "name": "Wrong belief c of fx.motion.qb"
+    },
+    {
+      "id": "fx.motion.qb.bel-d",
+      "concept": "fx.motion",
+      "name": "Wrong belief d of fx.motion.qb"
+    },
+    {
+      "id": "fx.motion.qb.bel-e",
+      "concept": "fx.motion",
+      "name": "Wrong belief e of fx.motion.qb"
+    },
+    {
+      "id": "fx.motion.qc.bel-b",
+      "concept": "fx.motion",
+      "name": "Wrong belief b of fx.motion.qc"
+    },
+    {
+      "id": "fx.motion.qc.bel-d",
+      "concept": "fx.motion",
+      "name": "Wrong belief d of fx.motion.qc"
+    },
+    {
+      "id": "fx.motion.qc.bel-e",
+      "concept": "fx.motion",
+      "name": "Wrong belief e of fx.motion.qc"
+    }
+  ],
+  "keys": [
+    {
+      "question": "fx.max-min.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.max-min.qa.bel-b",
+        "c": "fx.max-min.qa.bel-c",
+        "d": "fx.max-min.qa.bel-d"
+      },
+      "explanation": "Because fx.max-min.qa."
+    },
+    {
+      "question": "fx.max-min.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.max-min.qb.bel-c",
+        "d": "fx.max-min.qb.bel-d",
+        "e": "fx.max-min.qb.bel-e"
+      },
+      "explanation": "Because fx.max-min.qb."
+    },
+    {
+      "question": "fx.max-min.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.max-min.qc.bel-b",
+        "d": "fx.max-min.qc.bel-d",
+        "e": "fx.max-min.qc.bel-e"
+      },
+      "explanation": "Because fx.max-min.qc."
+    },
+    {
+      "question": "fx.motion.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.motion.qa.bel-b",
+        "c": "fx.motion.qa.bel-c",
+        "d": "fx.motion.qa.bel-d"
+      },
+      "explanation": "Because fx.motion.qa."
+    },
+    {
+      "question": "fx.motion.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.motion.qb.bel-c",
+        "d": "fx.motion.qb.bel-d",
+        "e": "fx.motion.qb.bel-e"
+      },
+      "explanation": "Because fx.motion.qb."
+    },
+    {
+      "question": "fx.motion.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.motion.qc.bel-b",
+        "d": "fx.motion.qc.bel-d",
+        "e": "fx.motion.qc.bel-e"
+      },
+      "explanation": "Because fx.motion.qc."
+    }
+  ]
+}
