@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrostatics — Class 12 Physics (Interactive 3D)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lib/katex.css">
+<style>
+:root{--ink:#1f2937;--soft:#5b6575;--paper:#fff;--rule:#e6e8ec;--acc:#0b685f;--accb:#e8f3f1;--red:#c0392b;--blue:#1f5fbf;--teal:#0f766e;
+--serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--bar:58px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#dfe3e8}
+body{font-family:var(--serif);color:var(--ink);-webkit-text-size-adjust:100%}
+#desk{height:100vh;height:100dvh}
+#stack{position:relative;width:min(760px,100vw);height:100%;margin:0 auto;perspective:2200px;overflow:hidden;background:#dfe3e8}
+.page{position:absolute;inset:0 0 var(--bar) 0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform-origin:left center;backface-visibility:hidden;background:var(--paper);margin:0;padding:22px clamp(18px,5.5vw,44px) 36px}
+.hd{display:flex;justify-content:space-between;gap:10px;font:600 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:#8b94a3;margin-bottom:20px}
+.ft{margin-top:28px;text-align:center;font:500 11px var(--sans);color:#a0a7b3}
+h1{position:relative;font:700 clamp(23px,6vw,30px)/1.2 var(--sans);letter-spacing:-.02em;color:#111827;margin:0 0 16px;padding-bottom:14px}
+h1::after{content:'';position:absolute;left:0;bottom:0;width:38px;height:3px;border-radius:2px;background:var(--acc)}
+b,strong{font-weight:600;color:#111827}
+.sub{font:400 15px/1.65 var(--sans);color:var(--soft);margin:0 0 12px}
+.sub b{color:var(--ink)}
+p{font-size:16px;line-height:1.72;margin:0 0 10px}
+.sec{font:700 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin:24px 0 6px}
+.part{font:700 11.5px var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--acc);margin:20px 0 4px}
+ul.pt{margin:6px 0 10px;padding-left:1.2em;font-size:15.5px;line-height:1.68}
+ul.pt li{margin:5px 0}
+ul.pt li::marker{color:var(--acc)}
+.eq{text-align:center;margin:8px 0 10px;font-size:17px;line-height:1.9;overflow-x:auto;overflow-y:hidden}
+.eq i,.ro i,.cap i,p i{font-family:var(--serif)}
+.res{background:var(--accb);border-left:3px solid var(--acc);border-radius:0 10px 10px 0;padding:8px 14px;margin:12px 0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.note{font:400 13.5px/1.7 var(--sans);color:#374151;background:#f5f7f9;border-radius:10px;padding:11px 14px;margin:14px 0}
+.note b{color:var(--acc)}
+.how{font:400 13.5px/1.65 var(--sans);color:var(--soft);background:#f5f7f9;border-radius:10px;padding:11px 14px;margin:12px 0 4px}
+.tag{display:none}
+.key div::first-letter{text-transform:uppercase}
+.tcards{margin:12px 0}.tc{border:1px solid #e1e5ea;border-radius:12px;padding:10px 12px;margin:8px 0}.tn{font:700 13.5px var(--sans);color:var(--acc);margin-bottom:5px}.tl{font:400 13px/1.55 var(--sans);display:flex;gap:10px;margin:2px 0}.tl span{flex:0 0 76px;color:#8b94a3;font:600 10.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;padding-top:3px}.tl i{font-style:normal;color:#374151}
+.key{font:400 12.5px/1.6 var(--sans);color:var(--soft);margin:12px 0 8px;padding:0;border:0;background:none}
+.key div{margin:2px 0}
+.fig{margin:6px 0 0;position:relative;border:1px solid #e1e5ea;border-radius:14px;background:radial-gradient(120% 90% at 50% 0%,#ffffff 0%,#f3f6f9 100%);overflow:hidden}
+.cv{position:relative;width:100%;height:clamp(280px,78vw,370px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cv:active{cursor:grabbing}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vb{position:absolute;left:10px;top:10px;font:600 10px var(--sans);letter-spacing:.04em;padding:3px 9px;border-radius:999px;color:#6b7280;background:rgba(255,255,255,.9);border:1px solid #e1e5ea;pointer-events:none;z-index:2}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:600 12.5px var(--sans);color:#1f2937;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;will-change:transform}
+.lab.big{font-size:15px;font-family:var(--serif);font-style:italic;font-weight:600}
+.cap{font:italic 400 12.5px/1.6 var(--serif);color:var(--soft);margin:8px 2px 16px}
+.cap b{font-style:normal;color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-start;margin:10px 0 4px}
+.chip{font:600 12.5px/1 var(--sans);padding:8px 12px;border-radius:8px;border:1px solid #d6dbe1;background:#fff;color:#374151;cursor:pointer}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ro{font:400 13.5px/1.75 var(--sans);color:#374151;margin:10px 0 8px;padding-left:12px;border-left:3px solid #cfd6de;text-align:left}
+.ro b{color:#111827}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 14px;font:600 12px var(--sans);color:#374151;margin:10px 0 4px}
+.sl label{display:block}.sl input{width:100%;accent-color:var(--acc)}
+table.tb{border-collapse:collapse;width:100%;font:400 13px/1.45 var(--sans);margin:12px 0}
+table.tb th,table.tb td{border:0;border-bottom:1px solid #e6e8ec;padding:7px 6px;text-align:center}
+table.tb th{color:var(--acc);font:700 10.5px var(--sans);letter-spacing:.05em;text-transform:uppercase;border-bottom:2px solid var(--acc);background:none}
+table.tb td:first-child,table.tb th:first-child{text-align:left}
+table.tb.sm{font-size:11.5px}table.tb.sm th,table.tb.sm td{padding:6px 3px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:8px 12px;font:600 12px var(--sans);margin:10px 0;color:#374151}
+.calc label{display:block}
+.calc input,.calc select{width:100%;font:500 14px var(--sans);padding:8px 9px;border:1px solid #d6dbe1;border-radius:8px;background:#fff;margin-top:3px;color:#111827}
+.bars{margin:8px 0 10px;font:500 12.5px var(--sans)}
+.bars div.r{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bars .nm{flex:0 0 78px}.bars .tr{flex:1;background:#eceff3;border-radius:6px;height:14px;overflow:hidden}
+.bars .fi{height:100%;background:#b7d3cf;transition:width .3s,background .3s}.bars .on .fi{background:var(--acc)}.bars .v{flex:0 0 52px;text-align:right}
+canvas.plot{width:100%;height:230px;display:block;margin:4px 0}
+@media(max-width:560px){.sl{grid-template-columns:1fr 1fr}}
+.page.show{display:block}
+.page.flipping{box-shadow:8px 0 28px rgba(0,0,0,.32)}
+#shade,#cast{position:absolute;left:0;top:0;right:0;bottom:var(--bar);pointer-events:none;display:none}
+#shade{z-index:4;transform-origin:left center;background:linear-gradient(90deg,rgba(0,0,0,0) 25%,rgba(0,0,0,.14) 62%,rgba(0,0,0,.42) 100%)}
+#cast{z-index:2}
+#bar{position:absolute;left:0;right:0;bottom:0;height:var(--bar);display:flex;align-items:center;gap:6px;padding:0 10px;background:#fff;color:#374151;z-index:10;border-top:1px solid #e1e5ea}
+#bar button,#bar .ic{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;border:0;background:#f1f3f5;color:#374151;font:600 19px/36px var(--sans);text-align:center;cursor:pointer;padding:0}
+#bar button:disabled{opacity:.3}
+#bar .ic select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}
+#stack.drag .page{user-select:none;-webkit-user-select:none}
+#bg{flex:1 1 auto;min-width:60px;accent-color:var(--acc);margin:0 4px}
+#bt{flex:0 0 auto;font:600 12px var(--sans);color:#6b7280;min-width:44px;text-align:center}
+</style>
+<style>
+/* ---- additions for the converted notes (the template's own styles above are copied unchanged) ---- */
+.eq[data-tex]{display:flex;align-items:center;text-align:left;line-height:1.4}
+.eq .eb{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden}
+.eq .en{flex:0 0 2.6em;text-align:right;white-space:nowrap;font:500 12px var(--sans);color:var(--soft)}
+.eq .katex-display{margin:.3em 0}
+.eq .katex{font-size:1.04em}
+.res .eq{margin:2px 0}
+.m .katex{font-size:1.02em}
+.step{display:flex;gap:10px;align-items:flex-start;margin:14px 0 2px}
+.step>b{flex:0 0 auto;font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);background:var(--accb);border-radius:999px;padding:3px 9px;margin-top:4px;white-space:nowrap}
+.step p{margin:0}
+.lab .katex{font-size:1.06em}
+.lab.hi{font:500 11.5px var(--sans);color:#4b5563}
+.ro>div{overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+.ro .katex{font-size:1.02em}
+.ro table.tb{white-space:normal}
+.unit{font:400 12px/1.5 var(--sans);color:var(--soft);margin:2px 0 6px}
+.dotc{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.fn{font:400 12px/1.55 var(--sans);color:var(--soft);border-top:1px solid var(--rule);margin-top:12px;padding-top:6px}
+.sl.one{grid-template-columns:1fr}
+.sl.two{grid-template-columns:1fr 1fr}
+.sl label b{color:var(--acc);font-weight:700}
+table.tb svg{display:block;margin:auto}
+table.tb .katex{font-size:1em}
+.ok{color:var(--acc);font-weight:600}
+.bad{color:#c0392b;font-weight:600}
+.vbar{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;z-index:3}
+.vbar button{font:600 11px/1 var(--sans);padding:7px 9px;min-width:38px;border-radius:8px;border:1px solid #d6dbe1;background:rgba(255,255,255,.94);color:#374151;cursor:pointer}
+.vbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.vbar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style></head>
+<body><div id="desk"><div id="stack">
+
+<section class="page" id="p1"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Contents</span></div>
+<h1>Electrostatics</h1>
+<p class="sub"><b>NCERT Class 12 Physics · Electric charges, fields and capacitance.</b> Four worked problems as book pages, each with a figure you can turn around and see from every side.</p>
+<div class="how"><b>How to use:</b> drag empty space in a figure to rotate it. Every figure has <b>3D / Front / Top / Side</b> buttons; the flat views are true orthographic drawings, and a double-tap on a figure switches between 3D and the last flat view. Swipe the page sideways (or tap the page edge) to turn the page; swipe up/down to scroll.</div>
+<div class="sec">In this note</div>
+<ul class="pt"><li><b>Electric field on the axis of a charged ring</b> — symmetry, Coulomb's law and integration.</li><li><b>Electric dipole</b> — field on the axial line and on the equatorial line.</li><li><b>Torque on a dipole</b> in a uniform electric field, and its potential energy.</li><li><b>Capacitance of a parallel-plate capacitor</b> from Gauss's law.</li></ul>
+<div class="res"><div class="eq" data-tex="dE=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{r^{2}}"></div></div>
+<div class="note"><b>One law behind all four.</b> Every result here starts from Coulomb's law for a small charge <span class="m" data-tex="dq"></span> (or from Gauss's law, which says the same thing for a closed surface) and then uses symmetry to add the pieces. Use ☰ in the bar below to jump to a page.</div>
+<div class="ft">Page 1 / 6</div></section>
+
+<section class="page" id="p2"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Field of a continuous charge</span></div>
+<h1>1. Electric Field on the Axis of a Charged Ring</h1>
+<p class="sub"><b>Problem:</b> A thin ring of radius <span class="m" data-tex="R"></span> carries a total charge <span class="m" data-tex="Q"></span> spread uniformly along it. Find the electric field at a point <span class="m" data-tex="P"></span> on its axis, a distance <span class="m" data-tex="x"></span> from the centre.</p>
+<div class="fig"><div class="cv" id="cv1"></div></div>
+<div class="cap"><b>Figure 1.</b> An element <span class="m" data-tex="dq"></span> of the ring (red) produces <span class="m" data-tex="d\vec E"></span> at <span class="m" data-tex="P"></span>. The diametrically opposite element produces <span class="m" data-tex="d\vec E'"></span> (grey). Their components perpendicular to the axis cancel.</div>
+<div class="step"><b>Step 1</b><p><b>Symmetry.</b> Split the ring into small elements <span class="m" data-tex="dq"></span>. Each one is at the same distance <span class="m" data-tex="r=\sqrt{x^{2}+R^{2}}"></span> from <span class="m" data-tex="P"></span>, so each produces a field of the same size. The field of one element makes an angle <span class="m" data-tex="\theta"></span> with the axis; resolve it into <span class="m" data-tex="dE\cos\theta"></span> along the axis and <span class="m" data-tex="dE\sin\theta"></span> perpendicular to it. The opposite element gives the same perpendicular part in the opposite direction, so the perpendicular parts cancel in pairs and only the axial parts remain.</p></div>
+<div class="step"><b>Step 2</b><p><b>One element.</b> By Coulomb's law, the element <span class="m" data-tex="dq"></span> produces</p></div>
+<div class="eq" data-tex="dE=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{r^{2}},\qquad r^{2}=x^{2}+R^{2} \tag{1}"></div>
+<p>Its axial component, using <span class="m" data-tex="\cos\theta=x/r"></span>, is</p>
+<div class="eq" data-tex="\begin{aligned}dE_x&amp;=dE\cos\theta\\&amp;=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{x^{2}+R^{2}}\cdot\frac{x}{\sqrt{x^{2}+R^{2}}}\end{aligned} \tag{2}"></div>
+<div class="step"><b>Step 3</b><p><b>Add all elements.</b> Around the ring <span class="m" data-tex="x"></span> and <span class="m" data-tex="R"></span> are constant, so they come out of the integral, and <span class="m" data-tex="\oint dq=Q"></span>:</p></div>
+<div class="eq" data-tex="\begin{aligned}E&amp;=\oint dE_x\\&amp;=\frac{1}{4\pi\varepsilon_0}\,\frac{x}{(x^{2}+R^{2})^{3/2}}\oint dq\end{aligned} \tag{3}"></div>
+<div class="res"><div class="eq" data-tex="E=\frac{1}{4\pi\varepsilon_0}\,\frac{Q\,x}{(x^{2}+R^{2})^{3/2}} \tag{4}"></div></div>
+<div class="note"><b>Check the limits.</b> At the centre (<span class="m" data-tex="x=0"></span>) the field is zero, because the pairs cancel completely. Far away (<span class="m" data-tex="x\gg R"></span>) the ring looks like a point charge, <span class="m" data-tex="E\to Q/4\pi\varepsilon_0x^{2}"></span>. The field is largest at <span class="m" data-tex="x=R/\sqrt{2}"></span>. For <span class="m" data-tex="Q>0"></span> it points away from the ring.</div>
+<div class="ft">Page 2 / 6</div></section>
+
+<section class="page" id="p3"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Electric dipole</span></div>
+<h1>2. Electric Dipole: Field on the Axial Line</h1>
+<p class="sub"><b>Problem:</b> A dipole is a pair of charges <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> a distance <span class="m" data-tex="2a"></span> apart. Its dipole moment <span class="m" data-tex="p=q(2a)"></span> points from <span class="m" data-tex="-q"></span> to <span class="m" data-tex="+q"></span>. Find its field at a distance <span class="m" data-tex="r"></span> from the centre on (a) the axial line and (b) the equatorial line.</p>
+<div class="fig"><div class="cv" id="cv2a"></div></div>
+<div class="cap"><b>Figure 2(a).</b> Axial point <span class="m" data-tex="P"></span>. The nearer charge wins: <span class="m" data-tex="E_{+}>E_{-}"></span>, so <span class="m" data-tex="\vec E"></span> points along <span class="m" data-tex="\vec p"></span>.</div>
+<div class="part">(a) Axial line</div>
+<div class="step"><b>Step 1</b><p>Point <span class="m" data-tex="P"></span> is <span class="m" data-tex="(r-a)"></span> from <span class="m" data-tex="+q"></span> and <span class="m" data-tex="(r+a)"></span> from <span class="m" data-tex="-q"></span>. The field of <span class="m" data-tex="+q"></span> points away from it (along <span class="m" data-tex="\vec p"></span>); the field of <span class="m" data-tex="-q"></span> points towards it (opposite to <span class="m" data-tex="\vec p"></span>).</p></div>
+<div class="eq" data-tex="\begin{aligned}E_{+}&amp;=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r-a)^{2}},\\E_{-}&amp;=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r+a)^{2}}\end{aligned} \tag{1}"></div>
+<div class="step"><b>Step 2</b><p>The nearer charge dominates, so the net field is the difference:</p></div>
+<div class="eq" data-tex="\begin{aligned}E&amp;=E_{+}-E_{-}\\&amp;=\frac{q}{4\pi\varepsilon_0}\left[\frac{1}{(r-a)^{2}}-\frac{1}{(r+a)^{2}}\right]\\&amp;=\frac{q}{4\pi\varepsilon_0}\,\frac{4ar}{(r^{2}-a^{2})^{2}}\end{aligned} \tag{2}"></div>
+<div class="res"><div class="eq" data-tex="\begin{gathered}E_{\text{axial}}=\frac{1}{4\pi\varepsilon_0}\frac{2pr}{(r^{2}-a^{2})^{2}}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{2p}{r^{3}}\end{gathered} \tag{3}"></div></div>
+<div class="note"><b>Direction.</b> On the axial line the field of the nearer charge <span class="m" data-tex="+q"></span> is larger, so the net field points along <span class="m" data-tex="\vec p"></span>, from <span class="m" data-tex="-q"></span> towards <span class="m" data-tex="+q"></span>.</div>
+<div class="ft">Page 3 / 6</div></section>
+
+<section class="page" id="p4"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Electric dipole</span></div>
+<h1>3. Electric Dipole: Field on the Equatorial Line</h1>
+<div class="fig"><div class="cv" id="cv2b"></div></div>
+<div class="cap"><b>Figure 2(b).</b> Equatorial point <span class="m" data-tex="S"></span>. <span class="m" data-tex="E_{+}=E_{-}"></span>, and <span class="m" data-tex="\vec E"></span> points opposite to <span class="m" data-tex="\vec p"></span>.</div>
+<div class="part">(b) Equatorial line</div>
+<div class="step"><b>Step 3</b><p>Point <span class="m" data-tex="S"></span> is the same distance <span class="m" data-tex="\sqrt{r^{2}+a^{2}}"></span> from both charges, so the two fields have equal size:</p></div>
+<div class="eq" data-tex="E_{+}=E_{-}=\frac{1}{4\pi\varepsilon_0}\frac{q}{r^{2}+a^{2}} \tag{4}"></div>
+<div class="step"><b>Step 4</b><p>Resolve each field along and across the axis. The perpendicular parts are equal and opposite, so they cancel; the parts along the axis add. With <span class="m" data-tex="\cos\theta=a/\sqrt{r^{2}+a^{2}}"></span>:</p></div>
+<div class="eq" data-tex="E=2E_{+}\cos\theta=\frac{1}{4\pi\varepsilon_0}\,\frac{2qa}{(r^{2}+a^{2})^{3/2}} \tag{5}"></div>
+<div class="res"><div class="eq" data-tex="\begin{gathered}E_{\text{equatorial}}=\frac{1}{4\pi\varepsilon_0}\frac{p}{(r^{2}+a^{2})^{3/2}}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{p}{r^{3}}\end{gathered} \tag{6}"></div></div>
+<div class="note"><b>Compare.</b> For <span class="m" data-tex="r\gg a"></span> the axial field is twice the equatorial one, and it points along <span class="m" data-tex="\vec p"></span> while the equatorial field points opposite to it. Both fall off as <span class="m" data-tex="1/r^{3}"></span>, faster than the <span class="m" data-tex="1/r^{2}"></span> of a single charge, because the two opposite charges partly cancel each other's field.</div>
+<div class="ft">Page 4 / 6</div></section>
+
+<section class="page" id="p5"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Dipole in a uniform field</span></div>
+<h1>4. Torque on a Dipole in a Uniform Electric Field</h1>
+<p class="sub"><b>Problem:</b> A dipole of moment <span class="m" data-tex="\vec p"></span> is placed in a uniform field <span class="m" data-tex="\vec E"></span>, with <span class="m" data-tex="\vec p"></span> making an angle <span class="m" data-tex="\theta"></span> with <span class="m" data-tex="\vec E"></span>. Find the torque on it and its potential energy.</p>
+<div class="fig"><div class="cv" id="cv3"></div></div>
+<div class="cap"><b>Figure 3.</b> The forces on <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> are equal and opposite but act along different lines, a distance <span class="m" data-tex="2a\sin\theta"></span> apart: they form a couple. The torque <span class="m" data-tex="\vec\tau=\vec p\times\vec E"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>.</div>
+<div class="step"><b>Step 1</b><p><b>Net force.</b> The field is uniform, so the force on <span class="m" data-tex="+q"></span> is <span class="m" data-tex="q\vec E"></span> and on <span class="m" data-tex="-q"></span> it is <span class="m" data-tex="-q\vec E"></span>:</p></div>
+<div class="eq" data-tex="\begin{gathered}\vec F_{+}=q\vec E,\qquad\vec F_{-}=-q\vec E\\[4pt]\vec F_{\text{net}}=\vec F_{+}+\vec F_{-}=0\end{gathered} \tag{1}"></div>
+<p>The dipole as a whole does not accelerate, but the two forces do not act along the same line, so they form a couple.</p>
+<div class="step"><b>Step 2</b><p><b>Torque.</b> The torque of a couple is the force times the perpendicular distance between the two lines of action, which is <span class="m" data-tex="2a\sin\theta"></span>:</p></div>
+<div class="eq" data-tex="\tau=qE\,(2a\sin\theta)=(2aq)\,E\sin\theta \tag{2}"></div>
+<div class="res"><div class="eq" data-tex="\tau=pE\sin\theta\qquad\vec\tau=\vec p\times\vec E \tag{3}"></div></div>
+<p>By the right-hand rule, <span class="m" data-tex="\vec\tau"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>, in the sense that turns <span class="m" data-tex="\vec p"></span> towards <span class="m" data-tex="\vec E"></span>.</p>
+<div class="step"><b>Step 3</b><p><b>Potential energy.</b> The work done against this torque in turning the dipole from <span class="m" data-tex="90^{\circ}"></span> to <span class="m" data-tex="\theta"></span> is stored as potential energy (taking <span class="m" data-tex="U=0"></span> at <span class="m" data-tex="90^{\circ}"></span>):</p></div>
+<div class="eq" data-tex="U(\theta)=\int_{90^{\circ}}^{\theta}pE\sin\theta'\,d\theta'=-pE\cos\theta \tag{4}"></div>
+<div class="res"><div class="eq" data-tex="U=-\vec p\cdot\vec E \tag{5}"></div></div>
+<div class="note"><b>Special cases.</b> <span class="m" data-tex="\theta=0^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=-pE"></span> (minimum), so this is stable equilibrium. <span class="m" data-tex="\theta=180^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=+pE"></span> (maximum), unstable equilibrium. <span class="m" data-tex="\theta=90^{\circ}"></span>: the torque is largest, <span class="m" data-tex="\tau=pE"></span>. In a non-uniform field there is a net force as well.</div>
+<div class="ft">Page 5 / 6</div></section>
+
+<section class="page" id="p6"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Capacitance</span></div>
+<h1>5. Capacitance of a Parallel-Plate Capacitor</h1>
+<p class="sub"><b>Problem:</b> Two large parallel metal plates, each of area <span class="m" data-tex="A"></span>, are a small distance <span class="m" data-tex="d"></span> apart and carry charges <span class="m" data-tex="+Q"></span> and <span class="m" data-tex="-Q"></span>. Find the capacitance.</p>
+<div class="fig"><div class="cv" id="cv4"></div></div>
+<div class="cap"><b>Figure 4.</b> The charge sits on the inner faces of the plates. The Gaussian pillbox (teal) has one cap inside the metal, where <span class="m" data-tex="E=0"></span>, and the other cap in the gap, where the field is uniform.</div>
+<div class="step"><b>Step 1</b><p><b>Surface charge.</b> The charge on each plate spreads over its inner face:</p></div>
+<div class="eq" data-tex="\sigma=\frac{Q}{A} \tag{1}"></div>
+<div class="step"><b>Step 2</b><p><b>Field in the gap (Gauss's law).</b> Take a small pillbox with one cap of area <span class="m" data-tex="\Delta A"></span> inside the metal and the other cap in the gap. Inside the metal <span class="m" data-tex="E=0"></span>, and on the side wall <span class="m" data-tex="\vec E"></span> is parallel to the surface, so only the cap in the gap contributes:</p></div>
+<div class="eq" data-tex="\begin{aligned}\Phi&amp;=\underbrace{E\,\Delta A}_{\text{cap in gap}}+\underbrace{0}_{\text{cap in metal}}+\underbrace{0}_{\text{side wall}}\\&amp;=E\,\Delta A\end{aligned} \tag{2}"></div>
+<p>The pillbox encloses the charge <span class="m" data-tex="\sigma\,\Delta A"></span>, so Gauss's law gives</p>
+<div class="eq" data-tex="E\,\Delta A=\frac{\sigma\,\Delta A}{\varepsilon_0}\;\Rightarrow\;E=\frac{\sigma}{\varepsilon_0}=\frac{Q}{\varepsilon_0A} \tag{3}"></div>
+<div class="step"><b>Step 3</b><p><b>Potential difference.</b> The field is uniform in the gap, so</p></div>
+<div class="eq" data-tex="V=\int_{0}^{d}E\,dl=E\,d=\frac{Q\,d}{\varepsilon_0A} \tag{4}"></div>
+<div class="step"><b>Step 4</b><p><b>Capacitance.</b> Capacitance is the charge stored per unit potential difference:</p></div>
+<div class="res"><div class="eq" data-tex="C=\frac{Q}{V}=\frac{\varepsilon_0A}{d} \tag{5}"></div></div>
+<div class="note"><b>Remarks.</b> <span class="m" data-tex="C"></span> depends only on the geometry (<span class="m" data-tex="A"></span> and <span class="m" data-tex="d"></span>), not on <span class="m" data-tex="Q"></span> or <span class="m" data-tex="V"></span>. The result holds when <span class="m" data-tex="d\ll\sqrt{A}"></span>, so edge effects can be ignored. A dielectric of constant <span class="m" data-tex="K"></span> filling the gap raises it to <span class="m" data-tex="C=K\varepsilon_0A/d"></span>. The energy stored in the gap has density <span class="m" data-tex="\tfrac12\varepsilon_0E^{2}"></span>.</div>
+<div class="ft">Page 6 / 6</div></section>
+
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="lib/katex.min.js"></script>
+<script>
+/* ============ core ============ */
+var T=THREE;
+function $(id){return document.getElementById(id)}
+function V(x,y,z){return new T.Vector3(x,y,z)}
+var INK=0x161b26,RED=0xdc2626,BLUE=0x1f5fbf,TEAL=0x0f766e,GREEN=0x15803d,AMBER=0xe08a00,GREY=0x8a93a3,NAVY=0x14306e,YEL=0xf2b705,HL=0xd946ef,SLATE=0x6b7fa0,PURP=0x7c3aed;
+var R=new T.WebGLRenderer({antialias:true,alpha:true});R.setClearColor(0x000000,0);
+var DPR=Math.min(window.devicePixelRatio||1,2);R.setPixelRatio(DPR);
+var sphG=new T.SphereGeometry(1,22,14),cylG=new T.CylinderGeometry(1,1,1,10,1,false),coneG=new T.ConeGeometry(1,1,12,1);
+function mat(c,o){var t=o!==undefined&&o<1;return new T.MeshPhongMaterial({color:c,transparent:t,opacity:o===undefined?1:o,shininess:55,depthWrite:!t,side:t?T.DoubleSide:T.FrontSide})}
+function ball(p,r,c,o){var m=new T.Mesh(sphG,mat(c,o));m.position.copy(p);m.scale.setScalar(r);return m}
+function stick(a,b,r,c,o){var d=b.clone().sub(a),L=d.length();var m=new T.Mesh(cylG,mat(c,o));m.scale.set(r,L,r);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+function arrow(p,dir,len,c,r){var g=new T.Group(),d=dir.clone().normalize(),r0=r||.05,hl=Math.min(len*.42,.32);var shaft=new T.Mesh(cylG,mat(c));shaft.scale.set(r0,Math.max(len-hl,.01),r0);shaft.position.copy(d).multiplyScalar((len-hl)/2);g.add(shaft);var h=new T.Mesh(coneG,mat(c));h.scale.set(r0*2.6,hl,r0*2.6);h.position.copy(d).multiplyScalar(len-hl/2);g.add(h);g.quaternion.setFromUnitVectors(V(0,1,0),d);g.children.forEach(function(m){m.quaternion.copy(new T.Quaternion())});
+  // children are in group-local Y-up frame: rebuild properly
+  g.remove(shaft);g.remove(h);var s2=new T.Mesh(cylG,mat(c));s2.scale.set(r0,Math.max(len-hl,.01),r0);s2.position.set(0,(len-hl)/2,0);var h2=new T.Mesh(coneG,mat(c));h2.scale.set(r0*2.6,hl,r0*2.6);h2.position.set(0,len-hl/2,0);g.add(s2);g.add(h2);g.position.copy(p);return g}
+function poly(pts,c,r,o){var g=new T.Group(),dm=1e9,i,j;for(i=0;i<pts.length;i++)for(j=i+1;j<pts.length;j++)dm=Math.min(dm,pts[i].distanceTo(pts[j]));for(i=0;i<pts.length;i++)for(j=i+1;j<pts.length;j++)if(pts[i].distanceTo(pts[j])<dm*1.02)g.add(stick(pts[i],pts[j],r,c,o));return g}
+function cubeEdges(c,h,col,r){var g=new T.Group(),k=[],i,j;for(i=0;i<8;i++)k.push(V(c.x+((i&1)?h:-h),c.y+((i&2)?h:-h),c.z+((i&4)?h:-h)));for(i=0;i<8;i++)for(j=i+1;j<8;j++){var x=i^j;if(x===1||x===2||x===4)g.add(stick(k[i],k[j],r,col))}return g}
+function polyMesh(vs,faces,c,o){var g=new T.BufferGeometry(),pos=[];faces.forEach(function(f){f.forEach(function(i){pos.push(vs[i].x,vs[i].y,vs[i].z)})});g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return new T.Mesh(g,mat(c,o))}
+function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function fmt(x,n){return (+x).toPrecision(n||4)}
+
+var VIZ=[];
+function Viz(id,o){o=o||{};var me=this,host=$(id);this.host=host;this.cv=document.createElement('canvas');host.appendChild(this.cv);this.ctx=this.cv.getContext('2d');
+ var tag=document.createElement('div');tag.className='vb';tag.textContent='↻ drag to rotate';host.appendChild(tag);
+ this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(32,1,.1,200);this.scene.add(this.cam);
+ this.scene.add(new T.AmbientLight(0xffffff,.62));var dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(.5,.9,.7);this.cam.add(dl);var dl2=new T.DirectionalLight(0xffffff,.25);dl2.position.set(-.8,-.3,.4);this.cam.add(dl2);
+ this.root=new T.Group();this.scene.add(this.root);
+ this.yaw=o.yaw===undefined?.6:o.yaw;this.pitch=o.pitch===undefined?.35:o.pitch;this.dist=o.dist||12;this.spin=o.spin===undefined?.18:o.spin;this.target=V(0,0,0);
+ this.auto=true;this.vis=false;this.labels=[];this.anim=null;this.t0=0;
+ var drag=null;
+ host.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};try{host.setPointerCapture(e.pointerId)}catch(_){}me.auto=false});
+ host.addEventListener('pointermove',function(e){if(!drag)return;me.yaw-=(e.clientX-drag.x)*.011;me.pitch=clamp(me.pitch+(e.clientY-drag.y)*.011,-1.4,1.4);drag.x=e.clientX;drag.y=e.clientY});
+ var up=function(){drag=null};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+ if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){me.vis=en.isIntersecting})},{rootMargin:'80px'}).observe(host)}else me.vis=true;
+ VIZ.push(this)}
+Viz.prototype.reset=function(){var me=this;while(this.root.children.length){var c=this.root.children.pop();c.traverse&&c.traverse(function(o){if(o.material)o.material.dispose&&o.material.dispose();if(o.geometry&&o.geometry!==sphG&&o.geometry!==cylG&&o.geometry!==coneG)o.geometry.dispose()})}
+ this.labels.forEach(function(l){l.el.remove()});this.labels=[];this.anim=null};
+Viz.prototype.add=function(o){this.root.add(o);return o};
+Viz.prototype.lab=function(html,p,cls){var el=document.createElement('div');el.className='lab'+(cls?' '+cls:'');el.innerHTML=html;this.host.appendChild(el);this.labels.push({el:el,p:p.clone()})};
+Viz.prototype.draw=function(t){var h=this.host,w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;var dt=this.t0?Math.min((t-this.t0)/1000,.1):0;this.t0=t;
+ if(this.cv.width!==Math.round(w*DPR)||this.cv.height!==Math.round(hh*DPR)){this.cv.width=Math.round(w*DPR);this.cv.height=Math.round(hh*DPR)}
+ if(this.auto)this.yaw+=this.spin*dt;
+ if(this.anim)this.anim(t/1000,dt);
+ var cp=Math.cos(this.pitch);this.cam.position.set(this.target.x+this.dist*cp*Math.sin(this.yaw),this.target.y+this.dist*Math.sin(this.pitch),this.target.z+this.dist*cp*Math.cos(this.yaw));
+ this.cam.aspect=w/hh;this.cam.lookAt(this.target);this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld();
+ R.setSize(w,hh,false);R.render(this.scene,this.cam);this.ctx.clearRect(0,0,this.cv.width,this.cv.height);this.ctx.drawImage(R.domElement,0,0,this.cv.width,this.cv.height);
+ for(var i=0;i<this.labels.length;i++){var l=this.labels[i],p=l.p.clone().applyMatrix4(this.root.matrixWorld).project(this.cam);if(p.z>1||p.z<-1){l.el.style.display='none';continue}l.el.style.display='';l.el.style.transform='translate('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((-p.y*.5+.5)*hh).toFixed(1)+'px) translate(-50%,-50%)'}};
+(function loop(t){requestAnimationFrame(loop);for(var i=0;i<VIZ.length;i++)if(VIZ[i].vis)VIZ[i].draw(t)})(0);
+
+function chips(id,items,def,cb,multi){var el=$(id),btns={},st=multi?{}:null;
+ items.forEach(function(it){var b=document.createElement('button');b.className='chip';b.innerHTML=it[1];b.type='button';btns[it[0]]=b;
+  b.onclick=function(){if(multi){st[it[0]]=!st[it[0]];b.classList.toggle('on',!!st[it[0]]);cb(st)}else{set(it[0]);cb(it[0])}};el.appendChild(b)});
+ function set(k){for(var x in btns)btns[x].classList.toggle('on',x===k)}
+ if(multi){}else set(def);return {set:set,state:st}}
+function ro(id,html){$(id).innerHTML=html}
+function fr(n,d){return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>'}
+
+
+/* ============ Study Twin book engine (after the template core: Viz, chips, ro are the template's own) ============ */
+var Y=new THREE.Vector3(0,1,0);
+var INK=0x161b26, RED=0xc0392b, BLUE=0x1f5fbf, NAVY=0x14306e, TEAL=0x0b685f, GREEN=0x15803d, AMBER=0xb45309, PURPLE=0x6b3fa0, GREY=0x8a93a3, STEEL=0x2c5282;
+
+/* ---------- equations (KaTeX) ---------- */
+function renderEq(el){
+  var tex=el.getAttribute('data-tex');
+  if(el.classList.contains('m')){
+    try{ katex.render(tex,el,{displayMode:false,throwOnError:false,strict:false}); }catch(e){ el.textContent=tex; }
+    return;
+  }
+  var tag='', mm=tex.match(/\\tag\{([^}]*)\}\s*$/);
+  if(mm){ tag=mm[1]; tex=tex.slice(0,mm.index); }
+  var body=document.createElement('div'); body.className='eb'; el.appendChild(body);
+  try{ katex.render(tex,body,{displayMode:true,throwOnError:false,strict:false}); }catch(e){ body.textContent=tex; }
+  if(tag){ var n=document.createElement('div'); n.className='en'; n.textContent='('+tag+')'; el.appendChild(n); }
+}
+document.querySelectorAll('[data-tex]').forEach(renderEq);
+/* shrink a formula (never below 62 %) when it is wider than its line, so nothing scrolls sideways at 390 px */
+function fitOne(box,k){
+  if(!k) return; k.style.fontSize='';
+  var avail=box.clientWidth-2; if(avail<=0) return;
+  var w=k.getBoundingClientRect().width;
+  if(w>avail){ var f=parseFloat(getComputedStyle(k).fontSize); k.style.fontSize=(f*Math.max(.62,avail/w))+'px'; }
+}
+function fitAll(){
+  document.querySelectorAll('.page.show .eq .eb').forEach(function(b){ fitOne(b,b.querySelector('.katex')); });
+  document.querySelectorAll('.page.show .ro>div').forEach(function(d){ fitOne(d,d.querySelector('.katex')); });
+}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+addEventListener('load',fitAll);
+var _ft; addEventListener('resize',function(){ clearTimeout(_ft); _ft=setTimeout(fitAll,60); });
+
+/* ---------- drawing tools (flat-shaded, book-like) ---------- */
+function mkLine(pts,color,op,dashed){
+  var g=new THREE.BufferGeometry().setFromPoints(pts);
+  var m=dashed?new THREE.LineDashedMaterial({color:color,transparent:true,opacity:op==null?1:op,dashSize:.1,gapSize:.08})
+              :new THREE.LineBasicMaterial({color:color,transparent:true,opacity:op==null?1:op});
+  var l=new THREE.Line(g,m); if(dashed) l.computeLineDistances(); return l;
+}
+function arcLine(c,u,v,r,a0,a1,color,op){
+  var pts=[],i,n=28;
+  for(i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; pts.push(c.clone().addScaledVector(u,r*Math.cos(a)).addScaledVector(v,r*Math.sin(a))); }
+  return mkLine(pts,color,op);
+}
+function ring(r,tube,color){ return new THREE.Mesh(new THREE.TorusGeometry(r,tube,6,96),new THREE.MeshBasicMaterial({color:color})); }
+function tube(a,b,r,color){
+  var d=b.clone().sub(a), L=d.length();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8),new THREE.MeshBasicMaterial({color:color}));
+  m.position.copy(a).addScaledVector(d,.5); m.quaternion.setFromUnitVectors(Y,d.normalize()); return m;
+}
+/* arrow from `from`, direction `dir`, total length `len` (head included) */
+function arrow(from,dir,len,color,shaftR,headLen){
+  var g=new THREE.Group(); dir=dir.clone().normalize();
+  shaftR=shaftR||0.026; var head=headLen||Math.min(.27,len*.38), sh=Math.max(.01,len-head);
+  var mt=new THREE.MeshBasicMaterial({color:color});
+  var s=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,sh,8),mt); s.position.y=sh/2;
+  var c=new THREE.Mesh(new THREE.ConeGeometry(shaftR*3.4,head,12),mt); c.position.y=sh+head/2;
+  g.add(s); g.add(c); g.quaternion.setFromUnitVectors(Y,dir); g.position.copy(from); return g;
+}
+function dot(p,r,color){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),new THREE.MeshBasicMaterial({color:color})); m.position.copy(p); return m; }
+function faint(color,op){ return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}); }
+function slab(w,t,d,color,fillOp,pos){
+  var g=new THREE.Group(), geo=new THREE.BoxGeometry(w,t,d);
+  g.add(new THREE.Mesh(geo,faint(color,fillOp)));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.85})));
+  g.position.copy(pos); return g;
+}
+function circleY(r,y,color,op,dashed){
+  var p=[],i; for(i=0;i<=72;i++){var a=i/72*Math.PI*2; p.push(V(r*Math.cos(a),y,r*Math.sin(a)));}
+  return mkLine(p,color,op,dashed);
+}
+function pillbox(r,h,color,cx,cy,cz){
+  var g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48,1,true),faint(color,.08)));
+  g.add(circleY(r,h/2,color,1)); g.add(circleY(r,-h/2,color,1));
+  for(var i=0;i<8;i++){ var a=i/8*Math.PI*2, x=r*Math.cos(a), z=r*Math.sin(a); g.add(mkLine([V(x,-h/2,z),V(x,h/2,z)],color,.45)); }
+  g.position.set(cx,cy,cz); return g;
+}
+function dimLine(a,b,t,len,color){
+  var g=new THREE.Group(); g.add(mkLine([a,b],color,.95));
+  g.add(mkLine([a.clone().addScaledVector(t,-len),a.clone().addScaledVector(t,len)],color,.95));
+  g.add(mkLine([b.clone().addScaledVector(t,-len),b.clone().addScaledVector(t,len)],color,.95));
+  return g;
+}
+function cone(p,t,size,color){ var m=new THREE.Mesh(new THREE.ConeGeometry(size*.38,size,8),new THREE.MeshBasicMaterial({color:color})); m.position.copy(p); m.quaternion.setFromUnitVectors(Y,t.clone().normalize()); return m; }
+function rotX(p,phi){ var c=Math.cos(phi), s=Math.sin(phi); return V(p.x,p.y*c-p.z*s,p.y*s+p.z*c); }
+function tableGrid(s,x0,x1,z0,z1,op){ var i; for(i=Math.ceil(x0);i<=x1;i++) s.add(mkLine([V(i,0,z0),V(i,0,z1)],INK,op||.07)); for(i=Math.ceil(z0);i<=z1;i++) s.add(mkLine([V(x0,0,i),V(x1,0,i)],INK,op||.07)); }
+
+/* ---------- view buttons for every Viz: 3D / Front / Top / Side ----------
+   Flat views use a true orthographic camera fitted to the figure; double-tap switches 3D <-> the last flat view. */
+var VIEWDEF={front:{d:[0,0,1],up:[0,1,0],x:'x',y:'y',name:'Front'},top:{d:[0,1,0],up:[0,0,-1],x:'x',y:'z',name:'Top'},side:{d:[1,0,0],up:[0,1,0],x:'z',y:'y',name:'Side'}};
+Viz.prototype._draw3d=Viz.prototype.draw;
+Viz.prototype.draw=function(t){
+  if(!this.flat) return this._draw3d(t);
+  var h=this.host,w=h.clientWidth,hh=h.clientHeight; if(!w||!hh) return;
+  var dt=this.t0?Math.min((t-this.t0)/1000,.1):0; this.t0=t;
+  if(this.cv.width!==Math.round(w*DPR)||this.cv.height!==Math.round(hh*DPR)){ this.cv.width=Math.round(w*DPR); this.cv.height=Math.round(hh*DPR); }
+  if(this.anim) this.anim(t/1000,dt);
+  var D=VIEWDEF[this.flat];
+  if(!this.box||this.boxDirty){ this.root.updateMatrixWorld(true); this.box=new THREE.Box3().setFromObject(this.root); this.boxDirty=false; }
+  var c=this.box.getCenter(new THREE.Vector3()), s=this.box.getSize(new THREE.Vector3());
+  var hw=Math.max(s[D.x],.5)/2*1.14, hv=Math.max(s[D.y],.5)/2*1.14, asp=w/hh;
+  if(hw/hv<asp) hw=hv*asp; else hv=hw/asp;
+  var oc=this.ocam;
+  if(!oc){ oc=this.ocam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500); var dl=new THREE.DirectionalLight(0xffffff,.75); dl.position.set(.5,.9,.7); oc.add(dl); this.scene.add(oc); }
+  oc.left=-hw; oc.right=hw; oc.top=hv; oc.bottom=-hv;
+  oc.position.set(c.x+D.d[0]*100,c.y+D.d[1]*100,c.z+D.d[2]*100); oc.up.set(D.up[0],D.up[1],D.up[2]); oc.lookAt(c); oc.updateProjectionMatrix(); oc.updateMatrixWorld();
+  R.setSize(w,hh,false); R.render(this.scene,oc); this.ctx.clearRect(0,0,this.cv.width,this.cv.height); this.ctx.drawImage(R.domElement,0,0,this.cv.width,this.cv.height);
+  for(var i=0;i<this.labels.length;i++){ var l=this.labels[i],p=l.p.clone().applyMatrix4(this.root.matrixWorld).project(oc); l.el.style.display=''; l.el.style.transform='translate('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((-p.y*.5+.5)*hh).toFixed(1)+'px) translate(-50%,-50%)'; }
+};
+Viz.prototype.setView=function(name){
+  this.flat=name==='3d'?null:name; if(this.flat){ this.lastFlat=this.flat; this.auto=false; this.boxDirty=true; }
+  var tag=this.host.querySelector('.vb'); if(tag) tag.textContent=this.flat?VIEWDEF[this.flat].name+' view · double-tap for 3D':'↻ drag to rotate';
+  if(this.bar) this.bar.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(name||'3d')); b.setAttribute('aria-pressed',b.dataset.v===(name||'3d')); });
+};
+function addViewBar(v){
+  var bar=document.createElement('div'); bar.className='vbar'; bar.setAttribute('role','group'); bar.setAttribute('aria-label','Figure view');
+  [['3d','3D'],['front','Front'],['top','Top'],['side','Side']].forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.dataset.v=o[0]; b.textContent=o[1]; b.onclick=function(){ v.setView(o[0]); }; bar.appendChild(b); });
+  v.host.parentNode.appendChild(bar); v.bar=bar; v.lastFlat='front';
+  var last=0,lx=0,ly=0;
+  v.host.addEventListener('pointerup',function(e){ var now=performance.now();
+    if(now-last<320&&Math.hypot(e.clientX-lx,e.clientY-ly)<24){ v.setView(v.flat?'3d':v.lastFlat); last=0; return; }
+    last=now; lx=e.clientX; ly=e.clientY; });
+  v.setView('3d');
+}
+
+/* ---------- Fig: one figure = one template Viz, with labels, a fitted orbit distance and the view buttons ----------
+   spec: {az,el (deg), target, half, minHalfW, spin, build(root), labels:[{tex|text,p,dx,dy,cls}]} */
+function Fig(cvEl,spec){
+  var self=this, v=new Viz(cvEl.id,{yaw:spec.az*Math.PI/180,pitch:spec.el*Math.PI/180,dist:10,spin:spec.spin||0});
+  var t=spec.target||[0,0,0]; v.target.set(t[0],t[1],t[2]);
+  self.v=v; self.root=v.root;
+  spec.build(v.root);
+  self.labs=(spec.labels||[]).map(function(L){
+    var outer=document.createElement('div'); outer.className='lab'+(L.cls?' '+L.cls:'');
+    var span=document.createElement('span'); span.style.cssText='position:relative;left:'+(L.dx||0)+'px;top:'+(L.dy||0)+'px';
+    if(L.tex) katex.render(L.tex,span,{throwOnError:false}); else span.textContent=L.text;
+    outer.appendChild(span); v.host.appendChild(outer);
+    var p=V(L.p[0],L.p[1],L.p[2]); v.labels.push({el:outer,p:p});
+    return {el:span,p:p};
+  });
+  var half=spec.half, minW=spec.minHalfW||spec.half, TAN=Math.tan(16*Math.PI/180);
+  v.anim=function(){ var w=v.host.clientWidth,h=v.host.clientHeight; if(!w||!h) return; v.dist=Math.max(half,minW*h/w)/TAN*1.04; };
+  self.touch=function(){ v.boxDirty=true; };
+  addViewBar(v);
+}
+
+/* ---------- helpers ---------- */
+var DEG=180/Math.PI;
+function setRO(id,lines){ var el=$(id); el.innerHTML=''; lines.forEach(function(t){ var d=document.createElement('div'); el.appendChild(d); katex.render(t,d,{throwOnError:false}); fitOne(d,d.querySelector('.katex')); }); }
+function r1(x,d){ var k=Math.pow(10,d==null?1:d); var v=Math.round(x*k)/k; return (Object.is(v,-0)?0:v).toString(); }
+function chipRow(id,items,exclusive){ var box=$(id); items.forEach(function(it){ var b=document.createElement('button'); b.type='button'; b.className='chip'+(it.on?' on':''); b.innerHTML=it.label;
+  b.addEventListener('click',function(){ if(exclusive&&!it.mo){ box.querySelectorAll('.chip').forEach(function(c){ if(!c.mo) c.classList.remove('on'); }); b.classList.add('on'); } it.fn(b); }); b.mo=!!it.mo; box.appendChild(b); }); }
+function ang3(a,b){ return Math.acos(Math.max(-1,Math.min(1,a.dot(b)/(a.length()*b.length())))); }
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; var t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function cl(x){ return Math.abs(x)<1e-9?0:x; }
+/* number for KaTeX: 3 significant figures, powers of ten outside 0.01 … 99999 */
+function tx(x,sig){ sig=sig||3; x=cl(x); if(x===0) return '0'; var e=Math.floor(Math.log10(Math.abs(x))); if(e>=-2&&e<=4) return String(parseFloat(x.toPrecision(sig))); var mm=parseFloat((x/Math.pow(10,e)).toPrecision(sig)); return mm+'\\times10^{'+e+'}'; }
+function wrapPi(a){ while(a>Math.PI) a-=2*Math.PI; while(a<=-Math.PI) a+=2*Math.PI; return a; }
+
+/* 2D graph on a canvas.plot; set(x) moves the marker */
+function Plot(cv,spec){
+  var ctx,W=1,H=1,mark=null,pad={l:44,r:10,t:10,b:30};
+  function X(x){ return pad.l+(x-spec.x0)/(spec.x1-spec.x0)*(W-pad.l-pad.r); }
+  function Yy(y){ return H-pad.b-(y-spec.y0)/(spec.y1-spec.y0)*(H-pad.t-pad.b); }
+  function txt(t,x,y,al,col){ ctx.fillStyle=col||'#5b6575'; ctx.textAlign=al||'center'; ctx.fillText(t,x,y); }
+  function draw(){
+    if(!ctx) return; ctx.clearRect(0,0,W,H); ctx.font='500 11px Inter,system-ui,sans-serif';
+    ctx.strokeStyle='rgba(28,36,48,.10)'; ctx.lineWidth=1;
+    spec.tx.forEach(function(t){ ctx.beginPath(); ctx.moveTo(X(t),pad.t); ctx.lineTo(X(t),H-pad.b); ctx.stroke(); txt((spec.fmtx||String)(t),X(t),H-pad.b+14); });
+    spec.ty.forEach(function(t){ ctx.beginPath(); ctx.moveTo(pad.l,Yy(t)); ctx.lineTo(W-pad.r,Yy(t)); ctx.stroke(); txt((spec.fmt||String)(t),pad.l-5,Yy(t)+4,'right'); });
+    ctx.strokeStyle='#1f2937'; ctx.lineWidth=1.3; ctx.beginPath(); ctx.moveTo(pad.l,pad.t); ctx.lineTo(pad.l,H-pad.b); ctx.lineTo(W-pad.r,H-pad.b); ctx.stroke();
+    if(spec.y0<0&&spec.y1>0){ ctx.beginPath(); ctx.moveTo(pad.l,Yy(0)); ctx.lineTo(W-pad.r,Yy(0)); ctx.stroke(); }
+    txt(spec.xl,(pad.l+W-pad.r)/2,H-4);
+    spec.curves.forEach(function(c){ ctx.strokeStyle=c.color; ctx.lineWidth=2.2; ctx.beginPath();
+      for(var i=0;i<=240;i++){ var x=spec.x0+(spec.x1-spec.x0)*i/240, y=c.f(x); if(i) ctx.lineTo(X(x),Yy(y)); else ctx.moveTo(X(x),Yy(y)); } ctx.stroke(); });
+    ctx.textAlign=spec.lg=='c'?'center':'left'; spec.curves.forEach(function(c,i){ ctx.fillStyle=c.color; ctx.fillText(c.name,spec.lg=='c'?X((spec.x0+spec.x1)/2):pad.l+8,pad.t+12+i*14); });
+    if(mark!=null){ ctx.setLineDash([4,3]); ctx.strokeStyle='#555'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(X(mark),pad.t); ctx.lineTo(X(mark),H-pad.b); ctx.stroke(); ctx.setLineDash([]);
+      spec.curves.forEach(function(c){ ctx.fillStyle=c.color; ctx.beginPath(); ctx.arc(X(mark),Yy(c.f(mark)),4.5,0,7); ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5; ctx.stroke(); }); }
+  }
+  function size(){ var r=cv.getBoundingClientRect(); W=Math.max(80,r.width); H=Math.max(80,r.height); var d=Math.min(window.devicePixelRatio||1,2); cv.width=W*d; cv.height=H*d; ctx=cv.getContext('2d'); ctx.setTransform(d,0,0,d,0,0); draw(); }
+  this.set=function(x){ mark=x; draw(); };
+  new ResizeObserver(size).observe(cv); size();
+}
+
+/* labelled range sliders in a .sl box. defs: {k,label,unit,min,max,step,val,fmt,on}. set(k,v) updates without calling on(); enable(k,bool) */
+function Sliders(id,defs){
+  var box=$(id), ins={}, outs={}, fm={};
+  defs.forEach(function(d){
+    var l=document.createElement('label'), f=d.fmt||function(v){ return String(+(+v).toFixed(2)); };
+    l.innerHTML='<span>'+d.label+' = <b></b>'+(d.unit?' '+d.unit:'')+'</span><input type="range" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'" value="'+d.val+'" aria-label="'+d.label.replace(/<[^>]+>/g,'')+'">';
+    box.appendChild(l); var inp=l.querySelector('input'), out=l.querySelector('b'); ins[d.k]=inp; outs[d.k]=out; fm[d.k]=f; out.textContent=f(d.val);
+    inp.addEventListener('input',function(){ out.textContent=f(+inp.value); d.on(+inp.value); });
+  });
+  return {set:function(k,v){ if(!ins[k]) return; ins[k].value=v; outs[k].textContent=fm[k](v); },
+          enable:function(k,on){ if(ins[k]) ins[k].disabled=!on; }};
+}
+
+/* Electrostatics — the formulas and figure geometry (pure functions, no drawing; checked by notes-src/check.mjs) */
+var ES={
+  k:8.9875517923e9, eps0:8.8541878128e-12,
+  /* page 2, Eq. (4): field on the axis of a ring */
+  ringE:function(Q,x,R){ return this.k*Q*x/Math.pow(x*x+R*R,1.5); },
+  /* Fig. 1 geometry: ring of radius R in the y-z plane, P at (px,0,0), element dq at angle phi.
+     Returns the element, its opposite, and the unit field directions at P (for Q>0 they point away from dq). */
+  ringGeometry:function(R,px,phi){
+    var e1=[0,R*Math.sin(phi),R*Math.cos(phi)], e2=[0,-e1[1],-e1[2]];
+    function unit(a){ var v=[px-a[0],-a[1],-a[2]], n=Math.hypot(v[0],v[1],v[2]); return [v[0]/n,v[1]/n,v[2]/n]; }
+    var u1=unit(e1), u2=unit(e2);
+    return {e1:e1,e2:e2,u1:u1,u2:u2,cosTheta:u1[0],r:Math.hypot(px,R)};
+  },
+  /* page 3, Eq. (2)/(3): exact axial field of a dipole (charges ±q at ±a) and its far form */
+  dipoleAxialExact:function(q,a,r){ return this.k*q*(1/Math.pow(r-a,2)-1/Math.pow(r+a,2)); },
+  dipoleAxialFormula:function(p,a,r){ return this.k*2*p*r/Math.pow(r*r-a*a,2); },
+  /* page 4, Eqs. (4)–(6): equatorial point S=(0,r,0); fields of +q at (a,0,0) and −q at (−a,0,0) */
+  dipoleEquatorialField:function(q,a,r){
+    var d=Math.hypot(r,a), E1=this.k*q/(d*d);
+    var Ep=[(0-a)/d*E1,(r-0)/d*E1,0];          /* away from +q */
+    var Em=[(-a-0)/d*E1,(0-r)/d*E1,0];         /* towards −q */
+    return {Ep:Ep,Em:Em,net:[Ep[0]+Em[0],Ep[1]+Em[1],0],cosTheta:a/d};
+  },
+  dipoleEquatorialFormula:function(p,a,r){ return this.k*p/Math.pow(r*r+a*a,1.5); },
+  /* page 5: dipole in a uniform field E along +x, p in the x-y plane at angle th */
+  coupleArm:function(a,th){ return 2*a*Math.sin(th); },
+  torqueVec:function(p,E,th){ var px=p*Math.cos(th), py=p*Math.sin(th); return [0,0,-py*E]; },   /* p × E with E = (E,0,0) */
+  torque:function(p,E,th){ return p*E*Math.sin(th); },
+  energy:function(p,E,th){ return -p*E*Math.cos(th); },
+  /* page 6: parallel-plate capacitor */
+  capacitance:function(A,d,K){ return (K||1)*this.eps0*A/d; },
+  plateField:function(Q,A){ return Q/(this.eps0*A); }
+};
+
+/* ================= Electrostatics: figures (same drawings as the original notes; geometry from ES) ================= */
+function A3(a){ return V(a[0],a[1],a[2]); }
+
+/* ---- Figure 1: charged ring ---- */
+(function(){
+  var R=1.3, px=2.1, L=1.5, phi=1.9, g=ES.ringGeometry(R,px,phi);
+  var O=V(0,0,0), P=V(px,0,0), e1=A3(g.e1), e2=A3(g.e2), u1=A3(g.u1), u2=A3(g.u2);
+  var c=g.cosTheta*L, foot=V(px+c,0,0), t1=P.clone().addScaledVector(u1,L), t2=P.clone().addScaledVector(u2,L);
+  var w=V(0,u1.y,u1.z).normalize(), th=Math.acos(g.cosTheta);
+  var arcMid=P.clone().addScaledVector(V(1,0,0),.95*Math.cos(th/2)).addScaledVector(w,.95*Math.sin(th/2));
+  new Fig($('cv1'),{
+    az:30, el:18, half:2.3, minHalfW:3.8, target:[1.7,0,0],
+    build:function(s){
+      s.add(mkLine([V(-1.9,0,0),V(4.9,0,0)],INK,.5,true));
+      var rg=ring(R,.022,RED); rg.rotation.y=Math.PI/2; s.add(rg);
+      for(var i=0;i<20;i++){ var a=i/20*Math.PI*2; s.add(dot(V(0,R*Math.sin(a),R*Math.cos(a)),.04,RED)); }
+      s.add(dot(e1,.09,RED)); s.add(dot(e2,.07,GREY));
+      s.add(mkLine([O,e1],INK,.8,true));
+      s.add(mkLine([e1,P],INK,.95));
+      s.add(mkLine([e2,P],GREY,.6,true));
+      s.add(dot(P,.06,INK)); s.add(dot(O,.04,INK));
+      s.add(arrow(P,u1,L,BLUE,.03));
+      s.add(arrow(P,u2,L,GREY,.022));
+      s.add(mkLine([foot,t1],BLUE,.9,true));
+      s.add(mkLine([foot,t2],GREY,.8,true));
+      /* the two axial parts add: 2 L cos θ along +x; the perpendicular parts (dashed) cancel */
+      s.add(arrow(P,V(1,0,0),2*c,NAVY,.036));
+      s.add(arcLine(P,V(1,0,0),w,.6,0,th,INK,1));
+    },
+    labels:[
+      {tex:'dq',p:[e1.x,e1.y,e1.z],dx:-16,dy:-8},
+      {tex:'R',p:[e1.x*.5,e1.y*.5,e1.z*.5],dx:-11,dy:2},
+      {tex:'r',p:[(e1.x+P.x)/2,(e1.y+P.y)/2,(e1.z+P.z)/2],dx:4,dy:-11},
+      {tex:'x',p:[px/2,0,0],dx:0,dy:14},
+      {tex:'P',p:[P.x,P.y,P.z],dx:-10,dy:13},
+      {tex:'\\theta',p:[arcMid.x,arcMid.y,arcMid.z],dx:9,dy:-1},
+      {tex:'d\\vec E',p:[t1.x,t1.y,t1.z],dx:16,dy:10},
+      {tex:'d\\vec E\'',p:[t2.x,t2.y,t2.z],dx:18,dy:-8},
+      {tex:'dE\\sin\\theta',p:[(foot.x+t1.x)/2,(foot.y+t1.y)/2,(foot.z+t1.z)/2],dx:40,dy:8},
+      {tex:'\\vec E',p:[px+2*c,0,0],dx:16,dy:-10}
+    ]
+  });
+})();
+
+/* ---- Figure 2(a): dipole, axial point ---- */
+(function(){
+  var a=.7, P=V(2.6,0,0);
+  /* arrow lengths drawn as in the original (E+ longer than E−, net along p) */
+  new Fig($('cv2a'),{
+    az:22, el:16, half:1.9, minHalfW:3.15, target:[1.55,0,0],
+    build:function(s){
+      s.add(mkLine([V(-1.6,0,0),V(5.0,0,0)],INK,.45,true));
+      s.add(tube(V(-a,0,0),V(a,0,0),.02,INK));
+      s.add(dot(V(a,0,0),.17,RED)); s.add(dot(V(-a,0,0),.17,STEEL));
+      s.add(arrow(V(-a,-.55,0),V(1,0,0),2*a,INK,.028));
+      s.add(dot(P,.06,INK));
+      s.add(arrow(P,V(1,0,0),1.5,BLUE,.03));
+      s.add(arrow(P,V(-1,0,0),.5,BLUE,.03));
+      s.add(mkLine([P,V(P.x,.55,0)],INK,.5,true));
+      s.add(arrow(V(P.x,.55,0),V(1,0,0),1.0,NAVY,.036));
+      s.add(dimLine(V(0,-1.05,0),V(P.x,-1.05,0),V(0,1,0),.08,INK));
+    },
+    labels:[
+      {tex:'+q',p:[a,0,0],dx:0,dy:-17},
+      {tex:'-q',p:[-a,0,0],dx:0,dy:-17},
+      {tex:'\\vec p',p:[0,-.55,0],dx:0,dy:15},
+      {tex:'P',p:[P.x,0,0],dx:-2,dy:16},
+      {tex:'r',p:[P.x/2,-1.05,0],dx:0,dy:14},
+      {tex:'E_{+}',p:[4.1,0,0],dx:6,dy:15},
+      {tex:'E_{-}',p:[2.1,0,0],dx:-4,dy:-15},
+      {tex:'\\vec E',p:[3.6,.55,0],dx:14,dy:-4}
+    ]
+  });
+})();
+
+/* ---- Figure 2(b): dipole, equatorial point ---- */
+(function(){
+  var a=.7, S=V(0,1.8,0), f=ES.dipoleEquatorialField(1,a,S.y), AL=.9;
+  var Ep=A3(f.Ep).normalize(), Em=A3(f.Em).normalize();
+  var tp=S.clone().addScaledVector(Ep,AL), tm=S.clone().addScaledVector(Em,AL);
+  var thv=Math.acos(f.cosTheta), netL=2*AL*f.cosTheta;                 /* E = 2 E+ cos θ, along −x (opposite p) */
+  var am=S.clone().addScaledVector(V(-1,0,0),.6*Math.cos(thv/2)).addScaledVector(V(0,1,0),.6*Math.sin(thv/2));
+  new Fig($('cv2b'),{
+    az:28, el:20, half:2.95, minHalfW:2.4, target:[0,.35,0],
+    build:function(s){
+      var disc=new THREE.Mesh(new THREE.CircleGeometry(2.1,64),faint(GREY,.10)); disc.rotation.y=Math.PI/2; s.add(disc);
+      var pts=[]; for(var i=0;i<=72;i++){ var t=i/72*Math.PI*2; pts.push(V(0,2.1*Math.sin(t),2.1*Math.cos(t))); }
+      s.add(mkLine(pts,GREY,.9,true));
+      s.add(tube(V(-a,0,0),V(a,0,0),.02,INK));
+      s.add(dot(V(a,0,0),.17,RED)); s.add(dot(V(-a,0,0),.17,STEEL));
+      s.add(arrow(V(-a,-.5,0),V(1,0,0),2*a,INK,.028));
+      s.add(mkLine([V(a,0,0),S],INK,.6,true)); s.add(mkLine([V(-a,0,0),S],INK,.6,true));
+      s.add(dot(S,.06,INK));
+      s.add(arrow(S,Ep,AL,BLUE,.03)); s.add(arrow(S,Em,AL,BLUE,.03));
+      s.add(arrow(S,V(-1,0,0),netL,NAVY,.036));
+      s.add(arcLine(S,V(-1,0,0),V(0,1,0),.6,0,thv,INK,1));
+      s.add(dimLine(V(-1.6,0,0),V(-1.6,S.y,0),V(1,0,0),.08,INK));
+    },
+    labels:[
+      {tex:'+q',p:[a,0,0],dx:24,dy:0},
+      {tex:'-q',p:[-a,0,0],dx:-24,dy:0},
+      {tex:'\\vec p',p:[0,-.5,0],dx:0,dy:15},
+      {tex:'S',p:[S.x,S.y,S.z],dx:13,dy:10},
+      {tex:'r',p:[-1.6,S.y/2,0],dx:-11,dy:0},
+      {tex:'\\sqrt{r^{2}+a^{2}}',p:[a/2,S.y/2,0],dx:50,dy:-4},
+      {tex:'E_{+}',p:[tp.x,tp.y,tp.z],dx:-6,dy:-14},
+      {tex:'E_{-}',p:[tm.x,tm.y,tm.z],dx:-17,dy:4},
+      {tex:'\\vec E',p:[S.x-netL,S.y,S.z],dx:-14,dy:-4},
+      {tex:'\\theta',p:[am.x,am.y,am.z],dx:-9,dy:-8},
+      {text:'equatorial plane',p:[0,-2.1,0],dx:0,dy:14,cls:'hi'}
+    ]
+  });
+})();
+
+/* ---- Figure 3: dipole in a uniform field ---- */
+(function(){
+  var a=1.1, th=40*Math.PI/180, d=V(Math.cos(th),Math.sin(th),0);
+  var qp=d.clone().multiplyScalar(a), qm=d.clone().multiplyScalar(-a);
+  var O=V(0,0,0), pTip=d.clone().multiplyScalar(.8), tau=A3(ES.torqueVec(1,1,th)).normalize();
+  new Fig($('cv3'),{
+    az:-35, el:20, half:2.9, minHalfW:3.4, target:[0,0,0],
+    build:function(s){
+      var pl=new THREE.Mesh(new THREE.PlaneGeometry(5.4,5.2),faint(GREY,.08)); s.add(pl);
+      s.add(mkLine([V(-2.7,-2.6,0),V(2.7,-2.6,0),V(2.7,2.6,0),V(-2.7,2.6,0),V(-2.7,-2.6,0)],GREY,.8,true));
+      [-2.1,-1.5,1.5,2.1].forEach(function(y){ s.add(arrow(V(-2.4,y,0),V(1,0,0),4.8,BLUE,.014,.24)); });
+      s.add(mkLine([V(-2.4,qp.y,0),V(2.4,qp.y,0)],INK,.4,true));
+      s.add(mkLine([V(-2.4,qm.y,0),V(2.4,qm.y,0)],INK,.4,true));
+      s.add(tube(qm,qp,.02,INK));
+      s.add(dot(qp,.17,RED)); s.add(dot(qm,.17,STEEL)); s.add(dot(O,.045,INK));
+      s.add(arrow(qp,V(1,0,0),1.0,AMBER,.035));
+      s.add(arrow(qm,V(-1,0,0),1.0,AMBER,.035));
+      s.add(arrow(O,d,.8,INK,.03));
+      s.add(arcLine(O,V(1,0,0),V(0,1,0),.65,0,th,INK,1));
+      /* the arm of the couple: qp.y − qm.y = 2a sin θ */
+      s.add(dimLine(V(2.5,qm.y,0),V(2.5,qp.y,0),V(1,0,0),.08,INK));
+      s.add(arrow(O,tau,2.0,PURPLE,.036));
+    },
+    labels:[
+      {tex:'+q',p:[qp.x,qp.y,qp.z],dx:-17,dy:-10},
+      {tex:'-q',p:[qm.x,qm.y,qm.z],dx:-17,dy:-10},
+      {tex:'\\vec p',p:[pTip.x,pTip.y,0],dx:-15,dy:-6},
+      {tex:'\\theta',p:[.95*Math.cos(th/2),.95*Math.sin(th/2),0],dx:12,dy:10},
+      {tex:'\\vec F_{+}',p:[qp.x+1.0,qp.y,0],dx:14,dy:-12},
+      {tex:'\\vec F_{-}',p:[qm.x-1.0,qm.y,0],dx:-14,dy:14},
+      {tex:'2a\\sin\\theta',p:[2.5,0,0],dx:-40,dy:-12},
+      {tex:'\\vec E',p:[2.4,2.1,0],dx:14,dy:-6},
+      {tex:'\\vec\\tau',p:[tau.x*2,tau.y*2,tau.z*2],dx:12,dy:-10}
+    ]
+  });
+})();
+
+/* ---- Figure 4: parallel-plate capacitor ---- */
+(function(){
+  var yt=1.01, yb=-1.01, pw=4.6, pd=3.2;
+  var bx=.9, bz=.7, bh=.55, by=yt-.11-bh/2+.12;
+  new Fig($('cv4'),{
+    az:30, el:22, half:2.7, minHalfW:3.45, target:[0,0,0],
+    build:function(s){
+      s.add(slab(pw,.22,pd,RED,.10,V(0,yt,0)));
+      s.add(slab(pw,.22,pd,STEEL,.10,V(0,yb,0)));
+      var xs=[-1.8,-.9,0,.9,1.8], zs=[-1,0,1];
+      xs.forEach(function(x){ zs.forEach(function(z){
+        s.add(dot(V(x,yt-.11,z),.05,RED)); s.add(dot(V(x,yb+.11,z),.05,STEEL));
+        if(Math.abs(x-bx)<1.0&&Math.abs(z-bz)<1.05) return;
+        s.add(arrow(V(x,yt-.2,z),V(0,-1,0),1.55,BLUE,.022,.22));
+      }); });
+      s.add(pillbox(.5,bh,TEAL,bx,by,bz));
+      s.add(arrow(V(bx,by-bh/2,bz),V(0,-1,0),1.3,NAVY,.034,.24));
+      s.add(dimLine(V(2.65,yb+.11,0),V(2.65,yt-.11,0),V(1,0,0),.08,INK));
+    },
+    labels:[
+      {tex:'+Q',p:[-2.0,yt+.11,1.6],dx:-4,dy:-14},
+      {tex:'-Q',p:[-2.0,yb-.11,1.6],dx:-4,dy:16},
+      {tex:'A',p:[1.6,yt+.11,-.9],dx:0,dy:-2},
+      {tex:'d',p:[2.65,0,0],dx:12,dy:0},
+      {tex:'\\vec E',p:[-1.8,0,1.0],dx:-12,dy:0},
+      {tex:'\\Delta A',p:[bx+.5,by+bh/2,bz],dx:20,dy:0},
+      {text:'pillbox',p:[bx,yt+.11,bz],dx:0,dy:-18,cls:'hi'}
+    ]
+  });
+})();
+
+/* ============ book mode: Play-Books style 3D page curl + sound ============ */
+(function(){
+ var stack=$('stack'),pages=[].slice.call(document.querySelectorAll('.page')),n=pages.length,cur=0,snd=true,AC=null,fl=null,anim=null;
+ var shade=document.createElement('div');shade.id='shade';var cast=document.createElement('div');cast.id='cast';stack.appendChild(cast);stack.appendChild(shade);
+ var bar=document.createElement('div');bar.id='bar';
+ bar.innerHTML='<label class="ic" aria-label="Contents">☰<select id="bs"></select></label><button id="bp" aria-label="Previous page">‹</button><input id="bg" type="range" min="1" max="'+n+'" step="1" value="1" aria-label="Page"><span id="bt">1 / '+n+'</span><button id="bn" aria-label="Next page">›</button><button id="bm" aria-label="Sound">🔊</button>';stack.appendChild(bar);
+ var sel=$('bs'),rg=$('bg');pages.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+p.querySelector('h1').textContent;sel.appendChild(o)});
+ function actx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+ function paper(a,t){var len=.62,N=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,N,a.sampleRate),d=buf.getChannelData(0),i;for(i=0;i<N;i++)d[i]=Math.random()*2-1;
+  var src=a.createBufferSource();src.buffer=buf;var bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(1500,t);bp.frequency.exponentialRampToValueAtTime(5200,t+.5);
+  var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.05);
+  for(i=1;i<8;i++)g.gain.linearRampToValueAtTime(.12+Math.random()*.38*(1-i/8),t+.05+i*.06);g.gain.linearRampToValueAtTime(0,t+.6);
+  src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(a.destination);src.start(t);
+  var o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(130,t+.42);o.frequency.exponentialRampToValueAtTime(60,t+.54);og.gain.setValueAtTime(0,t+.42);og.gain.linearRampToValueAtTime(.18,t+.44);og.gain.linearRampToValueAtTime(0,t+.57);o.connect(og);og.connect(a.destination);o.start(t+.42);o.stop(t+.62)}
+ function sound(){if(!snd)return;var a=actx();if(!a)return;try{paper(a,a.currentTime)}catch(e){}}
+ function ui(){$('bp').disabled=cur===0;$('bn').disabled=cur===n-1;sel.value=cur;rg.value=cur+1;$('bt').textContent=(cur+1)+' / '+n;$('bm').textContent=snd?'🔊':'🔇'}
+ function clear(pg){pg.style.transform='';pg.style.zIndex='';pg.style.boxShadow=''}
+ function begin(dir){if(fl)return false;var to=cur+dir;if(to<0||to>=n)return false;var from=pages[cur],dest=pages[to];dest.scrollTop=0;
+  var flipper=dir>0?from:dest,under=dir>0?dest:from;under.className='page show';under.style.zIndex=1;flipper.className='page show flipping';flipper.style.zIndex=3;
+  cast.style.display='block';shade.style.display='block';fl={dir:dir,to:to,from:from,dest:dest,flipper:flipper,under:under,p:0};render(0);return true}
+ /* p: 0..1 progress of the turn. The page edge follows the finger: cos(theta) = 1 - q */
+ function render(p){fl.p=p;var q=fl.dir>0?p:1-p,th=Math.acos(Math.max(0,Math.min(1,1-q))),deg=-th*180/Math.PI,s=Math.sin(th),fx=(1-q)*100;
+  fl.flipper.style.transform='rotateY('+deg.toFixed(2)+'deg)';shade.style.transform='rotateY('+deg.toFixed(2)+'deg)';shade.style.opacity=(.15+.85*s).toFixed(3);
+  cast.style.background='linear-gradient(90deg,rgba(0,0,0,0) '+Math.max(0,fx-1).toFixed(1)+'%,rgba(0,0,0,'+(.34*s).toFixed(3)+') '+fx.toFixed(1)+'%,rgba(0,0,0,0) '+Math.min(100,fx+20).toFixed(1)+'%)'}
+ function finish(ok){var f=fl;fl=null;cast.style.display='none';shade.style.display='none';shade.style.transform='';
+  [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
+  if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
+  ui();window.dispatchEvent(new Event('resize'))}
+ function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
+  (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
+ function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}
+  if(begin(to>cur?1:-1)){sound();run(1,640,true)}}
+ function next(){go(cur+1)}function prev(){go(cur-1)}
+ $('bn').onclick=next;$('bp').onclick=prev;sel.onchange=function(){go(+sel.value)};rg.onchange=function(){go(+rg.value-1)};rg.oninput=function(){$('bt').textContent=rg.value+' / '+n};$('bm').onclick=function(){snd=!snd;ui();if(snd)actx()};
+ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
+ /* drag to turn */
+ var d=null;
+ function wid(){return stack.clientWidth}
+ stack.addEventListener('pointerdown',function(e){if(fl||(e.button&&e.button!==0))return;if(e.target.closest&&e.target.closest('.cv,input,select,button,.calc,#bar,label'))return;d={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,on:false,dir:0,hist:[[e.clientX,performance.now()]]}});
+ stack.addEventListener('pointermove',function(e){if(!d||e.pointerId!==d.id)return;var dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.on){if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.4){var dir=dx<0?1:-1;if(!begin(dir)){d=null;return}d.on=true;d.dir=dir;stack.classList.add('drag');try{stack.setPointerCapture(e.pointerId)}catch(_){}}else if(Math.abs(dy)>14){d=null;return}else return}
+  var p=d.dir>0?-dx/(wid()*.92):dx/(wid()*.92);p=Math.max(0,Math.min(1,p));render(p);d.hist.push([e.clientX,performance.now()]);if(d.hist.length>6)d.hist.shift();e.preventDefault()});
+ function release(e){if(!d||(e&&e.pointerId!==d.id))return;var dd=d;d=null;stack.classList.remove('drag');
+  if(!dd.on){var W=wid(),rx=(e?e.clientX:dd.x),mv=Math.abs((e?e.clientX:dd.x)-dd.x)+Math.abs((e?e.clientY:dd.y)-dd.y);if(e&&mv<8&&performance.now()-dd.t<400&&!(window.getSelection&&String(window.getSelection()))){var r=stack.getBoundingClientRect(),x=(rx-r.left)/W;if(x>.84)next();else if(x<.16)prev()}return}
+  var h=dd.hist,v=0;if(h.length>1){var a=h[0],b=h[h.length-1];v=(b[0]-a[0])/Math.max(1,b[1]-a[1])}var vel=dd.dir>0?-v:v;
+  if(fl.p>.3||vel>.45){sound();run(1,Math.max(160,380*(1-fl.p)+120),false)}else run(0,Math.max(140,300*fl.p+100),false)}
+ stack.addEventListener('pointerup',release);stack.addEventListener('pointercancel',release);
+ var m=/page(\d+)/.exec(location.hash||''),st=m?Math.min(n,Math.max(1,+m[1]))-1:0;cur=st;pages[cur].className='page show';ui();
+ window.addEventListener('hashchange',function(){var mm=/page(\d+)/.exec(location.hash||'');if(mm)go(Math.min(n,Math.max(1,+mm[1]))-1)});
+ window.__book={go:go,next:next,prev:prev,paper:paper,cur:function(){return cur}}})();
+</script></body></html>

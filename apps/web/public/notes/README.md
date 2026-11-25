@@ -14,3 +14,18 @@ tap (browser autoplay rule); the iframe has `allow="autoplay"`.
 
 To add notes: put the page here, then add a topic with `notes: { status: "reader", buttonLabel, src: "/notes/..." }`
 to `src/data/<subject>-topics.ts`.
+
+## Book-style notes built from `notes-src/`
+
+`electrostatics.html`, `magnetism.html` and `newton-laws.html` are generated — do not edit them by hand:
+
+```bash
+node notes-src/build.mjs   # rebuild the three books
+node notes-src/check.mjs   # numeric cross-check of every formula and figure direction
+```
+
+Each book copies the template's `<style>`, core script (renderer, `Viz` class, chips) and book-mode script
+byte for byte from `solid-state.html`, then adds `notes-src/book/engine.js` (KaTeX, sliders, 3D / Front / Top / Side
+view buttons with orthographic flat views and double-tap) and the book's `model.js`, `figures.js` and `pages.html`.
+KaTeX comes from `lib/` (npm `katex@0.16.11`, fonts inlined); three.js r128 from cdnjs, as in the template.
+The originals are kept unchanged in `notes-src/*-old.html` and the older copies in `magnetism/` and `newtons-laws/`.

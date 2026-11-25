@@ -5,6 +5,8 @@ const THREE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.mi
 async function serveThreeLocally(page: Page) {
   await page.route(THREE_CDN, (route) => route.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
 }
+// Every notes book loads three.js r128 from cdnjs (as the template does); the test machine has no internet.
+test.beforeEach(async ({ page }) => serveThreeLocally(page));
 
 test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   await page.goto("/");
@@ -43,8 +45,8 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   await expect(page).toHaveURL(/\/subjects\/physics$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
 
-  const electro = page.getByRole("listitem", { name: "Electrostatics" });
-  await expect(electro.getByText("Coming soon")).toBeVisible();
+  const electro = page.getByRole("listitem", { name: "Electrostatics" }).getByRole("link");
+  await expect(electro).toHaveAttribute("href", "/reader/electrostatics");
 
   const magnetism = page.getByRole("listitem", { name: "Magnetism" }).getByRole("link");
   await expect(magnetism).toHaveAttribute("href", "/reader/magnetism");
@@ -62,8 +64,8 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Magnetism");
   const notes = page.frameLocator('iframe[title="Magnetism notes"]');
   await expect(notes.getByRole("heading", { name: "Magnetism and Matter" })).toBeVisible();
-  await expect(notes.locator(".katex").first()).toBeVisible();
-  await expect(notes.locator("#cv1 canvas")).toBeVisible();
+  await expect(notes.locator(".page.show h1")).toHaveText("Magnetism and Matter");
+  await expect(notes.getByRole("button", { name: "Next page" })).toBeVisible();
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page).toHaveURL(/\/subjects\/physics$/);
 

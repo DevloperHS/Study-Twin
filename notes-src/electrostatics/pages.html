@@ -1,0 +1,89 @@
+
+<section class="page" id="p1"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Contents</span></div>
+<h1>Electrostatics</h1>
+<p class="sub"><b>NCERT Class 12 Physics · Electric charges, fields and capacitance.</b> Four worked problems as book pages, each with a figure you can turn around and see from every side.</p>
+<div class="how"><b>How to use:</b> drag empty space in a figure to rotate it. Every figure has <b>3D / Front / Top / Side</b> buttons; the flat views are true orthographic drawings, and a double-tap on a figure switches between 3D and the last flat view. Swipe the page sideways (or tap the page edge) to turn the page; swipe up/down to scroll.</div>
+<div class="sec">In this note</div>
+<ul class="pt"><li><b>Electric field on the axis of a charged ring</b> — symmetry, Coulomb's law and integration.</li><li><b>Electric dipole</b> — field on the axial line and on the equatorial line.</li><li><b>Torque on a dipole</b> in a uniform electric field, and its potential energy.</li><li><b>Capacitance of a parallel-plate capacitor</b> from Gauss's law.</li></ul>
+<div class="res"><div class="eq" data-tex="dE=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{r^{2}}"></div></div>
+<div class="note"><b>One law behind all four.</b> Every result here starts from Coulomb's law for a small charge <span class="m" data-tex="dq"></span> (or from Gauss's law, which says the same thing for a closed surface) and then uses symmetry to add the pieces. Use ☰ in the bar below to jump to a page.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p2"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Field of a continuous charge</span></div>
+<h1>1. Electric Field on the Axis of a Charged Ring</h1>
+<p class="sub"><b>Problem:</b> A thin ring of radius <span class="m" data-tex="R"></span> carries a total charge <span class="m" data-tex="Q"></span> spread uniformly along it. Find the electric field at a point <span class="m" data-tex="P"></span> on its axis, a distance <span class="m" data-tex="x"></span> from the centre.</p>
+<div class="fig"><div class="cv" id="cv1"></div></div>
+<div class="cap"><b>Figure 1.</b> An element <span class="m" data-tex="dq"></span> of the ring (red) produces <span class="m" data-tex="d\vec E"></span> at <span class="m" data-tex="P"></span>. The diametrically opposite element produces <span class="m" data-tex="d\vec E'"></span> (grey). Their components perpendicular to the axis cancel.</div>
+<div class="step"><b>Step 1</b><p><b>Symmetry.</b> Split the ring into small elements <span class="m" data-tex="dq"></span>. Each one is at the same distance <span class="m" data-tex="r=\sqrt{x^{2}+R^{2}}"></span> from <span class="m" data-tex="P"></span>, so each produces a field of the same size. The field of one element makes an angle <span class="m" data-tex="\theta"></span> with the axis; resolve it into <span class="m" data-tex="dE\cos\theta"></span> along the axis and <span class="m" data-tex="dE\sin\theta"></span> perpendicular to it. The opposite element gives the same perpendicular part in the opposite direction, so the perpendicular parts cancel in pairs and only the axial parts remain.</p></div>
+<div class="step"><b>Step 2</b><p><b>One element.</b> By Coulomb's law, the element <span class="m" data-tex="dq"></span> produces</p></div>
+<div class="eq" data-tex="dE=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{r^{2}},\qquad r^{2}=x^{2}+R^{2} \tag{1}"></div>
+<p>Its axial component, using <span class="m" data-tex="\cos\theta=x/r"></span>, is</p>
+<div class="eq" data-tex="\begin{aligned}dE_x&amp;=dE\cos\theta\\&amp;=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{x^{2}+R^{2}}\cdot\frac{x}{\sqrt{x^{2}+R^{2}}}\end{aligned} \tag{2}"></div>
+<div class="step"><b>Step 3</b><p><b>Add all elements.</b> Around the ring <span class="m" data-tex="x"></span> and <span class="m" data-tex="R"></span> are constant, so they come out of the integral, and <span class="m" data-tex="\oint dq=Q"></span>:</p></div>
+<div class="eq" data-tex="\begin{aligned}E&amp;=\oint dE_x\\&amp;=\frac{1}{4\pi\varepsilon_0}\,\frac{x}{(x^{2}+R^{2})^{3/2}}\oint dq\end{aligned} \tag{3}"></div>
+<div class="res"><div class="eq" data-tex="E=\frac{1}{4\pi\varepsilon_0}\,\frac{Q\,x}{(x^{2}+R^{2})^{3/2}} \tag{4}"></div></div>
+<div class="note"><b>Check the limits.</b> At the centre (<span class="m" data-tex="x=0"></span>) the field is zero, because the pairs cancel completely. Far away (<span class="m" data-tex="x\gg R"></span>) the ring looks like a point charge, <span class="m" data-tex="E\to Q/4\pi\varepsilon_0x^{2}"></span>. The field is largest at <span class="m" data-tex="x=R/\sqrt{2}"></span>. For <span class="m" data-tex="Q>0"></span> it points away from the ring.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p3"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Electric dipole</span></div>
+<h1>2. Electric Dipole: Field on the Axial Line</h1>
+<p class="sub"><b>Problem:</b> A dipole is a pair of charges <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> a distance <span class="m" data-tex="2a"></span> apart. Its dipole moment <span class="m" data-tex="p=q(2a)"></span> points from <span class="m" data-tex="-q"></span> to <span class="m" data-tex="+q"></span>. Find its field at a distance <span class="m" data-tex="r"></span> from the centre on (a) the axial line and (b) the equatorial line.</p>
+<div class="fig"><div class="cv" id="cv2a"></div></div>
+<div class="cap"><b>Figure 2(a).</b> Axial point <span class="m" data-tex="P"></span>. The nearer charge wins: <span class="m" data-tex="E_{+}>E_{-}"></span>, so <span class="m" data-tex="\vec E"></span> points along <span class="m" data-tex="\vec p"></span>.</div>
+<div class="part">(a) Axial line</div>
+<div class="step"><b>Step 1</b><p>Point <span class="m" data-tex="P"></span> is <span class="m" data-tex="(r-a)"></span> from <span class="m" data-tex="+q"></span> and <span class="m" data-tex="(r+a)"></span> from <span class="m" data-tex="-q"></span>. The field of <span class="m" data-tex="+q"></span> points away from it (along <span class="m" data-tex="\vec p"></span>); the field of <span class="m" data-tex="-q"></span> points towards it (opposite to <span class="m" data-tex="\vec p"></span>).</p></div>
+<div class="eq" data-tex="\begin{aligned}E_{+}&amp;=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r-a)^{2}},\\E_{-}&amp;=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r+a)^{2}}\end{aligned} \tag{1}"></div>
+<div class="step"><b>Step 2</b><p>The nearer charge dominates, so the net field is the difference:</p></div>
+<div class="eq" data-tex="\begin{aligned}E&amp;=E_{+}-E_{-}\\&amp;=\frac{q}{4\pi\varepsilon_0}\left[\frac{1}{(r-a)^{2}}-\frac{1}{(r+a)^{2}}\right]\\&amp;=\frac{q}{4\pi\varepsilon_0}\,\frac{4ar}{(r^{2}-a^{2})^{2}}\end{aligned} \tag{2}"></div>
+<div class="res"><div class="eq" data-tex="\begin{gathered}E_{\text{axial}}=\frac{1}{4\pi\varepsilon_0}\frac{2pr}{(r^{2}-a^{2})^{2}}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{2p}{r^{3}}\end{gathered} \tag{3}"></div></div>
+<div class="note"><b>Direction.</b> On the axial line the field of the nearer charge <span class="m" data-tex="+q"></span> is larger, so the net field points along <span class="m" data-tex="\vec p"></span>, from <span class="m" data-tex="-q"></span> towards <span class="m" data-tex="+q"></span>.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p4"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Electric dipole</span></div>
+<h1>3. Electric Dipole: Field on the Equatorial Line</h1>
+<div class="fig"><div class="cv" id="cv2b"></div></div>
+<div class="cap"><b>Figure 2(b).</b> Equatorial point <span class="m" data-tex="S"></span>. <span class="m" data-tex="E_{+}=E_{-}"></span>, and <span class="m" data-tex="\vec E"></span> points opposite to <span class="m" data-tex="\vec p"></span>.</div>
+<div class="part">(b) Equatorial line</div>
+<div class="step"><b>Step 3</b><p>Point <span class="m" data-tex="S"></span> is the same distance <span class="m" data-tex="\sqrt{r^{2}+a^{2}}"></span> from both charges, so the two fields have equal size:</p></div>
+<div class="eq" data-tex="E_{+}=E_{-}=\frac{1}{4\pi\varepsilon_0}\frac{q}{r^{2}+a^{2}} \tag{4}"></div>
+<div class="step"><b>Step 4</b><p>Resolve each field along and across the axis. The perpendicular parts are equal and opposite, so they cancel; the parts along the axis add. With <span class="m" data-tex="\cos\theta=a/\sqrt{r^{2}+a^{2}}"></span>:</p></div>
+<div class="eq" data-tex="E=2E_{+}\cos\theta=\frac{1}{4\pi\varepsilon_0}\,\frac{2qa}{(r^{2}+a^{2})^{3/2}} \tag{5}"></div>
+<div class="res"><div class="eq" data-tex="\begin{gathered}E_{\text{equatorial}}=\frac{1}{4\pi\varepsilon_0}\frac{p}{(r^{2}+a^{2})^{3/2}}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{p}{r^{3}}\end{gathered} \tag{6}"></div></div>
+<div class="note"><b>Compare.</b> For <span class="m" data-tex="r\gg a"></span> the axial field is twice the equatorial one, and it points along <span class="m" data-tex="\vec p"></span> while the equatorial field points opposite to it. Both fall off as <span class="m" data-tex="1/r^{3}"></span>, faster than the <span class="m" data-tex="1/r^{2}"></span> of a single charge, because the two opposite charges partly cancel each other's field.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p5"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Dipole in a uniform field</span></div>
+<h1>4. Torque on a Dipole in a Uniform Electric Field</h1>
+<p class="sub"><b>Problem:</b> A dipole of moment <span class="m" data-tex="\vec p"></span> is placed in a uniform field <span class="m" data-tex="\vec E"></span>, with <span class="m" data-tex="\vec p"></span> making an angle <span class="m" data-tex="\theta"></span> with <span class="m" data-tex="\vec E"></span>. Find the torque on it and its potential energy.</p>
+<div class="fig"><div class="cv" id="cv3"></div></div>
+<div class="cap"><b>Figure 3.</b> The forces on <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> are equal and opposite but act along different lines, a distance <span class="m" data-tex="2a\sin\theta"></span> apart: they form a couple. The torque <span class="m" data-tex="\vec\tau=\vec p\times\vec E"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>.</div>
+<div class="step"><b>Step 1</b><p><b>Net force.</b> The field is uniform, so the force on <span class="m" data-tex="+q"></span> is <span class="m" data-tex="q\vec E"></span> and on <span class="m" data-tex="-q"></span> it is <span class="m" data-tex="-q\vec E"></span>:</p></div>
+<div class="eq" data-tex="\begin{gathered}\vec F_{+}=q\vec E,\qquad\vec F_{-}=-q\vec E\\[4pt]\vec F_{\text{net}}=\vec F_{+}+\vec F_{-}=0\end{gathered} \tag{1}"></div>
+<p>The dipole as a whole does not accelerate, but the two forces do not act along the same line, so they form a couple.</p>
+<div class="step"><b>Step 2</b><p><b>Torque.</b> The torque of a couple is the force times the perpendicular distance between the two lines of action, which is <span class="m" data-tex="2a\sin\theta"></span>:</p></div>
+<div class="eq" data-tex="\tau=qE\,(2a\sin\theta)=(2aq)\,E\sin\theta \tag{2}"></div>
+<div class="res"><div class="eq" data-tex="\tau=pE\sin\theta\qquad\vec\tau=\vec p\times\vec E \tag{3}"></div></div>
+<p>By the right-hand rule, <span class="m" data-tex="\vec\tau"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>, in the sense that turns <span class="m" data-tex="\vec p"></span> towards <span class="m" data-tex="\vec E"></span>.</p>
+<div class="step"><b>Step 3</b><p><b>Potential energy.</b> The work done against this torque in turning the dipole from <span class="m" data-tex="90^{\circ}"></span> to <span class="m" data-tex="\theta"></span> is stored as potential energy (taking <span class="m" data-tex="U=0"></span> at <span class="m" data-tex="90^{\circ}"></span>):</p></div>
+<div class="eq" data-tex="U(\theta)=\int_{90^{\circ}}^{\theta}pE\sin\theta'\,d\theta'=-pE\cos\theta \tag{4}"></div>
+<div class="res"><div class="eq" data-tex="U=-\vec p\cdot\vec E \tag{5}"></div></div>
+<div class="note"><b>Special cases.</b> <span class="m" data-tex="\theta=0^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=-pE"></span> (minimum), so this is stable equilibrium. <span class="m" data-tex="\theta=180^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=+pE"></span> (maximum), unstable equilibrium. <span class="m" data-tex="\theta=90^{\circ}"></span>: the torque is largest, <span class="m" data-tex="\tau=pE"></span>. In a non-uniform field there is a net force as well.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p6"><div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Capacitance</span></div>
+<h1>5. Capacitance of a Parallel-Plate Capacitor</h1>
+<p class="sub"><b>Problem:</b> Two large parallel metal plates, each of area <span class="m" data-tex="A"></span>, are a small distance <span class="m" data-tex="d"></span> apart and carry charges <span class="m" data-tex="+Q"></span> and <span class="m" data-tex="-Q"></span>. Find the capacitance.</p>
+<div class="fig"><div class="cv" id="cv4"></div></div>
+<div class="cap"><b>Figure 4.</b> The charge sits on the inner faces of the plates. The Gaussian pillbox (teal) has one cap inside the metal, where <span class="m" data-tex="E=0"></span>, and the other cap in the gap, where the field is uniform.</div>
+<div class="step"><b>Step 1</b><p><b>Surface charge.</b> The charge on each plate spreads over its inner face:</p></div>
+<div class="eq" data-tex="\sigma=\frac{Q}{A} \tag{1}"></div>
+<div class="step"><b>Step 2</b><p><b>Field in the gap (Gauss's law).</b> Take a small pillbox with one cap of area <span class="m" data-tex="\Delta A"></span> inside the metal and the other cap in the gap. Inside the metal <span class="m" data-tex="E=0"></span>, and on the side wall <span class="m" data-tex="\vec E"></span> is parallel to the surface, so only the cap in the gap contributes:</p></div>
+<div class="eq" data-tex="\begin{aligned}\Phi&amp;=\underbrace{E\,\Delta A}_{\text{cap in gap}}+\underbrace{0}_{\text{cap in metal}}+\underbrace{0}_{\text{side wall}}\\&amp;=E\,\Delta A\end{aligned} \tag{2}"></div>
+<p>The pillbox encloses the charge <span class="m" data-tex="\sigma\,\Delta A"></span>, so Gauss's law gives</p>
+<div class="eq" data-tex="E\,\Delta A=\frac{\sigma\,\Delta A}{\varepsilon_0}\;\Rightarrow\;E=\frac{\sigma}{\varepsilon_0}=\frac{Q}{\varepsilon_0A} \tag{3}"></div>
+<div class="step"><b>Step 3</b><p><b>Potential difference.</b> The field is uniform in the gap, so</p></div>
+<div class="eq" data-tex="V=\int_{0}^{d}E\,dl=E\,d=\frac{Q\,d}{\varepsilon_0A} \tag{4}"></div>
+<div class="step"><b>Step 4</b><p><b>Capacitance.</b> Capacitance is the charge stored per unit potential difference:</p></div>
+<div class="res"><div class="eq" data-tex="C=\frac{Q}{V}=\frac{\varepsilon_0A}{d} \tag{5}"></div></div>
+<div class="note"><b>Remarks.</b> <span class="m" data-tex="C"></span> depends only on the geometry (<span class="m" data-tex="A"></span> and <span class="m" data-tex="d"></span>), not on <span class="m" data-tex="Q"></span> or <span class="m" data-tex="V"></span>. The result holds when <span class="m" data-tex="d\ll\sqrt{A}"></span>, so edge effects can be ignored. A dielectric of constant <span class="m" data-tex="K"></span> filling the gap raises it to <span class="m" data-tex="C=K\varepsilon_0A/d"></span>. The energy stored in the gap has density <span class="m" data-tex="\tfrac12\varepsilon_0E^{2}"></span>.</div>
+<div class="ft"></div></section>
