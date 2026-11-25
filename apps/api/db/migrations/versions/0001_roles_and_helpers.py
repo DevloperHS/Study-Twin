@@ -20,6 +20,8 @@ def upgrade() -> None:
     # The app role is cluster-wide: create it once, then make sure it can log in.
     # It is a plain role: no superuser, no BYPASSRLS, no DDL, so RLS always applies to it.
     password = app_password().replace("'", "''")
+    # Advisory lock: parallel migrations (several test databases) must not update the role at once.
+    op.execute("SELECT pg_advisory_xact_lock(hashtext('studytwin_app_role'))")
     op.execute(f"""
         DO $$ BEGIN
             CREATE ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
