@@ -22,6 +22,15 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // In-app notes are shown in an iframe by the reader on this same site, and nowhere else.
+        // Listed after the rule above, so these values win for /notes/*.
+        source: "/notes/(.*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
         source: "/sw.js",
         headers: [
           { key: "Content-Type", value: "application/javascript; charset=utf-8" },

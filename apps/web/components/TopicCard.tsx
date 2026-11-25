@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Topic } from "@/src/data/physics-topics";
 import { TOPICS_COPY } from "@/lib/copy";
 
@@ -11,7 +12,10 @@ function ExternalIcon() {
   );
 }
 
-export function TopicCard({ topic }: { topic: Topic }) {
+const BUTTON =
+  "flex min-h-11 items-center justify-center gap-2 rounded-[22px] bg-brand px-4 py-2.5 text-center font-display text-sm leading-5 font-medium text-white outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand";
+
+export function TopicCard({ topic, subjectSlug }: { topic: Topic; subjectSlug: string }) {
   const titleId = `topic-${topic.id}`;
   const meta = topic.chapter ? `${topic.source} · ${topic.chapter}` : topic.source;
   const { notes } = topic;
@@ -27,13 +31,17 @@ export function TopicCard({ topic }: { topic: Topic }) {
         </h2>
         <p className="mt-0.5 font-body text-xs leading-4 text-muted">{meta}</p>
       </div>
-      {notes.status === "ready" ? (
+      {notes.status === "in-app" ? (
+        <Link href={`/subjects/${subjectSlug}/${topic.id}`} aria-describedby={titleId} className={BUTTON}>
+          {notes.buttonLabel}
+        </Link>
+      ) : notes.status === "external" ? (
         <a
           href={notes.href}
           target="_blank"
           rel="noopener noreferrer"
           aria-describedby={titleId}
-          className="flex min-h-11 items-center justify-center gap-2 rounded-[22px] bg-brand px-4 py-2.5 text-center font-display text-sm leading-5 font-medium text-white outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
+          className={BUTTON}
         >
           {notes.buttonLabel}{" "}
           <span className="sr-only">{TOPICS_COPY.newTab}</span>

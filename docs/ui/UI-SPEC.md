@@ -41,10 +41,20 @@ Copy on this page is PLACEHOLDER text from a reference image. Do not treat it as
 - Same white card and corner blob as page 2. Back link "Subjects" top left (44px tall), title = subject name, subtitle "Pick a topic to study."
 - One card per topic (white, 24px radius, 2px #EEF2F3 border, selected-shadow): title (Poppins 600 15/22, navy),
   meta line (Roboto 12/16 grey) "NCERT Class 12 · chapter".
-- Notes ready: full-width teal pill link (44px+ tall) that opens the notes in a new tab, with an external-link icon.
+- Notes in the app: full-width teal pill link (44px+ tall) to the reader `/subjects/<subject>/<topic>`.
+- Notes elsewhere: the same pill, opens in a new tab, with an external-link icon.
 - Notes not ready: grey line saying which notes, plus a grey "Coming soon" pill. No link.
 - Subjects with no topics yet: grey panel "Topics coming soon".
 - Physics topics live in `apps/web/src/data/physics-topics.ts`; add a topic there.
+
+## Notes reader – `/subjects/<subject>/<topic>`
+- Header: back link to the subject (44px), "Focus mode" switch (`role="switch"`, teal track when on), topic title (Poppins 700 18/28), meta line.
+- The notes page (`apps/web/public/notes/<topic>/`) fills the rest of the screen in a same-origin iframe, as plain white pages.
+- **Focus mode on:** the reader fills the whole screen (browser full screen where allowed) and asks the browser to keep the
+  screen awake (Wake Lock). A white bar at the top says "Focus mode on" and, as PRD 2.9 / US-8 require, that a web app
+  can't lock the phone or block other apps. The bar hides itself after **2 seconds**; a small grey pill marks the top edge.
+  A tap in the top 64px (also inside the notes) or any key shows it again for 2 seconds. Leaving browser full screen
+  keeps focus mode on and shows the bar. Only the switch turns focus mode off.
 
 ## Accessibility
 Text contrast 4.5:1 or better, touch targets 44px or more, decorative SVG `aria-hidden`.

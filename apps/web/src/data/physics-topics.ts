@@ -3,8 +3,13 @@
  * To add a topic, add one entry here. Notes open in a new tab.
  */
 export type TopicNotes =
-  /** Notes are published: show a button that opens `href` in a new tab. */
-  | { status: "ready"; buttonLabel: string; href: string }
+  /**
+   * Notes live in this app (`public/notes/...`): the button opens the in-app reader at
+   * /subjects/<subject>/<topic id>, which shows `src` full screen with Focus mode.
+   */
+  | { status: "in-app"; buttonLabel: string; src: string }
+  /** Notes are published elsewhere: show a button that opens `href` in a new tab. */
+  | { status: "external"; buttonLabel: string; href: string }
   /** Notes are not written yet: show "Coming soon". `what` says which notes. */
   | { status: "coming-soon"; what: string };
 
@@ -32,9 +37,10 @@ export const PHYSICS_TOPICS: readonly Topic[] = [
     source: "NCERT Class 12",
     chapter: "Magnetism and Matter",
     notes: {
-      status: "ready",
+      status: "in-app",
       buttonLabel: "Open notes",
-      href: "https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W",
+      // Copy of https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W (see public/notes/README.md).
+      src: "/notes/magnetism/index.html",
     },
   },
   {
@@ -42,7 +48,7 @@ export const PHYSICS_TOPICS: readonly Topic[] = [
     title: "Newton's Laws of Motion",
     source: "NCERT Class 11",
     notes: {
-      status: "ready",
+      status: "external",
       buttonLabel: "Open notes: Resultant of Two Forces",
       href: "https://claude.ai/artifact/XwQmJNvR9zd3zc79toqaAg",
     },
