@@ -7,10 +7,12 @@ from sqlalchemy import text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from common.errors import ApiError
+from core.schemas import ConceptState
 from db.models import RevisionPlan
 from revision.memory import Practice, load_practice, next_review_at
 from revision.reasons import why_text
-from revision.schemas import DueItem
+from revision.schemas import DueItem, Why, WhyEvidence
 
 
 def upsert_pending_plan(session: Session, student_id: uuid.UUID, p: Practice, now: datetime, reason: str) -> tuple[
@@ -27,6 +29,18 @@ def upsert_pending_plan(session: Session, student_id: uuid.UUID, p: Practice, no
             index_elements=["student_id", "concept_id"], index_where=text("status = 'pending'"), set_=values)
     )
     return due_from, due_until
+
+
+def why(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID, now: datetime) -> Why:
+    """The evidence behind a due item or refresher. 404 unless the concept is shaky or due."""
+    p = load_practice(session, student_id, {concept_id}).get(concept_id)
+    if p is None or not (p.state == ConceptState.SHAKY or p.is_due(now)):
+        raise ApiError(404, "not_found", "There is nothing to explain for this item.")
+    return Why(
+        item_id=concept_id, concept_id=concept_id, name=p.name, reason=why_text(p, now),
+        evidence=WhyEvidence(
+            wrong=p.wrong, total=p.total, chapter=p.chapter, days_since_practice=p.days_since_practice(now),
+            recall=p.recall(now), state=p.state))
 
 
 def due_today(session: Session, student_id: uuid.UUID, now: datetime) -> list[DueItem]:
