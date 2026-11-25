@@ -69,6 +69,7 @@ class FakeGemini:
 
     def __init__(self, questions_replies=(), rewrite_replies=(), blind_replies=(), fail_after=None, models=None):
         self.models = models or {}  # tier -> model name that answers (default fake-<tier>)
+        self.raises: dict[str, Exception] = {}  # kind -> an error to raise once
         self.q, self.rw, self.bl = list(questions_replies), list(rewrite_replies), list(blind_replies)
         self.calls: list[tuple[str, str]] = []
         self.fail_after = fail_after  # after this many calls every call is a 429
@@ -82,6 +83,8 @@ class FakeGemini:
                 else "questions" if "Write the topic test" in prompt else "rewrite" if "Rewrite ONLY" in prompt
                 else "blind")
         self.calls.append((tier.value, kind))
+        if self.raises.get(kind):
+            raise self.raises.pop(kind)
         if kind == "overview":
             data = OVERVIEW
         elif kind == "lesson":
@@ -213,6 +216,17 @@ async def test_a_checker_that_is_the_writer_model_is_not_independent_so_the_run_
     assert result.stopped.startswith("check model") and result.done == [] and result.remaining[0] == "m.a"
     assert not env.root.exists()
     assert not (env.checkpoints / "m.a.json").exists()  # not checkpointed: it will be checked again later
+
+
+async def test_an_unusable_concept_is_reported_and_the_run_goes_on_to_the_next(env):
+    from llm.errors import PrivacyViolation
+
+    provider = FakeGemini([questions("t1"), questions("t2"), questions("t3")], blind_replies=[{}] * 3)
+    provider.raises["lesson"] = PrivacyViolation("phone")  # the first lesson request is refused
+    result = await env.pipeline(provider).run()
+    assert result.failed == ["m.a"] and result.stopped == "complete"
+    assert result.done == ["m.b", "m.c"] and result.remaining == ["m.a"]  # m.a is tried again next run
+    assert "failed this run" in env.state.read_text()
 
 
 async def test_the_pipeline_never_writes_approved(env):
