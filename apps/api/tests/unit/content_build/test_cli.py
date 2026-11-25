@@ -24,6 +24,16 @@ def test_plan_skips_finished_concepts_and_overviews(tmp_path):
     assert "6 to build" in text and "main model: 13 calls" in text and "check model: 6 calls" in text
 
 
+def test_parse_args_reads_the_command_and_an_optional_writer_model():
+    from content_build.cli import parse_args
+
+    assert parse_args(["plan"]) == ("plan", None)
+    assert parse_args(["build", "--writer", "gemini-3.6-flash"]) == ("build", "gemini-3.6-flash")
+    assert parse_args(["build", "--writer"]) is None
+    assert parse_args(["plan", "extra"]) is None
+    assert parse_args([]) is None
+
+
 def test_unknown_command_is_a_usage_error(capsys):
     assert main(["nonsense"]) == 2
     assert "usage" in capsys.readouterr().out.lower()

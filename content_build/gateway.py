@@ -46,11 +46,13 @@ class Gateway:
         self._last: dict[str, float] = {}
         self.calls: Counter[str] = Counter()
         self.cache_hits = 0
+        self.last_model: dict[str, str] = {}  # tier -> the model that gave the latest reply
 
     async def json(
         self, prompt: str, schema: type[T], *, tier: ModelTier, purpose: str, system: str | None = None
     ) -> T:
-        key = request_key(tier.value, self._model_for(tier), system, prompt, schema.__name__)
+        wanted = self._model_for(tier)
+        key = request_key(tier.value, wanted, system, prompt, schema.__name__)
         hit = self._cache.get(key)
         if hit is not None:
             try:
@@ -59,9 +61,12 @@ class Gateway:
                 pass  # a damaged cache entry is treated as a miss
             else:
                 self.cache_hits += 1
+                self.last_model[tier.value] = hit.get("model", wanted)
                 return data
         result = await self._call(prompt, schema, tier, purpose, system)
-        self._cache.put(key, {"model": result.usage.model, "text": result.data.model_dump_json()})
+        self.last_model[tier.value] = result.usage.model
+        if result.usage.model == wanted:  # a reply from the client's fallback model is used once, not remembered
+            self._cache.put(key, {"model": wanted, "text": result.data.model_dump_json()})
         return result.data
 
     async def _call(self, prompt, schema, tier, purpose, system):

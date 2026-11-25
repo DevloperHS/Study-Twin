@@ -31,6 +31,13 @@ DISAGREEMENT = ("an independent solver, working without the key, chose different
                 "carefully, check every option on its own, then fix the key or make the wording unambiguous")
 
 
+class CheckNotIndependent(Exception):
+    """The blind check was answered by the same model that wrote the question (the check model was unavailable)."""
+
+    def __init__(self, model: str) -> None:
+        super().__init__(f"the blind check was answered by {model}, the model that wrote the questions")
+
+
 class Pipeline:
     def __init__(self, chapters: list[ChapterSpec], gateway: Gateway, store: JsonStore, log: BuildLog,
                  content_root: Path, state_path: Path) -> None:
@@ -136,6 +143,9 @@ class Pipeline:
         ordered = [current[p] for p in PURPOSES if p in current]
         answers = await self._gw.json(blind_prompt(ordered), BlindAnswers, tier=ModelTier.CHECK,
                                       purpose="content-blind-check", system=SYSTEM_CHECKER)
+        checker, writer = self._gw.last_model.get("check"), self._gw.last_model.get("main")
+        if checker is not None and checker == writer:
+            raise CheckNotIndependent(checker)
         kept: dict[str, QuestionDraft] = {}
         for p, verdict in compare(ordered, answers).items():
             step = next_step(round_number=round_number, agrees=verdict.agrees)
@@ -197,6 +207,9 @@ class Pipeline:
         except QuotaExhausted as quota:
             result.stopped = f"quota: {quota.tier}"
             self._log.append({"step": "run", "outcome": "stopped", "detail": result.stopped})
+        except CheckNotIndependent as exc:
+            result.stopped = "check model unavailable: its reply came from the writer model, so it was not independent"
+            self._log.append({"step": "run", "outcome": "stopped", "detail": str(exc)})
         except LLMError as exc:
             result.stopped = f"error: {type(exc).__name__}"
             self._log.append({"step": "run", "outcome": "stopped", "detail": result.stopped})

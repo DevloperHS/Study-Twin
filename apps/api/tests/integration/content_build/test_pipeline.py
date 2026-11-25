@@ -67,7 +67,8 @@ OVERVIEW = OverviewDraft(covers="c", why_it_matters="w", leads_to="l")
 class FakeGemini:
     """Scripted stand-in for the model provider."""
 
-    def __init__(self, questions_replies=(), rewrite_replies=(), blind_replies=(), fail_after=None):
+    def __init__(self, questions_replies=(), rewrite_replies=(), blind_replies=(), fail_after=None, models=None):
+        self.models = models or {}  # tier -> model name that answers (default fake-<tier>)
         self.q, self.rw, self.bl = list(questions_replies), list(rewrite_replies), list(blind_replies)
         self.calls: list[tuple[str, str]] = []
         self.fail_after = fail_after  # after this many calls every call is a 429
@@ -96,7 +97,7 @@ class FakeGemini:
             letters = [p for p in "ABC" if f"Question {p} [" in prompt]
             data = BlindAnswers(answers=[
                 BlindAnswer(question=p, working="w", selected=reply.get(p, self.keys[p])) for p in letters])
-        return JsonResult(data=data, usage=Usage(model=f"fake-{tier.value}"))
+        return JsonResult(data=data, usage=Usage(model=self.models.get(tier.value, f"fake-{tier.value}")))
 
 
 @pytest.fixture
@@ -203,6 +204,15 @@ async def test_quota_stop_writes_state_and_a_second_run_resumes_without_repeatin
     kinds = [k for _, k in second.calls]
     assert kinds.count("overview") == 0 and kinds.count("lesson") == 1
     assert validate_tree(env.root) == []
+
+
+async def test_a_checker_that_is_the_writer_model_is_not_independent_so_the_run_stops(env):
+    # the check model was overloaded and the client fell back to the very model that wrote the question
+    provider = FakeGemini([questions("t")], blind_replies=[{}], models={"check": "fake-main"})
+    result = await env.pipeline(provider).run()
+    assert result.stopped.startswith("check model") and result.done == [] and result.remaining[0] == "m.a"
+    assert not env.root.exists()
+    assert not (env.checkpoints / "m.a.json").exists()  # not checkpointed: it will be checked again later
 
 
 async def test_the_pipeline_never_writes_approved(env):

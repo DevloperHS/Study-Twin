@@ -101,6 +101,32 @@ async def test_a_bad_reply_is_retried_once_then_raised(tmp_path):
         await gw.json("p", OverviewDraft, tier=ModelTier.MAIN, purpose="t")
 
 
+class Swapping(Provider):
+    """Answers with a different model than the one asked for (the client's fallback after an overload)."""
+
+    async def generate_json(self, prompt, schema, *, purpose, anon_id, tier=ModelTier.MAIN, system=None):
+        result = await super().generate_json(prompt, schema, purpose=purpose, anon_id=anon_id, tier=tier, system=system)
+        return JsonResult(data=result.data, usage=Usage(model="fallback-model"))
+
+
+async def test_a_reply_from_a_fallback_model_is_reported_but_never_cached(tmp_path):
+    provider = Swapping([REPLY, REPLY])
+    gw, _ = make(provider, tmp_path)
+    await gw.json("p", OverviewDraft, tier=ModelTier.CHECK, purpose="t")
+    assert gw.last_model["check"] == "fallback-model"
+    await gw.json("p", OverviewDraft, tier=ModelTier.CHECK, purpose="t")
+    assert len(provider.calls) == 2  # the first reply was not stored, so the second request went out again
+
+
+async def test_last_model_is_tracked_per_tier_and_survives_a_cache_hit(tmp_path):
+    gw, _ = make(Provider([REPLY, REPLY]), tmp_path)
+    await gw.json("p", OverviewDraft, tier=ModelTier.MAIN, purpose="t")
+    await gw.json("q", OverviewDraft, tier=ModelTier.CHECK, purpose="t")
+    assert gw.last_model == {"main": "model-main", "check": "model-check"}
+    await gw.json("p", OverviewDraft, tier=ModelTier.MAIN, purpose="t")  # cache hit
+    assert gw.last_model["main"] == "model-main"
+
+
 async def test_other_provider_errors_propagate_at_once(tmp_path):
     provider = Provider([LLMApiError("server", status=500)])
     gw, _ = make(provider, tmp_path)
