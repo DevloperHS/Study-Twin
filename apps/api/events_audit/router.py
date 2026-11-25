@@ -1,8 +1,96 @@
-from fastapi import APIRouter
+"""Routes under /api/v1: events, study timer, reports. The student id comes from the token only."""
+
+from __future__ import annotations
+
+import uuid
+from collections.abc import Callable
+from datetime import datetime, timedelta
+
+from fastapi import APIRouter, Depends, Query
+from pydantic import BaseModel, ConfigDict, Field
+from sqlalchemy import Engine, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.exc import IntegrityError
+
+from common.auth import current_student_id, get_engine
+from common.errors import ApiError
+from db.session import student_session
+from events_audit import tables as t
+from events_audit.events import ClientEvent
+from events_audit.store import list_events, record_events
+from llm.limits import utc_now
+
+Clock = Callable[[], datetime]
+
+CLIENT_TIME_PAST = timedelta(days=7)  # an offline phone may send late
+CLIENT_TIME_FUTURE = timedelta(minutes=5)
+FK_VIOLATION = "23503"
 
 
-def create_router(clock=None) -> APIRouter:
-    return APIRouter(prefix="/api/v1")
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class EventBatch(Strict):
+    idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9_.:\-]+$")
+    events: list[ClientEvent] = Field(min_length=1, max_length=50)
+
+
+class BatchResult(BaseModel):
+    accepted: int
+    duplicate: bool
+
+
+def create_router(clock: Clock = utc_now) -> APIRouter:
+    router = APIRouter(prefix="/api/v1")
+
+    @router.post("/events", response_model=BatchResult)
+    def post_events(
+        body: EventBatch,
+        student_id: uuid.UUID = Depends(current_student_id),
+        engine: Engine = Depends(get_engine),
+    ) -> BatchResult:
+        now = clock()
+        for e in body.events:
+            if e.occurred_at and not now - CLIENT_TIME_PAST <= e.occurred_at <= now + CLIENT_TIME_FUTURE:
+                raise ApiError(422, "invalid_time", "An event time is too old or in the future.")
+        try:
+            with student_session(engine, student_id) as s:
+                claimed = s.execute(
+                    pg_insert(t.event_batches)
+                    .values(student_id=student_id, idempotency_key=body.idempotency_key, event_count=len(body.events))
+                    .on_conflict_do_nothing()
+                    .returning(t.event_batches.c.event_count)
+                ).first()
+                if claimed is None:  # this batch was already saved: a retry
+                    count = s.execute(
+                        select(t.event_batches.c.event_count).where(
+                            t.event_batches.c.student_id == student_id,
+                            t.event_batches.c.idempotency_key == body.idempotency_key,
+                        )
+                    ).scalar_one()
+                    return BatchResult(accepted=count, duplicate=True)
+                record_events(s, student_id, body.events)
+        except IntegrityError as exc:
+            if getattr(exc.orig, "sqlstate", None) != FK_VIOLATION:
+                raise
+            raise ApiError(422, "invalid_reference", "An event points at a session or concept that does not exist.") from None
+        return BatchResult(accepted=len(body.events), duplicate=False)
+
+    @router.get("/events")
+    def get_events(
+        limit: int = Query(100, ge=1, le=200),
+        before_id: int | None = Query(None, ge=1),
+        student_id: uuid.UUID = Depends(current_student_id),
+        engine: Engine = Depends(get_engine),
+    ) -> dict:
+        with student_session(engine, student_id) as s:
+            rows = list_events(s, student_id, limit=limit, before_id=before_id)
+        return {"events": [
+            {"id": r.id, "type": r.type, "occurred_at": r.occurred_at, "concept_id": r.concept_id,
+             "session_id": r.session_id, "details": r.details} for r in rows]}
+
+    return router
 
 
 router = create_router()
