@@ -128,13 +128,13 @@ class Content:
         self.owner = owner
         self._versions: dict[tuple[uuid.UUID, str], int] = {}
 
-    def concept(self, name: str = "Concept", chapter: str = "ch1") -> uuid.UUID:
+    def concept(self, name: str = "Concept", chapter: str = "ch1", status: str = "approved") -> uuid.UUID:
         cid = uuid.uuid4()
         with self.owner.begin() as c:
             c.execute(text(
                 "INSERT INTO concepts (id, slug, subject, chapter, name, status, approved_by, sources) "
-                "VALUES (:i, :s, 'maths', :ch, :n, 'approved', 'tester', '[\"book\"]'::jsonb)"),
-                {"i": cid, "s": f"c-{cid}", "ch": chapter, "n": name})
+                "VALUES (:i, :s, 'maths', :ch, :n, :st, 'tester', '[\"book\"]'::jsonb)"),
+                {"i": cid, "s": f"c-{cid}", "ch": chapter, "n": name, "st": status})
         return cid
 
     def edge(self, concept: uuid.UUID, prerequisite: uuid.UUID) -> None:
