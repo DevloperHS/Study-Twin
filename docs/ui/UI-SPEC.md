@@ -41,15 +41,19 @@ Copy on this page is PLACEHOLDER text from a reference image. Do not treat it as
 - Same white card and corner blob as page 2. Back link "Subjects" top left (44px tall), title = subject name, subtitle "Pick a topic to study."
 - One card per topic (white, 24px radius, 2px #EEF2F3 border, selected-shadow): title (Poppins 600 15/22, navy),
   meta line (Roboto 12/16 grey) "NCERT Class 12 · chapter".
-- Notes in the app: full-width teal pill link (44px+ tall) to the reader `/subjects/<subject>/<topic>`.
-- Notes elsewhere: the same pill, opens in a new tab, with an external-link icon.
+- Notes: full-width teal pill link (44px+ tall) to the Reader `/reader/<topic>`, same tab.
+- Sections (e.g. "Voids"): outlined teal pills under the button, to `/reader/<topic>?page=N`.
 - Notes not ready: grey line saying which notes, plus a grey "Coming soon" pill. No link.
 - Subjects with no topics yet: grey panel "Topics coming soon".
-- Physics topics live in `apps/web/src/data/physics-topics.ts`; add a topic there.
+- Topics live in `apps/web/src/data/<subject>-topics.ts` (Physics, Chemistry); add a topic there.
 
-## Notes reader – `/subjects/<subject>/<topic>`
-- Header: back link to the subject (44px), "Focus mode" switch (`role="switch"`, teal track when on), topic title (Poppins 700 18/28), meta line.
-- The notes page (`apps/web/public/notes/<topic>/`) fills the rest of the screen in a same-origin iframe, as plain white pages.
+## Reader – `/reader/<topic>[?page=N]`
+- Mobile screen: max width 480px, centred, height 100dvh.
+- App header in brand teal #0B685F: back arrow (`router.back()`, or the subject page when opened directly), title and
+  source line in white, "Focus mode" switch (`role="switch"`).
+- Below: a borderless full-height iframe (`allow="autoplay"`) with the notes. `?page=6` opens `#page6`.
+- Notes on another site: a small "Notes not showing? Open in new tab" line under the header (many sites, claude.ai
+  included, refuse to be framed). Today every topic uses a local copy under `public/notes/`, so the line is not shown.
 - **Focus mode on:** the reader fills the whole screen (browser full screen where allowed) and asks the browser to keep the
   screen awake (Wake Lock). A white bar at the top says "Focus mode on" and, as PRD 2.9 / US-8 require, that a web app
   can't lock the phone or block other apps. The bar hides itself after **2 seconds**; a small grey pill marks the top edge.

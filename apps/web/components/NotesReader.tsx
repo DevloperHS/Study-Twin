@@ -1,30 +1,42 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { READER_COPY } from "@/lib/copy";
-import { PhoneCard } from "./PhoneCard";
 
 /** The focus bar hides itself this long after it was last shown. */
 export const BAR_HIDE_MS = 2000;
 /** A tap this close to the top of the screen brings the focus bar back. */
 export const TOP_ZONE_PX = 64;
 
-type Props = { title: string; meta: string; src: string; backHref: string; backLabel: string };
+type Props = {
+  title: string;
+  meta: string;
+  /** Final iframe URL (with #pageN already applied). */
+  src: string;
+  /** Show "Open in new tab": the notes live on another site, which may refuse to be framed. */
+  external?: boolean;
+  /** Where Back goes when there is no in-app history (the student opened this link directly). */
+  backHref: string;
+};
 
-function FocusSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
+function FocusSwitch({ on, onToggle, onTeal }: { on: boolean; onToggle: () => void; onTeal?: boolean }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
       onClick={onToggle}
-      className="flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2 font-display text-sm font-medium text-title outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
+      className={`flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border-0 bg-transparent px-2 font-display text-sm font-medium outline-offset-2 focus-visible:outline-3 ${
+        onTeal ? "text-white focus-visible:outline-white" : "text-title focus-visible:outline-brand"
+      }`}
     >
       {READER_COPY.focus}
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 ${on ? "bg-brand" : "bg-dot"}`}
+        className={`relative inline-flex h-7 w-12 items-center rounded-full transition-colors duration-200 ${
+          on ? "bg-brand" : onTeal ? "bg-white/35" : "bg-dot"
+        }`}
       >
         <span
           className={`absolute size-5 rounded-full bg-white shadow transition-transform duration-200 ${on ? "translate-x-6" : "translate-x-1"}`}
@@ -57,7 +69,8 @@ async function requestWakeLock(): Promise<WakeLockSentinel | null> {
   }
 }
 
-export function NotesReader({ title, meta, src, backHref, backLabel }: Props) {
+export function NotesReader({ title, meta, src, external = false, backHref }: Props) {
+  const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -146,6 +159,12 @@ export function NotesReader({ title, meta, src, backHref, backLabel }: Props) {
     };
   }, [focus, showBar]);
 
+  const goBack = () => {
+    // A link opened straight into the reader has no in-app page to go back to.
+    if (window.history.length > 1) router.back();
+    else router.push(backHref);
+  };
+
   // Leaving the page ends focus mode.
   useEffect(() => () => exitFocus(), [exitFocus]);
 
@@ -156,7 +175,7 @@ export function NotesReader({ title, meta, src, backHref, backLabel }: Props) {
       className={
         focus
           ? "fixed inset-0 z-50 flex flex-col bg-white"
-          : "relative flex h-dvh flex-col bg-white min-[476px]:h-full"
+          : "relative mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-white shadow-card"
       }
     >
       {focus ? (
@@ -185,31 +204,49 @@ export function NotesReader({ title, meta, src, backHref, backLabel }: Props) {
           )}
         </>
       ) : (
-        <header className="border-b border-chip px-3 pt-[max(8px,env(safe-area-inset-top))] pb-2">
-          <div className="flex items-center justify-between gap-2">
-            <Link
-              href={backHref}
-              className="flex min-h-11 items-center gap-1 rounded-full px-2 font-display text-sm font-medium text-brand outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
+        <>
+          <header className="flex items-center gap-1 bg-brand px-1 pt-[max(4px,env(safe-area-inset-top))] pb-1 text-white">
+            <button
+              type="button"
+              onClick={goBack}
+              aria-label={READER_COPY.back}
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-white outline-offset-[-4px] focus-visible:outline-3 focus-visible:outline-white"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-                <path d="M15 5l-7 7 7 7" />
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                <path d="M19 12H5M11 5l-7 7 7 7" />
               </svg>
-              {backLabel}
-            </Link>
-            <FocusSwitch on={false} onToggle={enterFocus} />
-          </div>
-          <h1 className="mt-1 px-2 font-display text-lg leading-7 font-bold text-title">{title}</h1>
-          <p className="px-2 font-body text-xs leading-4 text-muted">{meta}</p>
-        </header>
+            </button>
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate font-display text-base leading-6 font-semibold">{title}</h1>
+              <p className="truncate font-body text-xs leading-4 text-white/80">{meta}</p>
+            </div>
+            <FocusSwitch on={false} onToggle={enterFocus} onTeal />
+          </header>
+          {external && (
+            <p className="border-b border-chip bg-page px-4 py-1.5 font-body text-xs leading-5 text-muted">
+              {READER_COPY.blockedHint}{" "}
+              <a
+                href={src}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-6 items-center font-display font-medium text-brand underline outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand"
+              >
+                {READER_COPY.openNewTab}{" "}
+                <span className="sr-only">{READER_COPY.newTab}</span>
+              </a>
+            </p>
+          )}
+        </>
       )}
       <iframe
         ref={frameRef}
         src={src}
         title={`${title} notes`}
-        className="min-h-0 w-full flex-1 border-0 bg-white"
+        allow="autoplay"
+        className="block min-h-0 w-full flex-1 border-0 bg-white"
       />
     </div>
   );
 
-  return <PhoneCard>{reader}</PhoneCard>;
+  return reader;
 }

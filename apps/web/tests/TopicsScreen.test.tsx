@@ -22,27 +22,29 @@ describe("TopicsScreen", () => {
     expect(within(c).queryByRole("link")).toBeNull();
   });
 
-  it("opens the Magnetism notes inside the app", () => {
+  it("opens Magnetism and Newton's Laws in the Reader, in the same tab", () => {
     render(<TopicsScreen subject={subject("physics")} />);
-    const c = card("Magnetism");
-    expect(c).toHaveTextContent("NCERT Class 12 · Magnetism and Matter");
-    const link = within(c).getByRole("link", { name: "Open notes" });
-    expect(link).toHaveAttribute("href", "/subjects/physics/magnetism");
-    expect(link).not.toHaveAttribute("target");
-    expect(link).toHaveAccessibleDescription("Magnetism");
+    const mag = within(card("Magnetism")).getByRole("link", { name: "Open notes" });
+    expect(card("Magnetism")).toHaveTextContent("NCERT Class 12 · Magnetism and Matter");
+    expect(mag).toHaveAttribute("href", "/reader/magnetism");
+    expect(mag).not.toHaveAttribute("target");
+    expect(mag).toHaveAccessibleDescription("Magnetism");
+
+    expect(card("Newton's Laws of Motion")).toHaveTextContent("NCERT Class 11");
+    const newton = within(card("Newton's Laws of Motion")).getByRole("link", { name: "Open notes: Resultant of Two Forces" });
+    expect(newton).toHaveAttribute("href", "/reader/newtons-laws-of-motion");
+    expect(newton).not.toHaveAttribute("target");
   });
 
-  it("opens the Newton's Laws notes in a new tab", () => {
-    render(<TopicsScreen subject={subject("physics")} />);
-    const c = card("Newton's Laws of Motion");
-    expect(c).toHaveTextContent("NCERT Class 11");
-    const link = within(c).getByRole("link", { name: "Open notes: Resultant of Two Forces (opens in a new tab)" });
-    expect(link).toHaveAttribute("href", "https://claude.ai/artifact/XwQmJNvR9zd3zc79toqaAg");
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  it("shows The Solid State for Chemistry, with a Voids shortcut", () => {
+    render(<TopicsScreen subject={subject("chemistry")} />);
+    const c = card("The Solid State");
+    expect(c).toHaveTextContent("NCERT Class 12, Unit 1");
+    expect(within(c).getByRole("link", { name: "Open notes" })).toHaveAttribute("href", "/reader/solid-state");
+    expect(within(c).getByRole("link", { name: "Voids (page 6)" })).toHaveAttribute("href", "/reader/solid-state?page=6");
   });
 
-  it.each(SUBJECTS.filter((s) => s.id !== "Physics").map((s) => s.slug))(
+  it.each(SUBJECTS.filter((s) => s.id === "Maths" || s.id === "Biology").map((s) => s.slug))(
     "shows Topics coming soon for %s",
     (slug) => {
       render(<TopicsScreen subject={subject(slug)} />);
