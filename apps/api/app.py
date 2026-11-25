@@ -7,6 +7,7 @@ from content_topic.router import router as content_router
 from events_audit.router import router as events_router
 from identity_consent.deps import require_consent
 from identity_consent.router import router as identity_consent_router
+from learner_model.router import router as learner_router
 from misconception.router import router as misconception_router
 
 
@@ -20,6 +21,7 @@ def create_app() -> FastAPI:
     app.include_router(content_router, dependencies=gate)
     app.include_router(events_router, dependencies=gate)
     app.include_router(misconception_router, dependencies=gate)
+    app.include_router(learner_router, dependencies=gate)
 
     @app.get("/api/v1/health")
     def health() -> dict:
