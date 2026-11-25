@@ -4,6 +4,7 @@ import uuid
 
 NAMESPACE = uuid.uuid5(uuid.NAMESPACE_URL, "studytwin/content")
 MAX_VERSION = 99
+OVERVIEW_KIND = "chapter_overview"  # lesson_blocks.kind of a chapter overview
 
 
 def concept_uuid(concept_id: str) -> uuid.UUID:

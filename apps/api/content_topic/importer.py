@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 
 from content_topic.ids import (
     MAX_VERSION,
+    OVERVIEW_KIND,
     block_position,
     block_uuid,
     chapter_uuid,
@@ -37,8 +38,6 @@ from content_topic.validate import validate_bundles
 from db import config
 from db.models import AnswerKey, Concept, ConceptEdge, LessonBlock, Question
 from db.session import create_owner_engine
-
-OVERVIEW_KIND = "chapter_overview"
 
 
 class ContentInvalid(Exception):
