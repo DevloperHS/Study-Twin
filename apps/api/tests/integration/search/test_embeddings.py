@@ -10,8 +10,10 @@ import uuid
 import pytest
 from sqlalchemy import text
 
-from llm import EMBED_DIM
+from llm import EMBED_DIM, InMemoryAICallSink, LimitGate, Limits
+from search import Embedder
 from search.reindex import reindex_pending
+from tests.integration.search.conftest import OFFLINE
 
 
 def vector_state(owner_engine, note_id) -> tuple[bool, int | None, str | None]:
@@ -51,6 +53,17 @@ def test_reindex_with_the_ai_down_changes_nothing_and_does_not_raise(student, ap
 
 def test_reindex_for_a_student_with_no_notes_does_nothing(app_engine, embedders):
     assert asyncio.run(reindex_pending(app_engine, uuid.uuid4(), 5, embedders["current"])) == 0
+
+
+def test_a_rate_limited_ai_never_blocks_saving_or_searching(student, owner_engine, embedders):
+    sink = InMemoryAICallSink()
+    embedders["current"] = Embedder(OFFLINE, sink=sink, gate=LimitGate(limits=Limits(requests_per_minute=0)))
+    note = student.save_note("saved while the limit is hit")
+    assert note["embedding_status"] == "pending"
+    put_vector(owner_engine, note["id"])
+    found = student.search("limit")
+    assert (found["mode"], found["results"][0]["id"]) == ("keyword_only", note["id"])
+    assert sink.records == []  # the limit stopped every call before it left
 
 
 def test_a_note_with_an_email_is_kept_for_keyword_search_only(student):
