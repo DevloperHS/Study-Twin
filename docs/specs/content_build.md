@@ -116,6 +116,17 @@ for a perturbed one.
 - Never: write `approved`; print or store the key; copy source text; loop on 429; edit other components.
 - Ask first: any change to `content_topic` models or `apps/api/pyproject.toml`.
 
+## 11. Review notes (final)
+
+- Independence rule: the check model's client falls back to `gemini-3.6-flash` when `gemini-4-hydrogen` returns 503.
+  If the writer was also `gemini-3.6-flash` that answer is not independent, so the run stops and does not checkpoint
+  the concept. Replies from a fallback model are never cached.
+- `build --writer <model>` swaps the drafting model (used when `gemini-3.8-flash` had no quota left for the day).
+- Lessons are checked for format only (block count, `$` balance). Their maths is not machine-verified; a person
+  reviews it. Only question claims are re-computed.
+- A concept whose A, B or C is dropped is held back (the validator needs all three) and not written.
+- The first real run finished 1 concept; see `content_build/STATE.md` for the current position.
+
 ## 10. Tasks (test first, record the red run, then green, one commit each)
 
 1. Spec, gitignore, package scaffold, env loader.
