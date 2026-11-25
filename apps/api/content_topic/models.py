@@ -58,6 +58,7 @@ class Chapter(Reviewable):
     id: ContentId
     subject: ContentId
     title: Text
+    version: int = Field(default=1, ge=1, le=99)  # version of the overview text
     overview: Overview
     concepts: list[Concept]
 

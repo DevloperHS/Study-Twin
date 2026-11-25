@@ -134,7 +134,7 @@ def graph_is_sound(bundles):
                     yield Issue("unknown_concept", f"prerequisite {p!r} does not exist", c.id)
     cyclic = find_cycle_members(edges)
     if cyclic:
-        yield Issue("prerequisite_cycle", f"concepts on a cycle: {', '.join(sorted(cyclic))}", sorted(cyclic)[0])
+        yield Issue("prerequisite_cycle", f"concepts on a cycle: {', '.join(sorted(cyclic))}", min(cyclic))
 
 
 def references_exist(bundles):
