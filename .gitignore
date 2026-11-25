@@ -21,3 +21,4 @@ test-results/
 docs/prompt.txt
 .claude/
 .kiro/cache/
+content_build/.cache/

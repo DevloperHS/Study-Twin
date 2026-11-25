@@ -1,0 +1,269 @@
+{
+ "note": "Real replies recorded from gemini-4-hydrogen during the first real run. Questions are the ones it solved.",
+ "concept_questions": [
+  {
+   "purpose": "A",
+   "scenario": "A street vendor heats syrup in a container. The volume of syrup in liters remaining in the tank after $t$ minutes is given by $V(t) = 100 - 6t - t^2$ for $t \\ge 0$.",
+   "prompt": "What is the instantaneous rate of change of volume $\\frac{dV}{dt}$ at $t = 4$ minutes?",
+   "options": [
+    {
+     "id": "a",
+     "text": "$-14\\text{ liters per minute}$"
+    },
+    {
+     "id": "b",
+     "text": "$-22\\text{ liters per minute}$"
+    },
+    {
+     "id": "c",
+     "text": "$-6\\text{ liters per minute}$"
+    },
+    {
+     "id": "d",
+     "text": "$-10\\text{ liters per minute}$"
+    }
+   ],
+   "correct": [
+    "a"
+   ],
+   "wrong_beliefs": [
+    {
+     "option": "b",
+     "belief_name": "evaluating function instead of derivative",
+     "belief_description": "Substituting the time directly into the original function or multiplying improperly instead of finding the derivative."
+    },
+    {
+     "option": "c",
+     "belief_name": "forgetting power rule term",
+     "belief_description": "Taking the derivative of the linear term $-6t$ only and ignoring the quadratic term $-t^2$."
+    },
+    {
+     "option": "d",
+     "belief_name": "confusing average rate with derivative",
+     "belief_description": "Calculating the average rate of change over the interval $[0, 4]$ instead of taking the derivative at $t=4$."
+    }
+   ],
+   "explanation": "To find the instantaneous rate of change of volume, we take the derivative of $V(t)$ with respect to $t$. Differentiating $V(t) = 100 - 6t - t^2$ gives $V'(t) = -6 - 2t$. Substituting $t = 4$ yields $V'(4) = -6 - 2(4) = -14\\text{ liters per minute}$.",
+   "claims": [
+    {
+     "option": "a",
+     "kind": "value",
+     "expr": "100 - 6*t - t**2",
+     "var": "t",
+     "claimed": "-14",
+     "at": "t=4",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    },
+    {
+     "option": "b",
+     "kind": "value",
+     "expr": "100 - 6*t - t**2",
+     "var": "t",
+     "claimed": "-22",
+     "at": "t=4",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    },
+    {
+     "option": "c",
+     "kind": "value",
+     "expr": "100 - 6*t - t**2",
+     "var": "t",
+     "claimed": "-6",
+     "at": "t=4",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    },
+    {
+     "option": "d",
+     "kind": "value",
+     "expr": "100 - 6*t - t**2",
+     "var": "t",
+     "claimed": "-10",
+     "at": "t=4",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "purpose": "B",
+   "scenario": "A pedestrian footbridge elevation profile over a railway track is modeled by the function $h(x) = -0.05x^2 + 2x + 5$, where $x$ is the horizontal distance in meters from the start and $h(x)$ is the height in meters.",
+   "prompt": "Which of the following statements correctly describe the slope or elevation change of this footbridge? Select all that apply.",
+   "options": [
+    {
+     "id": "a",
+     "text": "The slope of the footbridge at any horizontal position $x$ is given by $h'(x) = -0.1x + 2$."
+    },
+    {
+     "id": "b",
+     "text": "The footbridge reaches its peak height at horizontal position $x = 20\\text{ meters}$."
+    },
+    {
+     "id": "c",
+     "text": "At horizontal position $x = 10\\text{ meters}$, the height increases at a rate of $1\\text{ meter per meter}$."
+    },
+    {
+     "id": "d",
+     "text": "The average slope between $x = 0$ and $x = 20\\text{ meters}$ is equal to $0$."
+    },
+    {
+     "id": "e",
+     "text": "If $h'(x) > 0$, the height of the footbridge decreases as $x$ increases."
+    }
+   ],
+   "correct": [
+    "a",
+    "b",
+    "c"
+   ],
+   "wrong_beliefs": [
+    {
+     "option": "d",
+     "belief_name": "confusing average rate with derivative at endpoint",
+     "belief_description": "Assuming that since the derivative at the peak is zero, the average rate from start to peak must also be zero."
+    },
+    {
+     "option": "e",
+     "belief_name": "misinterpreting derivative sign",
+     "belief_description": "Believing a positive derivative implies a decreasing quantity instead of an increasing one."
+    }
+   ],
+   "explanation": "Taking the derivative yields $h'(x) = -0.1x + 2$, which gives the slope at any $x$. Setting $h'(x) = 0$ gives $x = 20\\text{ meters}$ as the peak position. Evaluating at $x = 10$ gives $h'(10) = -1 + 2 = 1\\text{ m/m}$. The average slope between $x=0$ and $x=20$ is $\\frac{h(20)-h(0)}{20-0} = \\frac{25-5}{20} = 1$, which is non-zero.",
+   "claims": [
+    {
+     "option": "a",
+     "kind": "derivative",
+     "expr": "-0.05*x**2 + 2*x + 5",
+     "var": "x",
+     "claimed": "-0.1*x + 2",
+     "at": "",
+     "order": 1,
+     "tolerance": 0.0,
+     "unit": ""
+    },
+    {
+     "option": "b",
+     "kind": "critical_points",
+     "expr": "-0.05*x**2 + 2*x + 5",
+     "var": "x",
+     "claimed": "20",
+     "at": "",
+     "order": 0,
+     "tolerance": 0.0,
+     "unit": ""
+    },
+    {
+     "option": "c",
+     "kind": "value",
+     "expr": "-0.05*x**2 + 2*x + 5",
+     "var": "x",
+     "claimed": "1",
+     "at": "x=10",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    },
+    {
+     "option": "d",
+     "kind": "value",
+     "expr": "((-0.05*20**2 + 2*20 + 5) - (5))/20",
+     "var": "x",
+     "claimed": "0",
+     "at": "x=0",
+     "order": 0,
+     "tolerance": 0.01,
+     "unit": ""
+    }
+   ]
+  },
+  {
+   "purpose": "C",
+   "scenario": "A cup of filter coffee sitting on a cafe table cools down over time. Its temperature in degrees Celsius after $t$ minutes is given by $T(t) = 25 + 65e^{-0.1t}$.",
+   "prompt": "Which of the following statements about the derivative and rate of change of temperature are mathematically correct? Select all that apply.",
+   "options": [
+    {
+     "id": "a",
+     "text": "The instantaneous rate of change of temperature at time $t$ is given by the derivative $T'(t)$."
+    },
+    {
+     "id": "b",
+     "text": "The derivative $\\frac{dT}{dt}$ is computed as a simple ratio $\\frac{\\Delta T}{\\Delta t}$ without taking any limit."
+    },
+    {
+     "id": "c",
+     "text": "Because temperature is decreasing over time, the derivative $\\frac{dT}{dt}$ must be positive."
+    },
+    {
+     "id": "d",
+     "text": "The instantaneous rate of change of temperature at $t = 0\\text{ minutes}$ is $-6.5^\\circ\\text{C per minute}$."
+    },
+    {
+     "id": "e",
+     "text": "The average rate of cooling between $t = 0$ and $t = 10\\text{ minutes}$ equals $-6.5^\\circ\\text{C per minute}$."
+    }
+   ],
+   "correct": [
+    "a",
+    "d"
+   ],
+   "wrong_beliefs": [
+    {
+     "option": "b",
+     "belief_name": "derivative as simple division",
+     "belief_description": "Believing that the derivative is a basic fraction of finite differences rather than the limit of that quotient as the interval shrinks to zero."
+    },
+    {
+     "option": "c",
+     "belief_name": "confusing sign of derivative",
+     "belief_description": "Believing a decreasing quantity has a positive derivative rather than a negative one."
+    },
+    {
+     "option": "e",
+     "belief_name": "confusing average rate with instantaneous rate",
+     "belief_description": "Believing the average rate of change over a time interval equals the instantaneous rate at the start of that interval."
+    }
+   ],
+   "explanation": "The derivative $T'(t)$ represents the exact instantaneous rate of change. Differentiating $T(t) = 25 + 65e^{-0.1t}$ yields $T'(t) = -6.5e^{-0.1t}$, so at $t=0$, $T'(0) = -6.5^\\circ\\text{C/min}$. The derivative is a limit, not a simple finite quotient, and a decreasing quantity must have a negative derivative.",
+   "claims": [
+    {
+     "option": "d",
+     "kind": "value",
+     "expr": "25 + 65*exp(-0.1*t)",
+     "var": "t",
+     "claimed": "-6.5",
+     "at": "t=0",
+     "order": 1,
+     "tolerance": 0.01,
+     "unit": ""
+    },
+    {
+     "option": "e",
+     "kind": "value",
+     "expr": "((25 + 65*exp(-1)) - (90))/10",
+     "var": "t",
+     "claimed": "-6.5",
+     "at": "t=0",
+     "order": 0,
+     "tolerance": 0.01,
+     "unit": ""
+    }
+   ]
+  }
+ ],
+ "replies": [
+  {
+   "model": "gemini-4-hydrogen",
+   "text": "{\"answers\":[{\"question\":\"A\",\"working\":\"The rate of change of height is given by the derivative h'(t) = d/dt(3t^2) = 6t. At t = 2 seconds, h'(2) = 6 * 2 = 12 m/s.\",\"selected\":[\"b\"]}]}"
+  },
+  {
+   "model": "gemini-4-hydrogen",
+   "text": "{\"answers\":[{\"question\":\"A\",\"working\":\"Differentiate V(t) = 100 - 6t - t^2 to get dV/dt = -6 - 2t. Evaluating at t = 4 gives dV/dt = -6 - 2(4) = -14 liters per minute.\",\"selected\":[\"a\"]},{\"question\":\"B\",\"working\":\"The derivative is h'(x) = -0.1x + 2, so (a) is true. Setting h'(x) = 0 gives x = 20, and h''(x) = -0.1 < 0 confirms a peak, so (b) is true. At x = 10, h'(10) = -0.1(10) + 2 = 1, so (c) is true. For (d), the average slope on [0, 20] is (h(20) - h(0))/20 = (25 - 5)/20 = 1, which is not 0. For (e), h'(x) > 0 means the height increases, not decreases.\",\"selected\":[\"a\",\"b\",\"c\"]},{\"question\":\"C\",\"working\":\"By definition, the instantaneous rate of change is T'(t), so (a) is true and (b) is false because a limit as delta t approaches 0 is required. Decreasing temperature implies T'(t) < 0, making (c) false. Differentiating gives T'(t) = -6.5e^(-0.1t), so T'(0) = -6.5 degrees C per minute, making (d) true. For (e), the average rate on [0, 10] is (T(10) - T(0))/10 = 6.5(e^(-1) - 1), which does not equal -6.5.\",\"selected\":[\"a\",\"d\"]}]}"
+  }
+ ]
+}

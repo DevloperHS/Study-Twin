@@ -1,0 +1,18 @@
+{"at": "2026-11-25T12:16:13+00:00", "concept": "maths.diff.derivative-definition", "question": "-", "step": "lesson", "outcome": "pass", "detail": "8 blocks"}
+{"at": "2026-11-25T12:17:09+00:00", "concept": "maths.diff.derivative-definition", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:17:09+00:00", "concept": "maths.diff.derivative-definition", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:17:09+00:00", "concept": "maths.diff.derivative-definition", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:18:04+00:00", "concept": "maths.diff.derivative-definition", "question": "A", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a'], checker ['a']"}
+{"at": "2026-11-25T12:18:04+00:00", "concept": "maths.diff.derivative-definition", "question": "B", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b', 'c'], checker ['a', 'b', 'c']"}
+{"at": "2026-11-25T12:18:04+00:00", "concept": "maths.diff.derivative-definition", "question": "C", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'd'], checker ['a', 'd']"}
+{"at": "2026-11-25T12:18:04+00:00", "concept": "maths.diff.derivative-definition", "step": "concept", "outcome": "done", "detail": ""}
+{"at": "2026-11-25T12:19:01+00:00", "concept": "maths.diff.basic-rules", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-25T12:20:00+00:00", "concept": "maths.diff.basic-rules", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:20:00+00:00", "concept": "maths.diff.basic-rules", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:20:00+00:00", "concept": "maths.diff.basic-rules", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:21:25+00:00", "step": "run", "outcome": "stopped", "detail": "the blind check was answered by gemini-3.6-flash, the model that wrote the questions"}
+{"at": "2026-11-25T12:21:55+00:00", "concept": "maths.diff.basic-rules", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-25T12:21:57+00:00", "concept": "maths.diff.basic-rules", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:21:57+00:00", "concept": "maths.diff.basic-rules", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:21:57+00:00", "concept": "maths.diff.basic-rules", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-25T12:25:27+00:00", "step": "run", "outcome": "stopped", "detail": "quota: check"}
