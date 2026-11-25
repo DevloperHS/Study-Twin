@@ -113,8 +113,7 @@ def _events(engine, student_id):
 def test_cache_holds_no_student_data_and_the_ai_writes_no_score(setup, content, owner_engine):
     client, student, server = setup
     student.explain(content.text_block, fresh_span())
-    anon = client.app.dependency_overrides  # the service is the real one
-    service = next(iter(anon.values()))()
+    service = client.service
     with owner_engine.connect() as c:
         bodies = " ".join(r[0] for r in c.execute(text("SELECT body || model FROM explanation_cache")))
     for private in (str(student.id), student.id.hex, student.auth_user_id, service.anon_id(student.id)):
@@ -125,7 +124,7 @@ def test_cache_holds_no_student_data_and_the_ai_writes_no_score(setup, content, 
 
 def test_anonymous_id_is_stable_opaque_and_per_student(setup, new_student):
     client, student, _ = setup
-    service = next(iter(client.app.dependency_overrides.values()))()
+    service = client.service
     other = new_student(client)
     a = service.anon_id(student.id)
     assert a == service.anon_id(student.id) and a != service.anon_id(other.id)

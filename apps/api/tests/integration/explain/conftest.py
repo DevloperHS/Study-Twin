@@ -154,7 +154,7 @@ class ModelServer:
         outer = self
 
         class Handler(BaseHTTPRequestHandler):
-            def do_POST(self):  # noqa: N802
+            def do_POST(self):
                 length = int(self.headers.get("content-length", 0))
                 body = json.loads(self.rfile.read(length) or b"{}")
                 outer.requests.append({"path": self.path, "body": body})
@@ -236,6 +236,7 @@ def make_client(monkeypatch, app_engine) -> Iterator[Callable[[ExplainService], 
         app.include_router(router)
         app.dependency_overrides[get_explain_service] = lambda: service
         tc = TestClient(app)
+        tc.service = service  # type: ignore[attr-defined]
         tc.__enter__()  # one event loop for the whole test, as under a real server
         opened.append(tc)
         return tc
