@@ -52,6 +52,11 @@ def test_zero_key_or_zero_answer_never_flagged():
     assert kinds(0.0, 5.0) == []
 
 
+def test_ratio_overflow_or_underflow_does_not_raise():
+    assert kinds(1e308, 1e-308) == []
+    assert kinds(1e-308, 1e308) == []
+
+
 def test_non_finite_input_is_ignored():
     assert kinds(float("inf"), 5.0) == []
     assert kinds(float("nan"), 5.0) == []

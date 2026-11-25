@@ -27,6 +27,8 @@ def detect_number_mistakes(
         return []
 
     magnitude = abs(answer / key)
+    if not 0 < magnitude < math.inf:  # ratio overflowed or underflowed
+        return []
     flipped = answer * key < 0
 
     if _close(magnitude, 1):
