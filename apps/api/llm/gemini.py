@@ -156,7 +156,12 @@ class GeminiClient:
             batch = list(texts[start : start + _EMBED_BATCH])
 
             async def call(m: str, batch=batch):
-                return await self._client.aio.models.embed_content(model=m, contents=batch, config=config)
+                return await self._client.aio.models.embed_content(
+                    model=m,
+                    # one Content per text: a bare list of strings is merged into ONE vector
+                    contents=[types.Content(parts=[types.Part(text=t)]) for t in batch],
+                    config=config,
+                )
 
             resp, usage = await self._logged(call, model, purpose, anon_id, self._embed_usage)
             input_tokens += usage.input_tokens
