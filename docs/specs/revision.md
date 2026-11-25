@@ -38,7 +38,8 @@ apps/api/revision/
   schemas.py     Pydantic response and request models
   memory.py      history of a concept (attempts + review events) replayed through core.forgetting
   reasons.py     "Why this?" text built from attempt counts
-  due.py         due_today, why, review_result
+  due.py         due_today, why, plan upsert
+  review.py      review_result
   refreshers.py  refreshers_for_topic (cap, lock, kind choice, refresher_shown event)
   chapter.py     chapter_revision_set
   router.py      `router` (prefix /api/v1), behind require_consent
@@ -57,7 +58,7 @@ apps/api/tests/unit/revision/  apps/api/tests/integration/revision/
   with `details = {"source": "revision_review", "correct": bool, "confidence": str}` and the
   concept id. Learner-model or assessment code that counts `question_answered` events must filter
   on `details->>'source'` (reported to the coordinator). `refresher_shown` rows carry
-  `{"kind", "block_id", "topic_id"}` and the reason.
+  `{"kind", "block_id", "topic"}`. A per-concept advisory lock keeps two reviews of one concept from clashing.
 - **Due.** `recall_probability < core.forgetting.DUE_THRESHOLD`. Needs a mastery row that is not
   `not_seen` and a last-practised time. Ordered by lowest recall, then concept id. Priority stored in
   `revision_plans` is `1 - recall`.

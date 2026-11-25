@@ -1,6 +1,7 @@
 """review_result: each correct review lengthens memory, a failure resets it; why-this."""
 
-from datetime import datetime, timedelta, timezone
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -13,7 +14,7 @@ from revision.due import due_today, why
 from revision.memory import load_practice
 from revision.review import review_result
 
-NOW = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 6, 1, 9, 0, tzinfo=UTC)
 
 
 def practised(world, sid, name="Chain Rule", days_ago=3, results=(False,), state="shaky"):
@@ -56,6 +57,16 @@ def test_correct_reviews_lengthen_memory_and_a_failure_resets_it(student, world,
     assert reset.stability_days == start
     assert reset.last_practised == NOW + timedelta(days=12)
     assert reset.next_review_at - reset.last_practised < second.next_review_at - second.last_practised
+
+
+def test_concurrent_reviews_of_one_concept_leave_one_pending_plan(student, world, app_engine, owner_engine):
+    sid = student.id
+    cid = practised(world, sid, days_ago=9)
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        list(pool.map(lambda i: review(app_engine, sid, cid, True, NOW + timedelta(minutes=i)), range(6)))
+    with owner_engine.connect() as conn:
+        statuses = [r.status for r in conn.execute(select(RevisionPlan).where(RevisionPlan.student_id == sid))]
+    assert statuses.count("pending") == 1
 
 
 def test_certain_correct_review_lengthens_more_than_guessing(student, world, app_engine):
