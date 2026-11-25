@@ -15,6 +15,42 @@ DIAGNOSTIC = "diagnostic"
 PROVISIONAL_BELOW = 3  # fewer answers than this is an early estimate
 
 
+TOPIC_TEST_PURPOSES = frozenset("ABC")
+HIGH_EVIDENCE = 6
+
+
+def is_provisional(evidence_count: int, non_diagnostic_count: int) -> bool:
+    """An early estimate: only a diagnostic so far, or very few answers."""
+    return evidence_count > 0 and (non_diagnostic_count == 0 or evidence_count < PROVISIONAL_BELOW)
+
+
+def is_carried_forward(state: ConceptState, test_purposes: frozenset[str]) -> bool:
+    """The topic test is finished (A, B and C answered) and the concept is still Shaky."""
+    return state == ConceptState.SHAKY and TOPIC_TEST_PURPOSES <= test_purposes
+
+
+def estimate_confidence(evidence_count: int, provisional: bool) -> str:
+    if provisional or evidence_count == 0:
+        return "low"
+    return "high" if evidence_count >= HIGH_EVIDENCE else "medium"
+
+
+def evidence_note(evidence_count: int, wrong_count: int, provisional: bool) -> str:
+    """How much evidence the estimate rests on, in plain words. States counts, never a verdict."""
+    if evidence_count == 0:
+        return "No answers yet, so there is no estimate."
+    if evidence_count == 1:
+        detail = "which was wrong" if wrong_count else "which was right"
+        note = f"Based on 1 answer, {detail}."
+    elif wrong_count == 0:
+        note = f"Based on {evidence_count} answers, all right."
+    elif wrong_count == evidence_count:
+        note = f"Based on {evidence_count} answers, all wrong."
+    else:
+        note = f"Based on {evidence_count} answers, {wrong_count} of them wrong."
+    return f"{note} This is an early estimate and may change." if provisional else note
+
+
 @dataclass(frozen=True, slots=True)
 class AttemptFact:
     purpose: str  # "A", "B" or "C"
@@ -41,10 +77,7 @@ class Folded:
 
     @property
     def provisional(self) -> bool:
-        """An early estimate: only a diagnostic so far, or very few answers."""
-        return self.evidence_count > 0 and (
-            self.non_diagnostic_count == 0 or self.evidence_count < PROVISIONAL_BELOW
-        )
+        return is_provisional(self.evidence_count, self.non_diagnostic_count)
 
 
 def fold_attempts(attempts: Sequence[AttemptFact], beliefs: Sequence[BeliefRecord]) -> Folded:
