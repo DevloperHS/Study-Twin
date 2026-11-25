@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ def _pipeline(chapters: list[ChapterSpec], gateway: Gateway | None) -> Pipeline:
                     REPO_ROOT / "content", PACKAGE / "STATE.md")
 
 
-async def _build(chapters: list[ChapterSpec]) -> int:
+async def _build(chapters: list[ChapterSpec], writer: str | None = None) -> int:
     from llm import GeminiClient, LLMSettings
 
     env = load_env(REPO_ROOT)
@@ -47,6 +48,9 @@ async def _build(chapters: list[ChapterSpec]) -> int:
         print("GEMINI_API_KEY is not set in the repo-root .env")
         return 2
     settings = LLMSettings.from_env(env)
+    if writer:
+        settings = dataclasses.replace(settings, model_main=writer)
+        print(f"drafting model for this run: {writer}")
     client = GeminiClient(settings)
     try:
         gateway = Gateway(client, ResponseCache(PACKAGE / ".cache" / "responses"), model_for=settings.model_for)
@@ -60,15 +64,24 @@ async def _build(chapters: list[ChapterSpec]) -> int:
     return 0 if result.stopped == "complete" else 3
 
 
+def parse_args(args: list[str]) -> tuple[str, str | None] | None:
+    """(command, writer model or None). `--writer` swaps the drafting model (for example when its day is used up)."""
+    if args[:1] == ["build"] and len(args) == 3 and args[1] == "--writer":
+        return "build", args[2]
+    if len(args) == 1:
+        return args[0], None
+    return None
+
+
 def main(argv: list[str] | None = None, chapters: list[ChapterSpec] | None = None) -> int:
-    args = sys.argv[1:] if argv is None else argv
+    parsed = parse_args(sys.argv[1:] if argv is None else argv)
     chapters = chapters or MATHS_CHAIN
-    command = args[0] if len(args) == 1 else ""
+    command, writer = parsed or ("", None)
     if command == "plan":
         print(plan_text(chapters, JsonStore(PACKAGE / "checkpoints")))
         return 0
     if command == "build":
-        return asyncio.run(_build(chapters))
+        return asyncio.run(_build(chapters, writer))
     if command == "write":
         for path in _pipeline(chapters, None).write_output():
             print(path)
