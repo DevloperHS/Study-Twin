@@ -9,7 +9,13 @@ from common.errors import ApiError
 from core.concept_state import UNDERSTOOD_MASTERY
 from db.models import Attempt, Concept, MasteryState, Misconception, Question, SavedNote
 from db.scope import scoped
-from revision.schemas import ChapterNote, ChapterSet, LowMasteryConcept, MissedQuestion, RepeatingBelief
+from revision.schemas import (
+    ChapterNote,
+    ChapterSet,
+    LowMasteryConcept,
+    MissedQuestion,
+    RepeatingBelief,
+)
 
 MIN_EVIDENCE_TO_REPEAT = 2
 

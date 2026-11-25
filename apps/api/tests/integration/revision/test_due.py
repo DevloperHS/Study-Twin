@@ -1,6 +1,6 @@
 """Due today: threshold, ordering, plans, reason text from real attempts."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 
@@ -9,7 +9,7 @@ from db.models import RevisionPlan
 from db.session import student_session
 from revision.due import due_today
 
-NOW = datetime(2026, 6, 1, 9, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 6, 1, 9, 0, tzinfo=UTC)
 
 
 def ago(days: float) -> datetime:

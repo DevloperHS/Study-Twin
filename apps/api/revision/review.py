@@ -4,7 +4,7 @@ import uuid
 from dataclasses import replace
 from datetime import datetime
 
-from sqlalchemy import update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
 
 from common.errors import ApiError
@@ -13,7 +13,13 @@ from core.schemas import Confidence
 from db.models import LearningEvent, MasteryState, RevisionPlan
 from db.scope import scoped
 from revision.due import upsert_pending_plan
-from revision.memory import REVIEW_EVENT, REVIEW_SOURCE, difficulty_unit, load_practice, next_review_at
+from revision.memory import (
+    REVIEW_EVENT,
+    REVIEW_SOURCE,
+    difficulty_unit,
+    load_practice,
+    next_review_at,
+)
 from revision.reasons import why_text
 from revision.schemas import ReviewOutcome
 
@@ -22,6 +28,8 @@ def review_result(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID
                   confidence: Confidence | str, now: datetime) -> ReviewOutcome:
     """A correct review makes the memory last longer, a failure resets it. Persisted as a review event,
     the concept's last-practised time and the next pending revision plan."""
+    # Two reviews of one concept at once must not both rewrite its pending plan.
+    session.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(f"review:{student_id}:{concept_id}", 0))))
     practice = load_practice(session, student_id, {concept_id}).get(concept_id)
     if practice is None or practice.memory is None:
         raise ApiError(404, "not_found", "There is nothing to revise for this concept yet.")

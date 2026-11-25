@@ -1,6 +1,6 @@
 """Chapter revision set: missed questions, low mastery, notes, repeating wrong beliefs."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import pytest
 
@@ -8,7 +8,7 @@ from common.errors import ApiError
 from db.session import student_session
 from revision.chapter import chapter_revision_set
 
-T0 = datetime(2026, 5, 1, 9, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 5, 1, 9, 0, tzinfo=UTC)
 
 
 def build(app_engine, sid, chapter, subject=None):

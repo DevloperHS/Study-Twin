@@ -9,7 +9,12 @@ from sqlalchemy.orm import Session
 from common.errors import ApiError
 from core.refresher import MAX_REFRESHERS, select_refreshers
 from core.schemas import ConceptState, PrerequisiteStatus
-from db.content import LessonBlockView, get_approved_concept, list_approved_lesson_blocks, list_prerequisite_ids
+from db.content import (
+    LessonBlockView,
+    get_approved_concept,
+    list_approved_lesson_blocks,
+    list_prerequisite_ids,
+)
 from db.models import Concept, LearningEvent, StudySession
 from db.scope import scoped
 from revision.memory import Practice, load_practice
@@ -86,10 +91,10 @@ def refreshers_for_topic(session: Session, student_id: uuid.UUID, topic: uuid.UU
     fresh = select_refreshers([s for s in statuses if uuid.UUID(s.concept_id) not in shown_ids], max(0, remaining))
 
     items = []
-    for refresher in [*again, *fresh]:
+    for refresher, is_new in [(r, False) for r in again] + [(r, True) for r in fresh]:
         p = practice[uuid.UUID(refresher.concept_id)]
         kind, block = _pick_block(p, list_approved_lesson_blocks(session, p.concept_id))
-        if refresher in fresh:
+        if is_new:
             session.add(LearningEvent(
                 student_id=student_id, type=SHOWN_EVENT, occurred_at=now, concept_id=p.concept_id,
                 session_id=session_id,
