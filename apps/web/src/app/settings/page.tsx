@@ -19,57 +19,78 @@ const OPTIONS: { value: Frequency; label: string; hint: string }[] = [
   { value: "off", label: "Off for now", hint: "Off turns back on after the session." },
 ];
 
-function QuestionSettings() {
+function FrequencyForm({ p }: { p: Preferences }) {
   const qc = useQueryClient();
-  const prefs = usePreferences();
+  // The choice shows at once (local state); the server's answer, which also carries off_until, replaces it.
+  const [choice, setChoice] = useState<Frequency | null>(null);
   const save = useMutation({
+    mutationKey: keys.preferences,
     mutationFn: (question_frequency: Frequency) =>
       apiFetch<Preferences>("/api/v1/preferences", { method: "PUT", body: { question_frequency } }),
-    onSuccess: (p) => qc.setQueryData(keys.preferences, p),
+    // A late answer to an older choice must not undo a newer one.
+    onSuccess: (data) => {
+      if (qc.isMutating({ mutationKey: keys.preferences }) <= 1) {
+        qc.setQueryData(keys.preferences, data);
+        setChoice(null);
+      }
+    },
+    onError: () => {
+      setChoice(null);
+      void qc.invalidateQueries({ queryKey: keys.preferences });
+    },
   });
+  const shown = choice ?? (p.question_frequency as Frequency);
+  return (
+    <fieldset className="m-0 border-0 p-0">
+      <legend className="sr-only">Question settings</legend>
+      <div className="flex flex-col gap-2">
+        {OPTIONS.map((o) => (
+          <label
+            key={o.value}
+            className={`flex min-h-14 items-start gap-3 rounded-xl border px-4 py-3 ${shown === o.value ? "border-2 border-black" : "border-line"}`}
+          >
+            <input
+              type="radio"
+              name="question_frequency"
+              value={o.value}
+              checked={shown === o.value}
+              onChange={() => {
+                setChoice(o.value);
+                save.mutate(o.value);
+              }}
+              className="mt-1 h-6 w-6 shrink-0 accent-black"
+            />
+            <span>
+              <span className="block font-medium">{o.label}</span>
+              <span className="block text-sm text-muted">{o.hint}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      {shown === "off" ? (
+        <p role="status" data-testid="off-note" className="mb-0 mt-3 text-sm">
+          Questions are off. They turn back on after your session, and the topic test is still needed before the next topic
+          opens.
+        </p>
+      ) : null}
+      {save.error ? (
+        <p role="alert" className="mt-3">
+          {save.error.message}
+        </p>
+      ) : null}
+    </fieldset>
+  );
+}
+
+function QuestionSettings() {
+  const prefs = usePreferences();
   return (
     <section aria-labelledby="q-settings" className="mb-10">
       <h2 id="q-settings" className="m-0 mb-1 text-xl font-semibold">
         When should questions appear?
       </h2>
       <QueryGate query={prefs} what="your question settings">
-        {(p) => (
-          <fieldset className="m-0 border-0 p-0">
-            <legend className="sr-only">Question settings</legend>
-            <div className="flex flex-col gap-2">
-              {OPTIONS.map((o) => (
-                <label
-                  key={o.value}
-                  className={`flex min-h-14 items-start gap-3 rounded-xl border px-4 py-3 ${p.question_frequency === o.value ? "border-2 border-black" : "border-line"}`}
-                >
-                  <input
-                    type="radio"
-                    name="question_frequency"
-                    value={o.value}
-                    checked={p.question_frequency === o.value}
-                    onChange={() => save.mutate(o.value)}
-                    className="mt-1 h-6 w-6 shrink-0 accent-black"
-                  />
-                  <span>
-                    <span className="block font-medium">{o.label}</span>
-                    <span className="block text-sm text-muted">{o.hint}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            {p.question_frequency === "off" ? (
-              <p role="status" data-testid="off-note" className="mb-0 mt-3 text-sm">
-                Questions are off. They turn back on after your session, and the topic test is still needed before the next
-                topic opens.
-              </p>
-            ) : null}
-            {save.error ? (
-              <p role="alert" className="mt-3">
-                {save.error.message}
-              </p>
-            ) : null}
-          </fieldset>
-        )}
+        {(p) => <FrequencyForm p={p} />}
       </QueryGate>
     </section>
   );

@@ -71,7 +71,7 @@ export function ExplainSheet({ target, blocks, conceptId, onClose }: Props) {
       const s = buildSelection(block.body, token, "line") as { start: number; end: number };
       return block.body.slice(s.start, s.end);
     }
-    return token.text;
+    return token.kind === "formula" ? (token.latex ?? token.text) : token.text;
   })();
 
   const ask = useMutation({

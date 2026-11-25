@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiFailure, configureApi } from "@/lib/api";
 import { getAccessToken } from "@/lib/auth";
-import { captureInstallPrompt } from "@/lib/install-event";
 import { useOnline } from "@/lib/online";
 
 configureApi({ baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "", getToken: getAccessToken });
@@ -34,7 +33,6 @@ export function Providers({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    const stop = captureInstallPrompt();
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
       navigator.serviceWorker
         .register("/sw.js")
@@ -49,7 +47,6 @@ export function Providers({ children }: { children: ReactNode }) {
         })
         .catch(() => undefined);
     }
-    return stop;
   }, []);
 
   return (

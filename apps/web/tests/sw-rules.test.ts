@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-// @ts-expect-error plain JS shared with the service worker
-import rules from "../public/sw-rules.js";
+import { classify } from "../public/sw-rules.js";
 
 const origin = "https://app.test";
 const api = "https://api.test";
-const r = (url: string, method = "GET", hasAuth = false) => rules.classify({ url, method, hasAuth, origin });
+const r = (url: string, method = "GET", hasAuth = false) => classify({ url, method, hasAuth, origin });
 
 describe("service worker cache rules", () => {
   it("never caches anything but GET", () => {

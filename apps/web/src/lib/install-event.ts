@@ -1,24 +1,22 @@
-// Holds the browser's install offer. Captured once for the whole app (Providers), read by InstallPrompt.
+// The browser's install offer can arrive before React starts, so an inline script in the page head
+// (see INSTALL_CAPTURE_SCRIPT, used by the root layout) keeps it on window. InstallPrompt reads it here.
 export type PromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
-let deferred: PromptEvent | null = null;
-
-export const getDeferredPrompt = () => deferred;
-
-export function captureInstallPrompt(): () => void {
-  const onPrompt = (e: Event) => {
-    e.preventDefault();
-    deferred = e as PromptEvent;
-    window.dispatchEvent(new Event("st-install-offer"));
-  };
-  const onInstalled = () => {
-    deferred = null;
-    window.dispatchEvent(new Event("st-install-offer"));
-  };
-  window.addEventListener("beforeinstallprompt", onPrompt);
-  window.addEventListener("appinstalled", onInstalled);
-  return () => {
-    window.removeEventListener("beforeinstallprompt", onPrompt);
-    window.removeEventListener("appinstalled", onInstalled);
-  };
+declare global {
+  interface Window {
+    __stPrompt?: PromptEvent | null;
+  }
 }
+
+export const INSTALL_CAPTURE_SCRIPT = `
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  window.__stPrompt = e;
+  window.dispatchEvent(new Event("st-install-offer"));
+});
+window.addEventListener("appinstalled", function () {
+  window.__stPrompt = null;
+  window.dispatchEvent(new Event("st-install-offer"));
+});`;
+
+export const getDeferredPrompt = (): PromptEvent | null => (typeof window === "undefined" ? null : (window.__stPrompt ?? null));

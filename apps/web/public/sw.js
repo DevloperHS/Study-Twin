@@ -91,26 +91,44 @@ self.addEventListener("fetch", function (event) {
 });
 
 // The page tells us what it already loaded before this worker took control, plus the main routes,
-// so the shell works offline even for files fetched before the first activation.
-self.addEventListener("message", function (event) {
-  if (!event.data || event.data.type !== "precache") return;
+// so the shell works offline even for files fetched before the first activation. Each page's script and
+// style files are cached too, otherwise a page nobody opened yet would show its HTML but never start.
+var ASSET = /\/_next\/static\/[A-Za-z0-9_\-.\/%~]+\.(?:js|css)/g;
+
+function cacheStatic(url) {
+  var request = new Request(url);
+  return caches.open(STATIC).then(function (c) {
+    return c.match(request).then(function (hit) {
+      if (hit) return;
+      return fetch(request).then(function (r) { if (r.ok) return c.put(request, r); });
+    });
+  });
+}
+
+function precachePage(url) {
+  var request = new Request(url, { headers: { Accept: 'text/html' } });
+  return fetch(request).then(function (r) {
+    if (!r.ok) return;
+    var copy = r.clone();
+    return caches.open(SHELL).then(function (c) { return c.put(pageKey(request.url), copy); }).then(function () {
+      return r.text();
+    }).then(function (html) {
+      var found = html.match(ASSET) || [];
+      var unique = found.filter(function (u, i) { return found.indexOf(u) === i; });
+      return Promise.all(unique.map(function (u) { return cacheStatic(self.location.origin + u); }));
+    });
+  });
+}
+
+self.addEventListener('message', function (event) {
+  if (!event.data || event.data.type !== 'precache') return;
   var urls = event.data.urls || [];
   event.waitUntil(
     Promise.all(
       urls.map(function (url) {
-        var isPage = url.indexOf("/_next/") === -1 && !/\.[a-z0-9]+$/i.test(new URL(url, self.location.origin).pathname);
-        var request = new Request(url, { headers: isPage ? { Accept: "text/html" } : {} });
-        var kind = classify(request);
-        if (kind === "static") {
-          return fetch(request).then(function (r) {
-            if (r.ok) return caches.open(STATIC).then(function (c) { return c.put(request, r); });
-          });
-        }
-        if (kind === "shell" && isPage) {
-          return fetch(request).then(function (r) {
-            if (r.ok) return caches.open(SHELL).then(function (c) { return c.put(pageKey(request.url), r); });
-          });
-        }
+        var path = new URL(url, self.location.origin).pathname;
+        if (path.indexOf('/_next/static/') === 0) return cacheStatic(url);
+        if (!/\.[a-z0-9]+$/i.test(path)) return precachePage(url);
       })
     ).catch(function () { /* offline: nothing to do */ })
   );

@@ -1,6 +1,7 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
+import { readFetch } from "@/lib/offline-cache";
 import type { components } from "@/lib/api/schema";
 
 type S = components["schemas"];
@@ -41,26 +42,26 @@ export const usePreferences = () =>
 export const useChapters = (subject: string) =>
   useQuery({
     queryKey: keys.chapters(subject),
-    queryFn: () => apiFetch<ChapterList>(`/api/v1/subjects/${encodeURIComponent(subject.toLowerCase())}/chapters`),
+    queryFn: () => readFetch<ChapterList>(`/api/v1/subjects/${encodeURIComponent(subject.toLowerCase())}/chapters`),
   });
 
 export const useChapter = (id: string | null) =>
   useQuery({
     queryKey: keys.chapter(id ?? ""),
-    queryFn: () => apiFetch<ChapterOverview>(`/api/v1/chapters/${id}`),
+    queryFn: () => readFetch<ChapterOverview>(`/api/v1/chapters/${id}`),
     enabled: !!id,
   });
 
 export const useConcept = (id: string | null) =>
   useQuery({
     queryKey: keys.concept(id ?? ""),
-    queryFn: () => apiFetch<ConceptDetail>(`/api/v1/concepts/${id}`),
+    queryFn: () => readFetch<ConceptDetail>(`/api/v1/concepts/${id}`),
     enabled: !!id,
   });
 
 export const useLesson = (id: string | null) =>
   useQuery({
     queryKey: keys.lesson(id ?? ""),
-    queryFn: () => apiFetch<Lesson>(`/api/v1/concepts/${id}/lesson`),
+    queryFn: () => readFetch<Lesson>(`/api/v1/concepts/${id}/lesson`),
     enabled: !!id,
   });

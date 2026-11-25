@@ -48,7 +48,7 @@ export function Screen({ title, children, needConsent = true, needSignIn = true,
       </header>
       <main id="main" className="mx-auto min-h-[calc(100dvh-3rem)] max-w-[40rem] px-5 pb-32 pt-4">
         {back ? (
-          <Link href={back.href} className="-ml-1 inline-flex min-h-11 items-center text-[0.9375rem] font-medium text-muted underline underline-offset-4">
+          <Link href={back.href} className="-ml-1 inline-flex min-h-11 min-w-11 items-center text-[0.9375rem] font-medium text-muted underline underline-offset-4">
             {back.label}
           </Link>
         ) : null}
