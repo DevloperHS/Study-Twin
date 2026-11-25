@@ -14,11 +14,12 @@ from datetime import UTC, datetime
 from sqlalchemy import Engine, func, literal_column, or_, select
 from sqlalchemy.orm import Session
 
+from content_topic.chapters import get_chapter
 from content_topic.ids import OVERVIEW_KIND, chapter_uuid
 from db.models import Attempt, Concept, LessonBlock, Misconception, Question, SavedNote
 from db.scope import scoped
 from db.session import student_session
-from search.chapters import chapter_titles, resolve_chapter, title_of
+from search.chapters import chapter_titles, title_of
 from search.fusion import fuse
 from search.labels import source_text
 from search.schemas import Link, ResultType, SearchResult
@@ -206,7 +207,7 @@ def search(
     with student_session(engine, student_id) as session:
         scope = Scope(subject=subject)
         if chapter_id:
-            chapter = resolve_chapter(session, chapter_id)
+            chapter = get_chapter(session, chapter_id)
             if chapter is None or (subject and subject != chapter.subject):
                 return []
             scope = Scope(subject=chapter.subject, chapter=chapter.slug)
