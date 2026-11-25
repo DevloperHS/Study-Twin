@@ -1,8 +1,9 @@
 """Request and response models. No model has a student id: it comes only from the token."""
 
 from datetime import datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 
 
 class _Strict(BaseModel):
@@ -36,3 +37,19 @@ class ConsentStatusOut(BaseModel):
     policy: PolicyOut
     consented: bool
     consent: ConsentOut | None
+
+
+Subject = Literal["Physics", "Chemistry", "Maths", "Biology"]
+
+
+class SubjectsBody(_Strict):
+    """Used for both the request and the response."""
+
+    subjects: list[Subject]
+
+    @field_validator("subjects")
+    @classmethod
+    def _no_duplicates(cls, value: list[str]) -> list[str]:
+        if len(set(value)) != len(value):
+            raise ValueError("each subject only once")
+        return value

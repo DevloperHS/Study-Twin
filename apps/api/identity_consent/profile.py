@@ -48,3 +48,14 @@ def record_consent(engine: Engine, student_id: uuid.UUID, policy_version: str,
         record = consent_record(student)
         assert record is not None
         return record
+
+
+def get_subjects(engine: Engine, student_id: uuid.UUID) -> list[str]:
+    with student_session(engine, student_id) as session:
+        return list(load_student(session, student_id).subjects)
+
+
+def set_subjects(engine: Engine, student_id: uuid.UUID, subjects: list[str]) -> list[str]:
+    with student_session(engine, student_id) as session:
+        load_student(session, student_id).subjects = list(subjects)
+    return subjects

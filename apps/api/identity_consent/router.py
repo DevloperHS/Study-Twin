@@ -11,7 +11,8 @@ from sqlalchemy import Engine
 
 from common.auth import current_student_id, get_engine
 from identity_consent import policy, profile
-from identity_consent.schemas import ConsentIn, ConsentOut, ConsentStatusOut, PolicyOut
+from identity_consent.deps import require_consent
+from identity_consent.schemas import ConsentIn, ConsentOut, ConsentStatusOut, PolicyOut, SubjectsBody
 
 router = APIRouter(prefix="/api/v1", tags=["identity_consent"])
 
@@ -31,3 +32,14 @@ def get_consent(student_id: uuid.UUID = Depends(current_student_id), engine: Eng
 def post_consent(body: ConsentIn, student_id: uuid.UUID = Depends(current_student_id),
                  engine: Engine = Depends(get_engine)):
     return profile.record_consent(engine, student_id, body.policy_version, body.ai_processing_acknowledged)
+
+
+@router.get("/subjects", response_model=SubjectsBody)
+def get_subjects(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
+    return SubjectsBody(subjects=profile.get_subjects(engine, student_id))
+
+
+@router.put("/subjects", response_model=SubjectsBody)
+def put_subjects(body: SubjectsBody, student_id: uuid.UUID = Depends(require_consent),
+                 engine: Engine = Depends(get_engine)):
+    return SubjectsBody(subjects=profile.set_subjects(engine, student_id, body.subjects))
