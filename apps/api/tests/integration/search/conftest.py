@@ -127,8 +127,11 @@ def client(owner_engine: Engine, embedders: dict) -> Iterator[TestClient]:
 
 
 @pytest.fixture(autouse=True)
-def _offline_by_default(embedders: dict) -> None:
-    embedders["current"] = Embedder(OFFLINE, gate=LimitGate())
+def offline_sink(embedders: dict) -> InMemoryAICallSink:
+    """Logs every call the (dead-port) embedder tries to make: an empty log means nothing was sent."""
+    sink = InMemoryAICallSink()
+    embedders["current"] = Embedder(OFFLINE, sink=sink, gate=LimitGate())
+    return sink
 
 
 @pytest.fixture
@@ -153,6 +156,9 @@ class Student:
         self.client, self.engine = client, engine
         self.auth_user_id = f"auth-{uuid.uuid4()}"
         self.headers = {"Authorization": f"Bearer {token_for(self.auth_user_id)}"}
+        self.consent()
+
+    def consent(self) -> None:
         policy = self.get("/consent").json()["policy"]
         accepted = self.post("/consent", {"policy_version": policy["version"], "ai_processing_acknowledged": True})
         assert accepted.status_code == 200, accepted.text
