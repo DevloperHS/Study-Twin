@@ -6,7 +6,12 @@ from sqlalchemy import text
 from common.errors import ApiError
 from core.schemas import ConceptState
 from learner_model.read import concept_status
-from learner_model.service import apply_diagnostic, apply_topic_test, record_attempt, refresh_concept
+from learner_model.service import (
+    apply_diagnostic,
+    apply_topic_test,
+    record_attempt,
+    refresh_concept,
+)
 
 
 def _contexts(world, student_id):
@@ -66,9 +71,8 @@ def test_diagnostic_is_idempotent_and_needs_answers(world):
     with s.session() as db:
         assert apply_diagnostic(db, s.id, results) == first
     assert world.attempt_count(s.id) == 1
-    with pytest.raises(ApiError) as err:
-        with s.session() as db:
-            apply_diagnostic(db, s.id, [])
+    with pytest.raises(ApiError) as err, s.session() as db:
+        apply_diagnostic(db, s.id, [])
     assert err.value.status == 422
 
 
@@ -162,8 +166,7 @@ def test_topic_test_must_be_exactly_a_b_and_c_of_that_concept(world):
         "wrong concept": [s.attempt(kit, "A", True), s.attempt(kit, "B", True), s.attempt(other, "C", True)],
     }
     for name, results in bad.items():
-        with pytest.raises(ApiError) as err:
-            with s.session() as db:
-                apply_topic_test(db, s.id, kit.concept_id, results)
+        with pytest.raises(ApiError) as err, s.session() as db:
+            apply_topic_test(db, s.id, kit.concept_id, results)
         assert err.value.status == 422 and err.value.code == "invalid_topic_test", name
     assert world.attempt_count(s.id) == 0

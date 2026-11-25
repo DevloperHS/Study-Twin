@@ -96,8 +96,8 @@ def _recompute(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID) -
         session.execute(scoped(delete(MasteryState).where(MasteryState.concept_id == concept_id),
                                MasteryState, student_id))
         return
-    values = dict(mastery=folded.mastery, evidence_count=folded.evidence_count, state=folded.state.value,
-                  misconception_passed=folded.c_passed, last_practised_at=folded.last_practised)
+    values = {"mastery": folded.mastery, "evidence_count": folded.evidence_count, "state": folded.state.value,
+              "misconception_passed": folded.c_passed, "last_practised_at": folded.last_practised}
     session.execute(
         insert(MasteryState)
         .values(student_id=student_id, concept_id=concept_id, **values)
@@ -142,8 +142,8 @@ def apply_topic_test(session: Session, student_id: uuid.UUID, concept_id: uuid.U
         raise ApiError(422, "invalid_topic_test", "A topic test needs one answer each for A, B and C.")
     if any(q.concept_id != concept_id for q in questions):
         raise ApiError(422, "invalid_topic_test", "Every answer must be for a question of this concept.")
-    stored = [_store(session, student_id, a, q, "topic_test") for a, q in sorted(
-        zip(results, questions, strict=True), key=lambda pair: pair[1].purpose)]
+    pairs = sorted(zip(results, questions, strict=True), key=lambda pair: pair[1].purpose)
+    stored = [_store(session, student_id, a, q, "topic_test") for a, q in pairs]
     if any(stored):
         _recompute(session, student_id, concept_id)
     return _status(session, student_id, concept_id)

@@ -3,7 +3,12 @@
 import pytest
 
 from core.schemas import ConceptState
-from learner_model.fold import estimate_confidence, evidence_note, is_carried_forward, is_provisional
+from learner_model.fold import (
+    estimate_confidence,
+    evidence_note,
+    is_carried_forward,
+    is_provisional,
+)
 
 FULL_TEST = frozenset("ABC")
 
@@ -52,7 +57,7 @@ def test_estimate_confidence(total, provisional, expected):
 
 
 def test_notes_never_state_a_weakness_as_fact():
-    for total in range(0, 8):
-        for wrong in range(0, total + 1):
+    for total in range(8):
+        for wrong in range(total + 1):
             note = evidence_note(total, wrong, total < 3).lower()
             assert "you do not" not in note and "you don't" not in note and "weak" not in note
