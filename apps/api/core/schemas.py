@@ -98,6 +98,25 @@ class RootCauseResult(Frozen):
         return not self.pending
 
 
+class PrerequisiteStatus(Frozen):
+    """What the learner model knows about one prerequisite of a topic being opened."""
+
+    concept_id: str
+    name: str
+    state: ConceptState
+    due: bool
+    mastery: float = Field(ge=0, le=1)
+    source_chapter: str | None = None  # where the student practised it
+    wrong: int | None = Field(default=None, ge=0)  # wrong answers there
+    total: int | None = Field(default=None, ge=0)  # questions answered there
+    days_since_practice: int | None = Field(default=None, ge=0)
+
+
+class Refresher(Frozen):
+    concept_id: str
+    reason: str  # the plain-words "Why this?"
+
+
 class AttemptResult(Frozen):
     """Outcome of grading. Deliberately has no count of right options."""
 
