@@ -70,6 +70,11 @@ class BeliefRecord(Frozen):
     evidence_question_ids: frozenset[str] = frozenset()
 
 
+class MemoryState(Frozen):
+    stability_days: float = Field(gt=0)
+    last_practised: datetime
+
+
 class AttemptResult(Frozen):
     """Outcome of grading. Deliberately has no count of right options."""
 
