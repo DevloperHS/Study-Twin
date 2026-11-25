@@ -10,9 +10,17 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import Engine
 
 from common.auth import current_student_id, get_engine
-from identity_consent import policy, profile
+from identity_consent import policy, preferences, profile
 from identity_consent.deps import require_consent
-from identity_consent.schemas import ConsentIn, ConsentOut, ConsentStatusOut, PolicyOut, SubjectsBody
+from identity_consent.schemas import (
+    ConsentIn,
+    ConsentOut,
+    ConsentStatusOut,
+    PolicyOut,
+    PreferencesIn,
+    PreferencesOut,
+    SubjectsBody,
+)
 
 router = APIRouter(prefix="/api/v1", tags=["identity_consent"])
 
@@ -43,3 +51,14 @@ def get_subjects(student_id: uuid.UUID = Depends(require_consent), engine: Engin
 def put_subjects(body: SubjectsBody, student_id: uuid.UUID = Depends(require_consent),
                  engine: Engine = Depends(get_engine)):
     return SubjectsBody(subjects=profile.set_subjects(engine, student_id, body.subjects))
+
+
+@router.get("/preferences", response_model=PreferencesOut)
+def get_preferences(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
+    return preferences.get_preferences(engine, student_id)
+
+
+@router.put("/preferences", response_model=PreferencesOut)
+def put_preferences(body: PreferencesIn, student_id: uuid.UUID = Depends(require_consent),
+                    engine: Engine = Depends(get_engine)):
+    return preferences.set_question_frequency(engine, student_id, body.question_frequency)
