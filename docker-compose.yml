@@ -1,0 +1,21 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: studytwin-db
+    environment:
+      POSTGRES_USER: studytwin
+      POSTGRES_PASSWORD: studytwin
+      POSTGRES_DB: studytwin
+    ports:
+      - "54329:5432"
+    volumes:
+      - studytwin-pgdata:/var/lib/postgresql/data
+      - ./scripts/db-init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U studytwin -d studytwin"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  studytwin-pgdata:
