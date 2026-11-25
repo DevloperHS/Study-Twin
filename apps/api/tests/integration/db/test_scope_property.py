@@ -1,8 +1,6 @@
 """Property: whatever rows exist and whoever asks, a scoped query returns only the asker's rows,
 and a student session pointed at someone else's id returns nothing (both locks, real Postgres)."""
 
-import uuid
-
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from sqlalchemy import select, text
@@ -50,4 +48,3 @@ def test_scoped_queries_return_only_the_askers_rows(migrated, app_engine, counts
 def test_unknown_student_sees_nothing(app_engine, migrated, sid):
     with student_session(app_engine, sid) as s:
         assert s.scalars(select(SavedNote.id)).all() == []
-    assert isinstance(sid, uuid.UUID)

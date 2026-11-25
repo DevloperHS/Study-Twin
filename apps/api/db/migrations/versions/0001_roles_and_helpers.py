@@ -22,13 +22,16 @@ def upgrade() -> None:
     password = app_password().replace("'", "''")
     # Advisory lock: parallel migrations (several test databases) must not update the role at once.
     op.execute("SELECT pg_advisory_xact_lock(hashtext('studytwin_app_role'))")
+    # Only touch the role when it is missing or cannot log in: other suites share this cluster.
     op.execute(f"""
         DO $$ BEGIN
-            CREATE ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
-                PASSWORD '{password}';
-        EXCEPTION WHEN duplicate_object THEN
-            ALTER ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
-                PASSWORD '{password}';
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{APP_ROLE}') THEN
+                CREATE ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
+                    PASSWORD '{password}';
+            ELSIF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '{APP_ROLE}' AND NOT rolcanlogin) THEN
+                ALTER ROLE {APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE
+                    PASSWORD '{password}';
+            END IF;
         END $$""")
     op.execute(f"GRANT USAGE ON SCHEMA public TO {APP_ROLE}")
 
