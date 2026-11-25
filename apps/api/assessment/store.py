@@ -79,6 +79,14 @@ def find_open(session: Session, student_id: uuid.UUID, kind: str, *, chapter_id:
     return None
 
 
+def find_latest(session: Session, student_id: uuid.UUID, kind: str, concept_id: uuid.UUID) -> Run | None:
+    """The newest run of this kind for exactly this one concept, finished or not."""
+    stmt = (select(runs).where(runs.c.student_id == student_id, runs.c.kind == kind,
+                               runs.c.concept_ids == [str(concept_id)]).order_by(runs.c.started_at.desc()).limit(1))
+    row = session.execute(stmt).first()
+    return _run(row) if row else None
+
+
 def list_open(session: Session, student_id: uuid.UUID) -> list[Run]:
     stmt = select(runs).where(runs.c.student_id == student_id, runs.c.status == "in_progress")
     return [_run(r) for r in session.execute(stmt.order_by(runs.c.started_at.desc()))]

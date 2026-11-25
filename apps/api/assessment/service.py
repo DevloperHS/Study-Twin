@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from assessment import grading, numeric, planning, store, summary
+from assessment import grading, numeric, planning, rootcheck, store, summary
 from assessment.schemas import (
     AnswerIn,
     AnswerOut,
@@ -20,6 +20,7 @@ from assessment.schemas import (
     DiagnosticStartIn,
     Progress,
     QuestionOut,
+    RootCheckStartIn,
     RunOut,
     SkipIn,
     SkippedConcept,
@@ -37,6 +38,7 @@ from events_audit.store import record_event
 from learner_model.read import concept_status
 from learner_model.schemas import AttemptIn
 from learner_model.service import apply_diagnostic, apply_topic_test, record_attempt, refresh_concept
+from misconception import walk
 from misconception.beliefs import check_number_mistake, record_belief_pass, record_wrong_option
 
 CONTEXT = {"diagnostic": "diagnostic", "topic_test": "topic_test", "root_check": "review"}
@@ -63,10 +65,12 @@ def _progress(items: list[Item]) -> Progress:
     return Progress(done=sum(i.status != "pending" for i in items), total=len(items))
 
 
-def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> list[Item]:
-    """Pulled questions disappear from open runs: replace one with another version, or leave it out."""
-    held ={i.question_id for i in items}
-    changed = False
+def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run,
+                     items: list[Item]) -> tuple[list[Item], list[Item]]:
+    """Pulled questions disappear from open runs: replace one with another version, or leave it out.
+    Returns the current items and the ones just left out."""
+    held = {i.question_id for i in items}
+    dropped: list[Item] = []
     for item in items:
         if item.status != "pending" or get_approved_question(session, item.question_id) is not None:
             continue
@@ -76,8 +80,9 @@ def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run, items: l
             held.add(replacement.id)
         else:
             store.skip_item(session, student_id, run.id, item.position, WITHDRAWN_DROPPED)
-        changed = True
-    return store.items(session, student_id, run.id) if changed else items
+            dropped.append(item)
+    changed = len(held) != len(items) or bool(dropped)
+    return (store.items(session, student_id, run.id) if changed else items), dropped
 
 
 def _question_out(session: Session, item: Item, names: dict[uuid.UUID, str]) -> QuestionOut:
@@ -99,17 +104,28 @@ def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item
         next_question=_question_out(session, pending, names) if pending and run.status == "in_progress" else None,
         question_frequency=frequency, notes=[i.note for i in items if i.note], skipped_concepts=skipped or [],
         next_topic_open=run.kind == "topic_test" and run.status == "finished",
-        summary=run.summary, walk=None,
+        summary=run.summary, walk=_walk(session, student_id, run),
     )
+
+
+def _walk(session: Session, student_id: uuid.UUID, run: Run) -> dict[str, Any] | None:
+    if run.kind != "root_check":
+        return None
+    view = walk.get_walk(session, student_id, uuid.UUID(run.concept_ids[0]))
+    return view.model_dump(mode="json") if view else None
 
 
 def _sync(session: Session, student_id: uuid.UUID, run: Run) -> tuple[Run, list[Item]]:
     """Bring a run up to date (pulled questions, automatic finish) and return it with its items."""
-    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
-    if run.status == "in_progress" and not any(i.status == "pending" for i in items):
+    items, dropped = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    if run.kind == "root_check":
+        for item in dropped:  # a check that could not be served is "no evidence", never a gap
+            rootcheck.report(session, student_id, run, item.concept_id, True)
+    elif run.status == "in_progress" and not any(i.status == "pending" for i in items):
         _finish(session, student_id, run, items)
-        run = store.get_run(session, student_id, run.id)  # type: ignore[assignment]
-    return run, items
+    else:
+        return run, items
+    return store.get_run(session, student_id, run.id), store.items(session, student_id, run.id)  # type: ignore[return-value]
 
 
 def get_run(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, frequency: str,
@@ -165,6 +181,13 @@ def start_test(session: Session, student_id: uuid.UUID, body: TestStartIn, frequ
     return get_run(session, student_id, run_id, "topic_test", frequency, skipped), True
 
 
+def start_root_check(session: Session, student_id: uuid.UUID, body: RootCheckStartIn,
+                     frequency: str) -> tuple[RunOut, bool]:
+    """The short prerequisite checks for a concept failed twice. Resumes (or returns) the one that exists."""
+    run_id, created = rootcheck.start(session, student_id, body.concept_id)
+    return get_run(session, student_id, run_id, "root_check", frequency), created
+
+
 # ---- answering -----------------------------------------------------------------------------------------
 
 def _find_item(items: list[Item], question_id: uuid.UUID) -> Item:
@@ -185,8 +208,7 @@ def _verdict(run: Run, items: list[Item]) -> tuple[bool, Progress]:
 
 
 def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, body: AnswerIn) -> AnswerOut:
-    run = _load(session, student_id, run_id, kind)
-    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    run, items = _sync(session, student_id, _load(session, student_id, run_id, kind))
     item = _find_item(items, body.question_id)
 
     if item.status != "pending":  # a retry of an answer we already hold
@@ -230,6 +252,8 @@ def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str
 
     store.mark_answered(session, student_id, run.id, item.position, selected=body.selected,
                         confidence=body.confidence.value, passed=result.passed, band=band)
+    if kind == "root_check":
+        rootcheck.report(session, student_id, run, item.concept_id, result.passed)
     run, items = _sync(session, student_id, run)
     finished, progress = _verdict(run, items)
     return AnswerOut(passed=result.passed, band=band, finished=finished, progress=progress)
@@ -268,7 +292,7 @@ def _record_diagnosis(session: Session, student_id: uuid.UUID, item: Item, optio
 def _record_event(session: Session, student_id: uuid.UUID, run: Run, item: Item, result: AttemptResult,
                   body: AnswerIn) -> None:
     details = {"source": "assessment", "kind": run.kind, "purpose": item.purpose, "passed": result.passed,
-               "confidence": body.confidence.value, "run_id": str(run.id)}
+               "confidence": body.confidence.value}  # no ids in strings: a digit run can look like a phone number
     event = (DiagnosticAnswered(type="diagnostic_answered", concept_id=item.concept_id, details=details)
              if run.kind == "diagnostic"
              else QuestionAnswered(type="question_answered", concept_id=item.concept_id, details=details))
@@ -277,8 +301,7 @@ def _record_event(session: Session, student_id: uuid.UUID, run: Run, item: Item,
 
 def skip(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, body: SkipIn) -> SkipOut:
     """A student may skip a diagnostic question; the app then says what it does not know."""
-    run = _load(session, student_id, run_id, "diagnostic")
-    items = _refresh_pending(session, student_id, run, store.items(session, student_id, run.id))
+    run, items = _sync(session, student_id, _load(session, student_id, run_id, "diagnostic"))
     item = _find_item(items, body.question_id)
     if item.status != "pending":
         raise ApiError(409, "already_answered", "That question already has an answer.")
@@ -288,8 +311,7 @@ def skip(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, body: SkipI
     store.skip_item(session, student_id, run.id, item.position)
     record_event(session, student_id, DiagnosticAnswered(
         type="diagnostic_answered", concept_id=item.concept_id,
-        details={"source": "assessment", "kind": "diagnostic", "purpose": item.purpose, "skipped": True,
-                 "run_id": str(run.id)}))
+        details={"source": "assessment", "kind": "diagnostic", "purpose": item.purpose, "skipped": True}))
     run, items = _sync(session, student_id, run)
     finished, progress = _verdict(run, items)
     return SkipOut(finished=finished, progress=progress)

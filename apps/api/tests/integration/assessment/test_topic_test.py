@@ -212,6 +212,8 @@ def test_events_say_where_they_came_from(student, world):
     assert all(e["details"]["source"] == "assessment" and e["details"]["kind"] == "topic_test"
                and e["details"]["passed"] is True and e["details"]["confidence"] == "certain" for e in events)
     assert world.events(student.id, "diagnostic_answered") == []
+    # small, flat, no ids inside strings (a digit run in an id can look like a phone number to the event guard)
+    assert all(set(e["details"]) == {"source", "kind", "purpose", "passed", "confidence"} for e in events)
 
 
 def test_finish_after_the_last_answer_and_summary_wording(student, world):
