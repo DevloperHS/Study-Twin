@@ -1,0 +1,100 @@
+"use client";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Suspense } from "react";
+import { MainButton } from "@/components/MainButton";
+import { QueryGate } from "@/components/QueryGate";
+import { Screen } from "@/components/Screen";
+import { useChapter } from "@/lib/queries";
+
+const rowClass = "flex min-h-14 items-center justify-between gap-3 border-t border-line py-3";
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const id = `h-${title.replace(/\s+/g, "-").toLowerCase()}`;
+  return (
+    <section aria-labelledby={id} className="mb-8">
+      <h2 id={id} className="m-0 mb-1 text-xl font-semibold">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function ChapterBody() {
+  const id = useSearchParams().get("id");
+  const chapter = useChapter(id);
+  return (
+    <QueryGate query={chapter} what="the chapter">
+      {(c) => (
+        <>
+          <p className="mt-0 text-sm text-muted">Reviewed by a person</p>
+          <Section title="What it covers">
+            <p className="m-0">{c.covers}</p>
+          </Section>
+          <Section title="Why it matters">
+            <p className="m-0">{c.why_it_matters}</p>
+          </Section>
+          <Section title="What you need first">
+            {c.prerequisites.length === 0 ? (
+              <p className="m-0 text-muted">Nothing. You can start here.</p>
+            ) : (
+              <>
+                <ul className="m-0 list-none p-0">
+                  {c.prerequisites.map((p) => (
+                    <li key={p.concept_id} className={rowClass}>
+                      <span>{p.name}</span>
+                      <span className="text-sm font-semibold" data-testid="prereq-state">
+                        Not seen
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mb-0 mt-2 text-sm text-muted">Your state for each one appears after your first topic test.</p>
+              </>
+            )}
+          </Section>
+          <Section title="Topics in this chapter">
+            <ol className="m-0 list-none p-0">
+              {c.concepts.map((k, i) => (
+                <li key={k.id}>
+                  <Link href={`/lesson?c=${k.id}`} className={rowClass}>
+                    <span>
+                      {i + 1}. {k.name}
+                    </span>
+                    <span className="text-sm text-muted">Level {k.difficulty}</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          </Section>
+          <Section title="Where it leads">
+            <p className="m-0">{c.leads_to_text}</p>
+            {c.leads_to.length > 0 ? (
+              <ul className="mb-0 mt-2 list-none p-0">
+                {c.leads_to.map((l) => (
+                  <li key={l.chapter_id}>
+                    <Link href={`/chapter?id=${l.chapter_id}`} className={rowClass}>
+                      {l.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </Section>
+          {c.concepts[0] ? <MainButton href={`/lesson?c=${c.concepts[0].id}`}>Start: {c.concepts[0].name}</MainButton> : null}
+        </>
+      )}
+    </QueryGate>
+  );
+}
+
+export default function ChapterPage() {
+  return (
+    <Screen title="Chapter" back={{ href: "/", label: "Home" }}>
+      <Suspense fallback={<p role="status">Loading…</p>}>
+        <ChapterBody />
+      </Suspense>
+    </Screen>
+  );
+}
