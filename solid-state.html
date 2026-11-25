@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Solid State — Class 12 Chemistry, Unit 1 (Interactive 3D)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2430;--soft:#4a5568;--paper:#fdfcf8;--rule:#d9d4c5;--red:#c0392b;--blue:#1f5fbf;--teal:#0f766e;
+--serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;--sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;background:#171a21;height:100%;overflow:hidden}
+body{font-family:var(--serif);color:var(--ink);background:radial-gradient(1200px 700px at 50% -10%,#2b3040 0%,#171a21 70%) fixed;overflow-x:hidden;-webkit-text-size-adjust:100%}
+#desk{padding:0;height:100vh;height:100dvh}
+#stack{position:relative;width:min(860px,100vw);height:100%;margin:0 auto;perspective:2400px;overflow:hidden;background:#171a21}
+.page{position:absolute;inset:0 0 54px 0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform-origin:left center;transition:transform .62s cubic-bezier(.45,.05,.25,1),opacity .62s ease;backface-visibility:hidden;background:var(--paper);margin:0;
+padding:clamp(18px,4.6vw,46px) clamp(16px,5vw,54px) clamp(40px,6vw,58px);border-radius:0;
+background-image:linear-gradient(90deg,rgba(192,57,43,.20) 0 1px,transparent 1px);background-size:100% 100%;background-position:clamp(10px,3vw,30px) 0;background-repeat:no-repeat}
+.hd{display:flex;justify-content:space-between;gap:10px;font:500 11.5px var(--sans);color:var(--soft);border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:14px}
+.ft{position:static;margin-top:26px;text-align:center;font:500 11.5px var(--sans);color:#8a8678}
+h1{font:700 clamp(21px,4.3vw,30px)/1.25 var(--sans);letter-spacing:-.01em;margin:2px 0 6px;color:#14202e}
+.sub{font:400 clamp(13.5px,2.3vw,15px)/1.6 var(--sans);color:var(--soft);margin:0 0 10px}
+.sub b{color:var(--ink);font-weight:600}
+p{font-size:clamp(15px,2.4vw,16.5px);line-height:1.7;margin:0 0 8px}
+.sec{font:700 15px var(--sans);color:#14202e;margin:14px 0 4px;letter-spacing:.01em}
+.part{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:14px 0 2px}
+ul.pt{margin:4px 0 8px 1.1em;padding:0;font-size:clamp(14.5px,2.3vw,15.5px);line-height:1.65}
+ul.pt li{margin:3px 0}
+.eq{text-align:center;margin:6px 0 8px;font-size:clamp(15px,2.6vw,17px);line-height:1.9;overflow-x:auto;overflow-y:hidden}
+.eq i,.ro i,.cap i,p i{font-family:var(--serif)}
+.res{border:1.6px solid var(--ink);border-radius:6px;padding:4px 8px;margin:8px 0 10px;background:linear-gradient(180deg,#fff8e6,#fff3d1)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.2;margin:0 2px}
+.fr>span:first-child{border-bottom:1px solid currentColor;padding:0 3px}
+.note{font:400 13.5px/1.7 var(--sans);color:#3d4656;background:#eef3fb;border-left:3px solid var(--blue);padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
+.note b{color:#1b3d78;font-weight:600}
+.how{font:400 13.5px/1.65 var(--sans);background:#fff8e6;border:1px solid #ecd9a0;border-radius:6px;padding:8px 12px;margin:8px 0}
+.tag{display:inline-block;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;color:#fff;vertical-align:1px;margin-right:6px}
+.t3{background:#1f5fbf}.t2{background:#b45309}
+.key{font:400 12.5px/1.55 var(--sans);color:#3d4656;border:1px dashed #c8c2ae;border-radius:6px;padding:6px 10px;margin:8px 0 4px;background:#fbfaf3}
+.key div{margin:3px 0}
+.fig{margin:6px 0 2px;position:relative}
+.cv{position:relative;width:100%;height:clamp(300px,80vw,400px);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.cv:active{cursor:grabbing}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vb{position:absolute;left:2px;top:0;font:700 10.5px var(--sans);letter-spacing:.06em;padding:2px 7px;border-radius:4px;color:#fff;background:#1f5fbf;pointer-events:none;z-index:2}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font:500 13px var(--sans);color:var(--ink);text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 4px var(--paper);will-change:transform}
+.lab.big{font-size:15px;font-family:var(--serif);font-style:italic}
+.cap{font:400 13px/1.6 var(--sans);color:#2d3748;margin:0 4px 10px;text-align:center}
+.cap b{color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 8px}
+.chip{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid #c9ccd3;background:#fff;color:#1a2233;cursor:pointer}
+.chip.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}
+.ro{text-align:center;margin:4px 0 10px;line-height:1.95;font-size:14.5px}
+.sl{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 14px;font:500 12px var(--sans);color:#3d4656;margin:2px 0 8px}
+.sl label{display:block}.sl input{width:100%}
+table.tb{border-collapse:collapse;width:100%;font:400 13px/1.45 var(--sans);margin:6px 0}
+table.tb th,table.tb td{border:1px solid #cfc9b6;padding:5px 7px;text-align:center}
+table.tb th{background:#eee9d8;font-weight:600}
+table.tb td:first-child{text-align:left}
+table.tb.sm{font-size:11.5px}table.tb.sm th,table.tb.sm td{padding:4px 4px}
+.calc{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 12px;font:500 12.5px var(--sans);margin:6px 0}
+.calc label{display:block;color:#3d4656}
+.calc input,.calc select{width:100%;font:500 14px var(--sans);padding:6px 8px;border:1px solid #c9ccd3;border-radius:6px;background:#fff}
+.bars{margin:6px 0 10px;font:500 12.5px var(--sans)}
+.bars div.r{display:flex;align-items:center;gap:8px;margin:3px 0}
+.bars .nm{flex:0 0 78px}.bars .tr{flex:1;background:#ece8d8;border-radius:4px;height:16px;overflow:hidden}
+.bars .fi{height:100%;background:#9bb7e6;transition:width .3s,background .3s}.bars .on .fi{background:#1f5fbf}.bars .v{flex:0 0 52px;text-align:right}
+canvas.plot{width:100%;height:190px;display:block;margin:2px 0 4px}
+@media(max-width:560px){.sl{grid-template-columns:1fr 1fr}}
+.page.show{display:block}
+.page.gone{transform:rotateY(-100deg);opacity:0;pointer-events:none}
+.page.flipping{box-shadow:12px 0 40px rgba(0,0,0,.5)}
+#bar{position:absolute;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;gap:8px;padding:0 10px;background:#10141b;color:#e5e7eb;z-index:10;border-top:1px solid #262c38}
+#bar button{flex:0 0 auto;width:44px;height:38px;border-radius:10px;border:1px solid #2f3646;background:#1a202b;color:#e5e7eb;font:600 20px var(--sans);cursor:pointer}
+#bar button:disabled{opacity:.35}
+#bar select{flex:1 1 auto;min-width:0;height:38px;border-radius:10px;border:1px solid #2f3646;background:#1a202b;color:#e5e7eb;font:500 13px var(--sans);padding:0 8px}
+</style></head>
+<body><div id="desk"><div id="stack">
+
+<section class="page" id="p1"><div class="hd"><span>1.1–1.2 · Solids</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>The Solid State</h1>
+<p class="sub"><b>Unit 1 of NCERT Class 12 Chemistry</b> as paper pages with real 3D figures. Only <b>concepts and numerical theory</b> — the story text of the book is removed, and every figure is built so that you can <i>see</i> the idea without a teacher.</p>
+<div class="how"><span class="tag t3">3D</span> a real 3-D object: <b>drag it</b> to rotate (it also turns slowly by itself). <span class="tag t2">2D</span> a flat graph or diagram. Chips under a figure change what you see; numbers under it are computed from the formulas. <b>Swipe left / right</b> on the page text to turn the page (with a paper sound); swipe up / down to scroll. Dragging a figure only rotates it.</div>
+<div class="sec">1.1 CHARACTERISTICS OF THE SOLID STATE</div>
+<ul class="pt"><li>Definite <b>mass, volume and shape</b>.</li><li>Intermolecular distances are <b>short</b>; forces are <b>strong</b>.</li><li>Particles (atoms, molecules, ions) have <b>fixed positions</b> and can only <b>oscillate</b> about their mean positions.</li><li>Incompressible and rigid.</li></ul>
+<div class="sec">1.2 AMORPHOUS AND CRYSTALLINE SOLIDS</div>
+<p>Solids differ in the <b>order</b> of their particles. <b>Crystalline</b>: <b>long-range order</b> — one regular pattern repeats through the whole crystal (NaCl, quartz, diamond, metals, ice). <b>Amorphous</b>: only <b>short-range order</b> (glass, rubber, plastics, quartz glass).</p>
+<div class="key"><div><span class="tag t3">3D</span>each ball is an atom. The yellow balls are one straight row: in the crystal the spacing never changes, in the amorphous solid it wanders — that is long-range versus short-range order.</div></div>
+<div class="fig"><div class="cv" id="cv1"></div></div><div class="chips" id="ch1"></div><div class="ro" id="ro1"></div>
+<div class="cap"><b>Fig. 1.1.</b> Quartz (crystalline) and quartz glass (amorphous) have almost the same neighbours around each atom — the difference is only in the long-range order. Short sticks join neighbours.</div>
+<table class="tb"><tr><th>Property</th><th>Crystalline</th><th>Amorphous</th></tr>
+<tr><td>Order</td><td>long-range</td><td>short-range only</td></tr>
+<tr><td>Shape</td><td>definite geometrical</td><td>irregular</td></tr>
+<tr><td>Melting point</td><td>sharp, characteristic</td><td>softens over a range</td></tr>
+<tr><td>Cleavage (cut with edged tool)</td><td>plain, smooth faces</td><td>irregular surfaces</td></tr>
+<tr><td>Heat of fusion</td><td>definite</td><td>not definite</td></tr>
+<tr><td>Anisotropy</td><td><b>anisotropic</b> — properties differ with direction</td><td><b>isotropic</b> — same in all directions</td></tr>
+<tr><td>Nature</td><td>true solids</td><td>pseudo solids / super-cooled liquids</td></tr></table>
+<div class="note"><b>Why anisotropic?</b> A crystal has different arrangements of particles along different directions, so resistance to shear, refractive index, electrical resistance… can differ. An amorphous solid has no long-range order, so every direction looks the same. <b>Polycrystalline</b> solids (e.g. metals) are many tiny crystals pointing every way — they look isotropic although each crystal is anisotropic.</div>
+<div class="ft">Page 1 / 13</div></section>
+
+<section class="page" id="p2"><div class="hd"><span>1.3 · Classification</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Four Types of Crystalline Solids</h1>
+<p>Crystalline solids are classified by the <b>binding force</b> between the particles: van der Waals forces, ionic bonds, metallic bonds, covalent bonds.</p>
+<div class="key"><div><span class="tag t3">3D</span>pick a solid; the figure shows its particles and what holds them. In <i>Metallic</i> the small yellow balls are the mobile electrons (they really move).</div></div>
+<div class="fig"><div class="cv" id="cv2"></div></div><div class="chips" id="ch2"></div><div class="ro" id="ro2"></div>
+<div class="cap"><b>Figs. 1.3 and 1.4.</b> In diamond every C has 4 strong, directional covalent bonds (3-D network). In graphite each C bonds to 3 neighbours in a layer; the 4th electron roams between the layers.</div>
+<table class="tb sm"><tr><th>Type</th><th>Particles</th><th>Force</th><th>Examples</th><th>Hard-ness</th><th>Electrical</th><th>m.p.</th></tr>
+<tr><td>Molecular, non-polar</td><td>molecules</td><td>dispersion (London)</td><td>Ar, H<sub>2</sub>, I<sub>2</sub>, CO<sub>2</sub></td><td>soft</td><td>insulator</td><td>very low</td></tr>
+<tr><td>Molecular, polar</td><td>molecules</td><td>dipole–dipole</td><td>HCl, SO<sub>2</sub></td><td>soft</td><td>insulator</td><td>low</td></tr>
+<tr><td>Molecular, H-bonded</td><td>molecules</td><td>hydrogen bond</td><td>H<sub>2</sub>O (ice)</td><td>hard</td><td>insulator</td><td>low</td></tr>
+<tr><td>Ionic</td><td>cations + anions</td><td>coulombic</td><td>NaCl, MgO, ZnS, CaF<sub>2</sub></td><td>hard, brittle</td><td>insulator solid; conductor molten / aqueous</td><td>high</td></tr>
+<tr><td>Metallic</td><td>+ ions in a sea of electrons</td><td>metallic bond</td><td>Fe, Cu, Ag, Mg</td><td>hard, malleable, ductile</td><td>conductor (solid and molten)</td><td>fairly high</td></tr>
+<tr><td>Covalent (network)</td><td>atoms</td><td>covalent bond</td><td>SiO<sub>2</sub>, SiC, diamond; graphite (exception)</td><td>very hard</td><td>insulator; graphite conductor</td><td>very high</td></tr></table>
+<div class="note"><b>Remember.</b> Ionic solids do not conduct when solid because the ions cannot move; melted or dissolved, the ions are free. Metals conduct through the free electron sea. Graphite is soft and conducting because of its layers and the free 4th electron; layers slide, so it is a solid lubricant.</div>
+<div class="ft">Page 2 / 13</div></section>
+
+<section class="page" id="p3"><div class="hd"><span>1.4 · Lattice and unit cell</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Crystal Lattice and Unit Cell</h1>
+<ul class="pt"><li><b>Crystal lattice (space lattice)</b> = 3-D array of points showing where the particles (the <b>motif</b> / basis: atom, molecule or ion) sit. Each point is a <b>lattice point (site)</b>.</li><li><b>Unit cell</b> = the smallest repeating part of the lattice; shifting it in 3 directions builds the whole crystal.</li><li>A 3-D unit cell has <b>six parameters</b>: edges <i>a, b, c</i> and angles <b>α</b> (between <i>b</i> and <i>c</i>), <b>β</b> (between <i>a</i> and <i>c</i>), <b>γ</b> (between <i>a</i> and <i>b</i>).</li></ul>
+<div class="key"><div><span class="tag t3">3D</span>the cell is drawn from your six numbers. <b>Move the sliders</b> or press a crystal-system chip; the box tells you which of the seven systems it is. Red = <i>a</i>, green = <i>b</i>, blue = <i>c</i>.</div></div>
+<div class="fig"><div class="cv" id="cv3"></div></div><div class="sl" id="sl3"></div><div class="chips" id="ch3"></div><div class="chips" id="ch3b"></div><div class="ro" id="ro3"></div>
+<div class="cap"><b>Fig. 1.10.</b> A unit cell with its six parameters. Centring chips add lattice points: <b>I</b> body-centre, <b>F</b> all face centres, <b>C</b> end-centred (two opposite faces).</div>
+<table class="tb sm"><tr><th>Crystal system</th><th>Possible variations</th><th>Edges</th><th>Angles</th><th>Examples</th></tr>
+<tr><td>Cubic</td><td>P, I, F</td><td><i>a = b = c</i></td><td>α=β=γ=90°</td><td>NaCl, Cu, ZnS</td></tr>
+<tr><td>Tetragonal</td><td>P, I</td><td><i>a = b ≠ c</i></td><td>α=β=γ=90°</td><td>white tin, SnO<sub>2</sub></td></tr>
+<tr><td>Orthorhombic</td><td>P, C, I, F</td><td><i>a ≠ b ≠ c</i></td><td>α=β=γ=90°</td><td>rhombic S, KNO<sub>3</sub></td></tr>
+<tr><td>Hexagonal</td><td>P</td><td><i>a = b ≠ c</i></td><td>α=β=90°, γ=120°</td><td>graphite, ZnO</td></tr>
+<tr><td>Rhombohedral</td><td>P</td><td><i>a = b = c</i></td><td>α=β=γ≠90°</td><td>calcite, HgS</td></tr>
+<tr><td>Monoclinic</td><td>P, C</td><td><i>a ≠ b ≠ c</i></td><td>α=γ=90°, β≠90°</td><td>monoclinic S</td></tr>
+<tr><td>Triclinic</td><td>P</td><td><i>a ≠ b ≠ c</i></td><td>α≠β≠γ≠90°</td><td>K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub></td></tr></table>
+<div class="note"><b>7 and 14.</b> <b>Primitive</b> cell: particles only at the 8 corners (7 of them, one per system). <b>Centred</b> cell: extra particles at body-centre (I), face-centres (F) or two opposite faces (C). Bravais showed only <b>14</b> lattices are possible = 7 primitive + 7 centred (cubic 2 + tetragonal 1 + orthorhombic 3 + monoclinic 1).</div>
+<div class="ft">Page 3 / 13</div></section>
+
+<section class="page" id="p4"><div class="hd"><span>1.5 · Atoms per unit cell</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Number of Atoms in a Unit Cell</h1>
+<p>An atom on the cell is shared with the neighbouring cells, so only a <b>fraction</b> of it belongs to one cell:</p>
+<table class="tb"><tr><th>Position</th><th>Shared by</th><th>Share per cell</th></tr>
+<tr><td>Corner</td><td>8 cells</td><td><b>1/8</b></td></tr><tr><td>Face centre</td><td>2 cells</td><td><b>1/2</b></td></tr><tr><td>Edge centre</td><td>4 cells</td><td><b>1/4</b></td></tr><tr><td>Body centre</td><td>1 cell</td><td><b>1</b></td></tr></table>
+<div class="key"><div><span class="tag t3">3D</span>colour code: <span style="color:#c0392b"><b>red = corner (1/8)</b></span>, <span style="color:#1f5fbf"><b>blue = face centre (1/2)</b></span>, <span style="color:#0f766e"><b>green = body centre (1)</b></span>. Chip <i>Sharing</i> shows the neighbouring cells around one atom.</div></div>
+<div class="fig"><div class="cv" id="cv4"></div></div><div class="chips" id="ch4"></div><div class="chips" id="ch4b"></div><div class="ro" id="ro4"></div>
+<div class="cap"><b>Figs. 1.12–1.16.</b> <i>Open</i> view: small balls = particle centres. <i>Space-filling</i>: real size (balls overlap the cell edge — only the part inside the cell belongs to it).</div>
+<div class="res"><div class="eq">SC: 8 × <span class="fr"><span>1</span><span>8</span></span> = <b>1</b> &nbsp;|&nbsp; BCC: 8 × <span class="fr"><span>1</span><span>8</span></span> + 1 = <b>2</b> &nbsp;|&nbsp; FCC: 8 × <span class="fr"><span>1</span><span>8</span></span> + 6 × <span class="fr"><span>1</span><span>2</span></span> = <b>4</b></div></div>
+<div class="note"><b>Z</b> = atoms per unit cell. Coordination number (nearest neighbours): SC 6, BCC 8, FCC 12.</div>
+<div class="ft">Page 4 / 13</div></section>
+
+<section class="page" id="p5"><div class="hd"><span>1.6 · Close packing</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Close Packed Structures</h1>
+<p>Particles are treated as identical hard spheres packed to leave the least empty space. <b>Coordination number</b> = number of nearest neighbours of a sphere.</p>
+<ul class="pt"><li><b>1-D</b>: spheres in a row touching — coordination number <b>2</b>.</li><li><b>2-D square close packing</b> (AAA…): each sphere touches <b>4</b>; centres of 4 neighbours form a square.</li><li><b>2-D hexagonal close packing</b> (ABAB…): each sphere touches <b>6</b>; more efficient; has two kinds of triangular voids (apex up, apex down).</li><li><b>3-D from square layers</b>, one exactly above another (AAA…) → <b>simple cubic</b> lattice.</li><li><b>3-D from hexagonal layers</b>: layer B sits in the hollows of layer A. The 3rd layer can go <b>over the tetrahedral voids</b> (same as layer A) → <b>ABAB… = hcp</b> (Mg, Zn), or <b>over the octahedral voids</b> (new layer C) → <b>ABCABC… = ccp = fcc</b> (Cu, Ag).</li><li>hcp and ccp: coordination number <b>12</b> (6 in the layer + 3 above + 3 below) and <b>74%</b> of the space filled.</li></ul>
+<div class="key"><div><span class="tag t3">3D</span>layers are coloured: <span style="color:#1f5fbf"><b>A blue</b></span>, <span style="color:#e08a00"><b>B orange</b></span>, <span style="color:#0f766e"><b>C teal</b></span>. In the 3-D chips the middle sphere (<b style="color:#d946ef">pink halo</b>) and its 12 neighbours are solid; the other spheres fade. In <i>A + B</i> press <i>T voids</i> / <i>O voids</i> to see the holes between two layers.</div></div>
+<div class="fig"><div class="cv" id="cv5"></div></div><div class="chips" id="ch5"></div><div class="chips" id="ch5b"></div><div class="ro" id="ro5"></div>
+<div class="cap"><b>Figs. 1.17–1.23.</b> Compare the third layer: ABA (hcp, top layer is blue like the bottom) and ABC (ccp, top layer is green).</div>
+<div class="ft">Page 5 / 13</div></section>
+
+<section class="page" id="p6"><div class="hd"><span>1.6.1 · Voids</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Voids — Tetrahedral and Octahedral</h1>
+<p>Close-packed spheres still leave empty spaces, called <b>voids</b>. There are two kinds:</p>
+<ul class="pt"><li><b>Tetrahedral void (T)</b> — surrounded by <b>4 spheres</b> whose centres form a <b>tetrahedron</b>. It forms where a sphere of one layer sits over a triangular hollow of the other.</li><li><b>Octahedral void (O)</b> — surrounded by <b>6 spheres</b> (3 from each layer) whose centres form an <b>octahedron</b>. It forms where the hollows of two layers face each other (one apex-up, one apex-down).</li></ul>
+<div class="res"><div class="eq"><b>N</b> close-packed spheres give <b>N</b> octahedral voids and <b>2N</b> tetrahedral voids &nbsp; (O : T = 1 : 2)</div></div>
+<div class="note"><b>In ionic crystals</b> the bigger ions (usually anions) form the close packing; the smaller ions (cations) sit in the voids. A small cation goes into a T void, a bigger one into an O void. Not all voids are filled — the fraction filled follows from the formula.</div>
+<div class="sec">Locating the voids in the ccp (fcc) unit cell</div>
+<div class="key"><div><span class="tag t3">3D</span>big grey balls = the 4 atoms of the fcc cell (shrunk so you can look inside). <span style="color:#c0392b"><b>Red = octahedral</b></span>, <span style="color:#0f766e"><b>green = tetrahedral</b></span>. Press a chip to see one void, or all of them.</div></div>
+<div class="fig"><div class="cv" id="cv6"></div></div><div class="chips" id="ch6"></div><div class="ro" id="ro6"></div>
+<div class="cap"><b>Figs. 1 and 2 (box in the book).</b> The octahedron is made by the 6 face-centre atoms; a tetrahedron by one corner atom and the 3 face-centre atoms next to it.</div>
+<table class="tb"><tr><th>Void</th><th>Where in the fcc cell</th><th>Count</th></tr>
+<tr><td>Tetrahedral</td><td>cell = 8 small cubes; <b>one T void in each</b></td><td><b>8</b> = 2 × 4 atoms</td></tr>
+<tr><td>Octahedral</td><td>body centre (1) + 12 edge centres, each shared by 4 cells (12 × ¼ = 3)</td><td><b>4</b> = 4 atoms</td></tr></table>
+<div class="ft">Page 6 / 13</div></section>
+
+<section class="page" id="p7"><div class="hd"><span>Voids · size and formula</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Size of a Void and Formula from Voids</h1>
+<div class="sec">How big is each void? (radius of the sphere that just fits, <i>r</i>, in terms of the packed sphere radius <i>R</i>)</div>
+<div class="key"><div><span class="tag t3">3D</span>the big translucent balls (radius <i>R</i>) touch each other; the small solid ball in the middle is the largest sphere that fits the void.</div></div>
+<div class="fig"><div class="cv" id="cv7"></div></div><div class="chips" id="ch7"></div><div class="ro" id="ro7"></div>
+<div class="eq"><b>Octahedral:</b> in the square of 4 spheres, diagonal = 2(<i>R</i> + <i>r</i>) = √2 × 2<i>R</i> ⇒ <i>R</i> + <i>r</i> = √2 <i>R</i></div>
+<div class="eq"><b>Tetrahedral:</b> 4 spheres at alternate corners of a cube of edge √2<i>R</i>; half the body diagonal = (√3/2)(√2<i>R</i>) = <i>R</i> + <i>r</i></div>
+<div class="res"><div class="eq">octahedral: <i>r</i> = (√2 − 1)<i>R</i> = <b>0.414 <i>R</i></b> &nbsp;|&nbsp; tetrahedral: <i>r</i> = (√6/2 − 1)<i>R</i> = <b>0.225 <i>R</i></b></div></div>
+<div class="sec">Formula of a compound from the voids filled</div>
+<p>Let the close-packed atoms be <b>Y</b> (count <i>N</i>) and the atoms in voids be <b>X</b>. If a fraction <i>f</i><sub>O</sub> of the octahedral and <i>f</i><sub>T</sub> of the tetrahedral voids are filled:</p>
+<div class="res"><div class="eq">X : Y = (<i>f</i><sub>O</sub> × <i>N</i> + <i>f</i><sub>T</sub> × 2<i>N</i>) : <i>N</i> = (<i>f</i><sub>O</sub> + 2<i>f</i><sub>T</sub>) : 1</div></div>
+<div class="calc" id="vcalc"></div><div class="chips" id="ch7b"></div><div class="ro" id="ro7b"></div>
+<div class="note"><b>NCERT examples.</b> Ex 1.1: Y ccp, X in <i>all</i> O voids → XY. Ex 1.2: B hcp, A in ⅔ of T voids → A<sub>4</sub>B<sub>3</sub>. Intext 1.16: N ccp, M in ⅓ of T voids → M<sub>2</sub>N<sub>3</sub>. Ex 1.19: O<sup>2−</sup> hcp, Fe<sup>3+</sup> in ⅔ of O voids → Fe<sub>2</sub>O<sub>3</sub>. Use the chips to check them.</div>
+<div class="ft">Page 7 / 13</div></section>
+
+<section class="page" id="p8"><div class="hd"><span>1.7 · Packing efficiency</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Packing Efficiency</h1>
+<p><b>Packing efficiency</b> = percentage of the cell volume actually filled by the particles. The rest is void space.</p>
+<div class="res"><div class="eq">Packing efficiency = <span class="fr"><span><i>Z</i> × (4/3)π<i>r</i><sup>3</sup></span><span><i>a</i><sup>3</sup></span></span> × 100 %</div></div>
+<div class="key"><div><span class="tag t3">3D</span>spheres are drawn at their real size. The <b>gold rod</b> is the line along which the spheres <b>touch</b> — that line fixes the link between <i>a</i> and <i>r</i>. The orange triangle shows the right-angled triangle used.</div></div>
+<div class="fig"><div class="cv" id="cv8"></div></div><div class="chips" id="ch8"></div><div class="ro" id="ro8"></div><div class="bars" id="bars8"></div>
+<div class="cap"><b>Figs. 1.24–1.26.</b> SC: spheres touch along the edge. BCC: along the body diagonal. FCC: along the face diagonal.</div>
+<table class="tb"><tr><th></th><th>Touch along</th><th>Relation</th><th><i>Z</i></th><th>Efficiency</th></tr>
+<tr><td>Simple cubic</td><td>edge</td><td><i>a</i> = 2<i>r</i></td><td>1</td><td>(π/6) = <b>52.4 %</b></td></tr>
+<tr><td>BCC</td><td>body diagonal √3<i>a</i></td><td>√3<i>a</i> = 4<i>r</i></td><td>2</td><td>(π√3/8) = <b>68 %</b></td></tr>
+<tr><td>FCC / ccp, hcp</td><td>face diagonal √2<i>a</i></td><td>√2<i>a</i> = 4<i>r</i></td><td>4</td><td>(π/3√2) = <b>74 %</b></td></tr></table>
+<div class="note"><b>Derivation steps.</b> Triangle on a face: <i>b</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>a</i><sup>2</sup> ⇒ <i>b</i> = √2<i>a</i> (face diagonal). Inside the cube: <i>c</i><sup>2</sup> = <i>a</i><sup>2</sup> + <i>b</i><sup>2</sup> = 3<i>a</i><sup>2</sup> ⇒ <i>c</i> = √3<i>a</i> (body diagonal). Then put <i>r</i> in terms of <i>a</i>: SC <i>r</i> = <i>a</i>/2; BCC <i>r</i> = √3<i>a</i>/4; FCC <i>r</i> = <i>a</i>/(2√2). Void space: SC 47.6 %, BCC 32 %, ccp/hcp 26 %.</div>
+<div class="ft">Page 8 / 13</div></section>
+
+<section class="page" id="p9"><div class="hd"><span>1.8 · Density</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Calculations with Unit Cell Dimensions</h1>
+<p>Cell edge <i>a</i> (X-ray), density <i>d</i>, molar mass <i>M</i>, atoms per cell <i>Z</i>, Avogadro constant <i>N</i><sub>A</sub> = 6.022 × 10<sup>23</sup> mol<sup>−1</sup>.</p>
+<div class="eq">Volume of cell = <i>a</i><sup>3</sup> &nbsp;|&nbsp; mass of one atom <i>m</i> = <span class="fr"><span><i>M</i></span><span><i>N</i><sub>A</sub></span></span> &nbsp;|&nbsp; mass of cell = <i>Z</i> × <i>m</i></div>
+<div class="res"><div class="eq"><i>d</i> = <span class="fr"><span><i>Z</i> · <i>M</i></span><span><i>a</i><sup>3</sup> · <i>N</i><sub>A</sub></span></span></div></div>
+<ul class="pt"><li>The density of the unit cell = density of the substance.</li><li>Out of the five quantities (<i>d, Z, M, a, N</i><sub>A</sub>) any four known give the fifth — this also gives <i>N</i><sub>A</sub> from X-ray data.</li><li>Units: 1 pm = 10<sup>−10</sup> cm; 1 nm = 10<sup>−7</sup> cm; 1 Å = 10<sup>−8</sup> cm; <i>d</i> in g cm<sup>−3</sup> with <i>M</i> in g mol<sup>−1</sup>.</li></ul>
+<div class="key"><div><span class="tag t3">3D</span>the cell shows the real <i>Z</i> atoms for the lattice you choose; its edge is <i>a</i>. Choose the unknown, type the other numbers, or press an NCERT example.</div></div>
+<div class="fig"><div class="cv" id="cv9" style="height:clamp(240px,60vw,320px)"></div></div>
+<div class="calc" id="dcalc"></div><div class="chips" id="ch9"></div><div class="ro" id="ro9"></div>
+<div class="note"><b>Example 1.3 (steps).</b> BCC, <i>a</i> = 288 pm, <i>d</i> = 7.2 g cm<sup>−3</sup>; atoms in 208 g? Cell volume = (288×10<sup>−10</sup>)<sup>3</sup> = 2.39×10<sup>−23</sup> cm³. Volume of 208 g = 208/7.2 = 28.9 cm³. Cells = 28.9 / 2.39×10<sup>−23</sup> = 1.21×10<sup>24</sup>. Atoms = 2 × 1.21×10<sup>24</sup> = <b>2.42 × 10<sup>24</sup></b>.</div>
+<div class="ft">Page 9 / 13</div></section>
+
+<section class="page" id="p10"><div class="hd"><span>1.9 · Imperfections</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Imperfections in Solids</h1>
+<ul class="pt"><li>Real crystals have <b>defects</b> (faster crystallisation → more defects). <b>Point defects</b> = irregularity around a point or atom; <b>line defects</b> = whole rows of lattice points. Only point defects are studied here.</li><li>Three kinds of point defect: <b>stoichiometric</b>, <b>impurity</b>, <b>non-stoichiometric</b>.</li></ul>
+<div class="key"><div><span class="tag t3">3D</span>a rock-salt-type crystal (small ball = cation, big ball = anion; <span style="color:#1f5fbf"><b>blue</b></span> cation, <span style="color:#c0392b"><b>red</b></span> anion). The defect is marked in <b>gold</b>; a dashed ring marks an empty site. Pick a defect.</div></div>
+<div class="fig"><div class="cv" id="cv10"></div></div><div class="chips" id="ch10"></div><div class="ro" id="ro10"></div>
+<div class="cap"><b>Figs. 1.27–1.32.</b> Defects of ionic crystals always keep the crystal <b>electrically neutral</b>.</div>
+<table class="tb sm"><tr><th>Defect</th><th>What happens</th><th>Density</th><th>Shown by / example</th></tr>
+<tr><td>Vacancy</td><td>some sites empty (also on heating)</td><td>decreases</td><td>non-ionic solids</td></tr>
+<tr><td>Interstitial</td><td>particle in an interstitial site</td><td>increases</td><td>non-ionic solids</td></tr>
+<tr><td>Frenkel (dislocation)</td><td>smaller ion (cation) leaves its site → goes interstitial</td><td><b>unchanged</b></td><td>large size difference: ZnS, AgCl, AgBr, AgI</td></tr>
+<tr><td>Schottky</td><td>equal numbers of cations and anions missing</td><td>decreases</td><td>similar-size ions: NaCl, KCl, CsCl, AgBr</td></tr>
+<tr><td>Impurity</td><td>foreign ion of different valence creates vacancies</td><td>—</td><td>NaCl + SrCl<sub>2</sub>; AgCl + CdCl<sub>2</sub></td></tr>
+<tr><td>Metal excess (anion vacancy)</td><td>electron trapped in the empty anion site = <b>F-centre</b> (colour)</td><td>—</td><td>NaCl yellow, LiCl pink, KCl violet</td></tr>
+<tr><td>Metal excess (extra cation)</td><td>extra cation + electron in interstitial sites</td><td>—</td><td>ZnO → Zn<sub>1+x</sub>O (yellow on heating)</td></tr>
+<tr><td>Metal deficiency</td><td>cation missing; charge balanced by higher-charge cation</td><td>—</td><td>FeO as Fe<sub>0.95</sub>O (Fe<sup>2+</sup>→Fe<sup>3+</sup>)</td></tr></table>
+<div class="note"><b>Numbers.</b> NaCl: ≈ 10<sup>6</sup> Schottky pairs per cm³ out of ≈ 10<sup>22</sup> ions → one defect per 10<sup>16</sup> ions. Impurity: each Sr<sup>2+</sup> replaces <b>two</b> Na<sup>+</sup> (one takes the site, one site stays vacant), so <b>cation vacancies = number of Sr<sup>2+</sup> ions</b>.</div>
+<div class="ft">Page 10 / 13</div></section>
+
+<section class="page" id="p11"><div class="hd"><span>1.10 · Electrical properties</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Electrical Properties of Solids</h1>
+<div class="res"><div class="eq"><b>Conductors</b> 10<sup>4</sup>–10<sup>7</sup> &nbsp;|&nbsp; <b>Semiconductors</b> 10<sup>−6</sup>–10<sup>4</sup> &nbsp;|&nbsp; <b>Insulators</b> 10<sup>−20</sup>–10<sup>−10</sup> &nbsp; (ohm<sup>−1</sup> m<sup>−1</sup>)</div></div>
+<div class="sec">Band theory</div>
+<p>Atomic orbitals of many atoms merge into very close energy levels forming <b>bands</b>. <b>Metal</b>: the band is partly filled, or overlaps an empty <b>conduction band</b> → electrons flow easily. <b>Insulator</b>: large gap between the filled <b>valence band</b> and the conduction band. <b>Semiconductor</b>: small gap; some electrons jump up, so <b>conductivity increases with temperature</b> (Si, Ge).</p>
+<div class="tag t2" style="margin:4px 0 0">2D</div><canvas class="plot" id="bd"></canvas>
+<div class="chips" id="ch11b"></div><div class="ro" id="ro11b"></div>
+<div class="cap"><b>Fig. 1.33.</b> Drag the slider: at higher temperature more electrons (●) cross the small gap of the semiconductor; nothing changes for the insulator.</div>
+<div class="sec">Doping — n-type and p-type</div>
+<ul class="pt"><li><b>n-type</b>: Si/Ge (group 14, 4 valence e<sup>−</sup>) doped with <b>group 15</b> (P, As; 5 e<sup>−</sup>). 4 electrons make bonds, the <b>5th is free</b> → conduction by negative electrons.</li><li><b>p-type</b>: doped with <b>group 13</b> (B, Al, Ga; 3 e<sup>−</sup>). One bond lacks an electron = <b>electron hole</b>. A neighbour's electron fills it and leaves a hole behind, so the hole seems to move <b>opposite</b> to the electron — towards the negative plate, like a positive charge.</li></ul>
+<div class="key"><div><span class="tag t3">3D</span>silicon diamond lattice with one dopant (gold). Press <i>Apply electric field</i>: free electrons (small yellow balls) drift towards the <b>+</b> plate (right); the hole (white ring) drifts towards the <b>−</b> plate (left).</div></div>
+<div class="fig"><div class="cv" id="cv11"></div></div><div class="chips" id="ch11"></div><div class="ro" id="ro11"></div>
+<div class="note"><b>Uses.</b> n–p combination = <b>diode</b> (rectifier). Sandwich npn / pnp = <b>transistor</b> (detect or amplify radio / audio signals). Solar cell = photo-diode. GaAs (13–15), InSb, AlP; ZnS, CdS, CdSe, HgTe (12–16) simulate the average valence 4 of Si/Ge; their bonds are partly ionic. TiO, CrO<sub>2</sub>, ReO<sub>3</sub> behave like metals (ReO<sub>3</sub> like copper).</div>
+<div class="ft">Page 11 / 13</div></section>
+
+<section class="page" id="p12"><div class="hd"><span>1.11 · Magnetic properties</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Magnetic Properties of Solids</h1>
+<p>Each electron is a tiny magnet: it has an <b>orbital</b> and a <b>spin</b> magnetic moment (a small current loop). The unit is the <b>Bohr magneton</b>:</p>
+<div class="res"><div class="eq">μ<sub>B</sub> = 9.27 × 10<sup>−24</sup> A m²</div></div>
+<div class="key"><div><span class="tag t3">3D</span>each arrow = the magnetic moment of an atom (or domain). Use the chips to put the solid <b>before a field → in a field → after the field is removed</b>; the readout gives the net moment. The big grey arrow is the external field.</div></div>
+<div class="fig"><div class="cv" id="cv12"></div></div><div class="chips" id="ch12"></div><div class="chips" id="ch12b"></div><div class="ro" id="ro12"></div>
+<div class="cap"><b>Figs. 1.35–1.36.</b> Alignment of moments in the five classes of solids.</div>
+<table class="tb sm"><tr><th>Type</th><th>Cause</th><th>In a field</th><th>Examples</th></tr>
+<tr><td>Paramagnetic</td><td>one or more <b>unpaired electrons</b></td><td>weakly attracted; magnetised along the field; lose magnetism when field is removed</td><td>O<sub>2</sub>, Cu<sup>2+</sup>, Fe<sup>3+</sup>, Cr<sup>3+</sup></td></tr>
+<tr><td>Diamagnetic</td><td><b>all electrons paired</b> (moments cancel)</td><td>weakly repelled; magnetised opposite to the field</td><td>H<sub>2</sub>O, NaCl, C<sub>6</sub>H<sub>6</sub></td></tr>
+<tr><td>Ferromagnetic</td><td>metal ions grouped in <b>domains</b>, each a tiny magnet</td><td>strongly attracted; domains all align; <b>permanently magnetised</b></td><td>Fe, Co, Ni, Gd, CrO<sub>2</sub></td></tr>
+<tr><td>Antiferromagnetic</td><td>domains oppositely oriented, equal</td><td>net moment zero</td><td>MnO</td></tr>
+<tr><td>Ferrimagnetic</td><td>domain moments parallel and anti-parallel in <b>unequal</b> numbers</td><td>weakly attracted (weaker than ferro); lose it on heating → paramagnetic</td><td>Fe<sub>3</sub>O<sub>4</sub> (magnetite), MgFe<sub>2</sub>O<sub>4</sub>, ZnFe<sub>2</sub>O<sub>4</sub></td></tr></table>
+<div class="note"><b>Intext 1.24.</b> Ferromagnetic substances make better permanent magnets — all domains stay aligned in one direction, so the net moment is maximum, whereas ferrimagnets partly cancel.</div>
+<div class="ft">Page 12 / 13</div></section>
+
+<section class="page" id="p13"><div class="hd"><span>Numericals · formula sheet</span><span>Class 12 · Chemistry · Unit 1</span></div>
+<h1>Formula Sheet and NCERT Numericals</h1>
+<table class="tb sm"><tr><th></th><th>SC</th><th>BCC</th><th>FCC (ccp)</th><th>hcp</th></tr>
+<tr><td><i>Z</i></td><td>1</td><td>2</td><td>4</td><td>6 (per hex cell)</td></tr>
+<tr><td>Coordination no.</td><td>6</td><td>8</td><td>12</td><td>12</td></tr>
+<tr><td>Touching</td><td><i>a</i> = 2<i>r</i></td><td>√3<i>a</i> = 4<i>r</i></td><td>√2<i>a</i> = 4<i>r</i></td><td>—</td></tr>
+<tr><td><i>r</i> in terms of <i>a</i></td><td>0.5 <i>a</i></td><td>0.433 <i>a</i></td><td>0.354 <i>a</i></td><td>—</td></tr>
+<tr><td>Efficiency</td><td>52.4 %</td><td>68 %</td><td>74 %</td><td>74 %</td></tr>
+<tr><td>Voids (per <i>N</i> atoms)</td><td colspan="4">octahedral <i>N</i> &nbsp;|&nbsp; tetrahedral 2<i>N</i> &nbsp;|&nbsp; <i>r</i>/<i>R</i> = 0.414 (O), 0.225 (T)</td></tr></table>
+<div class="res"><div class="eq"><i>d</i> = <span class="fr"><span><i>Z M</i></span><span><i>a</i><sup>3</sup><i>N</i><sub>A</sub></span></span> &nbsp;|&nbsp; <i>Z</i> = <span class="fr"><span><i>d a</i><sup>3</sup><i>N</i><sub>A</sub></span><span><i>M</i></span></span> &nbsp;|&nbsp; <i>M</i> = <span class="fr"><span><i>d a</i><sup>3</sup><i>N</i><sub>A</sub></span><span><i>Z</i></span></span></div></div>
+<div class="sec">Solved NCERT numericals (answers recomputed)</div>
+<table class="tb sm"><tr><th>Q</th><th>Method</th><th>Answer</th></tr>
+<tr><td>Intext 1.14</td><td>square close-packed layer</td><td>CN = <b>4</b></td></tr>
+<tr><td>Intext 1.15</td><td>0.5 mol hcp: spheres 3.011×10<sup>23</sup>; voids = 3 × that; T = 2 × that</td><td>total <b>9.033×10<sup>23</sup></b>; tetrahedral <b>6.022×10<sup>23</sup></b></td></tr>
+<tr><td>Intext 1.16</td><td>N ccp; M in ⅓ of 2N T voids = ⅔ N → M : N = 2 : 3</td><td><b>M<sub>2</sub>N<sub>3</sub></b></td></tr>
+<tr><td>Intext 1.18</td><td><i>Z</i> = <i>d a</i><sup>3</sup><i>N</i><sub>A</sub>/<i>M</i> = 2.7×(405×10<sup>−10</sup>)<sup>3</sup>×6.022×10<sup>23</sup>/27</td><td><i>Z</i> = 4.0 → <b>ccp (fcc)</b></td></tr>
+<tr><td>Ex 1.8</td><td>lattice points per cell: fcc 8×⅛+6×½; body-centred 8×⅛+1</td><td>fcc <b>4</b>; face-centred tetragonal <b>4</b>; body-centred <b>2</b></td></tr>
+<tr><td>Ex 1.11</td><td>silver, fcc, <i>a</i> = 4.07×10<sup>−8</sup> cm, <i>d</i> = 10.5: <i>M</i> = <i>d a</i><sup>3</sup><i>N</i><sub>A</sub>/4</td><td><b>106.6 g mol<sup>−1</sup></b></td></tr>
+<tr><td>Ex 1.12</td><td>Q at 8 corners (8×⅛ = 1), P at body centre (1)</td><td><b>PQ</b>; CN of P = 8, CN of Q = 8</td></tr>
+<tr><td>Ex 1.13</td><td>Nb bcc: <i>a</i><sup>3</sup> = 2×93/(8.55×6.022×10<sup>23</sup>) → <i>a</i> = 330.6 pm; <i>r</i> = √3<i>a</i>/4</td><td><i>r</i> = <b>143 pm</b></td></tr>
+<tr><td>Ex 1.14</td><td>octahedral void (see page 7)</td><td><i>r</i> = <b>0.414 <i>R</i></b></td></tr>
+<tr><td>Ex 1.15</td><td>Cu fcc, <i>a</i> = 3.61×10<sup>−8</sup> cm: <i>d</i> = 4×63.5/(<i>a</i><sup>3</sup>×6.022×10<sup>23</sup>)</td><td><b>8.97 g cm<sup>−3</sup></b> ≈ 8.92 ✔</td></tr>
+<tr><td>Ex 1.16</td><td>Ni<sub>0.98</sub>O: <i>x</i> + <i>y</i> = 0.98, 2<i>x</i> + 3<i>y</i> = 2 ⇒ <i>y</i> = 0.04, <i>x</i> = 0.94</td><td>Ni<sup>2+</sup> <b>96 %</b>, Ni<sup>3+</sup> <b>4 %</b></td></tr>
+<tr><td>Ex 1.19</td><td>O<sup>2−</sup> hcp (<i>N</i>), Fe<sup>3+</sup> in ⅔ of <i>N</i> O voids → Fe : O = ⅔ : 1</td><td><b>Fe<sub>2</sub>O<sub>3</sub></b></td></tr>
+<tr><td>Ex 1.21</td><td>gold fcc, <i>r</i> = 0.144 nm: <i>a</i> = 2√2 <i>r</i></td><td><i>a</i> = <b>0.407 nm</b></td></tr>
+<tr><td>Ex 1.24</td><td>Al ccp, <i>r</i> = 125 pm: <i>a</i> = 2√2 <i>r</i> = 353.6 pm; cells in 1 cm³ = 1/<i>a</i><sup>3</sup></td><td><i>a</i> = <b>354 pm</b>; <b>2.26×10<sup>22</sup></b> cells</td></tr>
+<tr><td>Ex 1.25</td><td>10<sup>−3</sup> mol % SrCl<sub>2</sub> = 10<sup>−5</sup> mol per mol NaCl; 1 vacancy per Sr<sup>2+</sup></td><td><b>6.022×10<sup>18</sup> mol<sup>−1</sup></b></td></tr></table>
+<div class="note"><b>Quick ranking.</b> Packing: hcp = ccp (74 %) &gt; bcc (68 %) &gt; sc (52.4 %). Density change: vacancy ↓, interstitial ↑, Schottky ↓, Frenkel unchanged. Semiconductors: n-type = group 15 dopant (extra electron); p-type = group 13 dopant (hole).</div>
+<div class="ft">Page 13 / 13</div></section>
+
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ============ core ============ */
+var T=THREE;
+function $(id){return document.getElementById(id)}
+function V(x,y,z){return new T.Vector3(x,y,z)}
+var INK=0x161b26,RED=0xdc2626,BLUE=0x1f5fbf,TEAL=0x0f766e,GREEN=0x15803d,AMBER=0xe08a00,GREY=0x8a93a3,NAVY=0x14306e,YEL=0xf2b705,HL=0xd946ef,SLATE=0x6b7fa0,PURP=0x7c3aed;
+var R=new T.WebGLRenderer({antialias:true,alpha:true});R.setClearColor(0x000000,0);
+var DPR=Math.min(window.devicePixelRatio||1,2);R.setPixelRatio(DPR);
+var sphG=new T.SphereGeometry(1,22,14),cylG=new T.CylinderGeometry(1,1,1,10,1,false),coneG=new T.ConeGeometry(1,1,12,1);
+function mat(c,o){var t=o!==undefined&&o<1;return new T.MeshPhongMaterial({color:c,transparent:t,opacity:o===undefined?1:o,shininess:55,depthWrite:!t,side:t?T.DoubleSide:T.FrontSide})}
+function ball(p,r,c,o){var m=new T.Mesh(sphG,mat(c,o));m.position.copy(p);m.scale.setScalar(r);return m}
+function stick(a,b,r,c,o){var d=b.clone().sub(a),L=d.length();var m=new T.Mesh(cylG,mat(c,o));m.scale.set(r,L,r);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());return m}
+function arrow(p,dir,len,c,r){var g=new T.Group(),d=dir.clone().normalize(),r0=r||.05,hl=Math.min(len*.42,.32);var shaft=new T.Mesh(cylG,mat(c));shaft.scale.set(r0,Math.max(len-hl,.01),r0);shaft.position.copy(d).multiplyScalar((len-hl)/2);g.add(shaft);var h=new T.Mesh(coneG,mat(c));h.scale.set(r0*2.6,hl,r0*2.6);h.position.copy(d).multiplyScalar(len-hl/2);g.add(h);g.quaternion.setFromUnitVectors(V(0,1,0),d);g.children.forEach(function(m){m.quaternion.copy(new T.Quaternion())});
+  // children are in group-local Y-up frame: rebuild properly
+  g.remove(shaft);g.remove(h);var s2=new T.Mesh(cylG,mat(c));s2.scale.set(r0,Math.max(len-hl,.01),r0);s2.position.set(0,(len-hl)/2,0);var h2=new T.Mesh(coneG,mat(c));h2.scale.set(r0*2.6,hl,r0*2.6);h2.position.set(0,len-hl/2,0);g.add(s2);g.add(h2);g.position.copy(p);return g}
+function poly(pts,c,r,o){var g=new T.Group(),dm=1e9,i,j;for(i=0;i<pts.length;i++)for(j=i+1;j<pts.length;j++)dm=Math.min(dm,pts[i].distanceTo(pts[j]));for(i=0;i<pts.length;i++)for(j=i+1;j<pts.length;j++)if(pts[i].distanceTo(pts[j])<dm*1.02)g.add(stick(pts[i],pts[j],r,c,o));return g}
+function cubeEdges(c,h,col,r){var g=new T.Group(),k=[],i,j;for(i=0;i<8;i++)k.push(V(c.x+((i&1)?h:-h),c.y+((i&2)?h:-h),c.z+((i&4)?h:-h)));for(i=0;i<8;i++)for(j=i+1;j<8;j++){var x=i^j;if(x===1||x===2||x===4)g.add(stick(k[i],k[j],r,col))}return g}
+function polyMesh(vs,faces,c,o){var g=new T.BufferGeometry(),pos=[];faces.forEach(function(f){f.forEach(function(i){pos.push(vs[i].x,vs[i].y,vs[i].z)})});g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.computeVertexNormals();return new T.Mesh(g,mat(c,o))}
+function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function fmt(x,n){return (+x).toPrecision(n||4)}
+
+var VIZ=[];
+function Viz(id,o){o=o||{};var me=this,host=$(id);this.host=host;this.cv=document.createElement('canvas');host.appendChild(this.cv);this.ctx=this.cv.getContext('2d');
+ var tag=document.createElement('div');tag.className='vb';tag.textContent='3D';host.appendChild(tag);
+ this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(32,1,.1,200);this.scene.add(this.cam);
+ this.scene.add(new T.AmbientLight(0xffffff,.62));var dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(.5,.9,.7);this.cam.add(dl);var dl2=new T.DirectionalLight(0xffffff,.25);dl2.position.set(-.8,-.3,.4);this.cam.add(dl2);
+ this.root=new T.Group();this.scene.add(this.root);
+ this.yaw=o.yaw===undefined?.6:o.yaw;this.pitch=o.pitch===undefined?.35:o.pitch;this.dist=o.dist||12;this.spin=o.spin===undefined?.18:o.spin;this.target=V(0,0,0);
+ this.auto=true;this.vis=false;this.labels=[];this.anim=null;this.t0=0;
+ var drag=null;
+ host.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY};try{host.setPointerCapture(e.pointerId)}catch(_){}me.auto=false});
+ host.addEventListener('pointermove',function(e){if(!drag)return;me.yaw-=(e.clientX-drag.x)*.011;me.pitch=clamp(me.pitch+(e.clientY-drag.y)*.011,-1.4,1.4);drag.x=e.clientX;drag.y=e.clientY});
+ var up=function(){drag=null};host.addEventListener('pointerup',up);host.addEventListener('pointercancel',up);
+ if('IntersectionObserver' in window){new IntersectionObserver(function(es){es.forEach(function(en){me.vis=en.isIntersecting})},{rootMargin:'80px'}).observe(host)}else me.vis=true;
+ VIZ.push(this)}
+Viz.prototype.reset=function(){var me=this;while(this.root.children.length){var c=this.root.children.pop();c.traverse&&c.traverse(function(o){if(o.material)o.material.dispose&&o.material.dispose();if(o.geometry&&o.geometry!==sphG&&o.geometry!==cylG&&o.geometry!==coneG)o.geometry.dispose()})}
+ this.labels.forEach(function(l){l.el.remove()});this.labels=[];this.anim=null};
+Viz.prototype.add=function(o){this.root.add(o);return o};
+Viz.prototype.lab=function(html,p,cls){var el=document.createElement('div');el.className='lab'+(cls?' '+cls:'');el.innerHTML=html;this.host.appendChild(el);this.labels.push({el:el,p:p.clone()})};
+Viz.prototype.draw=function(t){var h=this.host,w=h.clientWidth,hh=h.clientHeight;if(!w||!hh)return;var dt=this.t0?Math.min((t-this.t0)/1000,.1):0;this.t0=t;
+ if(this.cv.width!==Math.round(w*DPR)||this.cv.height!==Math.round(hh*DPR)){this.cv.width=Math.round(w*DPR);this.cv.height=Math.round(hh*DPR)}
+ if(this.auto)this.yaw+=this.spin*dt;
+ if(this.anim)this.anim(t/1000,dt);
+ var cp=Math.cos(this.pitch);this.cam.position.set(this.target.x+this.dist*cp*Math.sin(this.yaw),this.target.y+this.dist*Math.sin(this.pitch),this.target.z+this.dist*cp*Math.cos(this.yaw));
+ this.cam.aspect=w/hh;this.cam.lookAt(this.target);this.cam.updateProjectionMatrix();this.cam.updateMatrixWorld();
+ R.setSize(w,hh,false);R.render(this.scene,this.cam);this.ctx.clearRect(0,0,this.cv.width,this.cv.height);this.ctx.drawImage(R.domElement,0,0,this.cv.width,this.cv.height);
+ for(var i=0;i<this.labels.length;i++){var l=this.labels[i],p=l.p.clone().applyMatrix4(this.root.matrixWorld).project(this.cam);if(p.z>1||p.z<-1){l.el.style.display='none';continue}l.el.style.display='';l.el.style.transform='translate('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((-p.y*.5+.5)*hh).toFixed(1)+'px) translate(-50%,-50%)'}};
+(function loop(t){requestAnimationFrame(loop);for(var i=0;i<VIZ.length;i++)if(VIZ[i].vis)VIZ[i].draw(t)})(0);
+
+function chips(id,items,def,cb,multi){var el=$(id),btns={},st=multi?{}:null;
+ items.forEach(function(it){var b=document.createElement('button');b.className='chip';b.innerHTML=it[1];b.type='button';btns[it[0]]=b;
+  b.onclick=function(){if(multi){st[it[0]]=!st[it[0]];b.classList.toggle('on',!!st[it[0]]);cb(st)}else{set(it[0]);cb(it[0])}};el.appendChild(b)});
+ function set(k){for(var x in btns)btns[x].classList.toggle('on',x===k)}
+ if(multi){}else set(def);return {set:set,state:st}}
+function ro(id,html){$(id).innerHTML=html}
+function fr(n,d){return '<span class="fr"><span>'+n+'</span><span>'+d+'</span></span>'}
+
+/* ============ lattice generators ============ */
+function diamondPts(n,a){var pts=[],base=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]],i,j,k,b,s;for(i=0;i<n;i++)for(j=0;j<n;j++)for(k=0;k<n;k++)for(b=0;b<4;b++)for(s=0;s<2;s++){var o=s?.25:0;pts.push(V((i+base[b][0]+o)*a,(j+base[b][1]+o)*a,(k+base[b][2]+o)*a))}
+ var c=V(0,0,0);pts.forEach(function(p){c.add(p)});c.multiplyScalar(1/pts.length);pts.forEach(function(p){p.sub(c)});return pts}
+function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){if(Math.abs(pts[i].distanceTo(pts[j])-len)<tol)out.push([i,j])}return out}
+
+/* ============ 1. amorphous / crystalline ============ */
+(function(){var v=new Viz('cv1',{dist:14,yaw:.7,pitch:.35});
+ function crystal(ox,n){var s=(n-1)/2,P=[],i,j,k;for(i=0;i<n;i++)for(j=0;j<n;j++)for(k=0;k<n;k++){var p=V(ox+i-s,j-s,k-s);var row=(j===(n>>1)&&k===(n>>1));P.push({p:p,row:row})}
+  P.forEach(function(q){v.add(ball(q.p,.28,q.row?YEL:TEAL))});
+  for(i=0;i<P.length;i++)for(j=i+1;j<P.length;j++)if(P[i].p.distanceTo(P[j].p)<1.01)v.add(stick(P[i].p,P[j].p,.035,0x9aa3b2))}
+ function amorph(ox,n,seed){var s=(n-1)/2,P=[],r=rng(seed),i,j,k;for(i=0;i<n;i++)for(j=0;j<n;j++)for(k=0;k<n;k++){var p=V(ox+i-s+(r()-.5)*.95,j-s+(r()-.5)*.95,k-s+(r()-.5)*.95);P.push({p:p,row:(j===(n>>1)&&k===(n>>1))})}
+  P.forEach(function(q){v.add(ball(q.p,.28,q.row?YEL:AMBER))});
+  for(i=0;i<P.length;i++)for(j=i+1;j<P.length;j++)if(P[i].p.distanceTo(P[j].p)<1.22)v.add(stick(P[i].p,P[j].p,.035,0x9aa3b2))}
+ function build(m){v.reset();if(m==='c'){crystal(0,5);v.dist=14}else if(m==='a'){amorph(0,5,11);v.dist=14}else{crystal(-3.4,4);amorph(3.4,4,23);v.dist=17;v.lab('<b>crystalline</b>',V(-3.4,-2.6,0));v.lab('<b>amorphous</b>',V(3.4,-2.6,0))}
+  ro('ro1',m==='c'?'<b>Crystalline</b>: same distance and same angle everywhere (yellow row evenly spaced) → <b>long-range order</b>, sharp m.p., anisotropic.':m==='a'?'<b>Amorphous</b>: neighbours are about right but the pattern is lost within a few particles (yellow row uneven) → <b>short-range order</b>, softens over a range, isotropic.':'Same number of particles, same neighbours — only the <b>long-range order</b> is missing on the right.')}
+ chips('ch1',[['c','Crystalline'],['a','Amorphous'],['s','Side by side']],'c',build);build('c')})();
+
+/* ============ 2. types of crystalline solids ============ */
+(function(){var v=new Viz('cv2',{dist:14.5,yaw:.7,pitch:.3}),eps=[];
+ function build(m){v.reset();eps=[];v.dist=14.5;var i,j,k,p;
+  if(m==='mol'){var r=rng(3);for(i=0;i<3;i++)for(j=0;j<3;j++)for(k=0;k<3;k++){var c=V((i-1)*2.2,(j-1)*2.2,(k-1)*2.2),ax=(i+j+k)%3,d=V(ax===0?.38:0,ax===1?.38:0,ax===2?.38:0);v.add(ball(c.clone().add(d),.28,PURP));v.add(ball(c.clone().sub(d),.28,PURP));v.add(stick(c.clone().add(d),c.clone().sub(d),.06,0x4c1d95))}
+   v.lab('weak forces between molecules',V(0,-3.7,0));ro('ro2','<b>Molecular solid</b> (e.g. I<sub>2</sub>, CO<sub>2</sub>, Ar, HCl, ice): the particles are molecules held by <b>weak</b> dispersion, dipole–dipole or H-bonds → soft, insulator, low m.p.')}
+  else if(m==='ion'){for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++){var pos=V(i-1.5,j-1.5,k-1.5),pl=(i+j+k)%2===0;v.add(ball(pos.multiplyScalar(1.15),pl?.24:.38,pl?BLUE:RED))}
+   v.lab('<span style="color:#1f5fbf">● cation</span> &nbsp; <span style="color:#dc2626">● anion</span>',V(0,-3,0));ro('ro2','<b>Ionic solid</b> (NaCl, MgO, ZnS, CaF<sub>2</sub>): cations and anions held by strong <b>coulombic</b> forces in a 3-D arrangement → hard, brittle, high m.p.; insulator as a solid (ions fixed), conductor when molten or dissolved.')}
+  else if(m==='met'){v.dist=13.5;for(i=0;i<4;i++)for(j=0;j<4;j++)for(k=0;k<4;k++)v.add(ball(V((i-1.5)*1.25,(j-1.5)*1.25,(k-1.5)*1.25),.34,SLATE));
+   var rr=rng(5);for(i=0;i<46;i++){var e=ball(V((rr()-.5)*4.6,(rr()-.5)*4.6,(rr()-.5)*4.6),.1,YEL);e.userData.v=V(rr()-.5,rr()-.5,rr()-.5).multiplyScalar(1.6);eps.push(e);v.add(e)}
+   v.anim=function(t,dt){eps.forEach(function(e){e.position.addScaledVector(e.userData.v,dt);['x','y','z'].forEach(function(ax){if(Math.abs(e.position[ax])>2.6)e.userData.v[ax]*=-1})})};
+   v.lab('<span style="color:#b58900">● mobile electrons</span> &nbsp; <span style="color:#6b7fa0">● metal ions</span>',V(0,-3.5,0));ro('ro2','<b>Metallic solid</b> (Fe, Cu, Ag, Mg): positive ions in a <b>sea of delocalised electrons</b> → good electrical and thermal conductors, lustrous, malleable, ductile.')}
+  else if(m==='cov'){var pts=diamondPts(2,2.4);pts.forEach(function(q){v.add(ball(q,.26,0x4b5563))});bondsOf(pts,2.4*Math.sqrt(3)/4,.02).forEach(function(b){v.add(stick(pts[b[0]],pts[b[1]],.07,0x9ca3af))});v.dist=15;
+   ro('ro2','<b>Diamond</b>: each C is bonded to 4 others (tetrahedral) by strong, directional covalent bonds — one giant molecule. Very hard, insulator, very high m.p. (SiC, quartz similar).')}
+  else{var L=[0,1,2],P=[],ex,ey;L.forEach(function(l){var y=(l-1)*2.3,sh=(l%2)?1:0;var layer=[];for(i=-3;i<=3;i++)for(j=-3;j<=3;j++)[[0,0],[1,0]].forEach(function(b,bi){var x=i*1.5+j*1.5+b[0]+sh,z=i*.866-j*.866;var q=V(x,y,z);if(q.x*q.x+q.z*q.z<10)layer.push(q)});
+    layer.forEach(function(q){v.add(ball(q,.24,0x374151))});for(i=0;i<layer.length;i++)for(j=i+1;j<layer.length;j++)if(Math.abs(layer[i].distanceTo(layer[j])-1)<.03)v.add(stick(layer[i],layer[j],.06,0x9ca3af))});
+   var rr=rng(9);for(i=0;i<22;i++){var yy=(rr()<.5?-1.15:1.15);v.add(ball(V((rr()-.5)*6,yy,(rr()-.5)*5),.09,YEL))}
+   v.dist=14;v.lab('layers slide over each other',V(0,-3.5,0));ro('ro2','<b>Graphite</b> (covalent solid, exception): C–C bonds in flat layers, each C bonded to 3 neighbours; the 4th electron (yellow) moves between the layers → conductor and soft; layers slide → lubricant.')}}
+ chips('ch2',[['mol','Molecular'],['ion','Ionic (NaCl)'],['met','Metallic'],['cov','Covalent: diamond'],['gra','Graphite']],'mol',build);build('mol')})();
+
+/* ============ 3. unit cell parameters ============ */
+(function(){var v=new Viz('cv3',{dist:6.4,yaw:.7,pitch:.3,spin:.1});var P={a:1.6,b:1.6,c:1.6,al:90,be:90,ga:90},cen='P';
+ var RAD=Math.PI/180,sliders={};
+ var defs=[['a','a',1,2.4,.05],['b','b',1,2.4,.05],['c','c',1,2.4,.05],['al','α°',60,120,1],['be','β°',60,120,1],['ga','γ°',60,120,1]];
+ defs.forEach(function(d){var l=document.createElement('label');l.innerHTML=d[1]+' = <b id="sv_'+d[0]+'"></b><input type="range" min="'+d[2]+'" max="'+d[3]+'" step="'+d[4]+'" value="'+P[d[0]]+'">';$('sl3').appendChild(l);var inp=l.querySelector('input');sliders[d[0]]={inp:inp,out:l.querySelector('b')};inp.oninput=function(){P[d[0]]=+inp.value;build()}});
+ function vec(){var ca=Math.cos(P.al*RAD),cb=Math.cos(P.be*RAD),cg=Math.cos(P.ga*RAD),sg=Math.sin(P.ga*RAD);var va=[P.a,0,0],vb=[P.b*cg,P.b*sg,0],cx=P.c*cb,cy=P.c*(ca-cb*cg)/sg,cz2=P.c*P.c-cx*cx-cy*cy,ok=cz2>0.001,cz=Math.sqrt(Math.max(cz2,.0004));return {a:va,b:vb,c:[cx,cy,cz],ok:ok}}
+ function eq(x,y,t){return Math.abs(x-y)<t}
+ function classify(){var ab=eq(P.a,P.b,.012),bc=eq(P.b,P.c,.012),ac=eq(P.a,P.c,.012),a90=eq(P.al,90,.6),b90=eq(P.be,90,.6),g90=eq(P.ga,90,.6);
+  if(a90&&b90&&g90){if(ab&&bc)return 'Cubic';if(ab||bc||ac)return 'Tetragonal';return 'Orthorhombic'}
+  if(ab&&!bc&&a90&&b90&&eq(P.ga,120,.6))return 'Hexagonal';
+  if(ab&&bc&&eq(P.al,P.be,.6)&&eq(P.be,P.ga,.6))return 'Rhombohedral';
+  if(a90&&g90&&!b90)return 'Monoclinic';return 'Triclinic'}
+ var ALLOW={Cubic:'PIF',Tetragonal:'PI',Orthorhombic:'PCIF',Hexagonal:'P',Rhombohedral:'P',Monoclinic:'PC',Triclinic:'P'};
+ function build(){v.reset();var q=vec(),va=V(q.a[0],q.a[2],q.a[1]),vb=V(q.b[0],q.b[2],q.b[1]),vc=V(q.c[0],q.c[2],q.c[1]);var mid=va.clone().add(vb).add(vc).multiplyScalar(.5);
+  function pt(i,j,k){return va.clone().multiplyScalar(i).add(vb.clone().multiplyScalar(j)).add(vc.clone().multiplyScalar(k)).sub(mid)}
+  var o=pt(0,0,0),corners=[];for(var i=0;i<2;i++)for(var j=0;j<2;j++)for(var k=0;k<2;k++)corners.push([i,j,k]);
+  corners.forEach(function(c){var a=pt(c[0],c[1],c[2]);v.add(ball(a,.1,INK));corners.forEach(function(d){var s=Math.abs(c[0]-d[0])+Math.abs(c[1]-d[1])+Math.abs(c[2]-d[2]);if(s===1&&(c[0]*4+c[1]*2+c[2])<(d[0]*4+d[1]*2+d[2])){var b=pt(d[0],d[1],d[2]);var onAxis=(c[0]+c[1]+c[2]===0);var col=0x9aa3b2,rad=.025;if(onAxis){if(d[0])col=RED;else if(d[1])col=0x16a34a;else col=BLUE;rad=.05}v.add(stick(a,b,rad,col))}})});
+  var extra=[];if(cen==='I')extra.push([.5,.5,.5]);if(cen==='F')extra.push([.5,.5,0],[.5,.5,1],[.5,0,.5],[.5,1,.5],[0,.5,.5],[1,.5,.5]);if(cen==='C')extra.push([.5,.5,0],[.5,.5,1]);
+  extra.forEach(function(e){v.add(ball(pt(e[0],e[1],e[2]),.11,YEL))});
+  v.lab('<b style="color:#c0392b">a</b>',pt(.5,0,0).add(V(0,-.18,0)),'big');v.lab('<b style="color:#16a34a">b</b>',pt(0,.5,0).add(V(0,-.18,0)),'big');v.lab('<b style="color:#1f5fbf">c</b>',pt(0,0,.5).add(V(-.18,0,0)),'big');
+  v.lab('α',pt(0,.3,.3),'big');v.lab('β',pt(.3,0,.3),'big');v.lab('γ',pt(.3,.3,0),'big');
+  defs.forEach(function(d){sliders[d[0]].inp.value=P[d[0]];sliders[d[0]].out.textContent=P[d[0]]+(d[0].length===2?'°':'')});
+  var sys=classify(),allowed=ALLOW[sys].indexOf(cen)>=0,z={P:1,I:2,F:4,C:2}[cen];
+  var nm={Cubic:{P:'simple cubic (SC)',I:'body-centred cubic (BCC)',F:'face-centred cubic (FCC)'}}[sys];
+  ro('ro3','Crystal system: <b>'+sys+'</b> &nbsp;·&nbsp; centring <b>'+cen+'</b> '+(allowed?'→ <b>Bravais lattice: '+sys+' '+cen+'</b>'+(nm&&nm[cen]?' = '+nm[cen]:''):'→ <span style="color:#c0392b"><b>not one of the 14</b></span> for this system (it reduces to another lattice)')+'<br>lattice points per cell = <b>'+z+'</b>'+(q.ok?'':' &nbsp; <span style="color:#c0392b">(these three angles cannot form a cell)</span>'))}
+ var presets={cub:{a:1.6,b:1.6,c:1.6,al:90,be:90,ga:90},tet:{a:1.5,b:1.5,c:2.2,al:90,be:90,ga:90},ort:{a:1.2,b:1.7,c:2.2,al:90,be:90,ga:90},hex:{a:1.5,b:1.5,c:2.3,al:90,be:90,ga:120},rho:{a:1.7,b:1.7,c:1.7,al:75,be:75,ga:75},mon:{a:1.3,b:1.7,c:2.1,al:90,be:105,ga:90},tri:{a:1.2,b:1.6,c:2.1,al:80,be:95,ga:105}};
+ chips('ch3',[['cub','Cubic'],['tet','Tetragonal'],['ort','Orthorhombic'],['hex','Hexagonal'],['rho','Rhombohedral'],['mon','Monoclinic'],['tri','Triclinic']],'cub',function(k){var s=presets[k];for(var x in s)P[x]=s[x];build()});
+ var cc=chips('ch3b',[['P','P primitive'],['I','I body'],['F','F face'],['C','C end']],'P',function(k){cen=k;build()});build()})();
+
+/* ============ 4. atoms per unit cell ============ */
+(function(){var v=new Viz('cv4',{dist:7.6,yaw:.7,pitch:.3}),lat='sc',view='open';
+ var RAD={sc:1,bcc:Math.sqrt(3)/2,fcc:Math.sqrt(2)/2};
+ function sites(){var s=[],i;for(i=0;i<8;i++)s.push({p:V((i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1),t:'c'});if(lat==='bcc')s.push({p:V(0,0,0),t:'b'});if(lat==='fcc')[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(a){s.push({p:V(a[0],a[1],a[2]),t:'f'})});return s}
+ var COL={c:RED,b:TEAL,f:BLUE,e:AMBER};
+ function build(){v.reset();var s=sites();
+  if(view==='open'||view==='fill'){v.dist=7.6;v.add(cubeEdges(V(0,0,0),1,0x6b7280,.025));var r=view==='open'?.2:RAD[lat];s.forEach(function(q){v.add(ball(q.p,r,COL[q.t],view==='open'?1:.78))});
+   var Z={sc:1,bcc:2,fcc:4}[lat];var n=lat==='sc'?'8 corners × '+fr(1,8)+' = <b>1</b>':lat==='bcc'?'8 corners × '+fr(1,8)+' + 1 body centre = 1 + 1 = <b>2</b>':'8 corners × '+fr(1,8)+' + 6 faces × '+fr(1,2)+' = 1 + 3 = <b>4</b>';
+   ro('ro4',(lat==='sc'?'Simple cubic':lat==='bcc'?'Body-centred cubic':'Face-centred cubic (ccp)')+': '+n+' atoms per unit cell &nbsp;(<i>Z</i> = '+Z+')<br>Coordination number = <b>'+{sc:6,bcc:8,fcc:12}[lat]+'</b>')}
+  else{var cs=[],lbl,col,rad,pos,share;
+   if(view==='sh8'){for(var i=0;i<8;i++)cs.push(V((i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1));col=RED;lbl='1/8';share=8;v.dist=13}
+   else if(view==='sh2'){cs.push(V(-1,0,0),V(1,0,0));col=BLUE;lbl='1/2';share=2;v.dist=11}
+   else{cs.push(V(1,1,0),V(1,-1,0),V(-1,1,0),V(-1,-1,0));col=AMBER;lbl='1/4';share=4;v.dist=12.5}
+   cs.forEach(function(c,i){v.add(cubeEdges(c,1,0x9aa3b2,.02));v.lab('<b style="font-size:17px">'+lbl+'</b>',c.clone().multiplyScalar(.8))});v.add(ball(V(0,0,0),.28,col));
+   ro('ro4',view==='sh8'?'A <b>corner</b> atom is shared by <b>8</b> cubes (4 in this layer + 4 in the next) → only <b>⅛</b> belongs to one cell.':view==='sh2'?'A <b>face-centre</b> atom is shared by <b>2</b> cells → <b>½</b> belongs to one cell.':'An <b>edge-centre</b> atom is shared by <b>4</b> cells → <b>¼</b> belongs to one cell (used for octahedral voids on page 6).')}}
+ chips('ch4',[['sc','Simple cubic'],['bcc','Body-centred'],['fcc','Face-centred']],'sc',function(k){lat=k;if(view.indexOf('sh')===0){view='open';vc.set('open')}build()});
+ var vc=chips('ch4b',[['open','Open'],['fill','Space-filling'],['sh8','Corner ÷ 8'],['sh2','Face ÷ 2'],['sh4','Edge ÷ 4']],'open',function(k){view=k;build()});build()})();
+
+/* ============ 5. close packing ============ */
+(function(){var v=new Viz('cv5',{dist:10,yaw:.5,pitch:.75}),mode='3',voidSt={};var H=Math.sqrt(2/3),S3=Math.sqrt(3);
+ var OFF={A:[0,0],B:[.5,S3/6],C:[1,S3/3]},COLS={A:BLUE,B:AMBER,C:TEAL};
+ function layer(L,y,rad){var o=OFF[L],pts=[];for(var i=-4;i<=4;i++)for(var j=-4;j<=4;j++){var x=i+j*.5,z=j*S3/2;if(x*x+z*z<(rad||4.4))pts.push({p:V(x+o[0],y,z+o[1]),L:L})}return pts}
+ function hl(p){v.add(ball(p,.57,HL,.32))}
+ function build(){v.reset();var all=[],i,j;
+  if(mode==='1'){v.dist=13;v.pitch=.5;for(i=0;i<6;i++)v.add(ball(V(i-2.5,0,0),.5,BLUE));[1,3].forEach(function(k){});hl(V(-.5,0,0));hl(V(-1.5,0,0));hl(V(.5,0,0));
+   ro('ro5','<b>1-D</b>: spheres in a row → coordination number = <b>2</b> (pink halo = the middle sphere and its two neighbours).')}
+  else if(mode==='sq'){v.dist=12;if(v.auto)v.pitch=.9;for(i=-2;i<=2;i++)for(j=-2;j<=2;j++){v.add(ball(V(i,0,j),.5,BLUE));if(Math.abs(i)+Math.abs(j)===1)hl(V(i,0,j))}hl(V(0,0,0));
+   ro('ro5','<b>2-D square close packing (AAA…)</b>: every sphere touches <b>4</b>; neighbour centres form a square.')}
+  else if(mode==='hex'){v.dist=12;if(v.auto)v.pitch=.9;layer('A',0,5).forEach(function(q){v.add(ball(q.p,.5,BLUE));if(q.p.distanceTo(V(0,0,0))<1.01)hl(q.p)});hl(V(0,0,0));
+   ro('ro5','<b>2-D hexagonal close packing (ABAB…)</b>: every sphere touches <b>6</b>; neighbour centres form a regular hexagon. Less free space than square packing.')}
+  else{var seq=mode==='A'?['A']:mode==='AB'?['A','B']:mode==='hcp'?['A','B','A']:['A','B','C'];v.dist=mode==='A'?11:(mode==='AB'?12:10);var rad=mode==='AB'?4.4:3.1;
+   seq.forEach(function(L,li){var y=li*H-(seq.length-1)*H/2;layer(L,y,rad).forEach(function(q){all.push(q)})});
+   var cp=null,isN={};if(seq.length===3){all.forEach(function(q){if(q.L===seq[1]&&Math.abs(q.p.x-OFF[seq[1]][0])<1e-6&&Math.abs(q.p.z-OFF[seq[1]][1])<1e-6)cp=q.p});
+    if(cp)all.forEach(function(q,ix){if(q.p.distanceTo(cp)<1.02)isN[ix]=true})}
+   all.forEach(function(q,ix){var on=!cp||isN[ix];v.add(ball(q.p,.5,COLS[q.L],on?1:.09))});if(cp)hl(cp);if(v.auto)v.pitch=cp?.42:.75;
+   if(mode==='AB'){var y0=-H/2,y1=H/2,A=all.filter(function(q){return q.L==='A'}),B=all.filter(function(q){return q.L==='B'}),cnt={t:0,o:0};
+    var cands=[];if(voidSt.t){B.forEach(function(q){cands.push({k:'t',c:V(q.p.x,y0+H/4,q.p.z)})});A.forEach(function(q){cands.push({k:'t',c:V(q.p.x,y0+3*H/4,q.p.z)})})}
+    if(voidSt.o){for(i=-4;i<=4;i++)for(j=-4;j<=4;j++){var x=i+j*.5+OFF.C[0],z=j*S3/2+OFF.C[1];if(x*x+z*z<14)cands.push({k:'o',c:V(x,0,z)})}}
+    cands.forEach(function(c){var vs=all.map(function(q){return q.p}).filter(function(p){return Math.abs(p.distanceTo(c.c)-(c.k==='t'?Math.sqrt(6)/4:Math.SQRT1_2))<.01});if(vs.length===(c.k==='t'?4:6)){cnt[c.k]++;v.add(poly(vs,c.k==='t'?GREEN:RED,.03));v.add(ball(c.c,c.k==='t'?.1:.13,c.k==='t'?GREEN:RED))}});
+    ro('ro5','Two layers A (blue) + B (orange). <span style="color:#15803d"><b>Green</b></span> = tetrahedral voids (4 spheres), <span style="color:#dc2626"><b>red</b></span> = octahedral voids (3 + 3 spheres). Per sphere: <b>1 octahedral, 2 tetrahedral</b>.'+(cnt.t||cnt.o?'<br>shown here: '+cnt.t+' T, '+cnt.o+' O':''))}
+   else if(mode==='A')ro('ro5','<b>One hexagonal layer (A)</b>.')
+   else if(mode==='hcp')ro('ro5','<b>ABAB… = hcp</b>. 3rd layer sits over the <b>tetrahedral</b> voids → lies exactly over A. The middle sphere (pink halo) touches <b>6 + 3 + 3 = 12</b> solid neighbours; other spheres are faded. Space filled = 74 %. (Mg, Zn)')
+   else ro('ro5','<b>ABCABC… = ccp = fcc</b>. 3rd layer sits over the <b>octahedral</b> voids → a new position C. The middle sphere (pink halo) touches <b>6 + 3 + 3 = 12</b> solid neighbours; others faded. Space filled = 74 %. (Cu, Ag)')}}
+ chips('ch5',[['1','1-D'],['sq','2-D square'],['hex','2-D hexagonal'],['A','3-D: A'],['AB','A + B'],['hcp','A B A (hcp)'],['ccp','A B C (ccp)']],'ccp',function(k){mode=k;build()});mode='ccp';
+ chips('ch5b',[['t','T voids (A+B)'],['o','O voids (A+B)']],null,function(s){voidSt=s;if(mode!=='AB'){mode='AB'}build()},true);build()})();
+
+/* ============ 6. voids in the fcc cell ============ */
+(function(){var v=new Viz('cv6',{dist:6.6,yaw:.7,pitch:.3,spin:.12}),mode='atoms';
+ var FACES=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+ function tet(s){var vs=[V(s[0],s[1],s[2]),V(s[0],0,0),V(0,s[1],0),V(0,0,s[2])];return vs}
+ function build(){v.reset();v.add(cubeEdges(V(0,0,0),1,0x6b7280,.02));var i;
+  for(i=0;i<8;i++)v.add(ball(V((i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1),.24,0x8b95a7,.85));FACES.forEach(function(f){v.add(ball(V(f[0],f[1],f[2]),.24,0x8b95a7,.85))});
+  var tx=['atoms',''],txt='';
+  function octa(op){var m=new T.Mesh(new T.OctahedronGeometry(1,0),mat(RED,op));v.add(m);v.add(poly(FACES.map(function(f){return V(f[0],f[1],f[2])}),RED,.03));v.add(ball(V(0,0,0),.15,RED))}
+  function tmesh(s,op){var vs=tet(s);v.add(polyMesh(vs,[[0,1,2],[0,1,3],[0,2,3],[1,2,3]],GREEN,op));v.add(poly(vs,GREEN,.03));v.add(ball(V(s[0]*.5,s[1]*.5,s[2]*.5),.15,GREEN))}
+  if(mode==='atoms')txt='<b>fcc / ccp cell</b>: 8 corners × ⅛ + 6 faces × ½ = <b>4 atoms</b>. Press a chip to find the voids.';
+  else if(mode==='o1'){octa(.28);txt='<b>Octahedral void</b> at the body centre: surrounded by the <b>6 face-centre atoms</b>; the 6 centres make an octahedron.'}
+  else if(mode==='oall'){octa(.14);[[1,1,0],[1,-1,0],[-1,1,0],[-1,-1,0],[1,0,1],[1,0,-1],[-1,0,1],[-1,0,-1],[0,1,1],[0,1,-1],[0,-1,1],[0,-1,-1]].forEach(function(e){v.add(ball(V(e[0],e[1],e[2]),.15,RED))});v.lab('1',V(0,.3,0),'big');v.lab('¼',V(1.25,1.25,0),'big');
+   txt='<b>Octahedral voids</b> = body centre <b>1</b> + 12 edge centres × ¼ = 1 + 3 = <b>4</b> = number of atoms (<i>Z</i> = 4).'}
+  else if(mode==='t1'){tmesh([1,1,1],.35);txt='<b>Tetrahedral void</b> at (¼,¼,¼): surrounded by <b>4 atoms</b> — one corner and the 3 face-centres nearest to it — whose centres form a tetrahedron.'}
+  else{for(i=0;i<8;i++){var s=[(i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1];tmesh(s,.18)}txt='<b>Tetrahedral voids</b>: the cell splits into 8 small cubes with one void inside each → <b>8</b> = 2 × <i>Z</i>. (Each has 4 atoms at alternate corners.)'}
+  ro('ro6',txt)}
+ chips('ch6',[['atoms','Atoms only'],['o1','1 octahedral'],['oall','All octahedral (4)'],['t1','1 tetrahedral'],['tall','All tetrahedral (8)']],'atoms',function(k){mode=k;build()});build()})();
+
+/* ============ 7. void size + calculator ============ */
+(function(){var v=new Viz('cv7',{dist:11,yaw:.6,pitch:.3}),m='o';
+ function build(){v.reset();var pts=[],ri,txt;
+  if(m==='o'){var s=Math.SQRT2;pts=[V(s,0,0),V(-s,0,0),V(0,s,0),V(0,-s,0),V(0,0,s),V(0,0,-s)];ri=Math.SQRT2-1;txt='<b>Octahedral void</b>: 6 spheres touch; the sphere in the middle has <i>r</i> = (√2 − 1)<i>R</i> = <b>0.414 <i>R</i></b> (e.g. <i>R</i> = 100 pm → <i>r</i> = 41.4 pm).'}
+  else{var s2=Math.SQRT1_2;pts=[V(s2,s2,s2),V(s2,-s2,-s2),V(-s2,s2,-s2),V(-s2,-s2,s2)];ri=Math.sqrt(6)/2-1;txt='<b>Tetrahedral void</b>: 4 spheres touch; the sphere in the middle has <i>r</i> = (√6/2 − 1)<i>R</i> = <b>0.225 <i>R</i></b> (e.g. <i>R</i> = 100 pm → <i>r</i> = 22.5 pm).'}
+  pts.forEach(function(p){v.add(ball(p,1,m==='o'?0x93c5fd:0xfcd34d,.45))});v.add(poly(pts,m==='o'?RED:GREEN,.035));v.add(ball(V(0,0,0),ri,m==='o'?RED:GREEN));
+  v.lab('<i>r</i> = '+ri.toFixed(3)+' <i>R</i>',V(0,-2.4,0),'big');ro('ro7',txt)}
+ chips('ch7',[['o','Octahedral void'],['t','Tetrahedral void']],'o',function(k){m=k;build()});build();
+ var FR=[['0',0,1],['⅓',1,3],['½',1,2],['⅔',2,3],['1',1,1]];
+ $('vcalc').innerHTML='<label>Octahedral voids filled<select id="fo"></select></label><label>Tetrahedral voids filled<select id="ft"></select></label>';
+ FR.forEach(function(f,i){['fo','ft'].forEach(function(id){var o=document.createElement('option');o.value=i;o.textContent=f[0];$(id).appendChild(o)})});
+ function gcd(a,b){return b?gcd(b,a%b):a}
+ function calc(){var fo=FR[+$('fo').value],ft=FR[+$('ft').value];var n=fo[1]*ft[2]+2*ft[1]*fo[2],d=fo[2]*ft[2];if(n===0){ro('ro7b','no voids filled → no cations');return}var g=gcd(n,d);n/=g;d/=g;
+  function sub(k){return k===1?'':'<sub>'+k+'</sub>'}
+  ro('ro7b','X : Y = ('+fo[0]+' + 2 × '+ft[0]+') : 1 = '+n+' : '+d+' &nbsp;⇒&nbsp; formula = <b>X'+sub(n)+'Y'+sub(d)+'</b>')}
+ $('fo').onchange=$('ft').onchange=calc;
+ chips('ch7b',[['e1','Ex 1.1: all O → XY'],['e2','Ex 1.2: ⅔ T → A₄B₃'],['e3','Intext 1.16: ⅓ T → M₂N₃'],['e4','Ex 1.19: ⅔ O → Fe₂O₃']],null,function(k){var s={e1:[4,0],e2:[0,3],e3:[0,1],e4:[3,0]}[k];$('fo').value=s[0];$('ft').value=s[1];calc()});
+ $('fo').value=4;$('ft').value=0;calc()})();
+
+/* ============ 8. packing efficiency ============ */
+(function(){var v=new Viz('cv8',{dist:11.5,yaw:.7,pitch:.3}),lat='sc';
+ var RAD={sc:1,bcc:Math.sqrt(3)/2,fcc:Math.SQRT1_2};
+ function build(){v.reset();v.add(cubeEdges(V(0,0,0),1,0x4b5563,.03));var r=RAD[lat],i,sites=[];
+  for(i=0;i<8;i++)sites.push(V((i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1));if(lat==='bcc')sites.push(V(0,0,0));if(lat==='fcc')[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(a){sites.push(V(a[0],a[1],a[2]))});
+  sites.forEach(function(p){v.add(ball(p,r,0x93c5fd,.33))});
+  var P0=V(-1,-1,-1),eq;
+  if(lat==='sc'){v.add(stick(P0,V(1,-1,-1),.07,YEL));v.lab('<i>a</i> = 2<i>r</i>',V(0,-1.45,-1))}
+  else if(lat==='bcc'){var P2=V(1,1,-1),P3=V(1,1,1);v.add(stick(P0,P3,.07,YEL));v.add(stick(P0,P2,.035,AMBER));v.add(stick(P2,P3,.035,AMBER));v.add(stick(P0,V(1,-1,-1),.035,AMBER));v.add(stick(V(1,-1,-1),P2,.035,AMBER));v.lab('√3<i>a</i> = 4<i>r</i>',V(-.1,.2,0).add(V(.2,0,.3)));v.lab('√2<i>a</i>',V(.3,0,-1.3));v.lab('<i>a</i>',V(1.25,1,0))}
+  else{var A=V(-1,-1,1),B=V(1,-1,1),C=V(1,1,1);v.add(stick(A,C,.07,YEL));v.add(stick(A,B,.035,AMBER));v.add(stick(B,C,.035,AMBER));v.lab('√2<i>a</i> = 4<i>r</i>',V(-.3,.3,1.45));v.lab('<i>a</i>',V(0,-1.3,1.2));v.lab('<i>a</i>',V(1.3,0,1.2))}
+  var Z={sc:1,bcc:2,fcc:4}[lat],a=1,rr={sc:.5,bcc:Math.sqrt(3)/4,fcc:1/(2*Math.SQRT2)}[lat],pe=Z*4/3*Math.PI*Math.pow(rr,3)*100;
+  var rel={sc:'<i>a</i> = 2<i>r</i> ⇒ <i>r</i> = <i>a</i>/2',bcc:'√3<i>a</i> = 4<i>r</i> ⇒ <i>r</i> = √3<i>a</i>/4 = 0.433<i>a</i>',fcc:'√2<i>a</i> = 4<i>r</i> ⇒ <i>r</i> = <i>a</i>/(2√2) = 0.354<i>a</i>'}[lat];
+  ro('ro8',rel+'<br><i>Z</i> = '+Z+' ⇒ packing efficiency = '+Z+' × (4/3)π<i>r</i>³ / <i>a</i>³ = <b>'+pe.toFixed(1)+' %</b> &nbsp;(void space '+(100-pe).toFixed(1)+' %)');
+  $('bars8').innerHTML=[['SC',52.4,'sc'],['BCC',68,'bcc'],['FCC / hcp',74,'fcc']].map(function(b){return '<div class="r'+(b[2]===lat?' on':'')+'"><span class="nm">'+b[0]+'</span><span class="tr"><span class="fi" style="display:block;width:'+b[1]+'%"></span></span><span class="v">'+b[1]+' %</span></div>'}).join('').replace(/class="r on"/,'class="r on"')}
+ chips('ch8',[['sc','Simple cubic'],['bcc','Body-centred'],['fcc','Face-centred']],'sc',function(k){lat=k;build()});build()})();
+
+/* ============ 9. density ============ */
+(function(){var v=new Viz('cv9',{dist:6.4,yaw:.7,pitch:.3}),NA=6.022e23,lat='fcc',mode='d',vals={M:107.9,a:408.6,d:10.5};
+ function cell(z){v.reset();v.add(cubeEdges(V(0,0,0),1,0x6b7280,.03));var i,s=[];for(i=0;i<8;i++)s.push(V((i&1)?1:-1,(i&2)?1:-1,(i&4)?1:-1));if(z===2)s.push(V(0,0,0));if(z===4)[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(a){s.push(V(a[0],a[1],a[2]))});s.forEach(function(p){v.add(ball(p,.17,Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.z)===3?RED:(p.x||p.y||p.z)&&(Math.abs(p.x)+Math.abs(p.y)+Math.abs(p.z)===1)?BLUE:TEAL))});v.lab('<i>a</i>',V(0,-1.3,1.1),'big')}
+ $('dcalc').innerHTML='<label>Find<select id="dm"><option value="d">density d</option><option value="M">molar mass M</option><option value="a">cell edge a</option><option value="z">Z (type of cell)</option></select></label><label>Lattice (Z)<select id="dl"><option value="1">Simple cubic, Z = 1</option><option value="2">BCC, Z = 2</option><option value="4" selected>FCC / ccp, Z = 4</option></select></label><label>M (g/mol)<input id="dM" type="number" step="any"></label><label><i>a</i> (pm)<input id="da" type="number" step="any"></label><label><i>d</i> (g/cm³)<input id="dd" type="number" step="any"></label>';
+ function g(id){return +$(id).value}
+ function calc(){mode=$('dm').value;var z=+$('dl').value,M=g('dM'),a=g('da'),d=g('dd'),res='',cm=a*1e-10,out;
+  ['dM','da','dd'].forEach(function(i){$(i).disabled=false});$('dl').disabled=false;
+  if(mode==='d'){$('dd').disabled=true;out=z*M/(cm*cm*cm*NA);$('dd').value=fmt(out,4);res='<i>d</i> = <i>Z M</i>/(<i>a</i>³<i>N</i><sub>A</sub>) = '+z+' × '+M+' / [('+a+'×10⁻¹⁰)³ × 6.022×10²³] = <b>'+fmt(out,4)+' g cm⁻³</b>'}
+  else if(mode==='M'){$('dM').disabled=true;out=d*cm*cm*cm*NA/z;$('dM').value=fmt(out,4);res='<i>M</i> = <i>d a</i>³<i>N</i><sub>A</sub>/<i>Z</i> = '+d+' × ('+a+'×10⁻¹⁰)³ × 6.022×10²³ / '+z+' = <b>'+fmt(out,4)+' g mol⁻¹</b>'}
+  else if(mode==='a'){$('da').disabled=true;var ac=Math.cbrt(z*M/(d*NA));out=ac*1e10;$('da').value=fmt(out,4);var rr=lat==='x'?0:{1:.5,2:Math.sqrt(3)/4,4:1/(2*Math.SQRT2)}[z]*out;res='<i>a</i> = [<i>Z M</i>/(<i>d N</i><sub>A</sub>)]<sup>1/3</sup> = <b>'+fmt(out,4)+' pm</b>; atomic radius <i>r</i> = '+({1:'<i>a</i>/2',2:'√3<i>a</i>/4',4:'<i>a</i>/2√2'}[z])+' = <b>'+fmt(rr,3)+' pm</b>'}
+  else{$('dl').disabled=true;out=d*cm*cm*cm*NA/M;var zi=Math.round(out);res='<i>Z</i> = <i>d a</i>³<i>N</i><sub>A</sub>/<i>M</i> = <b>'+fmt(out,4)+'</b> ≈ <b>'+zi+'</b> ⇒ '+({1:'simple cubic',2:'body-centred cubic',4:'face-centred cubic (ccp)'}[zi]||'not a cubic cell with Z = 1, 2 or 4');if({1:1,2:1,4:1}[zi])$('dl').value=zi;z=zi}
+  if(z===1||z===2||z===4)cell(z);ro('ro9','Volume of cell <i>a</i>³ = ('+a+' pm)³ = '+fmt(cm*cm*cm,4)+' cm³ &nbsp;(1 pm = 10⁻¹⁰ cm)<br>'+res)}
+ ['dm','dl','dM','da','dd'].forEach(function(i){$(i).oninput=$(i).onchange=calc});
+ function setEx(o){$('dm').value=o.m;$('dl').value=o.z;$('dM').value=o.M||'';$('da').value=o.a||'';$('dd').value=o.d||'';calc()}
+ chips('ch9',[['1','Ex 1.5: Ag → d'],['2','Ex 1.4: Cu → M'],['3','Ex 1.13: Nb → a, r'],['4','Intext 1.18 → Z']],'1',function(k){setEx({1:{m:'d',z:4,M:107.9,a:408.6},2:{m:'M',z:4,a:360.8,d:8.92},3:{m:'a',z:2,M:93,d:8.55},4:{m:'z',z:4,M:27,a:405,d:2.7}}[k])});
+ setEx({m:'d',z:4,M:107.9,a:408.6})})();
+
+/* ============ 10. defects ============ */
+(function(){var v=new Viz('cv10',{dist:11.5,yaw:.7,pitch:.3,spin:.12}),mode='perf';
+ function ring(p){var m=new T.Mesh(new T.TorusGeometry(1,.09,6,22),mat(0x374151));m.position.copy(p);m.scale.setScalar(.42);m.lookAt(v.cam.position);v.add(m);v.root.children[v.root.children.length-1].userData.ring=true}
+ var CAT=.2,AN=.32;
+ function build(){v.reset();var n=3,i,j,k,ions={},mono=(mode==='vac'||mode==='int');
+  function key(i,j,k){return i+','+j+','+k}
+  for(i=0;i<n;i++)for(j=0;j<n;j++)for(k=0;k<n;k++){var cat=(i+j+k)%2===0;ions[key(i,j,k)]={i:i,j:j,k:k,cat:cat,col:mono?SLATE:(cat?BLUE:RED),r:mono?.22:(cat?CAT:AN),gone:false}}
+  function P(i,j,k){return V((i-1)*1.55,(j-1)*1.55,(k-1)*1.55)}
+  var extras=[],rings=[],txt='',hdr='';
+  var A=ions[key(1,1,2)],B=ions[key(2,1,2)],C=ions[key(2,2,2)];
+  if(mode==='perf')txt='<b>Perfect crystal</b> — every site occupied, charges balanced.';
+  if(mode==='vac'){var q=ions[key(1,1,2)];q.gone=true;rings.push(P(1,1,2));txt='<b>Vacancy defect</b> (non-ionic solid, one kind of particle): some lattice sites empty (also appears on heating) → <b>density decreases</b>.'}
+  if(mode==='int'){extras.push({p:P(1.5,1.5,1.5),col:YEL,r:.26});txt='<b>Interstitial defect</b>: an extra particle sits in a gap between lattice sites → <b>density increases</b>.'}
+  if(mode==='fr'){A.gone=true;rings.push(P(1,1,2));var np=P(1.5,1.5,1.5);extras.push({p:np,col:YEL,r:CAT+.02});extras.push({line:[P(1,1,2),np]});txt='<b>Frenkel defect</b>: the smaller cation leaves its site (vacancy) and sits in an interstitial site → vacancy + interstitial together; <b>density unchanged</b>. ZnS, AgCl, AgBr, AgI.'}
+  if(mode==='sch'){A.gone=true;B.gone=true;rings.push(P(1,1,2));rings.push(P(2,1,2));txt='<b>Schottky defect</b>: equal numbers of cations and anions missing (neutral) → <b>density decreases</b>. NaCl, KCl, CsCl, AgBr (ions of similar size).'}
+  if(mode==='imp'){A.col=YEL;A.r=.3;C.gone=true;rings.push(P(2,2,2));txt='<b>Impurity defect</b>: Sr²⁺ (gold) takes the site of one Na⁺; to keep neutrality one more Na⁺ site stays <b>vacant</b> (ring). Each Sr²⁺ → <b>1 cation vacancy</b> (it replaces 2 Na⁺).'}
+  if(mode==='fc'){B.gone=true;rings.push(P(2,1,2));extras.push({p:P(2,1,2),col:YEL,r:.11});extras.push({p:P(2,1,2),col:YEL,r:.3,o:.3});txt='<b>F-centre</b> (metal excess): an anion site is empty and an electron (yellow) is trapped there. It absorbs visible light → crystal coloured: NaCl yellow, LiCl pink, KCl violet.'}
+  if(mode==='def'){A.gone=true;rings.push(P(1,1,2));C.col=YEL;C.r=.2;var D=ions[key(1,2,1)];D.col=YEL;D.r=.2;txt='<b>Metal deficiency</b>: a cation (Fe²⁺) is missing; its charge is made up by two neighbouring cations becoming higher-charged (Fe³⁺, gold) → FeO is Fe<sub>0.95</sub>O.'}
+  for(var kk in ions){var o=ions[kk];if(!o.gone)v.add(ball(P(o.i,o.j,o.k),o.r,o.col))}
+  extras.forEach(function(e){if(e.line){v.add(stick(e.line[0],e.line[1],.025,YEL))}else v.add(ball(e.p,e.r,e.col,e.o))});
+  rings.forEach(function(p){ring(p)});var mk=rings[0]||(extras[0]&&extras[0].p)||(mode==='imp'?P(1,1,2):null);if(mk&&mode!=='perf')v.lab('<b>defect</b>',mk.clone().add(V(0,.75,0)));
+  v.anim=function(){v.root.children.forEach(function(c){if(c.userData.ring)c.lookAt(v.cam.position)})};
+  ro('ro10',txt)}
+ chips('ch10',[['perf','Perfect'],['vac','Vacancy'],['int','Interstitial'],['fr','Frenkel'],['sch','Schottky'],['imp','Impurity (Sr²⁺)'],['fc','F-centre'],['def','Metal deficiency']],'perf',function(k){mode=k;build()});build()})();
+
+/* ============ 11. doping + bands ============ */
+(function(){var v=new Viz('cv11',{dist:12.5,yaw:.5,pitch:.28,spin:.1}),mode='i',field=false,car=[];
+ function build(){v.reset();car=[];var a=2.4,pts=diamondPts(2,a),i,dop=[];
+  function nearest(t){var b=0,bd=1e9;pts.forEach(function(p,ix){var d=p.distanceTo(t);if(d<bd){bd=d;b=ix}});return b}
+  if(mode!=='i'){dop=[nearest(V(.9,.3,.3)),nearest(V(-1.1,-.4,-.5))]}
+  pts.forEach(function(p,ix){var isd=dop.indexOf(ix)>=0;v.add(ball(p,isd?.5:.15,isd?YEL:0x4b5563,isd?1:.8))});
+  bondsOf(pts,a*Math.sqrt(3)/4,.02).forEach(function(b){v.add(stick(pts[b[0]],pts[b[1]],.045,0x9ca3af))});
+  dop.forEach(function(ix,di){var p=pts[ix].clone();
+   if(mode==='n'){var e=ball(p.clone().add(V(.6,.6,.3)),.28,0xf59e0b);e.userData={base:p.clone().add(V(.6,.6,.3)),dir:1,ph:di*2};car.push(e);v.add(e)}
+   if(mode==='p'){var h=new T.Mesh(new T.TorusGeometry(1,.14,8,22),mat(0xf3f4f6));h.scale.setScalar(.45);h.position.copy(p.clone().add(V(.6,-.4,.5)));h.userData={base:p.clone().add(V(.6,-.4,.5)),dir:-1,ph:di*2,hole:true};car.push(h);v.add(h)}});
+  if(field){[-1,1].forEach(function(s){var pl=new T.Mesh(new T.PlaneGeometry(7,6),mat(s>0?0xdc2626:0x1f5fbf,.16));pl.rotation.y=Math.PI/2;pl.position.x=s*4.2;v.add(pl);v.lab(s>0?'<b style="font-size:22px;color:#dc2626">+</b>':'<b style="font-size:22px;color:#1f5fbf">−</b>',V(s*4.2,0,0))})}
+  v.anim=function(t,dt){car.forEach(function(c){var u=c.userData;if(field){c.position.x+=u.dir*1.4*dt;if(c.position.x>3.8)c.position.x=-3.8;if(c.position.x<-3.8)c.position.x=3.8}else{c.position.set(u.base.x+Math.sin(t*1.7+u.ph)*.18,u.base.y+Math.cos(t*1.3+u.ph)*.18,u.base.z+Math.sin(t*1.1+u.ph)*.18)}if(u.hole)c.lookAt(v.cam.position)})};
+  ro('ro11',mode==='i'?'<b>Intrinsic Si/Ge</b>: group 14 → 4 valence electrons, all used in 4 covalent bonds. Very few free carriers → poor conductivity (rises with temperature).':mode==='n'?'<b>n-type</b>: P (group 15, 5 e⁻, gold) replaces Si. 4 e⁻ make bonds, the <b>5th (yellow) is free</b>. With a field it drifts to the <b>+</b> plate. Conduction by negative charge carriers.':'<b>p-type</b>: B (group 13, 3 e⁻, gold) replaces Si → one bond lacks an electron = <b>hole</b> (white ring). Neighbouring electrons fill it, so the hole moves the <b>opposite</b> way → towards the <b>−</b> plate, like a positive charge.')}
+ chips('ch11',[['i','Intrinsic Si'],['n','n-type (P)'],['p','p-type (B)']],'i',function(k){mode=k;build()});
+ var fb=document.createElement('button');fb.className='chip';fb.textContent='Apply electric field';fb.type='button';fb.onclick=function(){field=!field;fb.classList.toggle('on',field);build()};$('ch11').appendChild(fb);build()})();
+
+(function(){var lv=1,cvs=$('bd'),ctx=cvs.getContext('2d');
+ function draw(){var w=cvs.clientWidth,h=cvs.clientHeight,d=Math.min(window.devicePixelRatio||1,2);cvs.width=w*d;cvs.height=h*d;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,w,h);
+  var pw=w/3,top=26,bot=h-12,names=['Conductor (metal)','Insulator','Semiconductor'],gaps=[0,.46,.14];
+  ctx.font='600 11px Inter,sans-serif';ctx.textAlign='center';
+  for(var p=0;p<3;p++){var x0=p*pw+pw*.05,bw=pw*.9,H=bot-top,cbH=H*.3,vbH=H*.3,gap=gaps[p]*H;var vb0=bot-vbH,cb1=vb0-gap;
+   ctx.fillStyle='#1c2430';ctx.fillText(names[p],p*pw+pw/2,14);
+   if(p===0){ctx.fillStyle='#bfdbfe';ctx.fillRect(x0,top+H*.2,bw,H*.6);ctx.fillStyle='#1f5fbf';ctx.fillRect(x0,top+H*.5,bw,H*.3);ctx.fillStyle='#1c2430';ctx.font='500 10px Inter,sans-serif';ctx.fillText('partly filled band',p*pw+pw/2,top+H*.5-5);
+    for(var e=0;e<10;e++){ctx.beginPath();ctx.arc(x0+10+((e*37)%(bw-20)),top+H*.5+8+((e*13)%(H*.28)),3,0,7);ctx.fillStyle='#fff';ctx.fill()}}
+   else{ctx.fillStyle='#1f5fbf';ctx.fillRect(x0,vb0,bw,vbH);ctx.fillStyle='#e5e7eb';ctx.fillRect(x0,cb1-cbH,bw,cbH);ctx.strokeStyle='#9ca3af';ctx.strokeRect(x0,cb1-cbH,bw,cbH);
+    ctx.fillStyle='#fff';ctx.font='500 10px Inter,sans-serif';ctx.fillText('valence band',p*pw+pw/2,vb0+vbH-5);ctx.fillStyle='#4b5563';ctx.fillText('conduction band',p*pw+pw/2,cb1-5);
+    ctx.fillStyle='#b45309';ctx.fillText(p===1?'large gap':'small gap',p*pw+pw/2,vb0-gap/2+4);
+    var cnt=p===2?[0,3,9][lv]:0;for(var e2=0;e2<cnt;e2++){var ex=x0+14+((e2*53)%(bw-28)),ey=cb1-cbH+10+((e2*17)%(cbH-18));ctx.beginPath();ctx.arc(ex,ey,3.6,0,7);ctx.fillStyle='#1f5fbf';ctx.fill();ctx.beginPath();ctx.arc(x0+14+((e2*41)%(bw-28)),vb0+8+((e2*11)%(vbH-18)),3.6,0,7);ctx.strokeStyle='#fff';ctx.lineWidth=1.4;ctx.stroke()}}}}
+ chips('ch11b',[['0','T low'],['1','T room'],['2','T high']],'1',function(k){lv=+k;draw();txt()});
+ function txt(){ro('ro11b','Metal: conducts at all temperatures. Insulator: gap too big, no electrons cross. Semiconductor: <b>'+['no electron has crossed the gap yet (0)','a few electrons have crossed (●) leaving holes (○)','many electrons have crossed → higher conductivity'][lv]+'</b>.')}
+ addEventListener('resize',draw);draw();txt();setTimeout(draw,300)})();
+
+/* ============ 12. magnetic properties ============ */
+(function(){var v=new Viz('cv12',{dist:15,yaw:.6,pitch:.35,spin:.1}),type='para',st=0;
+ var F=V(0,1,0);
+ function build(){v.reset();var cells=[],i,j,k;for(i=0;i<4;i++)for(j=0;j<2;j++)for(k=0;k<4;k++)cells.push({p:V((i-1.5)*1.5,(j-.5)*1.6,(k-1.5)*1.5),i:i,j:j,k:k});
+  var r=rng(11),rand=[],half=cells.length/2;for(i=0;i<half;i++){var d=V(r()-.5,r()-.5,r()-.5).normalize();rand.push(d)}for(i=0;i<half;i++)rand.push(rand[i].clone().negate());
+  var net=V(0,0,0),txt='';
+  cells.forEach(function(c,ix){var dir=null,len=1.0,col=NAVY;
+   if(type==='para'){if(st===1){dir=F.clone().multiplyScalar(1.25).add(rand[ix].clone().multiplyScalar(.9)).normalize();len=1.0}else dir=rand[ix]}
+   else if(type==='dia'){if(st===1){dir=F.clone().negate();len=.5;col=PURP}else{dir=null}}
+   else if(type==='ferro'){if(st===0){var q=[V(1,0,0),V(0,0,1),V(-1,0,0),V(0,0,-1)];dir=q[(c.i>>1)*2+(c.k>>1)]}else dir=F.clone()}
+   else if(type==='anti'){dir=((c.i+c.k)%2===0)?V(0,1,0):V(0,-1,0)}
+   else{if((c.i+c.k)%2===0){dir=V(0,1,0);len=1.2}else{dir=V(0,-1,0);len=.6}}
+   if(type==='dia'&&st!==1){v.add(arrow(c.p.clone().add(V(-.15,-.35,0)),V(0,1,0),.7,0x4b5563,.045));v.add(arrow(c.p.clone().add(V(.15,.35,0)),V(0,-1,0),.7,0x4b5563,.045));return}
+   v.add(arrow(c.p.clone().addScaledVector(dir,-len/2),dir,len,col,.05));net.addScaledVector(dir,len)});
+  var Mrel=net.length()/cells.length,sh=net.y>0?'↑':net.y<0?'↓':'';
+  if(st===1||type==='ferro'&&st===2){v.add(arrow(V(-5.3,-1.3,0),V(0,1,0),2.6,0x6b7280,.12));v.lab('external field <b>B</b>',V(-5.3,1.9,0))}
+  var msg={para:['Moments of the atoms point every way (thermal motion) → net ≈ 0.','Field ON: moments line up <b>partly</b> along B → weak attraction.','Field removed: thermal motion mixes them again → magnetism <b>lost</b>.'],
+   dia:['All electrons paired: the pairs (↑↓) cancel → no moment.','Field ON: a small moment appears <b>opposite</b> to B (purple) → weakly repelled.','Field removed: back to cancelling pairs.'],
+   ferro:['Atoms grouped in <b>domains</b>; each domain is a tiny magnet but the domains point different ways → net ≈ 0.','Field ON: all domains line up with B → strong magnetisation.','Field removed: domains <b>stay aligned</b> → permanent magnet.'],
+   anti:['Domains alternate ↑↓ with <b>equal</b> size → moments cancel (MnO).','Field ON: still cancel → net 0.','Field removed: net 0.'],
+   ferri:['Domains ↑ and ↓ in <b>unequal</b> numbers/size → a net ↑ moment remains (Fe₃O₄).','Field ON: net moment stays; weaker than ferromagnet.','Field removed: net moment remains; lost on heating (→ paramagnetic).']}[type][st];
+  ro('ro12',msg+'<br>net moment per atom ≈ <b>'+Mrel.toFixed(2)+' μ</b> '+sh)}
+ chips('ch12',[['para','Paramagnetic'],['dia','Diamagnetic'],['ferro','Ferromagnetic'],['anti','Antiferromagnetic'],['ferri','Ferrimagnetic']],'para',function(k){type=k;build()});
+ chips('ch12b',[['0','Before field'],['1','Field ON'],['2','Field removed']],'0',function(k){st=+k;build()});build()})();
+
+/* ============ book mode: horizontal page turning + sound ============ */
+(function(){
+ var stack=$('stack'),pages=[].slice.call(document.querySelectorAll('.page')),n=pages.length,cur=0,busy=false,snd=true,AC=null;
+ var bar=document.createElement('div');bar.id='bar';bar.innerHTML='<button id="bp" aria-label="Previous page">‹</button><select id="bs" aria-label="Contents"></select><button id="bm" aria-label="Sound">🔊</button><button id="bn" aria-label="Next page">›</button>';stack.appendChild(bar);
+ var sel=$('bs');pages.forEach(function(p,i){var o=document.createElement('option');o.value=i;o.textContent=(i+1)+' · '+p.querySelector('h1').textContent;sel.appendChild(o)});
+ function actx(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended'){try{AC.resume()}catch(e){}}return AC}
+ function sound(){if(!snd)return;var a=actx();if(!a)return;try{var t=a.currentTime,len=.6,N=Math.floor(a.sampleRate*len),buf=a.createBuffer(1,N,a.sampleRate),d=buf.getChannelData(0),i;for(i=0;i<N;i++)d[i]=Math.random()*2-1;
+  var src=a.createBufferSource();src.buffer=buf;var bp=a.createBiquadFilter();bp.type='bandpass';bp.Q.value=.8;bp.frequency.setValueAtTime(1500,t);bp.frequency.exponentialRampToValueAtTime(5200,t+.5);
+  var hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=700;var g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.05);
+  for(i=1;i<8;i++)g.gain.linearRampToValueAtTime(.12+Math.random()*.38*(1-i/8),t+.05+i*.06);g.gain.linearRampToValueAtTime(0,t+.58);
+  src.connect(bp);bp.connect(hp);hp.connect(g);g.connect(a.destination);src.start(t);
+  var o=a.createOscillator(),og=a.createGain();o.type='sine';o.frequency.setValueAtTime(130,t+.4);o.frequency.exponentialRampToValueAtTime(60,t+.52);og.gain.setValueAtTime(0,t+.4);og.gain.linearRampToValueAtTime(.18,t+.42);og.gain.linearRampToValueAtTime(0,t+.55);o.connect(og);og.connect(a.destination);o.start(t+.4);o.stop(t+.6)}catch(e){}}
+ function ui(){$('bp').disabled=cur===0;$('bn').disabled=cur===n-1;sel.value=cur;$('bm').textContent=snd?'🔊':'🔇'}
+ function done(from,dest,to){from.className='page';from.style.zIndex='';dest.className='page show';dest.style.zIndex='';cur=to;busy=false;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){try{location.hash='page'+(cur+1)}catch(_){}}ui();window.dispatchEvent(new Event('resize'))}
+ function go(to){if(busy||to<0||to>=n||to===cur)return;busy=true;sound();var from=pages[cur],dest=pages[to];dest.scrollTop=0;
+  if(to>cur){dest.className='page show';dest.style.zIndex=1;from.style.zIndex=3;from.classList.add('flipping');requestAnimationFrame(function(){requestAnimationFrame(function(){from.classList.add('gone')})})}
+  else{dest.className='page show gone flipping';dest.style.zIndex=3;from.style.zIndex=1;void dest.offsetWidth;requestAnimationFrame(function(){dest.classList.remove('gone')})}
+  setTimeout(function(){done(from,dest,to)},680)}
+ function next(){go(cur+1)}function prev(){go(cur-1)}
+ $('bn').onclick=next;$('bp').onclick=prev;sel.onchange=function(){go(+sel.value)};$('bm').onclick=function(){snd=!snd;ui();if(snd)actx()};
+ document.addEventListener('keydown',function(e){if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')prev()});
+ var sx=0,sy=0,ok=false;stack.addEventListener('pointerdown',function(e){ok=!(e.target.closest&&e.target.closest('.cv,input,select,button,.calc,#bar'));sx=e.clientX;sy=e.clientY});
+ stack.addEventListener('pointerup',function(e){if(!ok)return;ok=false;var dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6){if(dx<0)next();else prev()}});
+ var m=/page(\d+)/.exec(location.hash||''),st=m?Math.min(n,Math.max(1,+m[1]))-1:0;cur=st;pages[cur].className='page show';ui();
+ window.addEventListener('hashchange',function(){var mm=/page(\d+)/.exec(location.hash||'');if(mm)go(Math.min(n,Math.max(1,+mm[1]))-1)});
+ window.__book={go:go,next:next,prev:prev}})();
+</script></body></html>
