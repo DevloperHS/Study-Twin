@@ -1,0 +1,58 @@
+{
+  "format_version": 1,
+  "id": "mini-diff",
+  "subject": "maths",
+  "title": "Chapter mini-diff",
+  "overview": {
+    "covers": "What it covers.",
+    "why_it_matters": "Why it matters.",
+    "leads_to": "Where it leads."
+  },
+  "status": "draft",
+  "approved_by": null,
+  "concepts": [
+    {
+      "id": "fx.rate",
+      "name": "Concept fx.rate",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.rate"
+        }
+      ],
+      "prerequisites": [],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.slope",
+      "name": "Concept fx.slope",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.slope"
+        }
+      ],
+      "prerequisites": [
+        "fx.rate"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.chain",
+      "name": "Concept fx.chain",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.chain"
+        }
+      ],
+      "prerequisites": [
+        "fx.slope"
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}
