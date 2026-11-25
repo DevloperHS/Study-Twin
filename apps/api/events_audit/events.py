@@ -25,6 +25,25 @@ _KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
 Scalar = Union[str, int, float, bool, None]
 
 
+def check_details(details: dict[str, Scalar]) -> dict[str, Scalar]:
+    """Small, flat, free of emails and phone numbers. Raises ValueError. Shared with the audit log."""
+    if len(details) > MAX_DETAILS_KEYS:
+        raise ValueError(f"details has more than {MAX_DETAILS_KEYS} keys")
+    for key, value in details.items():
+        if not _KEY.fullmatch(key):
+            raise ValueError("details keys are lowercase letters, digits and underscores")
+        if isinstance(value, float) and not math.isfinite(value):
+            raise ValueError("details numbers must be finite")
+        if isinstance(value, str):
+            if len(value) > MAX_DETAIL_STRING:
+                raise ValueError(f"details strings are at most {MAX_DETAIL_STRING} characters")
+            if contains_personal_data(value):
+                raise ValueError("details must not hold an email or phone number")
+    if len(json.dumps(details, separators=(",", ":"), ensure_ascii=False).encode()) > MAX_DETAILS_BYTES:
+        raise ValueError(f"details is larger than {MAX_DETAILS_BYTES} bytes")
+    return details
+
+
 class EventBase(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -36,21 +55,7 @@ class EventBase(BaseModel):
     @field_validator("details")
     @classmethod
     def _small_flat_and_private(cls, details: dict[str, Scalar]) -> dict[str, Scalar]:
-        if len(details) > MAX_DETAILS_KEYS:
-            raise ValueError(f"details has more than {MAX_DETAILS_KEYS} keys")
-        for key, value in details.items():
-            if not _KEY.fullmatch(key):
-                raise ValueError("details keys are lowercase letters, digits and underscores")
-            if isinstance(value, float) and not math.isfinite(value):
-                raise ValueError("details numbers must be finite")
-            if isinstance(value, str):
-                if len(value) > MAX_DETAIL_STRING:
-                    raise ValueError(f"details strings are at most {MAX_DETAIL_STRING} characters")
-                if contains_personal_data(value):
-                    raise ValueError("details must not hold an email or phone number")
-        if len(json.dumps(details, separators=(",", ":"), ensure_ascii=False).encode()) > MAX_DETAILS_BYTES:
-            raise ValueError(f"details is larger than {MAX_DETAILS_BYTES} bytes")
-        return details
+        return check_details(details)
 
 
 class LessonBlockOpened(EventBase):
