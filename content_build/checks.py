@@ -17,7 +17,7 @@ from sympy.parsing.sympy_parser import (
     standard_transformations,
 )
 
-from content_build.drafts import Claim, QuestionDraft
+from content_build.drafts import Claim, LessonDraft, QuestionDraft
 
 PURPOSE_OPTIONS = {"A": 4, "B": 5, "C": 5}
 KINDS = ("derivative", "equal", "value", "critical_points", "units")
@@ -256,12 +256,29 @@ def _words(text: str) -> set[str]:
     return {w for w in re.findall(r"[a-z]+", text.casefold()) if w not in _STOP and len(w) > 2}
 
 
-def scenarios_problems(questions: list[QuestionDraft], threshold: float = 0.5) -> list[str]:
-    """A, B and C never reuse a scenario: reject near-identical scenario text."""
-    problems: list[str] = []
+def scenarios_problems(questions: list[QuestionDraft], threshold: float = 0.5) -> dict[str, list[str]]:
+    """A, B and C never reuse a scenario: reject near-identical scenario text. The later question is blamed."""
+    problems: dict[str, list[str]] = {}
     for i, a in enumerate(questions):
         for b in questions[i + 1:]:
             wa, wb = _words(a.scenario), _words(b.scenario)
             if wa and wb and len(wa & wb) / len(wa | wb) > threshold:
-                problems.append(f"questions {a.purpose} and {b.purpose} reuse the same scenario")
+                problems.setdefault(b.purpose, []).append(
+                    f"the scenario is nearly the same as question {a.purpose}'s; use a different real-world setting")
+    return problems
+
+
+def lesson_problems(lesson: LessonDraft) -> list[str]:
+    problems: list[str] = []
+    if len(lesson.blocks) < 5:
+        problems.append(f"lesson has {len(lesson.blocks)} blocks, needs at least 5")
+    for n, b in enumerate(lesson.blocks, start=1):
+        if not b.body.strip():
+            problems.append(f"block {n} is empty")
+        elif b.kind not in ("text", "formula"):
+            problems.append(f"block {n} has kind {b.kind!r}")
+        elif b.kind == "text" and b.body.count("$") % 2:
+            problems.append(f"block {n} has an unclosed $ ... $")
+        elif b.kind == "formula" and "$" in b.body:
+            problems.append(f"block {n} is a formula block but holds dollar signs")
     return problems

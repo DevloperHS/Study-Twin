@@ -6,6 +6,7 @@ from hypothesis import strategies as st
 from content_build.checks import (
     ClaimError,
     evaluate_claim,
+    lesson_problems,
     parse_expr,
     question_problems,
     scenarios_problems,
@@ -171,5 +172,19 @@ def test_scenarios_must_differ():
     a = make_a(scenario="A water tank fills through a pipe while a gardener watches the level rise")
     b = a.model_copy(update={"purpose": "B"})
     c = make_a(scenario="A cyclist rolls down a ramp at the school fair").model_copy(update={"purpose": "C"})
-    assert scenarios_problems([a, c]) == []
-    assert scenarios_problems([a, b, c])
+    assert scenarios_problems([a, c]) == {}
+    assert set(scenarios_problems([a, b, c])) == {"B"}
+
+
+def test_lesson_problems():
+    from content_build.drafts import BlockDraft, LessonDraft
+
+    good = [BlockDraft(kind="text", body="Use $x^2$.", formula_terms=[]) for _ in range(5)]
+    assert lesson_problems(LessonDraft(blocks=good)) == []
+    assert any("at least 5" in p for p in lesson_problems(LessonDraft(blocks=good[:2])))
+    bad = [*good[:4], BlockDraft(kind="text", body="Unclosed $x^2.", formula_terms=[])]
+    assert any("unclosed" in p for p in lesson_problems(LessonDraft(blocks=bad)))
+    bad = [*good[:4], BlockDraft(kind="formula", body="$x$", formula_terms=[])]
+    assert any("dollar" in p for p in lesson_problems(LessonDraft(blocks=bad)))
+    bad = [*good[:4], BlockDraft(kind="diagram", body="x", formula_terms=[])]
+    assert any("kind" in p for p in lesson_problems(LessonDraft(blocks=bad)))
