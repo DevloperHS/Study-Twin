@@ -18,7 +18,7 @@ Test numbers are test functions in `apps/api/tests` (Hypothesis cases not counte
 | explain | yes | yes | 17 | 28 |
 | search | yes | yes | 15 | 52 |
 | content_build | yes | yes (1 of 12 Maths concepts generated, 0 approved) | 84 | 12 |
-| web | no | started on `feat/web-onboarding` | - | - |
+| web | no (`docs/ui/UI-SPEC.md` for onboarding) | onboarding 1 and 2, PWA shell (on `feat/web-onboarding`) | 13 (Vitest) | 3 (Playwright, phone) |
 | loop test and release checks | no | no | - | - |
 
 Also: `common` (token check, error shape) has 5 integration tests; `app` has 4.
