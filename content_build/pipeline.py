@@ -4,13 +4,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from llm import LLMError, ModelTier
-from llm.errors import LLMBadResponse, PrivacyViolation
-
 from content_build.assemble import write_chapters
 from content_build.blind import compare, next_step
 from content_build.checks import lesson_problems, question_problems, scenarios_problems
-from content_build.drafts import BlindAnswers, LessonDraft, OverviewDraft, QuestionDraft, QuestionsDraft
+from content_build.drafts import (
+    BlindAnswers,
+    LessonDraft,
+    OverviewDraft,
+    QuestionDraft,
+    QuestionsDraft,
+)
 from content_build.gateway import Gateway, QuotaExhausted
 from content_build.prompts import (
     SYSTEM_CHECKER,
@@ -25,6 +28,8 @@ from content_build.records import ConceptRecord, Decision
 from content_build.spec import ChapterSpec, ConceptSpec, concept_index, ordered_concepts
 from content_build.state import RunResult, render_state
 from content_build.store import BuildLog, JsonStore
+from llm import LLMError, ModelTier
+from llm.errors import LLMBadResponse, PrivacyViolation
 
 PURPOSES = "ABC"
 DISAGREEMENT = ("an independent solver, working without the key, chose different options; re-solve the question "
@@ -75,7 +80,7 @@ class Pipeline:
 
     async def build_concept(self, chapter: ChapterSpec, spec: ConceptSpec) -> ConceptRecord:
         decisions: list[Decision] = []
-        decide = lambda *a, **k: self._decide(decisions, spec.id, *a, **k)  # noqa: E731
+        decide = lambda *a, **k: self._decide(decisions, spec.id, *a, **k)
         index = concept_index(self._chapters)
         prereq_names = [index[p][1].name for p in spec.prerequisites if p in index]
         base = ConceptRecord(concept=spec.id, chapter=chapter.id, state="held", decisions=decisions)

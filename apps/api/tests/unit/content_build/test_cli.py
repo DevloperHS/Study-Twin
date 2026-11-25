@@ -1,4 +1,3 @@
-import pytest
 
 from content_build.chain_maths import MATHS_CHAIN
 from content_build.cli import main, plan_text

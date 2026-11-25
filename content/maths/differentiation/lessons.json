@@ -1,0 +1,153 @@
+{
+  "format_version": 1,
+  "chapter": "differentiation",
+  "blocks": [
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b01",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "Imagine an auto-rickshaw traveling 15 kilometers in 30 minutes. Its average speed is 30 kilometers per hour. However, at any given traffic signal, the speedometer shows the instantaneous speed, which varies continuously. An average rate measures change over a time gap, while a derivative measures the rate of change at one exact instant.",
+      "formula_terms": [],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b02",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "To find the rate at an instant, we start with a small change in input $\\Delta x$ causing a change in output $\\Delta y$. The average rate of change is the ratio $\\frac{\\Delta y}{\\Delta x}$. As we shrink the gap $\\Delta x$ closer to zero, this ratio approaches a limiting value. We call this limit the derivative of $y$ with respect to $x$, written as $\\frac{dy}{dx}$ or $f'(x)$.",
+      "formula_terms": [
+        "\\Delta x",
+        "\\Delta y",
+        "\\frac{\\Delta y}{\\Delta x}",
+        "\\frac{dy}{dx}",
+        "f'(x)"
+      ],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b03",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}",
+      "formula_terms": [
+        "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}"
+      ],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b04",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "Geometrically, the ratio $\\frac{\\Delta y}{\\Delta x}$ represents the slope of a secant line connecting two points on a curve $y = f(x)$. As $\\Delta x$ shrinks to zero, the two points merge into one. The secant line becomes a tangent line to the curve. Thus, the derivative $\\frac{dy}{dx}$ at any point equals the slope of the tangent line to the graph at that exact point.",
+      "formula_terms": [
+        "\\frac{\\Delta y}{\\Delta x}",
+        "y = f(x)",
+        "\\Delta x",
+        "\\frac{dy}{dx}"
+      ],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b05",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "Real-world setting: Auto-rickshaw distance. An auto-rickshaw moves along a straight road such that its position in meters is $s(t) = 3t^2 + 2t$, where $t$ is time in seconds. To find its instantaneous speed at $t = 2$, we take the derivative $s'(t) = 6t + 2$. Substituting $t = 2$ gives $s'(2) = 6 \\cdot 2 + 2 = 14$ meters per second. The derivative converts position into instantaneous velocity.",
+      "formula_terms": [
+        "s(t) = 3t^2 + 2t",
+        "t",
+        "t = 2",
+        "s'(t) = 6t + 2",
+        "s'(2) = 6 \\cdot 2 + 2 = 14"
+      ],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b06",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "Let us find the derivative of $f(x) = x^2$ using the basic limit idea. Substitute into the difference quotient: $\\frac{(x+h)^2 - x^2}{h} = \\frac{x^2 + 2xh + h^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h$. As $h$ approaches $0$, the term $h$ vanishes, leaving $2x$. Thus, the derivative of $x^2$ is $2x$. This gives the slope of $y = x^2$ at any point $x$.",
+      "formula_terms": [
+        "f(x) = x^2",
+        "\\frac{(x+h)^2 - x^2}{h} = \\frac{x^2 + 2xh + h^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h",
+        "h",
+        "0",
+        "2x",
+        "y = x^2",
+        "x"
+      ],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b07",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "A common mistake is confusing average rate with instantaneous rate. Average rate requires two points and a gap, whereas the derivative gives the rate at one single point. Another slip is thinking the derivative is just a simple division of tiny numbers; it is the limiting value of that fraction. Finally, remember that a steep curve means a large magnitude for the derivative.",
+      "formula_terms": [],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.derivative-definition.b08",
+      "concept": "maths.diff.derivative-definition",
+      "version": 1,
+      "kind": "text",
+      "body": "Understanding derivatives as rates and slopes opens up major topics in JEE mathematics and physics. In kinematics, the derivative of position gives velocity, and the derivative of velocity gives acceleration. In calculus, finding where the derivative is zero helps locate maximum and minimum values of functions, and helps construct equations of tangents to curves.",
+      "formula_terms": [],
+      "concept_tags": [
+        "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    }
+  ]
+}

@@ -11,8 +11,7 @@ def parse_env(text: str) -> dict[str, str]:
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if line.startswith("export "):
-            line = line[len("export "):]
+        line = line.removeprefix("export ")
         name, sep, value = line.partition("=")
         name = name.strip()
         if not sep or not name or " " in name:

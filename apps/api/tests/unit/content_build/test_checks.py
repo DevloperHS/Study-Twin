@@ -1,8 +1,5 @@
 import pytest
 import sympy
-from hypothesis import given, settings
-from hypothesis import strategies as st
-
 from content_build.checks import (
     ClaimError,
     evaluate_claim,
@@ -12,6 +9,8 @@ from content_build.checks import (
     scenarios_problems,
 )
 from content_build.drafts import Claim, OptionDraft, QuestionDraft, WrongBelief
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 
 def claim(kind, expr="", claimed="", option="a", var="x", at="", order=0, tolerance=0.0, unit=""):
@@ -145,7 +144,7 @@ def test_unevaluable_claim_is_a_problem():
 
 def test_structure_rules():
     assert any("options" in p for p in question_problems(make_a(options=[OptionDraft(id="a", text="1")]), False))
-    assert any("exactly one" in p for p in question_problems(make_a(correct="b", **{}).model_copy(update={"correct": ["a", "b"]}), False))
+    assert any("exactly one" in p for p in question_problems(make_a(correct="b").model_copy(update={"correct": ["a", "b"]}), False))
     no_belief = make_a(wrong_beliefs=[])
     assert any("belief" in p for p in question_problems(no_belief, False))
     belief_on_correct = make_a()
