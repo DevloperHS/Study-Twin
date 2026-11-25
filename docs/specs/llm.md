@@ -79,3 +79,11 @@ Callers pass an anonymous id only. Emails and phone numbers are refused before a
 Unit tests run real code. `GeminiClient` is exercised through the real SDK against a real local HTTP server (`tests/integration/llm/fake_gemini_server.py`) returning genuine 200, 429, 500, 404 and hanging responses. Tests marked `gemini` call the real API.
 
 Run: `cd apps/api && uv run pytest tests -q -k llm`
+
+## 8. Review notes (final)
+
+- Known gaps: the `gemini`-marked tests were written but not run (no key in the build environment). Real response shapes for `gemini-embedding-2` and `gemini-4-hydrogen` are unverified against the live API.
+- Embeddings are scaled to unit length after the API call, because reduced size vectors are not unit length by themselves.
+- Only HTTP 429 and 503 are retried (slow exponential backoff, `Retry-After` honoured and capped). Other errors fail at once with a typed error.
+- A reply that is empty or blocked raises `LLMBadResponse`; the call is still logged.
+- The shared `apps/api/pyproject.toml` was created here with `google-genai`, `pydantic`, `tzdata`, `pytest`, `pytest-asyncio` and pytest settings (`asyncio_mode=auto`, `--import-mode=importlib`, `gemini` marker). Merge with the scaffold from other components.

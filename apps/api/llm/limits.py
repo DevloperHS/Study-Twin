@@ -119,13 +119,8 @@ class LimitGate:
                     "per_minute", "too many requests this minute", retry_after=wait(minute_end)
                 )
             if self._store.get(cap_key) >= self.limits.daily_call_cap:
-                raise LimitReached(
-                    "daily_cap", "the daily AI call cap is reached", retry_after=wait(cap_end)
-                )
-            if (
-                kind == "explain"
-                and self._store.get(day_key) >= self.limits.explain_per_student_per_day
-            ):
+                raise LimitReached("daily_cap", "the daily AI call cap is reached", retry_after=wait(cap_end))
+            if kind == "explain" and self._store.get(day_key) >= self.limits.explain_per_student_per_day:
                 raise LimitReached(
                     "student_daily",
                     "the daily explanation limit is reached",

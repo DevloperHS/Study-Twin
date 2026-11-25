@@ -41,7 +41,11 @@ async def test_text_roundtrip_sends_model_key_and_prompt(make_client, server, si
     assert req["body"]["systemInstruction"]["parts"][0]["text"] == "Be brief"
     rec = sink.records[0]
     assert (rec.model, rec.purpose, rec.anon_id, rec.outcome, rec.cost) == (
-        "gemini-3.8-flash", "explain", ANON, "ok", 0.0
+        "gemini-3.8-flash",
+        "explain",
+        ANON,
+        "ok",
+        0.0,
     )
     assert (rec.input_tokens, rec.output_tokens, rec.model_version) == (11, 4, "3.8-001")
 
@@ -127,7 +131,9 @@ async def test_persistent_429_raises_rate_limited_after_attempt_budget(make_clie
 
 
 async def test_retry_after_header_is_honoured_and_capped(make_client, server, sleeps):
-    server.script(api_error(429, **{"Retry-After": "30"}), api_error(429, **{"Retry-After": "9999"}), gen_ok("ok"))
+    server.script(
+        api_error(429, **{"Retry-After": "30"}), api_error(429, **{"Retry-After": "9999"}), gen_ok("ok")
+    )
     await make_client().generate_text("hi", purpose="explain", anon_id=ANON)
     assert sleeps == [30, 60]
 
