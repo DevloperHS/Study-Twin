@@ -12,7 +12,6 @@ import time
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-
 TEST_KEY = "test-key-not-a-real-secret"
 
 
@@ -43,7 +42,13 @@ def embed_ok(vectors: list[list[float]]) -> Reply:
 
 
 def api_error(status: int, message: str = "boom", **headers: str) -> Reply:
-    name = {400: "INVALID_ARGUMENT", 404: "NOT_FOUND", 429: "RESOURCE_EXHAUSTED", 500: "INTERNAL", 503: "UNAVAILABLE"}
+    name = {
+        400: "INVALID_ARGUMENT",
+        404: "NOT_FOUND",
+        429: "RESOURCE_EXHAUSTED",
+        500: "INTERNAL",
+        503: "UNAVAILABLE",
+    }
     return Reply(
         status=status,
         body={"error": {"code": status, "message": message, "status": name.get(status, "UNKNOWN")}},
@@ -89,7 +94,9 @@ class FakeGemini:
 
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         self._server.daemon_threads = True
-        self._thread = threading.Thread(target=lambda: self._server.serve_forever(poll_interval=0.01), daemon=True)
+        self._thread = threading.Thread(
+            target=lambda: self._server.serve_forever(poll_interval=0.01), daemon=True
+        )
 
     @property
     def base_url(self) -> str:

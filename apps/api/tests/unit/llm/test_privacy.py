@@ -3,7 +3,11 @@ import uuid
 import pytest
 
 from llm.errors import PrivacyViolation
-from llm.privacy import contains_personal_data, ensure_no_personal_data, validate_anon_id
+from llm.privacy import (
+    contains_personal_data,
+    ensure_no_personal_data,
+    validate_anon_id,
+)
 
 
 @pytest.mark.parametrize(

@@ -177,9 +177,7 @@ class GeminiClient:
         anon_id: str,
     ) -> tuple[str, Usage]:
         async def call(model: str):
-            return await self._client.aio.models.generate_content(
-                model=model, contents=prompt, config=config
-            )
+            return await self._client.aio.models.generate_content(model=model, contents=prompt, config=config)
 
         resp, usage = await self._logged(call, self._model_for(tier), purpose, anon_id, self._gen_usage, tier)
         if not resp.text:
@@ -254,7 +252,9 @@ class GeminiClient:
             except Exception as exc:
                 if _is_timeout(exc):
                     raise LLMTimeout("the AI provider did not answer in time") from None
-                raise LLMApiError(f"network error talking to the AI provider ({type(exc).__name__})", status=0) from None
+                raise LLMApiError(
+                    f"network error talking to the AI provider ({type(exc).__name__})", status=0
+                ) from None
 
     @staticmethod
     def _typed(exc: genai_errors.APIError, attempts: int) -> LLMError:

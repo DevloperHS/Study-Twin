@@ -97,7 +97,9 @@ def test_other_kind_skips_student_daily_limit_but_counts_elsewhere():
 def test_refused_call_consumes_nothing():
     store_clock = FakeClock(datetime(2026, 11, 25, 6, 0, tzinfo=UTC))
     store = InMemoryCounterStore(store_clock)
-    gate = LimitGate(store, Limits(explain_per_student_per_day=1, daily_call_cap=BIG, requests_per_minute=BIG), store_clock)
+    gate = LimitGate(
+        store, Limits(explain_per_student_per_day=1, daily_call_cap=BIG, requests_per_minute=BIG), store_clock
+    )
     gate.acquire("student-aaaa")
     for _ in range(5):
         with pytest.raises(LimitReached):
@@ -115,8 +117,8 @@ def test_store_expires_old_keys():
 
 
 def test_limits_from_env():
-    l = Limits.from_env(
+    got = Limits.from_env(
         {"AI_EXPLAIN_PER_STUDENT_PER_DAY": "4", "AI_DAILY_CALL_CAP": "9", "API_REQUESTS_PER_MINUTE": "7"}
     )
-    assert (l.explain_per_student_per_day, l.daily_call_cap, l.requests_per_minute) == (4, 9, 7)
+    assert (got.explain_per_student_per_day, got.daily_call_cap, got.requests_per_minute) == (4, 9, 7)
     assert Limits.from_env({}) == Limits(10, 200, 60)

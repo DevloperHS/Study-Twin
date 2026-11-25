@@ -1,6 +1,11 @@
 """AI layer: provider independent client, cache, limits, call log, privacy guard."""
 
-from llm.cache import CacheKey, CachedExplanation, ExplanationCache, InMemoryExplanationCache
+from llm.cache import (
+    CachedExplanation,
+    CacheKey,
+    ExplanationCache,
+    InMemoryExplanationCache,
+)
 from llm.calls import AICallRecord, AICallSink, InMemoryAICallSink
 from llm.client import EmbedResult, JsonResult, LLMClient, TextResult, Usage
 from llm.config import EMBED_DIM, LLMSettings, ModelTier, RetryPolicy
@@ -16,7 +21,11 @@ from llm.errors import (
 )
 from llm.gemini import GeminiClient
 from llm.limits import CounterStore, InMemoryCounterStore, LimitGate, Limits
-from llm.privacy import contains_personal_data, ensure_no_personal_data, validate_anon_id
+from llm.privacy import (
+    contains_personal_data,
+    ensure_no_personal_data,
+    validate_anon_id,
+)
 
 __all__ = [
     "EMBED_DIM",
