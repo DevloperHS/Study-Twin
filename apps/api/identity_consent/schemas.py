@@ -53,3 +53,13 @@ class SubjectsBody(_Strict):
         if len(set(value)) != len(value):
             raise ValueError("each subject only once")
         return value
+
+
+class PreferencesIn(_Strict):
+    question_frequency: Literal["after_few_lines", "after_each_topic", "after_section", "off"]
+
+
+class PreferencesOut(BaseModel):
+    question_frequency: str  # what applies now: "off" while the temporary override holds
+    saved_frequency: str  # what comes back when "off" ends
+    off_until: datetime | None
