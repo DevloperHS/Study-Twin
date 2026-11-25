@@ -93,7 +93,7 @@ def _symbol(claim: Claim, expr: sympy.Expr) -> sympy.Symbol:
     return free[0]
 
 
-def _number(text: str) -> float:
+def parse_number(text: str) -> float:
     value = parse_expr(text)
     try:
         return float(value.evalf())
@@ -107,7 +107,7 @@ def _assignments(at: str) -> dict[sympy.Symbol, float]:
         name, sep, value = part.partition("=")
         if not sep or not name.strip():
             raise ClaimError(f"bad point {part!r}; write x=2")
-        out[sympy.Symbol(name.strip())] = _number(value)
+        out[sympy.Symbol(name.strip())] = parse_number(value)
     return out
 
 
@@ -132,7 +132,7 @@ def _value(c: Claim) -> bool:
         raise ClaimError("the value is not a finite real number") from None
     if not math.isfinite(actual):
         raise ClaimError("the value is not a finite real number")
-    claimed = _number(c.claimed)
+    claimed = parse_number(c.claimed)
     return abs(actual - claimed) <= max(c.tolerance, 1e-6 * max(1.0, abs(claimed)))
 
 
@@ -143,7 +143,7 @@ def _critical_points(c: Claim) -> bool:
     if not isinstance(solutions, sympy.FiniteSet):
         raise ClaimError("the stationary points are not a finite set")
     actual = sorted(float(s.evalf()) for s in solutions)
-    claimed = sorted(_number(p) for p in c.claimed.split(",") if p.strip())
+    claimed = sorted(parse_number(p) for p in c.claimed.split(",") if p.strip())
     return len(actual) == len(claimed) and all(abs(a - b) < 1e-6 for a, b in zip(actual, claimed, strict=True))
 
 

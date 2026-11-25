@@ -77,9 +77,12 @@ QUESTION_SHAPE = (
     '"at": "x=2", "order": 0, "tolerance": 0, "unit": ""}]}]}'
 )
 
-_QUESTION_RULES = (
+_THREE = (
     "Write exactly three questions, purposes \"A\", \"B\", \"C\", in that order, each in its own different real-world "
     "setting. The three settings, and the lesson's worked example setting, must never reuse the same scenario.\n"
+)
+
+_QUESTION_RULES = (
     "- A (transfer, MCQ): 4 options with ids a, b, c, d and exactly ONE correct option. A fresh real-world case "
     "from a different setting than the lesson's example: can the student use the idea in a new situation?\n"
     "- B (true grasp, MSQ): 5 options with ids a to e, between 1 and 4 correct. Cause and effect: what happens or "
@@ -119,7 +122,7 @@ def questions_prompt(chapter: ChapterSpec, concept: ConceptSpec, lesson: LessonD
         f"Write the topic test for the concept \"{concept.name}\" in the chapter \"{chapter.title}\" "
         f"(difficulty {concept.difficulty} of 5).\n"
         f"Lesson the student has just read (do not reuse its settings or numbers):\n{_lesson_text(lesson)}\n\n"
-        f"{_QUESTION_RULES}\n{computed}\n"
+        f"{_THREE}{_QUESTION_RULES}\n{computed}\n"
         f"Reply as JSON in this shape: {QUESTION_SHAPE}"
     )
 
