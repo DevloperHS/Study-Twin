@@ -69,7 +69,7 @@ def delete_student_everywhere(engine: Engine, student_id: uuid.UUID) -> dict[str
     """Erase the student's rows from every table and run the erasure hooks. One transaction.
     Returns how many rows each table held. Safe to call again: a missing student has zero rows."""
     with student_session(engine, student_id) as session:
-        for hook in list(_hooks):
+        for hook in _hooks:
             hook(session, student_id)
         counts = {m.__tablename__: session.scalar(scoped(select(func.count()).select_from(m), m, student_id))
                   for m in student_models()}
