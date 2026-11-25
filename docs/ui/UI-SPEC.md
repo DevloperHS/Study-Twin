@@ -1,4 +1,4 @@
-# Study Twin – UI spec (onboarding pages 1 and 2)
+# Study Twin – UI spec (onboarding pages 1 and 2, topics page)
 
 Source of truth: `onboarding-1-welcome.html` and `onboarding-2-subjects.html` (exact inline CSS) and the two PNGs next to them.
 Design size: card 390 x 738 CSS px (phone screen). Build mobile-first; on wider screens centre the card.
@@ -27,13 +27,24 @@ Copy on this page is PLACEHOLDER text from a reference image. Do not treat it as
 ("Learn forward, fix backward" for JEE and NEET) and confirm the new text with the owner.
 
 ## Page 2 – Pick Your Subjects
-- Title "Pick Your Subjects". Subtitle: "Learn forward, fix backward." / "Choose the subjects you want to study first."
+- Title "Pick Your Subject". Subtitle: "Learn forward, fix backward." / "Choose the subject you want to study first."
 - 2 x 2 grid of subject buttons, circle 116px with a 54px line icon: Physics (atom), Chemistry (flask), Mathematics (calculator symbols), Biology (DNA).
 - Under each name a small exam tag: Physics "JEE · NEET", Chemistry "JEE · NEET", Mathematics "JEE", Biology "NEET".
-- Multi-select. Selected = white circle, 3px teal ring, teal icon and label, check badge top right. Unselected = grey circle.
-  Use real `<button aria-pressed>`.
-- Button "Continue" (326 x 64, teal), caption "You can add or change subjects anytime."
+- Single choice (radio). Exactly one subject is selected at all times, Physics by default; tapping another moves the selection.
+  Selected = white circle, 3px teal ring, teal icon and label, check badge top right. Unselected = grey circle.
+  `role="radiogroup"` with `<button role="radio" aria-checked>`; only the selected one is in the tab order;
+  arrow keys (and Home/End) move focus and selection, wrapping at the ends.
+- Button "Continue" (326 x 64, teal), always enabled, goes to `/subjects/<subject>`. Caption "You can change your subject anytime."
 - Subject list matches the PRD and the consent/subject routes in `docs/specs/identity_consent.md`.
+
+## Topics page – `/subjects/<subject>`
+- Same white card and corner blob as page 2. Back link "Subjects" top left (44px tall), title = subject name, subtitle "Pick a topic to study."
+- One card per topic (white, 24px radius, 2px #EEF2F3 border, selected-shadow): title (Poppins 600 15/22, navy),
+  meta line (Roboto 12/16 grey) "NCERT Class 12 · chapter".
+- Notes ready: full-width teal pill link (44px+ tall) that opens the notes in a new tab, with an external-link icon.
+- Notes not ready: grey line saying which notes, plus a grey "Coming soon" pill. No link.
+- Subjects with no topics yet: grey panel "Topics coming soon".
+- Physics topics live in `apps/web/src/data/physics-topics.ts`; add a topic there.
 
 ## Accessibility
 Text contrast 4.5:1 or better, touch targets 44px or more, decorative SVG `aria-hidden`.

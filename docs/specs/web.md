@@ -16,6 +16,10 @@ The API needs a token for every call, so sign-in comes before consent.
 | 5 | (same screen, after agree) | Save subjects | `PUT /api/v1/subjects` |
 | 6 | `/home` | Placeholder "You're set" until Milestone 3 | `GET /api/v1/subjects` |
 
+**Changed since this draft:** the student now picks **one** subject, and Continue goes to that subject's
+topics page (`/subjects/<subject>`), not to sign-in. Steps 3 to 6 are not wired into the flow yet; when they are,
+decide where sign-in and consent sit relative to the topics page, and `PUT /subjects` sends a one-item list.
+
 Returning student: sign in -> `GET /consent`. If `consented` is false (new policy version), show consent
 again. Otherwise go to `/home`. If sessionStorage has no subjects, `/home` reads them from the API.
 
