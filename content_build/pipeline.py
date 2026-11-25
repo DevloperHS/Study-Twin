@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from llm import LLMError, ModelTier
-from llm.errors import LLMBadResponse
+from llm.errors import LLMBadResponse, PrivacyViolation
 
 from content_build.assemble import write_chapters
 from content_build.blind import compare, next_step
@@ -196,7 +196,7 @@ class Pipeline:
                     self._store.save(f"overview-{chapter.id}", overview)
                 try:
                     record = await self.build_concept(chapter, spec)
-                except LLMBadResponse as exc:
+                except (LLMBadResponse, PrivacyViolation) as exc:  # this concept's text is unusable; go on to the next
                     failed.append(spec.id)
                     self._log.append({"concept": spec.id, "step": "reply", "outcome": "fail", "detail": str(exc)})
                     continue
