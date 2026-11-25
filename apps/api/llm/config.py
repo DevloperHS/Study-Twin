@@ -70,4 +70,5 @@ class LLMSettings:
         }[tier]
 
     def fallback_for(self, tier: ModelTier) -> str | None:
-        return self.model_check_fallback if tier is ModelTier.CHECK else None
+        # explanations and the content check fall back to 3.6 when their model is gone or overloaded
+        return self.model_check_fallback if tier in (ModelTier.MAIN, ModelTier.CHECK) else None
