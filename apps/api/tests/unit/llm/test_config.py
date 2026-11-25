@@ -8,7 +8,8 @@ def test_defaults_match_prd():
     assert s.model_for(ModelTier.SMALL) == "gemini-3.5-flash-lite"
     assert s.model_for(ModelTier.CHECK) == "gemini-4-hydrogen"
     assert s.fallback_for(ModelTier.CHECK) == "gemini-3.6-flash"
-    assert s.fallback_for(ModelTier.MAIN) is None
+    assert s.fallback_for(ModelTier.MAIN) == "gemini-3.6-flash"
+    assert s.fallback_for(ModelTier.SMALL) is None
     assert s.model_embed == "gemini-embedding-2"
     assert s.embed_dim == EMBED_DIM == 768
 

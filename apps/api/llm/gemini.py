@@ -221,13 +221,16 @@ class GeminiClient:
         try:
             try:
                 resp = await self._with_backoff(call, model)
-            except ModelNotFound:
+            except (ModelNotFound, LLMApiError) as first:
+                if isinstance(first, LLMApiError) and first.status != 503:
+                    raise
                 fallback = self._settings.fallback_for(tier) if tier else None
                 if not fallback or fallback == model:
                     raise
                 used = fallback
                 resp = await self._with_backoff(call, fallback)
-                self._fallen_back[tier] = fallback
+                if isinstance(first, ModelNotFound):  # an overload is temporary, a missing model is not
+                    self._fallen_back[tier] = fallback
         except LLMError as exc:
             outcome: Outcome = _OUTCOME.get(type(exc), "api_error")  # type: ignore[assignment]
             self._sink.record(AICallRecord(used, None, purpose, anon_id, outcome=outcome))
