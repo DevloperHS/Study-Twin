@@ -5,87 +5,119 @@ import { SubjectPicker } from "@/components/SubjectPicker";
 import { PICKED_SUBJECTS_KEY } from "@/lib/subjects";
 import { routerPush } from "./setup";
 
-const subject = (name: RegExp) => screen.getByRole("button", { name });
+const subject = (name: RegExp) => screen.getByRole("radio", { name });
+const checked = () => screen.getAllByRole("radio").filter((r) => r.getAttribute("aria-checked") === "true");
 const continueButton = () => screen.getByRole("button", { name: "Continue" });
 
 describe("SubjectPicker", () => {
-  it("shows the four subjects as toggle buttons, none picked at first", () => {
+  it("shows the four subjects as a radio group with Physics selected by default", () => {
     render(<SubjectPicker />);
-    const group = screen.getByRole("group", { name: "Subjects" });
-    const buttons = Array.from(group.querySelectorAll("button"));
-    expect(buttons.map((b) => b.textContent)).toEqual([
+    const group = screen.getByRole("radiogroup", { name: "Subjects" });
+    const radios = Array.from(group.querySelectorAll('[role="radio"]'));
+    expect(radios.map((b) => b.textContent)).toEqual([
       "PhysicsJEE · NEET",
       "ChemistryJEE · NEET",
       "MathematicsJEE",
       "BiologyNEET",
     ]);
-    for (const b of buttons) expect(b).toHaveAttribute("aria-pressed", "false");
+    expect(subject(/Physics/)).toHaveAttribute("aria-checked", "true");
+    expect(checked()).toHaveLength(1);
+    expect(continueButton()).toBeEnabled();
   });
 
-  it("keeps Continue disabled until a subject is picked", async () => {
+  it("moves the selection when another subject is tapped", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
-    expect(continueButton()).toBeDisabled();
-
     await user.click(subject(/Biology/));
-    expect(subject(/Biology/)).toHaveAttribute("aria-pressed", "true");
-    expect(continueButton()).toBeEnabled();
-
-    await user.click(subject(/Biology/));
-    expect(subject(/Biology/)).toHaveAttribute("aria-pressed", "false");
-    expect(continueButton()).toBeDisabled();
+    expect(subject(/Biology/)).toHaveAttribute("aria-checked", "true");
+    expect(subject(/Physics/)).toHaveAttribute("aria-checked", "false");
+    expect(checked()).toHaveLength(1);
   });
 
-  it("allows more than one subject", async () => {
+  it("keeps one subject selected when the selected one is tapped again", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
     await user.click(subject(/Physics/));
-    await user.click(subject(/Chemistry/));
-    expect(subject(/Physics/)).toHaveAttribute("aria-pressed", "true");
-    expect(subject(/Chemistry/)).toHaveAttribute("aria-pressed", "true");
-    expect(subject(/Mathematics/)).toHaveAttribute("aria-pressed", "false");
+    expect(subject(/Physics/)).toHaveAttribute("aria-checked", "true");
+    expect(checked()).toHaveLength(1);
   });
 
-  it("works from the keyboard", async () => {
+  it("puts only the selected subject in the tab order", async () => {
+    const user = userEvent.setup();
+    render(<SubjectPicker initial="Chemistry" />);
+    await user.tab();
+    expect(subject(/Chemistry/)).toHaveFocus();
+    await user.tab();
+    expect(continueButton()).toHaveFocus();
+  });
+
+  it("moves focus and selection with the arrow keys, wrapping at the ends", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
     await user.tab();
     expect(subject(/Physics/)).toHaveFocus();
-    await user.keyboard(" ");
-    expect(subject(/Physics/)).toHaveAttribute("aria-pressed", "true");
+
+    await user.keyboard("{ArrowRight}");
+    expect(subject(/Chemistry/)).toHaveFocus();
+    expect(subject(/Chemistry/)).toHaveAttribute("aria-checked", "true");
+
+    await user.keyboard("{ArrowDown}");
+    expect(subject(/Mathematics/)).toHaveAttribute("aria-checked", "true");
+
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(subject(/Physics/)).toHaveFocus();
+    expect(subject(/Physics/)).toHaveAttribute("aria-checked", "true");
+
+    await user.keyboard("{ArrowLeft}");
+    expect(subject(/Biology/)).toHaveFocus();
+    expect(subject(/Biology/)).toHaveAttribute("aria-checked", "true");
+
+    await user.keyboard("{ArrowUp}");
+    expect(subject(/Mathematics/)).toHaveAttribute("aria-checked", "true");
+
+    await user.keyboard("{Home}");
+    expect(subject(/Physics/)).toHaveAttribute("aria-checked", "true");
+    await user.keyboard("{End}");
+    expect(subject(/Biology/)).toHaveAttribute("aria-checked", "true");
+    expect(checked()).toHaveLength(1);
   });
 
-  it("explains to screen readers why Continue is disabled", async () => {
+  it("selects the focused subject with Space", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
-    expect(continueButton()).toHaveAccessibleDescription(/Pick at least one subject/);
-    await user.click(subject(/Physics/));
-    expect(continueButton()).not.toHaveAccessibleDescription(/Pick at least one subject/);
+    subject(/Biology/).focus();
+    await user.keyboard(" ");
+    expect(subject(/Biology/)).toHaveAttribute("aria-checked", "true");
   });
 
-  it("sends API subject ids in API order, whatever the tap order", async () => {
+  it("sends the one picked subject id", async () => {
     const user = userEvent.setup();
     const onContinue = vi.fn();
     render(<SubjectPicker onContinue={onContinue} />);
-    await user.click(subject(/Biology/));
     await user.click(subject(/Mathematics/));
-    await user.click(subject(/Physics/));
     await user.click(continueButton());
-    expect(onContinue).toHaveBeenCalledWith(["Physics", "Maths", "Biology"]);
+    expect(onContinue).toHaveBeenCalledWith("Maths");
   });
 
-  it("by default saves the choice and goes to consent", async () => {
+  it("by default saves the choice and goes to that subject's topics", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
     await user.click(subject(/Chemistry/));
     await user.click(continueButton());
     expect(JSON.parse(sessionStorage.getItem(PICKED_SUBJECTS_KEY)!)).toEqual(["Chemistry"]);
-    expect(routerPush).toHaveBeenCalledWith("/consent");
+    expect(routerPush).toHaveBeenCalledWith("/subjects/chemistry");
+  });
+
+  it("goes to the Physics topics when nothing is changed", async () => {
+    const user = userEvent.setup();
+    render(<SubjectPicker />);
+    await user.click(continueButton());
+    expect(routerPush).toHaveBeenCalledWith("/subjects/physics");
   });
 
   it("starts from an earlier choice", () => {
-    render(<SubjectPicker initial={["Maths"]} />);
-    expect(subject(/Mathematics/)).toHaveAttribute("aria-pressed", "true");
-    expect(continueButton()).toBeEnabled();
+    render(<SubjectPicker initial="Maths" />);
+    expect(subject(/Mathematics/)).toHaveAttribute("aria-checked", "true");
+    expect(checked()).toHaveLength(1);
   });
 });

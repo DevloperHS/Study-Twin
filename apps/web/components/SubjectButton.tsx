@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode, Ref } from "react";
 import { CheckBadge } from "./SubjectIcons";
 
 type Props = {
@@ -6,15 +6,23 @@ type Props = {
   exams: string;
   icon: ReactNode;
   selected: boolean;
-  onToggle: () => void;
+  /** Roving tab index: only the selected radio is in the tab order. */
+  tabIndex: number;
+  onSelect: () => void;
+  onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => void;
+  ref?: Ref<HTMLButtonElement>;
 };
 
-export function SubjectButton({ label, exams, icon, selected, onToggle }: Props) {
+export function SubjectButton({ label, exams, icon, selected, tabIndex, onSelect, onKeyDown, ref }: Props) {
   return (
     <button
+      ref={ref}
       type="button"
-      aria-pressed={selected}
-      onClick={onToggle}
+      role="radio"
+      aria-checked={selected}
+      tabIndex={tabIndex}
+      onClick={onSelect}
+      onKeyDown={onKeyDown}
       className="group flex cursor-pointer flex-col items-center rounded-3xl border-0 bg-transparent p-0 outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
     >
       <span
