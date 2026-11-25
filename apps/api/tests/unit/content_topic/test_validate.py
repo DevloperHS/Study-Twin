@@ -139,7 +139,7 @@ def test_diagram_block_needs_ref_and_tags_must_exist(tree):
 
 def run_cli(*args: str, cwd: Path = API_DIR):
     return subprocess.run([sys.executable, "-m", "content_topic.validate", *args], cwd=cwd,
-                          capture_output=True, text=True)
+                          capture_output=True, text=True, check=False)
 
 
 def test_cli_exit_codes_and_messages():
