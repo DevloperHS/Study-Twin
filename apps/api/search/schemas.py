@@ -58,6 +58,7 @@ class Link(BaseModel):
     chapter_id: uuid.UUID | None = None
     block_id: uuid.UUID | None = None
     note_id: uuid.UUID | None = None
+    question_id: uuid.UUID | None = None
 
 
 class SearchResult(BaseModel):
