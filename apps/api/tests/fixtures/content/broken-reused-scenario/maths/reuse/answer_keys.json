@@ -1,0 +1,174 @@
+{
+  "format_version": 1,
+  "chapter": "reuse",
+  "beliefs": [
+    {
+      "id": "fx.a.qa.bel-b",
+      "concept": "fx.a",
+      "name": "Wrong belief b of fx.a.qa"
+    },
+    {
+      "id": "fx.a.qa.bel-c",
+      "concept": "fx.a",
+      "name": "Wrong belief c of fx.a.qa"
+    },
+    {
+      "id": "fx.a.qa.bel-d",
+      "concept": "fx.a",
+      "name": "Wrong belief d of fx.a.qa"
+    },
+    {
+      "id": "fx.a.qb.bel-c",
+      "concept": "fx.a",
+      "name": "Wrong belief c of fx.a.qb"
+    },
+    {
+      "id": "fx.a.qb.bel-d",
+      "concept": "fx.a",
+      "name": "Wrong belief d of fx.a.qb"
+    },
+    {
+      "id": "fx.a.qb.bel-e",
+      "concept": "fx.a",
+      "name": "Wrong belief e of fx.a.qb"
+    },
+    {
+      "id": "fx.a.qc.bel-b",
+      "concept": "fx.a",
+      "name": "Wrong belief b of fx.a.qc"
+    },
+    {
+      "id": "fx.a.qc.bel-d",
+      "concept": "fx.a",
+      "name": "Wrong belief d of fx.a.qc"
+    },
+    {
+      "id": "fx.a.qc.bel-e",
+      "concept": "fx.a",
+      "name": "Wrong belief e of fx.a.qc"
+    },
+    {
+      "id": "fx.b.qa.bel-b",
+      "concept": "fx.b",
+      "name": "Wrong belief b of fx.b.qa"
+    },
+    {
+      "id": "fx.b.qa.bel-c",
+      "concept": "fx.b",
+      "name": "Wrong belief c of fx.b.qa"
+    },
+    {
+      "id": "fx.b.qa.bel-d",
+      "concept": "fx.b",
+      "name": "Wrong belief d of fx.b.qa"
+    },
+    {
+      "id": "fx.b.qb.bel-c",
+      "concept": "fx.b",
+      "name": "Wrong belief c of fx.b.qb"
+    },
+    {
+      "id": "fx.b.qb.bel-d",
+      "concept": "fx.b",
+      "name": "Wrong belief d of fx.b.qb"
+    },
+    {
+      "id": "fx.b.qb.bel-e",
+      "concept": "fx.b",
+      "name": "Wrong belief e of fx.b.qb"
+    },
+    {
+      "id": "fx.b.qc.bel-b",
+      "concept": "fx.b",
+      "name": "Wrong belief b of fx.b.qc"
+    },
+    {
+      "id": "fx.b.qc.bel-d",
+      "concept": "fx.b",
+      "name": "Wrong belief d of fx.b.qc"
+    },
+    {
+      "id": "fx.b.qc.bel-e",
+      "concept": "fx.b",
+      "name": "Wrong belief e of fx.b.qc"
+    }
+  ],
+  "keys": [
+    {
+      "question": "fx.a.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.a.qa.bel-b",
+        "c": "fx.a.qa.bel-c",
+        "d": "fx.a.qa.bel-d"
+      },
+      "explanation": "Because fx.a.qa."
+    },
+    {
+      "question": "fx.a.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.a.qb.bel-c",
+        "d": "fx.a.qb.bel-d",
+        "e": "fx.a.qb.bel-e"
+      },
+      "explanation": "Because fx.a.qb."
+    },
+    {
+      "question": "fx.a.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.a.qc.bel-b",
+        "d": "fx.a.qc.bel-d",
+        "e": "fx.a.qc.bel-e"
+      },
+      "explanation": "Because fx.a.qc."
+    },
+    {
+      "question": "fx.b.qa",
+      "correct": [
+        "a"
+      ],
+      "option_beliefs": {
+        "b": "fx.b.qa.bel-b",
+        "c": "fx.b.qa.bel-c",
+        "d": "fx.b.qa.bel-d"
+      },
+      "explanation": "Because fx.b.qa."
+    },
+    {
+      "question": "fx.b.qb",
+      "correct": [
+        "a",
+        "b"
+      ],
+      "option_beliefs": {
+        "c": "fx.b.qb.bel-c",
+        "d": "fx.b.qb.bel-d",
+        "e": "fx.b.qb.bel-e"
+      },
+      "explanation": "Because fx.b.qb."
+    },
+    {
+      "question": "fx.b.qc",
+      "correct": [
+        "a",
+        "c"
+      ],
+      "option_beliefs": {
+        "b": "fx.b.qc.bel-b",
+        "d": "fx.b.qc.bel-d",
+        "e": "fx.b.qc.bel-e"
+      },
+      "explanation": "Because fx.b.qc."
+    }
+  ]
+}

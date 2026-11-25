@@ -1,0 +1,60 @@
+{
+  "format_version": 1,
+  "id": "cyc",
+  "subject": "maths",
+  "title": "Chapter cyc",
+  "overview": {
+    "covers": "What it covers.",
+    "why_it_matters": "Why it matters.",
+    "leads_to": "Where it leads."
+  },
+  "status": "draft",
+  "approved_by": null,
+  "concepts": [
+    {
+      "id": "fx.a",
+      "name": "Concept fx.a",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.a"
+        }
+      ],
+      "prerequisites": [
+        "fx.c"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.b",
+      "name": "Concept fx.b",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.b"
+        }
+      ],
+      "prerequisites": [
+        "fx.a"
+      ],
+      "status": "draft",
+      "approved_by": null
+    },
+    {
+      "id": "fx.c",
+      "name": "Concept fx.c",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "Source book for fx.c"
+        }
+      ],
+      "prerequisites": [
+        "fx.b"
+      ],
+      "status": "draft",
+      "approved_by": null
+    }
+  ]
+}
