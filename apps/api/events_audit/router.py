@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Engine, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.exc import IntegrityError
@@ -17,9 +17,10 @@ from common.auth import current_student_id, get_engine
 from common.errors import ApiError
 from db.session import student_session
 from events_audit import tables as t
-from events_audit import timer
+from events_audit import reports, timer
 from events_audit.events import ClientEvent
 from events_audit.store import list_events, record_events
+from db import config as dbconfig
 from llm.limits import utc_now
 
 Clock = Callable[[], datetime]
@@ -49,6 +50,18 @@ class EndBody(Strict):
 
 class Empty(Strict):
     pass
+
+
+class ReportBody(Strict):
+    target_type: Literal[dbconfig.REPORT_TARGETS]  # type: ignore[valid-type]
+    target_id: uuid.UUID | None = None
+    message: str = Field(min_length=1, max_length=2000)
+
+    @model_validator(mode="after")
+    def _target_needed(self):
+        if self.target_type != "other" and self.target_id is None:
+            raise ValueError("target_id is required unless target_type is other")
+        return self
 
 
 class BatchResult(BaseModel):
@@ -150,6 +163,20 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
     ):
         with student_session(engine, student_id) as s:
             return timer.end(s, student_id, session_id, body.outcome, clock())
+
+    # --- report a problem -----------------------------------------------------------------------
+
+    @router.post("/reports", status_code=201, response_model=reports.ReportFiledOut)
+    def post_report(
+        body: ReportBody, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+    ):
+        with student_session(engine, student_id) as s:
+            return reports.file_report(s, student_id, body.target_type, body.target_id, body.message, clock())
+
+    @router.get("/reports")
+    def get_reports(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)) -> dict:
+        with student_session(engine, student_id) as s:
+            return {"reports": reports.list_reports(s, student_id)}
 
     return router
 
