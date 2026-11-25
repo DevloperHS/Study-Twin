@@ -5,17 +5,19 @@ query or header can change whose data is touched.
 """
 
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import Engine
 
 from common.auth import current_student_id, get_engine
-from identity_consent import policy, preferences, profile
+from identity_consent import data_rights, policy, preferences, profile
 from identity_consent.deps import require_consent
 from identity_consent.schemas import (
     ConsentIn,
     ConsentOut,
     ConsentStatusOut,
+    DeleteOut,
     PolicyOut,
     PreferencesIn,
     PreferencesOut,
@@ -62,3 +64,14 @@ def get_preferences(student_id: uuid.UUID = Depends(require_consent), engine: En
 def put_preferences(body: PreferencesIn, student_id: uuid.UUID = Depends(require_consent),
                     engine: Engine = Depends(get_engine)):
     return preferences.set_question_frequency(engine, student_id, body.question_frequency)
+
+
+@router.get("/me/export")
+def export_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+    return data_rights.export_student(engine, student_id)
+
+
+@router.delete("/me", response_model=DeleteOut)
+def delete_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+    rows = data_rights.delete_student_everywhere(engine, student_id)
+    return DeleteOut(deleted=True, deleted_at=datetime.now(UTC), rows_deleted=rows)
