@@ -1,0 +1,35 @@
+/*
+ * Study Twin design tokens. The one place for colours, radii, shadows and fonts.
+ * Source: docs/ui/UI-SPEC.md. Tailwind turns each token into utilities
+ * (for example --color-brand gives bg-brand, text-brand, border-brand).
+ */
+@theme {
+  --color-page: #e3fdf7; /* page background */
+  --color-brand: #0b685f; /* buttons, selected ring, check badge */
+  --color-hero: #158a73; /* hero panel */
+  --color-title: #051438; /* titles */
+  --color-accent: #fdc602; /* active pager dot */
+  --color-dot: #d9dfe5; /* inactive pager dot */
+  --color-ink: #000000; /* body text, page 1 */
+  --color-muted: #6b7280; /* secondary text */
+  --color-chip: #eef2f3; /* unselected subject circle */
+  --color-chip-icon: #6f7c88; /* unselected subject icon */
+  --color-chip-label: #4b5563; /* unselected subject label */
+  --color-blob: #eef9f6; /* corner circle, page 2 */
+
+  --radius-card: 54px;
+  --radius-sheet: 45px;
+
+  --shadow-card: 0 10px 44px -2px rgb(5 100 70 / 0.2);
+  --shadow-selected: 0 8px 18px rgb(11 104 95 / 0.16);
+
+  /* Design size of the phone card. */
+  --card-width: 390px;
+  --card-height: 738px;
+}
+
+/* Fonts come from next/font (app/layout.tsx), which sets these variables. */
+@theme inline {
+  --font-display: var(--font-poppins), system-ui, sans-serif;
+  --font-body: var(--font-roboto), system-ui, sans-serif;
+}
