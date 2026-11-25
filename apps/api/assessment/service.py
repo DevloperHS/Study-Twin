@@ -65,7 +65,7 @@ def _progress(items: list[Item]) -> Progress:
 
 def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> list[Item]:
     """Pulled questions disappear from open runs: replace one with another version, or leave it out."""
-    held = {i.question_id for i in items}
+    held ={i.question_id for i in items}
     changed = False
     for item in items:
         if item.status != "pending" or get_approved_question(session, item.question_id) is not None:
