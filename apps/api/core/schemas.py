@@ -75,6 +75,29 @@ class MemoryState(Frozen):
     last_practised: datetime
 
 
+class NumberMistakeKind(StrEnum):
+    SIGN_ERROR = "sign_error"
+    POWER_OF_TEN = "power_of_ten"  # also covers unit slips such as 1000
+    OFF_BY_FACTOR = "off_by_factor"
+
+
+class NumberMistake(Frozen):
+    kind: NumberMistakeKind
+    factor: float | None = None
+
+
+class RootCauseResult(Frozen):
+    root: str | None  # deepest failing prerequisite found so far
+    chain: tuple[str, ...]  # concept -> ... -> root
+    checked: tuple[str, ...]  # prerequisites with a test result, in walk order
+    pending: tuple[str, ...]  # prerequisites that still need a test
+    depth: int = Field(ge=0, le=3)
+
+    @property
+    def complete(self) -> bool:
+        return not self.pending
+
+
 class AttemptResult(Frozen):
     """Outcome of grading. Deliberately has no count of right options."""
 
