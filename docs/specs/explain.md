@@ -101,7 +101,7 @@ a missing key. Other errors: 401 no token, 403 no consent, 404 `not_found`, 422 
 - **Sanity layer.** Output is trimmed and capped at 4000 characters. If it contains a digit, `has_numbers` is true. The label is
   always `AI explanation`. We make no claim of being checked: number checks belong to the content pipeline.
 - **No score writes.** This component writes only learning events, the cache and the AI call log.
-- **Timeouts.** The default client uses a 25 second timeout and 2 attempts so a student is not left waiting.
+- **Timeouts.** The default client uses a 45 second timeout (real main-model answers took about 30 seconds in testing) and 2 attempts.
 
 ## 7. Interfaces for other components
 
@@ -127,3 +127,20 @@ The coordinator mounts `router` behind the consent gate. Tests (and any other wi
 5. Pipeline and route with a real local HTTP model server: cache, events, limits, fallback, privacy.
 6. Real Gemini tests (at most 3 calls).
 7. Review and simplify.
+
+## 10. Review notes (final)
+
+- Checked: selection is validated against the real block text before any event, cache read or model call; unapproved
+  blocks and concepts give 404 (the code filter and the database row-level policy both apply); the prompt, events,
+  cache and logs hold no student id, auth id, email or phone; the privacy guard runs before the limit is used.
+- Mutation check: turning off the cache lookup fails the cache tests. Turning off the code-level `approved` filter does
+  not fail a test, because the database policy still hides unapproved rows from the app role (two locks, one tested).
+- Real Gemini: `gemini-3.8-flash` was not served for this key during development and the client fell back to
+  `gemini-3.6-flash` (llm component behaviour). Real answers took about 30 seconds. One early run ended as the
+  `unavailable` fallback (provider error); a rerun passed. The test file makes 2 real calls per run (the repeat is a cache hit).
+- Known gaps: `LimitGate` check-then-add can overshoot by racing requests across processes (events_audit note). The
+  `concept` selection kind only checks shape (one short line inside the block), not that the text names a concept.
+  Offsets are code points; a browser client using UTF-16 offsets must convert for text with astral characters.
+  The `ANON_ID_SALT` default is a development value: set it in production.
+- The `explanation_cache` row for one block, level and mode holds up to 24 selections; a block that is edited gets a new
+  version and so a new cache row.

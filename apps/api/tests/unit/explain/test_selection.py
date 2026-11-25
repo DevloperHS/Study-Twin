@@ -1,7 +1,7 @@
 import pytest
 
-from explain.selection import SelectionError, check_span, formula_terms
 from explain.schemas import SpanSelection
+from explain.selection import SelectionError, check_span, formula_terms
 
 BODY = "The chain rule says $\frac{dy}{dx} = f'(g(x)) g'(x)$ for nested functions.\nSecond line here."
 

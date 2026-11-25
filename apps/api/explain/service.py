@@ -19,7 +19,12 @@ from sqlalchemy import Engine, select
 from starlette.concurrency import run_in_threadpool
 
 from common.errors import ApiError
-from db.content import LessonBlockView, get_approved_concept, list_approved_lesson_blocks, list_prerequisite_ids
+from db.content import (
+    LessonBlockView,
+    get_approved_concept,
+    list_approved_lesson_blocks,
+    list_prerequisite_ids,
+)
 from db.models import LessonBlock
 from db.session import student_session, system_session
 from events_audit import DbAiCallSink, DbCounterStore, record_events
@@ -171,8 +176,8 @@ class ExplainService:
         except (LimitReached, RateLimited) as exc:
             log.info("explain fallback: limit (%s)", type(exc).__name__)
             return self._fallback(loaded, "limit")
-        except Exception as exc:  # any AI failure, including the privacy guard, ends as the written lesson
-            log.warning("explain fallback: unavailable (%s)", type(exc).__name__)
+        except Exception as exc:  # noqa: BLE001  any AI failure, including the privacy guard, ends as the written lesson
+            log.warning("explain fallback: unavailable (%s, status %s)", type(exc).__name__, getattr(exc, "status", None))
             return self._fallback(loaded, "unavailable")
 
         answer = self._answer(result.text, built.source_block_ids, from_cache=False)
@@ -183,7 +188,7 @@ class ExplainService:
 def build_service(engine: Engine, env: Mapping[str, str] | None = None) -> ExplainService:
     """The service as the app runs it: settings from the environment, shared limits and cache in Postgres."""
     env = os.environ if env is None else env
-    settings = replace(LLMSettings.from_env(env), timeout_seconds=25.0,
+    settings = replace(LLMSettings.from_env(env), timeout_seconds=45.0,
                        retry=RetryPolicy(attempts=2, base_delay=2.0))  # a student should not wait long
     client = GeminiClient(settings, sink=DbAiCallSink(engine)) if settings.api_key else None
     gate = LimitGate(store=DbCounterStore(engine), limits=Limits.from_env(env))
