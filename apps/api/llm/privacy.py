@@ -13,6 +13,9 @@ _EMAIL = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)*\.[A
 # 3.14159 or 1,000,000 do not match. A long unbroken digit run of 10+ counts as a phone.
 _PHONE_CANDIDATE = re.compile(r"(?<![\w.])\+?\(?\d[\d\s().\-]{8,}\d(?![\w])")
 
+# Ids from uuid4(): their last group can be 12 digits, which is not a phone number.
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+
 _ANON_ID = re.compile(r"[A-Za-z0-9_\-]{8,64}")
 
 
@@ -30,7 +33,7 @@ def contains_personal_data(text: str) -> str | None:
     """Return "email" or "phone" if the text holds one, else None."""
     if _EMAIL.search(text):
         return "email"
-    for m in _PHONE_CANDIDATE.finditer(text):
+    for m in _PHONE_CANDIDATE.finditer(_UUID.sub(" ", text)):
         if _looks_like_phone(m.group()):
             return "phone"
     return None
