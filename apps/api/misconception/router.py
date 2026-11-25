@@ -13,7 +13,8 @@ from common.auth import get_engine
 from common.errors import ApiError
 from db.session import student_session
 from identity_consent.deps import require_consent
-from misconception import beliefs, diagnosis as diagnosis_mod, walk
+from misconception import beliefs, walk
+from misconception import diagnosis as diagnosis_mod
 from misconception.schemas import BeliefItem, ChallengeIn, ChoiceIn, DiagnosisOut, WalkView
 
 router = APIRouter(prefix="/api/v1", tags=["misconception"])

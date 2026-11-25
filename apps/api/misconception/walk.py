@@ -90,7 +90,8 @@ def _message(name: str, result: RootCauseResult, root_name: str | None) -> str:
 def _view(session: Session, state: dict[str, Any]) -> WalkView:
     result = _result(session, state)
     wanted = {state["concept_id"], *result.chain, *result.checked, *result.pending}
-    names = dict(session.execute(select(Concept.id, Concept.name).where(Concept.id.in_([uuid.UUID(w) for w in wanted]))).all())
+    stmt = select(Concept.id, Concept.name).where(Concept.id.in_([uuid.UUID(w) for w in wanted]))
+    names = dict(session.execute(stmt).all())
 
     def ref(cid: str) -> ConceptRef:
         return ConceptRef(concept_id=uuid.UUID(cid), name=names.get(uuid.UUID(cid), ""))
