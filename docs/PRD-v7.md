@@ -10,7 +10,7 @@
 
 **Source of the idea:** "AI Personalized Learning System, PRD v1.0, November 2026". This document keeps four sections only: problem, solution, user stories, tech stack and architecture. Competitor analysis is in [competitor.md](competitor.md).
 
-**Change, 25 November 2026:** the AI provider is now **Google Gemini** (free tier, no billing), not Claude. See 4.4 and 4.11.
+**Change, 25 November 2026:** the AI provider is now **Google Gemini** (free tier, no billing). See 4.4 and 4.11.
 
 ---
 
