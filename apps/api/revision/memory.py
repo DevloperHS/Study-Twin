@@ -35,6 +35,7 @@ class Practice:
     name: str
     chapter: str
     subject: str
+    difficulty: int
     state: str
     mastery: float
     memory: MemoryState | None
@@ -123,7 +124,8 @@ def load_practice(session: Session, student_id: uuid.UUID,
         steps = history.get(c.id, [])
         attempts = [s for s in steps if s.is_attempt]
         practice[c.id] = Practice(
-            concept_id=c.id, name=c.name, chapter=c.chapter, subject=c.subject, state=m.state,
+            concept_id=c.id, name=c.name, chapter=c.chapter, subject=c.subject, difficulty=c.difficulty,
+            state=m.state,
             mastery=m.mastery, memory=replay(steps, c.difficulty, m.last_practised_at),
             wrong=sum(1 for s in attempts if not s.correct), total=len(attempts))
     return practice
