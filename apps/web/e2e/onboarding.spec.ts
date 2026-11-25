@@ -94,9 +94,19 @@ test("Chemistry: The Solid State opens in the Reader; Voids opens page 6", async
   const book = page.frameLocator('iframe[title="The Solid State notes"]');
   await expect(book.getByRole("heading", { name: "Voids — Tetrahedral and Octahedral" })).toBeVisible();
 
-  // The book's own controls work inside the app: next page.
+  // The book's own controls work inside the app: next page...
   await book.getByRole("button", { name: "Next page" }).click();
   await expect(book.getByRole("heading", { name: "Size of a Void and Formula from Voids" })).toBeVisible();
+  await expect(book.locator("#bt")).toHaveText("7 / 13"); // turn animation finished
+  // ...and the page curl follows a finger swipe (right-to-left = next page) on the page text.
+  const box = (await frame.boundingBox())!;
+  const y = box.y + 140;
+  await page.mouse.move(box.x + box.width - 30, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 40, y, { steps: 12 });
+  await page.mouse.up();
+  await expect(book.getByRole("heading", { name: "Packing Efficiency" })).toBeVisible();
+  await expect(book.locator("#bt")).toHaveText("8 / 13");
 
   // Local notes: no new-tab fallback.
   await expect(page.getByRole("link", { name: /Open in new tab/ })).toHaveCount(0);
@@ -120,8 +130,11 @@ test("Reader at 390 px: mobile layout, header on top, notes fill the rest", asyn
   expect(frame!.y + frame!.height).toBe(844);
   // Header is the brand teal.
   await expect(page.locator("header")).toHaveCSS("background-color", "rgb(11, 104, 95)");
-  // No horizontal scroll in the app or in the notes.
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  // Slim header (48 px) and no extra scroll: the page is exactly one screen.
+  expect(header!.height).toBe(48);
+  expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([390, 844]);
+  // The book's own bar sits at the bottom of the screen, inside the notes.
+  await expect(book.getByRole("slider", { name: "Page" })).toBeVisible();
 });
 
 test("Reader is capped at 480 px and centred on wide screens; unknown notes show not found", async ({ page }) => {

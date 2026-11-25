@@ -48,9 +48,9 @@ Copy on this page is PLACEHOLDER text from a reference image. Do not treat it as
 - Topics live in `apps/web/src/data/<subject>-topics.ts` (Physics, Chemistry); add a topic there.
 
 ## Reader – `/reader/<topic>[?page=N]`
-- Mobile screen: max width 480px, centred, height 100dvh.
-- App header in brand teal #0B685F: back arrow (`router.back()`, or the subject page when opened directly), title and
-  source line in white, "Focus mode" switch (`role="switch"`).
+- Mobile screen: max width 480px, centred, height 100dvh, no page scroll (only the notes scroll inside the iframe).
+- Slim app header, one 48px row in brand teal #0B685F: back arrow (`router.back()`, or the subject page when opened
+  directly), title in white (one line, truncated), compact "Focus" switch (`role="switch"`, accessible name "Focus mode").
 - Below: a borderless full-height iframe (`allow="autoplay"`) with the notes. `?page=6` opens `#page6`.
 - Notes on another site: a small "Notes not showing? Open in new tab" line under the header (many sites, claude.ai
   included, refuse to be framed). Today every topic uses a local copy under `public/notes/`, so the line is not shown.
