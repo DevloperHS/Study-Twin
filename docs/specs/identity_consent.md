@@ -35,7 +35,8 @@ roles), point `APP_DATABASE_URL` at it as the app role, sign real JWTs and call 
 apps/api/identity_consent/
   policy.py       the consent text, versioned (data kept and why, Gemini notice)
   schemas.py      Pydantic request and response models
-  profile.py      consent, subjects, preferences: reads and writes on the students row
+  profile.py      consent and subjects: reads and writes on the students row
+  preferences.py  question frequency and the server-enforced temporary "off"
   deps.py         require_consent dependency
   data_rights.py  export, delete_student_everywhere, register_erasure_hook, audit write
   router.py       `router` (prefix /api/v1)
@@ -105,6 +106,6 @@ Export and delete need no consent: the right to take data out or erase it never 
 ```python
 from identity_consent.router import router                  # mounted by app.py
 from identity_consent.deps import require_consent           # Depends(...) returns the student id
-from identity_consent.profile import effective_question_frequency   # (engine, student_id) -> str
+from identity_consent.preferences import effective_question_frequency  # (engine, student_id) -> str
 from identity_consent.data_rights import (register_erasure_hook, delete_student_everywhere)
 ```

@@ -139,7 +139,7 @@ def test_export_is_audited_without_personal_data(two_students, owner_engine):
 
 
 def test_student_id_in_query_does_not_export_someone_else(two_students):
-    me, them, mine, theirs = two_students
+    me, them, _, theirs = two_students
     body = me.get(f"/me/export?student_id={them.id}").json()
     assert body["tables"]["students"][0]["id"] == str(me.id)
     assert theirs not in json.dumps(body)
@@ -215,7 +215,7 @@ def test_student_id_in_query_or_body_never_deletes_someone_else(two_students, ow
 
 
 def test_other_components_can_erase_their_own_data_through_a_hook(two_students, app_engine):
-    me, them, _, _ = two_students
+    me = two_students[0]
     my_id, seen = me.id, []
 
     def search_index_hook(session, student_id):
@@ -232,7 +232,7 @@ def test_other_components_can_erase_their_own_data_through_a_hook(two_students, 
 
 
 def test_a_failing_hook_stops_the_delete_and_keeps_everything(two_students, client, owner_engine, student_tables):
-    me, _, _, _ = two_students
+    me = two_students[0]
     my_id = me.id
 
     def broken(session, student_id):

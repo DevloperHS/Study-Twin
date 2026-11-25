@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_validator
 
 
-class _Strict(BaseModel):
+class _Body(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
 
@@ -22,7 +22,7 @@ class PolicyOut(BaseModel):
     rights_notice: str
 
 
-class ConsentIn(_Strict):
+class ConsentIn(_Body):
     policy_version: str
     ai_processing_acknowledged: bool
 
@@ -42,7 +42,7 @@ class ConsentStatusOut(BaseModel):
 Subject = Literal["Physics", "Chemistry", "Maths", "Biology"]
 
 
-class SubjectsBody(_Strict):
+class SubjectsBody(_Body):
     """Used for both the request and the response."""
 
     subjects: list[Subject]
@@ -55,7 +55,7 @@ class SubjectsBody(_Strict):
         return value
 
 
-class PreferencesIn(_Strict):
+class PreferencesIn(_Body):
     question_frequency: Literal["after_few_lines", "after_each_topic", "after_section", "off"]
 
 
