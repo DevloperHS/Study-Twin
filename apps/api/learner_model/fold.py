@@ -75,10 +75,6 @@ class Folded:
     def c_passed(self) -> bool:
         return self.c_passed_at is not None
 
-    @property
-    def provisional(self) -> bool:
-        return is_provisional(self.evidence_count, self.non_diagnostic_count)
-
 
 def fold_attempts(attempts: Sequence[AttemptFact], beliefs: Sequence[BeliefRecord]) -> Folded:
     mastery = initial_mastery()

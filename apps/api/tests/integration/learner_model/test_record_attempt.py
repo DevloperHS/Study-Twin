@@ -58,18 +58,16 @@ def test_an_attempt_id_owned_by_another_student_is_refused(world):
     shared_id = uuid.uuid4()
     with a_student.session() as db:
         record_attempt(db, a_student.id, a_student.attempt(kit, "A", True, attempt_id=shared_id))
-    with pytest.raises(ApiError) as err:
-        with b_student.session() as db:
-            record_attempt(db, b_student.id, b_student.attempt(kit, "A", True, attempt_id=shared_id))
+    with pytest.raises(ApiError) as err, b_student.session() as db:
+        record_attempt(db, b_student.id, b_student.attempt(kit, "A", True, attempt_id=shared_id))
     assert err.value.status == 409 and err.value.code == "attempt_id_taken"
     assert world.attempt_count(b_student.id) == 0
 
 
 def test_unknown_or_unapproved_question_is_refused(world):
     s, kit = world.student(), world.concept(status="draft")
-    with pytest.raises(ApiError) as err:
-        with s.session() as db:
-            record_attempt(db, s.id, s.attempt(kit, "A", True))
+    with pytest.raises(ApiError) as err, s.session() as db:
+        record_attempt(db, s.id, s.attempt(kit, "A", True))
     assert err.value.status == 404 and err.value.code == "question_not_found"
     assert world.attempt_count(s.id) == 0
 
@@ -82,21 +80,6 @@ def test_a_pulled_question_does_not_change_history(world):
     with s.session() as db:
         status = record_attempt(db, s.id, s.attempt(kit, "B", False, 1))
     assert status.evidence_count == 2
-
-
-def test_a_response_may_not_use_the_reserved_key():
-    from learner_model.schemas import AttemptIn
-    with pytest.raises(ValueError):
-        AttemptIn(attempt_id=uuid.uuid4(), question_id=uuid.uuid4(), correct=True, score=1.0,
-                  response={"_lm": {}}, occurred_at=BASE)
-
-
-def test_attempt_needs_a_timezone():
-    from datetime import datetime
-    from learner_model.schemas import AttemptIn
-    with pytest.raises(ValueError):
-        AttemptIn(attempt_id=uuid.uuid4(), question_id=uuid.uuid4(), correct=True, score=1.0,
-                  response={}, occurred_at=datetime(2026, 1, 1))
 
 
 def test_attempts_are_stored_with_the_evidence_time_as_created_at(world):

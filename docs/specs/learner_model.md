@@ -33,7 +33,7 @@ sign real JWTs and call the real app. No mocks.
 
 ```
 apps/api/learner_model/
-  fold.py       PURE: attempts + beliefs -> mastery, state, evidence (calls core only)
+  fold.py       PURE: attempts + beliefs -> mastery, state, evidence line (calls core only)
   schemas.py    AttemptIn, ConceptStatus, responses
   service.py    record_attempt, apply_diagnostic, apply_topic_test, refresh_concept,
                 rebuild_mastery_from_events (the DB glue)
@@ -59,11 +59,14 @@ and a `uuid.UUID` student id from the token.
 - `apply_diagnostic(session, student_id, results: list[AttemptIn]) -> list[ConceptStatus]` (one per concept touched)
 - `apply_topic_test(session, student_id, concept_id, results: list[AttemptIn]) -> ConceptStatus`
   (exactly one result for each of purposes A, B, C; each question must belong to the concept)
-- `refresh_concept(session, student_id, concept_id, now=None) -> ConceptStatus` for when beliefs change
+- `refresh_concept(session, student_id, concept_id) -> ConceptStatus` for when beliefs change
   (the misconception component calls it after it confirms or resolves a belief)
 - `rebuild_mastery_from_events(session, student_id) -> int` (concepts rebuilt)
 - `learner_map(session, student_id, chapter_id=None) -> list[ConceptStatus]`
 - `concept_status(session, student_id, concept_id) -> ConceptStatus | None`
+- `concept_detail(session, student_id, concept_id) -> ConceptDetail | None` (status plus beliefs, used by the route)
+
+Errors raised are `common.errors.ApiError`: 404 `question_not_found`, 409 `attempt_id_taken`, 422 `invalid_diagnostic` or `invalid_topic_test`.
 
 `AttemptIn`: `attempt_id` (UUID chosen by the caller, the idempotency key), `question_id`, `correct`,
 `score` (0..1), `response` (JSON object), `confidence` (guessing / fairly_sure / certain, optional),
