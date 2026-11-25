@@ -64,6 +64,12 @@ class Evidence(Frozen):
     belief_id: str | None = None  # wrong belief the chosen wrong option points to
 
 
+class BeliefRecord(Frozen):
+    belief_id: str
+    status: BeliefStatus
+    evidence_question_ids: frozenset[str] = frozenset()
+
+
 class AttemptResult(Frozen):
     """Outcome of grading. Deliberately has no count of right options."""
 
