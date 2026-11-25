@@ -9,10 +9,18 @@ export const WELCOME = {
 } as const;
 
 export const SUBJECTS_COPY = {
-  title: "Pick Your Subjects",
+  title: "Pick Your Subject",
   lead: "Learn forward, fix backward.",
-  sub: "Choose the subjects you want to study first.",
+  sub: "Choose the subject you want to study first.",
   cta: "Continue",
-  hint: "You can add or change subjects anytime.",
-  pickOne: "Pick at least one subject to continue.",
+  hint: "You can change your subject anytime.",
+} as const;
+
+export const TOPICS_COPY = {
+  back: "Subjects",
+  lead: "Pick a topic to study.",
+  comingSoon: "Coming soon",
+  topicsComingSoon: "Topics coming soon",
+  topicsComingSoonBody: "We're still writing the notes for this subject. Physics is ready now.",
+  newTab: "(opens in a new tab)",
 } as const;

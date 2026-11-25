@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { PICKED_SUBJECTS_KEY, SUBJECT_IDS, normaliseSubjects, readPickedSubjects, savePickedSubjects } from "@/lib/subjects";
+import {
+  DEFAULT_SUBJECT,
+  PICKED_SUBJECTS_KEY,
+  SUBJECT_IDS,
+  normaliseSubjects,
+  readPickedSubjects,
+  savePickedSubjects,
+  subjectBySlug,
+  subjectPath,
+} from "@/lib/subjects";
 
 describe("subjects", () => {
   it("uses exactly the ids the API accepts", () => {
@@ -20,5 +29,18 @@ describe("subjects", () => {
     expect(readPickedSubjects()).toEqual([]);
     sessionStorage.setItem(PICKED_SUBJECTS_KEY, JSON.stringify(["Physics", 3, "History"]));
     expect(readPickedSubjects()).toEqual(["Physics"]);
+  });
+
+  it("defaults to Physics", () => {
+    expect(DEFAULT_SUBJECT).toBe("Physics");
+  });
+
+  it("maps each subject to its topics page and back", () => {
+    for (const id of SUBJECT_IDS) {
+      const slug = subjectPath(id).replace("/subjects/", "");
+      expect(subjectBySlug(slug)?.id).toBe(id);
+    }
+    expect(subjectPath("Maths")).toBe("/subjects/maths");
+    expect(subjectBySlug("history")).toBeUndefined();
   });
 });
