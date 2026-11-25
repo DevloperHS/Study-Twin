@@ -1,0 +1,66 @@
+"use client";
+import { useQuery } from "@tanstack/react-query";
+import { apiFetch } from "@/lib/api";
+import type { components } from "@/lib/api/schema";
+
+type S = components["schemas"];
+
+export type ConsentStatus = S["ConsentStatusOut"];
+export type ChapterList = S["ChapterList"];
+export type ChapterOverview = S["ChapterOverview"];
+export type ConceptDetail = S["ConceptDetail"];
+export type Lesson = S["Lesson"];
+export type LessonBlock = S["BlockOut"];
+export type Preferences = S["PreferencesOut"];
+export type SessionView = S["SessionView"];
+export type SubjectName = S["SubjectsBody"]["subjects"][number];
+
+export const ALL_SUBJECTS: SubjectName[] = ["Physics", "Chemistry", "Maths", "Biology"];
+
+export const keys = {
+  consent: ["consent"] as const,
+  subjects: ["subjects"] as const,
+  preferences: ["preferences"] as const,
+  chapters: (subject: string) => ["chapters", subject] as const,
+  chapter: (id: string) => ["chapter", id] as const,
+  concept: (id: string) => ["concept", id] as const,
+  lesson: (id: string) => ["lesson", id] as const,
+  session: ["session", "current"] as const,
+};
+
+export const useConsent = () =>
+  useQuery({ queryKey: keys.consent, queryFn: () => apiFetch<ConsentStatus>("/api/v1/consent") });
+
+export const useSubjects = () =>
+  useQuery({ queryKey: keys.subjects, queryFn: () => apiFetch<S["SubjectsBody"]>("/api/v1/subjects") });
+
+export const usePreferences = () =>
+  useQuery({ queryKey: keys.preferences, queryFn: () => apiFetch<Preferences>("/api/v1/preferences") });
+
+// The content tables store the subject in lower case; the student's subject list is capitalised.
+export const useChapters = (subject: string) =>
+  useQuery({
+    queryKey: keys.chapters(subject),
+    queryFn: () => apiFetch<ChapterList>(`/api/v1/subjects/${encodeURIComponent(subject.toLowerCase())}/chapters`),
+  });
+
+export const useChapter = (id: string | null) =>
+  useQuery({
+    queryKey: keys.chapter(id ?? ""),
+    queryFn: () => apiFetch<ChapterOverview>(`/api/v1/chapters/${id}`),
+    enabled: !!id,
+  });
+
+export const useConcept = (id: string | null) =>
+  useQuery({
+    queryKey: keys.concept(id ?? ""),
+    queryFn: () => apiFetch<ConceptDetail>(`/api/v1/concepts/${id}`),
+    enabled: !!id,
+  });
+
+export const useLesson = (id: string | null) =>
+  useQuery({
+    queryKey: keys.lesson(id ?? ""),
+    queryFn: () => apiFetch<Lesson>(`/api/v1/concepts/${id}/lesson`),
+    enabled: !!id,
+  });

@@ -29,31 +29,39 @@ beforeAll(async () => {
 });
 afterAll(() => server.close());
 
+const fail = (p: Promise<unknown>) =>
+  p.then(
+    () => {
+      throw new Error("expected the call to fail");
+    },
+    (e: unknown) => e as ApiFailure,
+  );
+
 describe("apiFetch", () => {
   it("sends the bearer token and returns JSON", async () => {
     expect(await apiFetch("/api/v1/ok")).toEqual({ hello: "world" });
     expect(lastAuth).toBe("Bearer tok-123");
   });
   it("maps the shared error shape", async () => {
-    const e = await apiFetch("/api/v1/consent-needed").catch((x) => x);
+    const e = await fail(apiFetch("/api/v1/consent-needed"));
     expect(e).toBeInstanceOf(ApiFailure);
     expect(e.code).toBe("consent_required");
     expect(e.status).toBe(403);
     expect(e.message).toBe("Please agree first.");
   });
   it("maps a 401", async () => {
-    const e = await apiFetch("/api/v1/unauth").catch((x) => x);
+    const e = await fail(apiFetch("/api/v1/unauth"));
     expect(e.code).toBe("missing_token");
   });
   it("survives a non JSON server error", async () => {
-    const e = await apiFetch("/api/v1/boom").catch((x) => x);
+    const e = await fail(apiFetch("/api/v1/boom"));
     expect(e).toBeInstanceOf(ApiFailure);
     expect(e.status).toBe(500);
     expect(e.code).toBe("server_error");
   });
   it("reports a network failure as offline", async () => {
     configureApi({ baseUrl: "http://127.0.0.1:1", getToken: async () => null });
-    const e = await apiFetch("/api/v1/ok").catch((x) => x);
+    const e = await fail(apiFetch("/api/v1/ok"));
     expect(e).toBeInstanceOf(ApiFailure);
     expect(e.code).toBe("network");
     configureApi({ baseUrl: base, getToken: async () => "tok-123" });
