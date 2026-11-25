@@ -5,6 +5,7 @@ from datetime import datetime
 from core.schemas import Confidence, MemoryState
 
 DUE_THRESHOLD = 0.7
+MAX_STABILITY_DAYS = 365.0
 _RECALL_AT_ONE_STABILITY = 0.9
 _CONFIDENCE_GAIN = {Confidence.GUESSING: 0.5, Confidence.FAIRLY_SURE: 1.0, Confidence.CERTAIN: 1.2}
 
@@ -43,7 +44,8 @@ def review(
 
     forgotten = 1 - recall_probability(memory, now)  # recalling after a longer gap helps more
     growth = (0.8 + 1.6 * (1 - difficulty)) * _CONFIDENCE_GAIN[confidence] * (1 + forgotten)
-    return MemoryState(stability_days=memory.stability_days * (1 + growth), last_practised=now)
+    stability = min(MAX_STABILITY_DAYS, memory.stability_days * (1 + growth))
+    return MemoryState(stability_days=stability, last_practised=now)
 
 
 def is_due(recall_p: float, threshold: float = DUE_THRESHOLD) -> bool:

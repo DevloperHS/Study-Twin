@@ -4,6 +4,7 @@ import pytest
 
 from core.forgetting import (
     DUE_THRESHOLD,
+    MAX_STABILITY_DAYS,
     initial_memory,
     is_due,
     recall_probability,
@@ -95,6 +96,14 @@ def test_due_time_arrives():
     m = initial_memory(T0, 0.5)
     assert not is_due(recall_probability(m, T0))
     assert is_due(recall_probability(m, days(60)))
+
+
+def test_stability_is_capped_after_many_reviews():
+    m = initial_memory(T0, 0.0)
+    for i in range(1, 200):
+        m = review(m, days(i), True, 0.0, C.CERTAIN)
+    assert m.stability_days == MAX_STABILITY_DAYS
+    assert 0 < recall_probability(m, days(300)) <= 1
 
 
 def test_difficulty_must_be_in_range():

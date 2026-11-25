@@ -52,6 +52,20 @@ cd apps/api && uv run pytest tests/unit/core -q
 
 **Beliefs.** One wrong answer -> Hypothesis. Wrong on a confirmation question, or wrong evidence from a second distinct question -> Confirmed. A later pass -> Resolved. Student disagreement -> Challenged (kept until a person reviews). A wrong answer after Resolved reopens it as a new Hypothesis. Only Confirmed blocks Understood.
 
+Review decisions: stability is capped at 365 days; ratio overflow in the number-mistake detector returns no mistake; `concept_state` takes the C-pass time and review-pass times (not booleans) so the 2-day gap is computed in one place.
+
+## 5b. Public API
+
+- `core.schemas`: `ConceptState, Confidence, QuestionPurpose, BeliefStatus, BKTParams, DEFAULT_BKT, Evidence, AttemptResult, BeliefRecord, MemoryState, NumberMistake, NumberMistakeKind, RootCauseResult, PrerequisiteStatus, Refresher`
+- `core.bkt`: `bkt_update(mastery, correct, params, confidence)`, `initial_mastery(params)`
+- `core.scoring`: `score_mcq(selected, correct)`, `score_msq(selected, correct)`, `PASS_THRESHOLD`
+- `core.concept_state`: `concept_state(mastery, evidence_count, c_passed_at, review_pass_times, beliefs)`
+- `core.beliefs`: `record_wrong, record_pass, challenge, blocks_understanding`
+- `core.forgetting`: `initial_memory, recall_probability, review, is_due, DUE_THRESHOLD`
+- `core.number_mistakes`: `detect_number_mistakes(answer, key, known_factors)`
+- `core.root_cause`: `find_root_cause(concept_id, prerequisites, failed)`
+- `core.refresher`: `select_refreshers(prerequisites, max_count)`
+
 ## 6. Tasks (each: failing test, code, green, commit)
 
 1. Schemas and package skeleton, purity test.
