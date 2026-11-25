@@ -22,9 +22,9 @@ describe("topic data", () => {
     }
   });
 
-  it("lists Physics as Electrostatics (coming soon), Magnetism and Newton's Laws in the Reader", () => {
+  it("lists Physics as Electrostatics, Magnetism and Newton's Laws, all in the Reader", () => {
     expect(topicsFor("Physics").map((t) => [t.id, t.notes.status])).toEqual([
-      ["electrostatics", "coming-soon"],
+      ["electrostatics", "reader"],
       ["magnetism", "reader"],
       ["newtons-laws-of-motion", "reader"],
     ]);
@@ -56,12 +56,13 @@ describe("topic data", () => {
 describe("reader links", () => {
   it("finds every Reader topic by slug", () => {
     expect(readerEntries().map((e) => `${e.subject.id}/${e.topic.id}`)).toEqual([
+      "Physics/electrostatics",
       "Physics/magnetism",
       "Physics/newtons-laws-of-motion",
       "Chemistry/solid-state",
     ]);
     expect(readerEntry("solid-state")?.src).toBe("/notes/solid-state.html");
-    expect(readerEntry("electrostatics")).toBeUndefined();
+    expect(readerEntry("electrostatics")?.src).toBe("/notes/electrostatics.html");
     expect(readerEntry("nope")).toBeUndefined();
   });
 

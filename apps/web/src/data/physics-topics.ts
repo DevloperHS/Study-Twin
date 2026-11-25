@@ -11,7 +11,12 @@ export const PHYSICS_TOPICS: readonly Topic[] = [
     id: "electrostatics",
     title: "Electrostatics",
     source: "NCERT Class 12",
-    notes: { status: "coming-soon", what: "Electric field notes" },
+    notes: {
+      status: "reader",
+      buttonLabel: "Open notes",
+      // Book built from notes-src/electrostatics (see notes-src/build.mjs).
+      src: "/notes/electrostatics.html",
+    },
   },
   {
     id: "magnetism",
@@ -21,8 +26,8 @@ export const PHYSICS_TOPICS: readonly Topic[] = [
     notes: {
       status: "reader",
       buttonLabel: "Open notes",
-      // Local copy of https://claude.ai/artifact/XjbJqpKKGgSUZyvQiFk75W (claude.ai cannot be framed).
-      src: "/notes/magnetism/index.html",
+      // Book built from notes-src/magnetism (original: claude.ai artifact XjbJqpKKGgSUZyvQiFk75W).
+      src: "/notes/magnetism.html",
     },
   },
   {
@@ -32,8 +37,8 @@ export const PHYSICS_TOPICS: readonly Topic[] = [
     notes: {
       status: "reader",
       buttonLabel: "Open notes: Resultant of Two Forces",
-      // Local copy of https://claude.ai/artifact/XwQmJNvR9zd3zc79toqaAg (claude.ai cannot be framed).
-      src: "/notes/newtons-laws/index.html",
+      // Book built from notes-src/newton (original: claude.ai artifact XwQmJNvR9zd3zc79toqaAg).
+      src: "/notes/newton-laws.html",
     },
   },
 ];

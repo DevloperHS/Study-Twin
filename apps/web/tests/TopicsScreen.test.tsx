@@ -14,12 +14,12 @@ describe("TopicsScreen", () => {
     expect(titles).toEqual(["Electrostatics", "Magnetism", "Newton's Laws of Motion"]);
   });
 
-  it("shows Coming soon for Electrostatics and no link", () => {
+  it("opens Electrostatics in the Reader (no longer coming soon)", () => {
     render(<TopicsScreen subject={subject("physics")} />);
     const c = card("Electrostatics");
     expect(c).toHaveTextContent("NCERT Class 12");
-    expect(within(c).getByText("Coming soon")).toBeInTheDocument();
-    expect(within(c).queryByRole("link")).toBeNull();
+    expect(within(c).queryByText("Coming soon")).toBeNull();
+    expect(within(c).getByRole("link", { name: "Open notes" })).toHaveAttribute("href", "/reader/electrostatics");
   });
 
   it("opens Magnetism and Newton's Laws in the Reader, in the same tab", () => {
