@@ -69,8 +69,8 @@ def approved_chapter(root: Path, reviewer: str = "Dr Rao") -> Path:
     return root
 
 
-def approve_everything(root, reviewer="Dr Rao"):
-    for chapter in ("mini-diff", "mini-apps"):
+def approve_everything(root, reviewer="Dr Rao", chapters=("mini-diff", "mini-apps")):
+    for chapter in chapters:
         d = root / "maths" / chapter
 
         def change(data):
