@@ -24,12 +24,11 @@ router = APIRouter(prefix="/api/v1")
 
 async def _embed_note(engine: Engine, embedder: Embedder, student_id: uuid.UUID, note: NoteOut) -> NoteOut:
     """Try to give the note a vector. On any failure the note stays pending: saving never waits on the AI."""
-    [vector] = await embedder.embed([notes.embed_text(note.text, note.note)], student_id, purpose="note")
+    pending = notes.PendingNote(note.id, note.text, note.note)
+    [vector] = await embedder.embed([pending.text], student_id, purpose="note")
     if vector is None:
         return note
-    await run_in_threadpool(
-        notes.set_embedding, engine, student_id, note.id, vector, selected_text=note.text, note_text=note.note
-    )
+    await run_in_threadpool(notes.set_embeddings, engine, student_id, {pending: vector})
     return await run_in_threadpool(notes.get_note, engine, student_id, note.id)
 
 

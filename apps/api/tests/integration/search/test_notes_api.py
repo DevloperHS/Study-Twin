@@ -4,9 +4,6 @@ import uuid
 
 import pytest
 
-pytestmark = pytest.mark.usefixtures("offline")
-
-
 def test_save_links_the_note_to_its_lesson_block(student, content):
     block = content.block[("slope", 1)]
     r = student.post("/notes", {"text": "Slope of the tangent is the derivative.", "kind": "explanation",
