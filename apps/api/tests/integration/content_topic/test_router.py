@@ -155,7 +155,7 @@ def test_the_newest_approved_version_of_a_block_is_the_one_shown(client, owner_e
     edit_json(content_root / "maths/mini-diff", "lessons", rework)
     import_tree(owner_engine, content_root)  # version 2 arrives as approved, version 1 is pulled
     blocks = get(client, f"/concepts/{concept_uuid('fx.rate')}/lesson").json()["blocks"]
-    assert [b["body"] for b in blocks][0] == "Reworded idea." and len(blocks) == 3
+    assert blocks[0]["body"] == "Reworded idea." and len(blocks) == 3
 
 
 def test_no_answer_key_or_belief_leaks_on_any_route(client, owner_engine):
