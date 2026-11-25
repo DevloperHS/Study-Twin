@@ -100,9 +100,16 @@ Session: `{id, goal, planned_minutes, status, started_at, ended_at, active_secon
 ## 6. Interfaces for other components
 
 ```python
-from events_audit import (record_event, record_events, list_events, Event, DbAiCallSink, DbCounterStore,
-                          audit, router)
+from events_audit import (record_event, record_events, list_events, StoredEvent, Event, event_adapter,
+                          DbAiCallSink, DbCounterStore, audit, router, create_router)
+from events_audit.events import SessionEnded, ReportFiled, QuestionAnswered   # one model per event type
 ```
+
+`record_event(session, student_id, event) -> int` and `record_events(...) -> list[int]` take the caller's
+open `student_session`, so the event commits with the caller's change. `student_id` must be a `uuid.UUID`
+(a `TypeError` otherwise). `create_router(clock)` exists so tests can inject a clock; the app mounts `router`.
+Migration: `db/migrations/versions/0007_events_audit.py` (revision 0007, after 0006). Mount with
+`app.include_router(events_audit.router)` in `app.py`.
 
 Wiring: `LimitGate(store=DbCounterStore(engine))`, `sink = DbAiCallSink(engine)`.
 
@@ -124,4 +131,4 @@ Wiring: `LimitGate(store=DbCounterStore(engine))`, `sink = DbAiCallSink(engine)`
 7. DbAiCallSink.
 8. DbCounterStore with LimitGate.
 9. audit().
-10. Review and simplify.
+10. Review and simplify (done: Annotated dependencies, shared `check_details`, LF endings).

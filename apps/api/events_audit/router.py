@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from collections.abc import Callable
 from datetime import datetime, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -15,15 +15,17 @@ from sqlalchemy.exc import IntegrityError
 
 from common.auth import current_student_id, get_engine
 from common.errors import ApiError
+from db import config as dbconfig
 from db.session import student_session
-from events_audit import tables as t
 from events_audit import reports, timer
+from events_audit import tables as t
 from events_audit.events import ClientEvent
 from events_audit.store import list_events, record_events
-from db import config as dbconfig
 from llm.limits import utc_now
 
 Clock = Callable[[], datetime]
+StudentId = Annotated[uuid.UUID, Depends(current_student_id)]
+Db = Annotated[Engine, Depends(get_engine)]
 
 CLIENT_TIME_PAST = timedelta(days=7)  # an offline phone may send late
 CLIENT_TIME_FUTURE = timedelta(minutes=5)
@@ -75,8 +77,8 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
     @router.post("/events", response_model=BatchResult)
     def post_events(
         body: EventBatch,
-        student_id: uuid.UUID = Depends(current_student_id),
-        engine: Engine = Depends(get_engine),
+        student_id: StudentId,
+        engine: Db,
     ) -> BatchResult:
         now = clock()
         for e in body.events:
@@ -107,10 +109,10 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
 
     @router.get("/events")
     def get_events(
-        limit: int = Query(100, ge=1, le=200),
-        before_id: int | None = Query(None, ge=1),
-        student_id: uuid.UUID = Depends(current_student_id),
-        engine: Engine = Depends(get_engine),
+        student_id: StudentId,
+        engine: Db,
+        limit: Annotated[int, Query(ge=1, le=200)] = 100,
+        before_id: Annotated[int | None, Query(ge=1)] = None,
     ) -> dict:
         with student_session(engine, student_id) as s:
             rows = list_events(s, student_id, limit=limit, before_id=before_id)
@@ -122,44 +124,42 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
 
     @router.post("/sessions", status_code=201, response_model=timer.SessionView)
     def start_session(
-        body: StartBody, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+        body: StartBody, student_id: StudentId, engine: Db
     ):
         with student_session(engine, student_id) as s:
             return timer.start(s, student_id, body.goal, body.planned_minutes, clock())
 
     @router.get("/sessions/current")
-    def current_session(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)) -> dict:
+    def current_session(student_id: StudentId, engine: Db) -> dict:
         with student_session(engine, student_id) as s:
             view = timer.current(s, student_id, clock())
         return {"session": view}
 
     @router.get("/sessions/{session_id}", response_model=timer.SessionView)
     def get_session(
-        session_id: uuid.UUID, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+        session_id: uuid.UUID, student_id: StudentId, engine: Db
     ):
         with student_session(engine, student_id) as s:
             return timer.get(s, student_id, session_id, clock())
 
     @router.post("/sessions/{session_id}/pause", response_model=timer.SessionView)
     def pause_session(
-        session_id: uuid.UUID, _: Empty | None = None, student_id: uuid.UUID = Depends(current_student_id),
-        engine: Engine = Depends(get_engine),
+        session_id: uuid.UUID, student_id: StudentId, engine: Db, _: Empty | None = None,
     ):
         with student_session(engine, student_id) as s:
             return timer.pause(s, student_id, session_id, clock())
 
     @router.post("/sessions/{session_id}/resume", response_model=timer.SessionView)
     def resume_session(
-        session_id: uuid.UUID, _: Empty | None = None, student_id: uuid.UUID = Depends(current_student_id),
-        engine: Engine = Depends(get_engine),
+        session_id: uuid.UUID, student_id: StudentId, engine: Db, _: Empty | None = None,
     ):
         with student_session(engine, student_id) as s:
             return timer.resume(s, student_id, session_id, clock())
 
     @router.post("/sessions/{session_id}/end", response_model=timer.SessionView)
     def end_session(
-        session_id: uuid.UUID, body: EndBody, student_id: uuid.UUID = Depends(current_student_id),
-        engine: Engine = Depends(get_engine),
+        session_id: uuid.UUID, body: EndBody, student_id: StudentId,
+        engine: Db,
     ):
         with student_session(engine, student_id) as s:
             return timer.end(s, student_id, session_id, body.outcome, clock())
@@ -168,13 +168,13 @@ def create_router(clock: Clock = utc_now) -> APIRouter:
 
     @router.post("/reports", status_code=201, response_model=reports.ReportFiledOut)
     def post_report(
-        body: ReportBody, student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)
+        body: ReportBody, student_id: StudentId, engine: Db
     ):
         with student_session(engine, student_id) as s:
             return reports.file_report(s, student_id, body.target_type, body.target_id, body.message, clock())
 
     @router.get("/reports")
-    def get_reports(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)) -> dict:
+    def get_reports(student_id: StudentId, engine: Db) -> dict:
         with student_session(engine, student_id) as s:
             return {"reports": reports.list_reports(s, student_id)}
 

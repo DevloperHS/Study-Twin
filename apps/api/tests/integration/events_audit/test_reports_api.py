@@ -52,9 +52,10 @@ def test_bad_reports_are_rejected(client, body):
     assert client.get(R, headers=headers(t)).json() == {"reports": []}
 
 
-def test_a_student_lists_only_their_own_reports_newest_first(client):
+def test_a_student_lists_only_their_own_reports_newest_first(client, clock):
     a, b = make_token(), make_token()
     first = file(client, a, message="one").json()["id"]
+    clock.advance(seconds=5)
     second = file(client, a, message="two").json()["id"]
     file(client, b, message="other student")
     got = client.get(R, headers=headers(a)).json()["reports"]

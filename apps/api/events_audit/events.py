@@ -10,7 +10,7 @@ import json
 import math
 import re
 import uuid
-from typing import Annotated, Literal, Union, get_args
+from typing import Annotated, Literal, get_args
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, TypeAdapter, field_validator
 
@@ -22,7 +22,7 @@ MAX_DETAIL_STRING = 200
 
 _KEY = re.compile(r"[a-z][a-z0-9_]{0,39}")
 
-Scalar = Union[str, int, float, bool, None]
+Scalar = str | int | float | bool | None
 
 
 def check_details(details: dict[str, Scalar]) -> dict[str, Scalar]:
@@ -103,10 +103,7 @@ class DiagnosisChallenged(EventBase):
 
 
 Event = Annotated[
-    Union[
-        LessonBlockOpened, TextSelected, ExplainRequested, NoteSaved, QuestionAnswered, DiagnosticAnswered,
-        SessionStarted, SessionEnded, ReportFiled, RefresherShown, DiagnosisChallenged,
-    ],
+    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged,
     Field(discriminator="type"),
 ]
 EVENT_TYPES: tuple[str, ...] = tuple(
@@ -115,7 +112,7 @@ EVENT_TYPES: tuple[str, ...] = tuple(
 
 # What the browser may report. Everything else is written by the server component that owns the
 # action, so a client can not forge an answer or a session.
-ClientEvent = Annotated[Union[LessonBlockOpened, TextSelected, RefresherShown], Field(discriminator="type")]
+ClientEvent = Annotated[LessonBlockOpened | TextSelected | RefresherShown, Field(discriminator="type")]
 CLIENT_EVENT_TYPES = frozenset({"lesson_block_opened", "text_selected", "refresher_shown"})
 
 event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
