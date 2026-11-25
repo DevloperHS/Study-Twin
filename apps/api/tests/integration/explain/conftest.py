@@ -1,18 +1,17 @@
 """Real Postgres (throwaway migrated database + app role), real signed JWTs, real FastAPI app.
 
-The model side is either the real Gemini API (tests marked `gemini`) or a real local HTTP server that speaks the
-Gemini wire format and records what it receives. Nothing of our own code is replaced.
+The model side is the real Gemini API (tests marked `gemini`, a handful of calls in total) or a real failure path:
+a real LimitGate at limit 0, a real client pointed at a port nobody listens on, a missing key. Nothing is faked.
 """
 
 from __future__ import annotations
 
 import json
-import threading
+import os
 import time
 import uuid
 from collections.abc import Callable, Iterator
-from dataclasses import dataclass, field
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import jwt
@@ -142,61 +141,7 @@ def content(owner_engine: Engine) -> Content:
     )
 
 
-# ---- a real local HTTP server that speaks the Gemini wire format ------------------------------
-
-
-class ModelServer:
-    """Records every request. Replies with 200 and a numbered answer, so repeated calls differ."""
-
-    def __init__(self) -> None:
-        self.requests: list[dict] = []
-        self.status = 200
-        outer = self
-
-        class Handler(BaseHTTPRequestHandler):
-            def do_POST(self):
-                length = int(self.headers.get("content-length", 0))
-                body = json.loads(self.rfile.read(length) or b"{}")
-                outer.requests.append({"path": self.path, "body": body})
-                if outer.status != 200:
-                    payload = {"error": {"code": outer.status, "message": "x", "status": "ERROR"}}
-                else:
-                    n = len(outer.requests)
-                    payload = {
-                        "candidates": [{"content": {"role": "model", "parts": [{"text": f"Answer {n}: outer, then inner."}]},
-                                        "finishReason": "STOP"}],
-                        "usageMetadata": {"promptTokenCount": 10, "candidatesTokenCount": 5},
-                        "modelVersion": "local-test",
-                    }
-                data = json.dumps(payload).encode()
-                self.send_response(outer.status)
-                self.send_header("content-type", "application/json")
-                self.send_header("content-length", str(len(data)))
-                self.end_headers()
-                self.wfile.write(data)
-
-            def log_message(self, *a):  # keep test output quiet
-                pass
-
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        self.url = f"http://127.0.0.1:{self._server.server_address[1]}"
-        threading.Thread(target=self._server.serve_forever, daemon=True).start()
-
-    def close(self) -> None:
-        self._server.shutdown()
-        self._server.server_close()
-
-    @property
-    def prompts(self) -> list[str]:
-        """Everything sent as contents or system instruction, as one text per request."""
-        return [json.dumps(r["body"]) for r in self.requests]
-
-
-@pytest.fixture
-def model_server() -> Iterator[ModelServer]:
-    server = ModelServer()
-    yield server
-    server.close()
+# ---- real failure paths and the real model ------------------------------------------------------
 
 
 def unreachable_url() -> str:
@@ -223,10 +168,11 @@ def make_service(app_engine: Engine, *, base_url: str | None = None, api_key: st
     return ExplainService(app_engine, client, gate, DbExplanationCache(app_engine), anon_salt=SALT)
 
 
-@pytest.fixture
-def make_client(monkeypatch, app_engine) -> Iterator[Callable[[ExplainService], TestClient]]:
-    monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setenv("APP_DATABASE_URL", app_engine.url.render_as_string(hide_password=False))
+@pytest.fixture(scope="module")
+def make_client(app_engine) -> Iterator[Callable[[ExplainService], TestClient]]:
+    mp = pytest.MonkeyPatch()
+    mp.setenv("SUPABASE_JWT_SECRET", SECRET)
+    mp.setenv("APP_DATABASE_URL", app_engine.url.render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
     opened: list[TestClient] = []
 
@@ -237,7 +183,7 @@ def make_client(monkeypatch, app_engine) -> Iterator[Callable[[ExplainService], 
         app.dependency_overrides[get_explain_service] = lambda: service
         tc = TestClient(app)
         tc.service = service  # type: ignore[attr-defined]
-        tc.__enter__()  # one event loop for the whole test, as under a real server
+        tc.__enter__()  # one event loop for the whole module, as under a real server
         opened.append(tc)
         return tc
 
@@ -245,6 +191,30 @@ def make_client(monkeypatch, app_engine) -> Iterator[Callable[[ExplainService], 
     for tc in opened:
         tc.__exit__(None, None, None)
     auth.get_engine.cache_clear()
+    mp.undo()
+
+
+def gemini_env() -> dict[str, str]:
+    """GEMINI_* settings from the environment or the repository-root .env. Never printed."""
+    env = {k: v for k, v in os.environ.items() if k.startswith("GEMINI_")}
+    for parent in Path(__file__).resolve().parents:
+        dotenv = parent / ".env"
+        if dotenv.is_file():
+            for line in dotenv.read_text(encoding="utf-8").splitlines():
+                name, sep, value = line.partition("=")
+                name = name.strip()
+                if sep and name.startswith("GEMINI_") and name not in env:
+                    env[name] = value.strip().strip('"').strip("'")
+            break
+    return env
+
+
+def real_gemini_client(engine: Engine) -> GeminiClient | None:
+    env = gemini_env()
+    if not env.get("GEMINI_API_KEY"):
+        return None
+    settings = replace(LLMSettings.from_env(env), timeout_seconds=90.0, retry=RetryPolicy(attempts=1))
+    return GeminiClient(settings, sink=DbAiCallSink(engine))
 
 
 class Student:

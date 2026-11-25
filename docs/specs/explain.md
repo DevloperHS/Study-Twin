@@ -124,8 +124,8 @@ The coordinator mounts `router` behind the consent gate. Tests (and any other wi
 2. Selection check (unit).
 3. Prompt builder (unit).
 4. DbExplanationCache (integration).
-5. Pipeline and route with a real local HTTP model server: cache, events, limits, fallback, privacy.
-6. Real Gemini tests (at most 3 calls).
+5. Pipeline and route: refusals and real failure paths (limit gate at 0, unreachable port, missing key, privacy guard).
+6. Real Gemini tests: one module fixture makes 3 real calls, many tests assert on the results.
 7. Review and simplify.
 
 ## 10. Review notes (final)
@@ -137,10 +137,14 @@ The coordinator mounts `router` behind the consent gate. Tests (and any other wi
   not fail a test, because the database policy still hides unapproved rows from the app role (two locks, one tested).
 - Real Gemini: `gemini-3.8-flash` was not served for this key during development and the client fell back to
   `gemini-3.6-flash` (llm component behaviour). Real answers took about 30 seconds. One early run ended as the
-  `unavailable` fallback (provider error); a rerun passed. The test file makes 2 real calls per run (the repeat is a cache hit).
+  `unavailable` fallback (provider error); a rerun passed. The real-call test module makes 3 real calls per run (explain, simpler, a formula term); the repeats are cache hits.
 - Known gaps: `LimitGate` check-then-add can overshoot by racing requests across processes (events_audit note). The
   `concept` selection kind only checks shape (one short line inside the block), not that the text names a concept.
   Offsets are code points; a browser client using UTF-16 offsets must convert for text with astral characters.
   The `ANON_ID_SALT` default is a development value: set it in production.
 - The `explanation_cache` row for one block, level and mode holds up to 24 selections; a block that is edited gets a new
   version and so a new cache row.
+
+- Tests use no fake model. Failure paths are real: a `LimitGate` at limit 0, a client pointed at a port nobody listens on,
+  no client, and the privacy guard. Tests that need an answer skip only when the key is absent or the real call failed
+  at the provider (a failed `ai_calls` row); any other fallback fails them.
