@@ -145,6 +145,11 @@ def student(client, app_engine) -> Student:
 
 
 @pytest.fixture
+def make_student(client, app_engine) -> Callable[[], Student]:
+    return lambda: Student(client, app_engine)
+
+
+@pytest.fixture
 def other_student(client, app_engine) -> Student:
     return Student(client, app_engine)
 

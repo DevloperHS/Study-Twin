@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from assessment import grading, planning, store, summary
+from assessment import grading, numeric, planning, store, summary
 from assessment.schemas import (
     AnswerIn,
     AnswerOut,
@@ -24,18 +24,22 @@ from assessment.schemas import (
     SkipIn,
     SkippedConcept,
     SkipOut,
+    TestStartIn,
 )
 from assessment.store import Item, Run
 from common.errors import ApiError
-from core.schemas import AttemptResult
+from core.schemas import AttemptResult, Confidence
 from db.content import get_approved_question
-from db.grading import get_answer_key
+from db.grading import AnswerKeyView, get_answer_key
 from db.models import Concept
 from events_audit.events import DiagnosticAnswered, QuestionAnswered
 from events_audit.store import record_event
 from learner_model.read import concept_status
 from learner_model.schemas import AttemptIn
-from learner_model.service import apply_diagnostic
+from learner_model.service import apply_diagnostic, apply_topic_test, record_attempt, refresh_concept
+from misconception.beliefs import check_number_mistake, record_belief_pass, record_wrong_option
+
+CONTEXT = {"diagnostic": "diagnostic", "topic_test": "topic_test", "root_check": "review"}
 
 WITHDRAWN_REPLACED = "A question was withdrawn after a report and replaced by another on the same idea."
 WITHDRAWN_DROPPED = "A question was withdrawn after a report and was left out of this run."
@@ -108,9 +112,10 @@ def _sync(session: Session, student_id: uuid.UUID, run: Run) -> tuple[Run, list[
     return run, items
 
 
-def get_run(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, frequency: str) -> RunOut:
+def get_run(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str, frequency: str,
+            skipped: list[SkippedConcept] | None = None) -> RunOut:
     run, items = _sync(session, student_id, _load(session, student_id, run_id, kind))
-    return _run_out(session, student_id, run, items, frequency)
+    return _run_out(session, student_id, run, items, frequency, skipped)
 
 
 def list_open_runs(session: Session, student_id: uuid.UUID) -> list[tuple[Run, Progress]]:
@@ -134,6 +139,30 @@ def start_diagnostic(session: Session, student_id: uuid.UUID, body: DiagnosticSt
     run_id = store.create_run(session, student_id, "diagnostic", body.chapter_id,
                               list(dict.fromkeys(s.concept_id for s in specs)), specs)
     return get_run(session, student_id, run_id, "diagnostic", frequency), True
+
+
+def start_test(session: Session, student_id: uuid.UUID, body: TestStartIn, frequency: str) -> tuple[RunOut, bool]:
+    """A topic test for the given concepts or for a whole chapter. Resumes the open one for the same ask."""
+    if body.concept_ids:
+        ids = list(dict.fromkeys(body.concept_ids))
+        existing = store.find_open(session, student_id, "topic_test", concept_ids=ids)
+        concepts = list(session.scalars(select(Concept).where(Concept.id.in_(ids), Concept.status == "approved")))
+        chapter_id = None
+    else:
+        chapter_id = body.chapter_id
+        existing = store.find_open(session, student_id, "topic_test", chapter_id=chapter_id)
+        concepts = planning.chapter_concepts(session, chapter_id, body.subject)
+        if not concepts and not existing:
+            raise ApiError(404, "chapter_not_found", "That chapter does not exist.")
+    if existing:
+        return get_run(session, student_id, existing.id, "topic_test", frequency), False
+    specs, left_out = planning.topic_test_specs(session, concepts)
+    if not specs:
+        raise ApiError(409, "no_questions_available", "There are no test questions for this yet.")
+    run_id = store.create_run(session, student_id, "topic_test", chapter_id,
+                              list(dict.fromkeys(s.concept_id for s in specs)), specs)
+    skipped = [SkippedConcept(id=c.id, name=c.name, reason=reason) for c, reason in left_out]
+    return get_run(session, student_id, run_id, "topic_test", frequency, skipped), True
 
 
 # ---- answering -----------------------------------------------------------------------------------------
@@ -178,13 +207,25 @@ def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str
                                body.selected)
     except grading.SelectionError as exc:
         raise ApiError(422, "invalid_selection", str(exc)) from None
+    response: dict[str, Any] = {"selected": body.selected, "kind": question.kind}
+    check = None
+    if key.numeric_key:  # a calculation: code checks the number and the unit against the key
+        if body.numeric is None:
+            raise ApiError(422, "numeric_answer_required", "This question also needs your numeric answer.")
+        try:
+            check = numeric.check_numeric(body.numeric.value, body.numeric.unit, key.numeric_key)
+        except numeric.NumericError:
+            raise ApiError(422, "invalid_numeric_answer", "Enter your answer as a number.") from None
+        response["numeric"] = {"value": body.numeric.value, "unit": body.numeric.unit}
+        if not check.correct:
+            result = AttemptResult(score=0.0, passed=False)
     band = grading.band_for(result)
 
     attempt = AttemptIn(
         attempt_id=item.attempt_id, question_id=item.question_id, correct=result.passed, score=result.score,
-        response={"selected": body.selected, "kind": question.kind}, confidence=body.confidence,
-        response_ms=body.response_ms, context="diagnostic" if kind == "diagnostic" else "topic_test")
+        response=response, confidence=body.confidence, response_ms=body.response_ms, context=CONTEXT[kind])
     _grade_into_model(session, student_id, kind, attempt)
+    _record_diagnosis(session, student_id, item, [o.id for o in question.options], key, body, result, check)
     _record_event(session, student_id, run, item, result, body)
 
     store.mark_answered(session, student_id, run.id, item.position, selected=body.selected,
@@ -197,6 +238,31 @@ def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str
 def _grade_into_model(session: Session, student_id: uuid.UUID, kind: str, attempt: AttemptIn) -> None:
     if kind == "diagnostic":
         apply_diagnostic(session, student_id, [attempt])
+    else:
+        record_attempt(session, student_id, attempt)
+
+
+def _record_diagnosis(session: Session, student_id: uuid.UUID, item: Item, option_ids: list[str],
+                      key: AnswerKeyView, body: AnswerIn, result: AttemptResult,
+                      check: numeric.NumericCheck | None) -> None:
+    """Wrong options linked to a named belief make a hypothesis; a pass resolves the beliefs the student did
+    not fall for; a wrong number is checked for known slips. Then the concept is recomputed."""
+    chosen = set(body.selected)
+    linked = key.option_beliefs
+    fell_for = {linked[o] for o in chosen - key.correct_option_ids if o in linked}
+    for belief in sorted(fell_for):
+        record_wrong_option(session, student_id, belief, item.question_id, body.confidence,
+                            is_confirmation=item.purpose == "C")
+    if result.passed:
+        avoided = {linked[o] for o in option_ids if o not in key.correct_option_ids and o not in chosen
+                   and o in linked}
+        for belief in sorted(avoided - fell_for):
+            record_belief_pass(session, student_id, belief, item.question_id)
+    if check is not None and not check.correct and check.value is not None:
+        spec = key.numeric_key or {}
+        check_number_mistake(session, student_id, item.question_id, check.value, float(spec["value"]),
+                             spec.get("known_factors", ()), body.confidence)
+    refresh_concept(session, student_id, item.concept_id)
 
 
 def _record_event(session: Session, student_id: uuid.UUID, run: Run, item: Item, result: AttemptResult,
@@ -231,7 +297,30 @@ def skip(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, body: SkipI
 
 # ---- finishing -----------------------------------------------------------------------------------------
 
+def _summarise_topic_test(session: Session, student_id: uuid.UUID, items: list[Item]) -> dict[str, Any]:
+    """One `apply_topic_test` per concept whose A, B and C are all answered (and still approved: the learner
+    model only sees approved questions). The attempts already exist, so the call recomputes and returns."""
+    rows = []
+    for concept_id in dict.fromkeys(i.concept_id for i in items):
+        mine = [i for i in items if i.concept_id == concept_id]
+        answered = [i for i in mine if i.status == "answered"]
+        complete = (len(mine) == len(answered) == 3 and
+                    all(get_approved_question(session, i.question_id) for i in answered))
+        if complete:
+            status = apply_topic_test(session, student_id, concept_id, [
+                AttemptIn(attempt_id=i.attempt_id, question_id=i.question_id, correct=bool(i.passed),
+                          score=1.0 if i.passed else 0.0, response={"selected": i.selected or []},
+                          confidence=Confidence(i.confidence), context="topic_test") for i in answered])
+        else:
+            status = concept_status(session, student_id, concept_id)
+        if status:
+            rows.append((status, len(answered) == len(mine) and all(i.passed for i in answered), len(answered)))
+    return summary.topic_test_summary(rows)
+
+
 def _summarise(session: Session, student_id: uuid.UUID, run: Run, items: list[Item]) -> dict[str, Any]:
+    if run.kind == "topic_test":
+        return _summarise_topic_test(session, student_id, items)
     concept_ids = list(dict.fromkeys(i.concept_id for i in items))
     answered = {i.concept_id for i in items if i.status == "answered"}
     statuses = {c: concept_status(session, student_id, c) for c in concept_ids}

@@ -21,6 +21,7 @@ from assessment.schemas import (
     RunOut,
     SkipIn,
     SkipOut,
+    TestStartIn,
 )
 from common.auth import get_engine
 from db.session import student_session
@@ -42,6 +43,16 @@ def start_diagnostic(body: DiagnosticStartIn, response: Response, student_id: uu
     frequency = effective_question_frequency(engine, student_id)
     with student_session(engine, student_id) as session:
         run, created = service.start_diagnostic(session, student_id, body, frequency)
+    _created(response, created)
+    return run
+
+
+@router.post("/tests", response_model=RunOut, status_code=201)
+def start_test(body: TestStartIn, response: Response, student_id: uuid.UUID = Depends(require_consent),
+               engine: Engine = Depends(get_engine)):
+    frequency = effective_question_frequency(engine, student_id)
+    with student_session(engine, student_id) as session:
+        run, created = service.start_test(session, student_id, body, frequency)
     _created(response, created)
     return run
 
