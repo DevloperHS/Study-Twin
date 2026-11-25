@@ -2,7 +2,6 @@ import pytest
 
 from content_build.chain_maths import MATHS_CHAIN
 from content_build.cli import main, plan_text
-from content_build.pipeline import Pipeline
 from content_build.store import JsonStore
 
 from tests.unit.content_build.builders import record
@@ -35,7 +34,3 @@ def test_main_without_a_key_stops_before_any_call(tmp_path, monkeypatch, capsys)
     assert main(["build"]) == 2
     out = capsys.readouterr()
     assert "GEMINI_API_KEY" in out.out + out.err
-
-
-def test_pipeline_class_is_the_one_the_cli_builds():
-    assert Pipeline.__name__ == "Pipeline"
