@@ -43,7 +43,7 @@ test.describe("concept map", () => {
     const focusedLabel = await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "");
     expect(focusedLabel).not.toBe(startName);
     await page.keyboard.press("Enter");
-    await expect(b.getByTestId("node-detail")).toContainText(focusedLabel.split(",")[0]);
+    await expect(b.getByTestId("node-detail")).toContainText(focusedLabel.split(" ")[0]);
   });
 
   test("pan by drag, zoom by buttons and by a two-finger pinch", async ({ page }) => {

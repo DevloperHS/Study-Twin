@@ -14,7 +14,7 @@ const Viewer3D = lazy(() => import("../shared/Viewer3D").then((m) => ({ default:
 
 export type ConceptMapParams = { chapter?: string; subject?: string };
 
-const NW = 156;
+const NW = 144;
 const NH = 64;
 const PAD = 24;
 const clampK = (k: number) => Math.min(4, Math.max(0.4, k));
@@ -24,18 +24,19 @@ function wrap(name: string): string[] {
   const lines: string[] = [];
   let cur = "";
   for (const w of words) {
-    if ((cur + " " + w).trim().length > 19 && cur) {
+    if ((cur + " " + w).trim().length > 16 && cur) {
       lines.push(cur);
       cur = w;
     } else cur = (cur + " " + w).trim();
   }
   if (cur) lines.push(cur);
-  if (lines.length > 2) return [lines[0], lines[1].slice(0, 17) + "…"];
+  if (lines.length > 2) return [lines[0], lines[1].slice(0, 15) + "…"];
   return lines;
 }
 
 const label = (n: MapNode) => `${STATE_LABEL[n.state]}${n.carried_forward ? " · carried forward" : ""}`;
-const aria = (n: MapNode) => `${n.name}, ${STATE_LABEL[n.state]}${n.carried_forward ? ", carried forward" : ""}`;
+/** The accessible name is exactly the text drawn on the node, so what is read out matches what is seen. */
+const aria = (n: MapNode) => `${wrap(n.name).join(" ")} ${label(n)}`;
 
 export default function ConceptMapWidget({ params, description, onInteract, data: given }: WidgetProps<ConceptMapParams>) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -111,7 +112,7 @@ function ConceptList({ data, selected, onPick }: { data: MapData; selected: stri
         const needs = data.edges.filter((e) => e.to === n.id).map((e) => name(e.from));
         return (
           <li key={n.id} className="border-t border-line py-1 text-sm">
-            <button type="button" onClick={() => onPick(n.id)} aria-pressed={selected === n.id} className="min-h-11 bg-white p-0 text-left font-semibold underline underline-offset-4">
+            <button type="button" onClick={() => onPick(n.id)} aria-pressed={selected === n.id} className="min-h-11 min-w-11 bg-white p-0 text-left font-semibold underline underline-offset-4">
               {n.name}
             </button>
             <span> — {label(n)}.</span>
@@ -152,7 +153,8 @@ function Map2D({ data, uid, selected, onPick, onInteract }: { data: MapData; uid
   }, [pos]);
   const svg = useRef<SVGSVGElement>(null);
   const [size, setSize] = useState({ w: 320, h: 360 });
-  const base = Math.min(1.2, (size.w - PAD * 2) / box.w, (size.h - PAD * 2) / box.h);
+  // Never smaller than 0.72, so a node is at least 44 px tall on screen: a bigger map is panned rather than shrunk.
+  const base = Math.max(0.72, Math.min(1.2, (size.w - PAD * 2) / box.w, (size.h - PAD * 2) / box.h));
   const [view, setView] = useState({ cx: box.cx, cy: box.cy, k: 1 });
   const [focus, setFocus] = useState<string>(() => data.nodes[0]?.id ?? "");
   const s = base * view.k;
@@ -304,10 +306,12 @@ function Map2D({ data, uid, selected, onPick, onInteract }: { data: MapData; uid
               {n.carried_forward ? <rect x={-NW / 2 - 5} y={-NH / 2 - 5} width={NW + 10} height={NH + 10} rx={13} fill="none" stroke="#000" strokeWidth="1" /> : null}
               <rect x={-NW / 2} y={-NH / 2} width={NW} height={NH} rx={10} fill={frame} stroke="#000" strokeWidth={selected === n.id ? 4 : 1.5} strokeDasharray={n.state === "not_seen" ? "5 4" : undefined} />
               <rect x={-NW / 2 + 6} y={-NH / 2 + 6} width={NW - 12} height={NH - 12} rx={6} fill="#fff" />
-              {lines.map((l, i) => (
-                <text key={i} x={0} y={-NH / 2 + 22 + i * 14 - (lines.length === 1 ? 6 : 0)} textAnchor="middle" fontSize="12.5" fontWeight="600" fill="#000">{l}</text>
-              ))}
-              <text x={0} y={NH / 2 - 10} textAnchor="middle" fontSize="10.5" fill="#000">{label(n)}</text>
+              <text textAnchor="middle" fill="#000">
+                {lines.map((l, i) => (
+                  <tspan key={i} x={0} y={-NH / 2 + 22 + i * 14 - (lines.length === 1 ? 6 : 0)} fontSize="12.5" fontWeight="600">{l}{" "}</tspan>
+                ))}
+                <tspan x={0} y={NH / 2 - 10} fontSize="10">{label(n)}</tspan>
+              </text>
             </g>
           );
         })}
