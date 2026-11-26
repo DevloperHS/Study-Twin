@@ -21,10 +21,3 @@ body {
   }
 }
 
-/* Welcome carousel: the new slide's figure and text fade in with a small horizontal shift. */
-@keyframes ob-in-right {
-  from { opacity: 0; transform: translateX(16px); }
-}
-@keyframes ob-in-left {
-  from { opacity: 0; transform: translateX(-16px); }
-}
