@@ -30,3 +30,13 @@ def test_key_never_in_repr():
 def test_backoff_is_exponential_and_capped():
     p = RetryPolicy(base_delay=5, factor=2, max_delay=60)
     assert [p.delay(i) for i in (1, 2, 3, 4, 5)] == [5, 10, 20, 40, 60]
+
+
+def test_timeout_can_be_set_from_the_environment():
+    assert LLMSettings.from_env({"GEMINI_TIMEOUT_SECONDS": "240"}).timeout_seconds == 240.0
+    assert LLMSettings.from_env({}).timeout_seconds == 60.0
+
+
+def test_bad_timeout_values_fall_back_to_the_default():
+    for bad in ("", "abc", "-5", "0"):
+        assert LLMSettings.from_env({"GEMINI_TIMEOUT_SECONDS": bad}).timeout_seconds == 60.0
