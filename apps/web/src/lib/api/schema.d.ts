@@ -950,6 +950,18 @@ export interface components {
             /** Diagram Ref */
             diagram_ref?: string | null;
         };
+        /** CarriedForward */
+        CarriedForward: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
+        };
         /** ChallengeIn */
         ChallengeIn: {
             /** Reason */
@@ -1060,6 +1072,16 @@ export interface components {
             /** Difficulty */
             difficulty: number;
         };
+        /** ConceptLink */
+        ConceptLink: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+        };
         /**
          * ConceptState
          * @enum {string}
@@ -1162,12 +1184,44 @@ export interface components {
             /** Number Mistakes */
             number_mistakes: components["schemas"]["BeliefItem"][];
         };
+        /** DiagnosticConceptResult */
+        DiagnosticConceptResult: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /** Mastery */
+            mastery: number | null;
+            /** Evidence Note */
+            evidence_note: string;
+        };
         /** DiagnosticStartIn */
         DiagnosticStartIn: {
             /** Chapter Id */
             chapter_id: string;
             /** Subject */
             subject?: string | null;
+        };
+        /** DiagnosticSummary */
+        DiagnosticSummary: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "diagnostic";
+            /** Text */
+            text: string;
+            /** Provisional */
+            provisional: boolean;
+            /** Concepts */
+            concepts: components["schemas"]["DiagnosticConceptResult"][];
+            /** Not Known */
+            not_known: components["schemas"]["NotKnown"][];
         };
         /** DueItem */
         DueItem: {
@@ -1460,6 +1514,18 @@ export interface components {
              * Format: date-time
              */
             last_attempted_at: string;
+        };
+        /** NotKnown */
+        NotKnown: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Text */
+            text: string;
         };
         /** NoteIn */
         NoteIn: {
@@ -1773,6 +1839,21 @@ export interface components {
              */
             concept_id: string;
         };
+        /** RootCheckSummary */
+        RootCheckSummary: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "root_check";
+            /** Text */
+            text: string;
+            /** Complete */
+            complete: boolean;
+            root: components["schemas"]["ConceptLink"] | null;
+            /** Chain */
+            chain: components["schemas"]["ConceptLink"][];
+        };
         /** RunOut */
         RunOut: {
             /**
@@ -1805,13 +1886,8 @@ export interface components {
             /** Next Topic Open */
             next_topic_open: boolean;
             /** Summary */
-            summary: {
-                [key: string]: unknown;
-            } | null;
-            /** Walk */
-            walk: {
-                [key: string]: unknown;
-            } | null;
+            summary: (components["schemas"]["TopicTestSummary"] | components["schemas"]["DiagnosticSummary"] | components["schemas"]["RootCheckSummary"]) | null;
+            walk: components["schemas"]["WalkView"] | null;
         };
         /** SearchResponse */
         SearchResponse: {
@@ -1961,6 +2037,42 @@ export interface components {
              * @enum {string}
              */
             type: "text_selected";
+        };
+        /** TopicConceptResult */
+        TopicConceptResult: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+            /** State */
+            state: string;
+            /** Carried Forward */
+            carried_forward: boolean;
+            /** Evidence Note */
+            evidence_note: string;
+            /** Text */
+            text: string;
+        };
+        /** TopicTestSummary */
+        TopicTestSummary: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "topic_test";
+            /** Text */
+            text: string;
+            /** Concepts */
+            concepts: components["schemas"]["TopicConceptResult"][];
+            /** Carried Forward */
+            carried_forward: components["schemas"]["CarriedForward"][];
+            /** Next Topic Open */
+            next_topic_open: boolean;
         };
         /** ValidationError */
         ValidationError: {

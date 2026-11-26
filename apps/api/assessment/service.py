@@ -41,6 +41,7 @@ from learner_model.schemas import AttemptIn
 from learner_model.service import apply_diagnostic, apply_topic_test, record_attempt, refresh_concept
 from misconception import walk
 from misconception.beliefs import check_number_mistake, record_belief_pass, record_wrong_option
+from misconception.schemas import WalkView
 
 CONTEXT = {"diagnostic": "diagnostic", "topic_test": "topic_test", "root_check": "review"}
 
@@ -113,15 +114,19 @@ def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item
         next_question=_question_out(session, pending, names) if pending and run.status == "in_progress" else None,
         question_frequency=frequency, notes=[i.note for i in items if i.note], skipped_concepts=skipped or [],
         next_topic_open=run.kind == "topic_test" and run.status == "finished",
-        summary=run.summary, walk=_walk(session, student_id, run),
+        summary=_typed_summary(run), walk=_walk(session, student_id, run),
     )
 
 
-def _walk(session: Session, student_id: uuid.UUID, run: Run) -> dict[str, Any] | None:
+def _typed_summary(run: Run) -> dict[str, Any] | None:
+    """The stored summary with its kind named, so the response can tell the three shapes apart."""
+    return {**run.summary, "kind": run.kind} if run.summary is not None else None
+
+
+def _walk(session: Session, student_id: uuid.UUID, run: Run) -> WalkView | None:
     if run.kind != "root_check":
         return None
-    view = walk.get_walk(session, student_id, uuid.UUID(run.concept_ids[0]))
-    return view.model_dump(mode="json") if view else None
+    return walk.get_walk(session, student_id, uuid.UUID(run.concept_ids[0]))
 
 
 def _sync(session: Session, student_id: uuid.UUID, run: Run) -> tuple[Run, list[Item]]:

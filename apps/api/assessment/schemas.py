@@ -1,11 +1,12 @@
 """Request and response models. Responses never hold key material (see docs/specs/assessment.md)."""
 
 import uuid
-from typing import Any, Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from core.schemas import Confidence
+from misconception.schemas import WalkView
 
 Kind = Literal["diagnostic", "topic_test", "root_check"]
 
@@ -91,6 +92,68 @@ class SkippedConcept(BaseModel):
     reason: str
 
 
+class ConceptLink(BaseModel):
+    concept_id: uuid.UUID
+    name: str
+
+
+class TopicConceptResult(BaseModel):
+    concept_id: uuid.UUID
+    name: str
+    passed: bool
+    state: str
+    carried_forward: bool
+    evidence_note: str
+    text: str
+
+
+class CarriedForward(BaseModel):
+    concept_id: uuid.UUID
+    name: str
+    text: str
+
+
+class TopicTestSummary(BaseModel):
+    kind: Literal["topic_test"]
+    text: str
+    concepts: list[TopicConceptResult]
+    carried_forward: list[CarriedForward]
+    next_topic_open: bool
+
+
+class DiagnosticConceptResult(BaseModel):
+    concept_id: uuid.UUID
+    name: str
+    state: str
+    mastery: float | None
+    evidence_note: str
+
+
+class NotKnown(BaseModel):
+    concept_id: uuid.UUID
+    name: str
+    text: str
+
+
+class DiagnosticSummary(BaseModel):
+    kind: Literal["diagnostic"]
+    text: str
+    provisional: bool
+    concepts: list[DiagnosticConceptResult]
+    not_known: list[NotKnown]
+
+
+class RootCheckSummary(BaseModel):
+    kind: Literal["root_check"]
+    text: str
+    complete: bool
+    root: ConceptLink | None
+    chain: list[ConceptLink]
+
+
+RunSummary = Annotated[TopicTestSummary | DiagnosticSummary | RootCheckSummary, Field(discriminator="kind")]
+
+
 class RunOut(BaseModel):
     id: uuid.UUID
     kind: Kind
@@ -103,8 +166,8 @@ class RunOut(BaseModel):
     notes: list[str]
     skipped_concepts: list[SkippedConcept]
     next_topic_open: bool
-    summary: dict[str, Any] | None
-    walk: dict[str, Any] | None
+    summary: RunSummary | None
+    walk: WalkView | None
 
 
 class AnswerOut(BaseModel):
