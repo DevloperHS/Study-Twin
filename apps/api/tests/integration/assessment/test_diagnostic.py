@@ -67,7 +67,7 @@ def test_question_payload_holds_no_key_material(student, world):
             assert secret not in text.lower()
         assert '"purpose"' not in text
     q = r.json()["next_question"]
-    assert set(q) == {"id", "concept_id", "concept_name", "kind", "stem", "options", "position"}
+    assert set(q) == {"id", "concept_id", "concept_name", "kind", "stem", "options", "position", "numeric"}
     assert all(set(o) == {"id", "text"} for o in q["options"])
     assert q["kind"] == "mcq" and len(q["options"]) == 4
 

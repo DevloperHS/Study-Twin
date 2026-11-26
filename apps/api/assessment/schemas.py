@@ -66,6 +66,12 @@ class Progress(BaseModel):
     total: int
 
 
+class NumericFlag(BaseModel):
+    """The answer needs a number. Only the unit to expect is shown, never the value or the tolerance."""
+
+    unit: str | None
+
+
 class QuestionOut(BaseModel):
     """What a student may see before answering: no purpose, no key, no belief, no count of right options."""
 
@@ -76,6 +82,7 @@ class QuestionOut(BaseModel):
     stem: str
     options: list[dict[str, str]]
     position: int
+    numeric: NumericFlag | None = None
 
 
 class SkippedConcept(BaseModel):
