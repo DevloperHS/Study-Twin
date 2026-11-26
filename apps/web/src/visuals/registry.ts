@@ -7,4 +7,5 @@ type Loader = () => Promise<{ default: ComponentType<WidgetProps<never>> }>;
 /** Each widget is its own chunk (dynamic import), loaded only when its block is on screen. Never part of the first-screen bundle. */
 export const WIDGET_LOADERS: Record<WidgetId, Loader> = {
   "core.concept-map": () => import("./concept-map/Widget") as unknown as ReturnType<Loader>,
+  "maths.tangent-explorer": () => import("./tangent-explorer/Widget") as unknown as ReturnType<Loader>,
 } as Record<WidgetId, Loader>;
