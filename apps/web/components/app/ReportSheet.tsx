@@ -16,7 +16,8 @@ export function ReportSheet({
   onClose: () => void;
 }) {
   const [msg, setMsg] = useState("");
-  const [pick, setPick] = useState(target.id || "");
+  // The API needs a target for every type but "other", so a list of parts starts on its first one.
+  const [pick, setPick] = useState(target.id || choices?.[0]?.id || "");
   const [err, setErr] = useState<ApiError>();
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,7 +25,7 @@ export function ReportSheet({
     setBusy(true);
     setErr(undefined);
     try {
-      await api.report({ target_type: target.type, target_id: pick || null, message: msg.trim() });
+      await api.report({ target_type: pick || target.type === "other" ? target.type : "other", target_id: pick || null, message: msg.trim() });
       setDone(true);
     } catch (e) {
       setErr(e as ApiError);
@@ -47,7 +48,6 @@ export function ReportSheet({
               <label className="mt-3 block font-body text-sm text-title">
                 Which part?
                 <select value={pick} onChange={(e) => setPick(e.target.value)} className="mt-1 block min-h-11 w-full rounded-xl border-2 border-chip bg-white px-3 font-body text-sm">
-                  <option value="">The whole lesson</option>
                   {choices.map((c) => (
                     <option key={c.id} value={c.id}>{c.label}</option>
                   ))}

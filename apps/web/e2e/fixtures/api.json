@@ -1,0 +1,591 @@
+{
+ "GET /consent": {
+  "status": 200,
+  "body": {
+   "policy": {
+    "version": "2026-11-v1",
+    "data_kept": [
+     {
+      "item": "Your sign-in id",
+      "why": "To know which account is yours."
+     },
+     {
+      "item": "The subjects you choose",
+      "why": "To show you the right chapters."
+     },
+     {
+      "item": "Your answers, how sure you were, and how long you took",
+      "why": "To work out what you know and what to revise next."
+     },
+     {
+      "item": "Your notes and the text you selected",
+      "why": "So you can find them again."
+     },
+     {
+      "item": "What you opened and when",
+      "why": "To plan revision and keep the app working."
+     },
+     {
+      "item": "Your settings",
+      "why": "So the app works the way you chose."
+     }
+    ],
+    "ai_notice": "AI answers in this app are made by Google Gemini. What you send to the AI (the lesson text, your selection or your answer, and an anonymous id) may be used by Google to improve its products, and people at Google may read it. We never send your name, email or phone number.",
+    "rights_notice": "You can export or delete everything we keep about you at any time."
+   },
+   "consented": true,
+   "consent": {
+    "policy_version": "2026-11-v1",
+    "accepted_at": "2026-11-26T03:41:03.131191Z",
+    "ai_processing_acknowledged": true
+   }
+  }
+ },
+ "POST /consent": {
+  "status": 200,
+  "body": {
+   "policy_version": "2026-11-v1",
+   "accepted_at": "2026-11-26T03:41:03.131191Z",
+   "ai_processing_acknowledged": true
+  }
+ },
+ "GET /subjects": {
+  "status": 200,
+  "body": {
+   "subjects": []
+  }
+ },
+ "GET /preferences": {
+  "status": 200,
+  "body": {
+   "question_frequency": "after_each_topic",
+   "saved_frequency": "after_each_topic",
+   "off_until": null
+  }
+ },
+ "GET /subjects/maths/chapters": {
+  "status": 200,
+  "body": {
+   "reviewed_by_person": true,
+   "subject": "maths",
+   "chapters": [
+    {
+     "id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+     "title": "Differentiation",
+     "concept_count": 1
+    }
+   ]
+  }
+ },
+ "GET /chapters/e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44": {
+  "status": 200,
+  "body": {
+   "reviewed_by_person": true,
+   "id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+   "subject": "maths",
+   "title": "Differentiation",
+   "covers": "This chapter introduces the derivative as both a rate of change and the slope of a curve. It builds essential techniques to compute derivatives using standard algebraic rules, trigonometric, exponential, and logarithmic functions, alongside the product, quotient, chain, and implicit differentiation rules.",
+   "why_it_matters": "Differentiation is the foundation of calculus and is heavily used across both JEE Mathematics and Physics. Developing strong calculation skills here gives you the speed and precision required to solve a wide variety of problem types efficiently.",
+   "leads_to_text": "This chapter leads directly to Applications of Derivatives, where you will calculate tangents, rates of change, and maximum or minimum values. Key methods like the chain rule return frequently when finding how related quantities change together.",
+   "concepts": [
+    {
+     "id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+     "name": "The derivative as a rate and a slope",
+     "difficulty": 2
+    }
+   ],
+   "prerequisites": [],
+   "leads_to": []
+  }
+ },
+ "GET /graph/e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44": {
+  "status": 200,
+  "body": {
+   "reviewed_by_person": true,
+   "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+   "concepts": [
+    {
+     "id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+     "name": "The derivative as a rate and a slope",
+     "difficulty": 2,
+     "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44"
+    }
+   ],
+   "edges": []
+  }
+ },
+ "GET /concepts/bbdf6e84-d113-5f30-8d5d-fb72275df52c": {
+  "status": 200,
+  "body": {
+   "reviewed_by_person": true,
+   "id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+   "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+   "name": "The derivative as a rate and a slope",
+   "difficulty": 2,
+   "sources": [
+    {
+     "url": "https://ncert.nic.in/textbook.php",
+     "note": "reference only; text in this product is original",
+     "title": "NCERT Mathematics Class 11, Limits and Derivatives"
+    },
+    {
+     "url": "https://ncert.nic.in/textbook.php",
+     "note": "reference only; text in this product is original",
+     "title": "NCERT Mathematics Class 12 (Part I), Continuity and Differentiability"
+    },
+    {
+     "url": "https://en.wikipedia.org/wiki/Derivative",
+     "note": "reference only; text in this product is original",
+     "title": "Wikipedia, Derivative"
+    },
+    {
+     "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+     "note": "reference only; text in this product is original",
+     "title": "MIT OpenCourseWare 18.01SC Single Variable Calculus"
+    }
+   ],
+   "prerequisites": []
+  }
+ },
+ "GET /concepts/bbdf6e84-d113-5f30-8d5d-fb72275df52c/lesson": {
+  "status": 200,
+  "body": {
+   "reviewed_by_person": true,
+   "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+   "blocks": [
+    {
+     "id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+     "position": 1,
+     "kind": "text",
+     "body": "Imagine an auto-rickshaw traveling 15 kilometers in 30 minutes. Its average speed is 30 kilometers per hour. However, at any given traffic signal, the speedometer shows the instantaneous speed, which varies continuously. An average rate measures change over a time gap, while a derivative measures the rate of change at one exact instant.",
+     "formula_terms": [],
+     "diagram_ref": null
+    },
+    {
+     "id": "ac531df9-eeef-54c0-bede-ed5fb7855da5",
+     "position": 2,
+     "kind": "text",
+     "body": "To find the rate at an instant, we start with a small change in input $\\Delta x$ causing a change in output $\\Delta y$. The average rate of change is the ratio $\\frac{\\Delta y}{\\Delta x}$. As we shrink the gap $\\Delta x$ closer to zero, this ratio approaches a limiting value. We call this limit the derivative of $y$ with respect to $x$, written as $\\frac{dy}{dx}$ or $f'(x)$.",
+     "formula_terms": [
+      "\\Delta x",
+      "\\Delta y",
+      "\\frac{\\Delta y}{\\Delta x}",
+      "\\Delta x",
+      "y",
+      "x",
+      "\\frac{dy}{dx}",
+      "f'(x)"
+     ],
+     "diagram_ref": null
+    },
+    {
+     "id": "537fb628-ab5b-5b13-b751-e6138bbc171a",
+     "position": 3,
+     "kind": "formula",
+     "body": "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}",
+     "formula_terms": [
+      "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}"
+     ],
+     "diagram_ref": null
+    },
+    {
+     "id": "b8fb9b1a-cf64-520d-ab94-772bb95ffefc",
+     "position": 4,
+     "kind": "text",
+     "body": "Geometrically, the ratio $\\frac{\\Delta y}{\\Delta x}$ represents the slope of a secant line connecting two points on a curve $y = f(x)$. As $\\Delta x$ shrinks to zero, the two points merge into one. The secant line becomes a tangent line to the curve. Thus, the derivative $\\frac{dy}{dx}$ at any point equals the slope of the tangent line to the graph at that exact point.",
+     "formula_terms": [
+      "\\frac{\\Delta y}{\\Delta x}",
+      "y = f(x)",
+      "\\Delta x",
+      "\\frac{dy}{dx}"
+     ],
+     "diagram_ref": null
+    },
+    {
+     "id": "23c2c9d8-8932-57c7-afc8-77136804428c",
+     "position": 5,
+     "kind": "text",
+     "body": "Real-world setting: Auto-rickshaw distance. An auto-rickshaw moves along a straight road such that its position in meters is $s(t) = 3t^2 + 2t$, where $t$ is time in seconds. To find its instantaneous speed at $t = 2$, we take the derivative $s'(t) = 6t + 2$. Substituting $t = 2$ gives $s'(2) = 6 \\cdot 2 + 2 = 14$ meters per second. The derivative converts position into instantaneous velocity.",
+     "formula_terms": [
+      "s(t) = 3t^2 + 2t",
+      "t",
+      "t = 2",
+      "s'(t) = 6t + 2",
+      "t = 2",
+      "s'(2) = 6 \\cdot 2 + 2 = 14"
+     ],
+     "diagram_ref": null
+    },
+    {
+     "id": "f14e7893-4128-5ef3-a8e9-8c9d8aa1aa77",
+     "position": 6,
+     "kind": "text",
+     "body": "Let us find the derivative of $f(x) = x^2$ using the basic limit idea. Substitute into the difference quotient: $\\frac{(x+h)^2 - x^2}{h} = \\frac{x^2 + 2xh + h^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h$. As $h$ approaches $0$, the term $h$ vanishes, leaving $2x$. Thus, the derivative of $x^2$ is $2x$. This gives the slope of $y = x^2$ at any point $x$.",
+     "formula_terms": [
+      "f(x) = x^2",
+      "\\frac{(x+h)^2 - x^2}{h} = \\frac{x^2 + 2xh + h^2 - x^2}{h} = \\frac{2xh + h^2}{h} = 2x + h",
+      "h",
+      "0",
+      "h",
+      "2x",
+      "x^2",
+      "2x",
+      "y = x^2",
+      "x"
+     ],
+     "diagram_ref": null
+    },
+    {
+     "id": "59ce0a39-789b-5f8d-b386-08aef7033c7d",
+     "position": 7,
+     "kind": "text",
+     "body": "A common mistake is confusing average rate with instantaneous rate. Average rate requires two points and a gap, whereas the derivative gives the rate at one single point. Another slip is thinking the derivative is just a simple division of tiny numbers; it is the limiting value of that fraction. Finally, remember that a steep curve means a large magnitude for the derivative.",
+     "formula_terms": [],
+     "diagram_ref": null
+    },
+    {
+     "id": "0d646e1d-62b0-5925-bc6b-d4b35cdd6e77",
+     "position": 8,
+     "kind": "text",
+     "body": "Understanding derivatives as rates and slopes opens up major topics in JEE mathematics and physics. In kinematics, the derivative of position gives velocity, and the derivative of velocity gives acceleration. In calculus, finding where the derivative is zero helps locate maximum and minimum values of functions, and helps construct equations of tangents to curves.",
+     "formula_terms": [],
+     "diagram_ref": null
+    }
+   ]
+  }
+ },
+ "POST /explain": {
+  "status": 200,
+  "body": {
+   "text": "Imagine an auto-rickshaw traveling 15 kilometers in 30 minutes. Its average speed is 30 kilometers per hour. However, at any given traffic signal, the speedometer shows the instantaneous speed, which varies continuously. An average rate measures change over a time gap, while a derivative measures the rate of change at one exact instant.",
+   "label": "Reviewed by a person",
+   "source_block_ids": [
+    "9a822309-297e-506c-a7e0-afe2d8154bc2"
+   ],
+   "from_cache": false,
+   "fallback": true,
+   "reason": "unavailable",
+   "has_numbers": false
+  }
+ },
+ "POST /notes": {
+  "status": 201,
+  "body": {
+   "id": "c4dfcb13-bba4-40b8-b01e-c946f011b279",
+   "source_block_id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+   "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+   "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+   "kind": "explanation",
+   "text": "Imagine",
+   "note": "A recorded test note.",
+   "created_at": "2026-11-26T04:01:41.406909Z",
+   "embedding_status": "pending",
+   "embedding_pending": true
+  }
+ },
+ "GET /notes": {
+  "status": 200,
+  "body": {
+   "notes": [
+    {
+     "id": "c4dfcb13-bba4-40b8-b01e-c946f011b279",
+     "source_block_id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+     "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+     "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+     "kind": "explanation",
+     "text": "Imagine",
+     "note": "A recorded test note.",
+     "created_at": "2026-11-26T04:01:41.406909Z",
+     "embedding_status": "pending",
+     "embedding_pending": true
+    }
+   ]
+  }
+ },
+ "GET /search": {
+  "status": 200,
+  "body": {
+   "query": "derivative",
+   "mode": "keyword_only",
+   "notice": null,
+   "results": [
+    {
+     "type": "concept",
+     "id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+     "title": "The derivative as a rate and a slope",
+     "snippet": null,
+     "source": "Concept in Differentiation",
+     "score": 0.016393,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": null,
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "0d646e1d-62b0-5925-bc6b-d4b35cdd6e77",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "Understanding derivatives as rates and slopes opens up major topics in JEE mathematics and physics. In kinematics, the derivative of position gives velocity, a…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.016393,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "0d646e1d-62b0-5925-bc6b-d4b35cdd6e77",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "59ce0a39-789b-5f8d-b386-08aef7033c7d",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "A common mistake is confusing average rate with instantaneous rate. Average rate requires two points and a gap, whereas the derivative gives the rate at one si…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.016129,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "59ce0a39-789b-5f8d-b386-08aef7033c7d",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "23c2c9d8-8932-57c7-afc8-77136804428c",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "Real-world setting: Auto-rickshaw distance. An auto-rickshaw moves along a straight road such that its position in meters is $s(t) = 3t^2 + 2t$, where $t$ is t…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.015873,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "23c2c9d8-8932-57c7-afc8-77136804428c",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "f14e7893-4128-5ef3-a8e9-8c9d8aa1aa77",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "Let us find the derivative of $f(x) = x^2$ using the basic limit idea. Substitute into the difference quotient: $\\frac{(x+h)^2 - x^2}{h} = \\frac{x^2 + 2xh + h^…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.015625,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "f14e7893-4128-5ef3-a8e9-8c9d8aa1aa77",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "Imagine an auto-rickshaw traveling 15 kilometers in 30 minutes. Its average speed is 30 kilometers per hour. However, at any given traffic signal, the speedome…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.015385,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "ac531df9-eeef-54c0-bede-ed5fb7855da5",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "To find the rate at an instant, we start with a small change in input $\\Delta x$ causing a change in output $\\Delta y$. The average rate of change is the ratio…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.015152,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "ac531df9-eeef-54c0-bede-ed5fb7855da5",
+      "note_id": null,
+      "question_id": null
+     }
+    },
+    {
+     "type": "explanation",
+     "id": "b8fb9b1a-cf64-520d-ab94-772bb95ffefc",
+     "title": "The derivative as a rate and a slope",
+     "snippet": "Geometrically, the ratio $\\frac{\\Delta y}{\\Delta x}$ represents the slope of a secant line connecting two points on a curve $y = f(x)$. As $\\Delta x$ shrinks t…",
+     "source": "From the lesson on The derivative as a rate and a slope in Differentiation",
+     "score": 0.014925,
+     "link": {
+      "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+      "chapter_id": "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44",
+      "block_id": "b8fb9b1a-cf64-520d-ab94-772bb95ffefc",
+      "note_id": null,
+      "question_id": null
+     }
+    }
+   ]
+  }
+ },
+ "DELETE /notes/:id": {
+  "status": 204,
+  "body": null
+ },
+ "GET /revision/due": {
+  "status": 200,
+  "body": {
+   "items": []
+  }
+ },
+ "GET /learner/concepts/bbdf6e84-d113-5f30-8d5d-fb72275df52c": {
+  "status": 200,
+  "body": {
+   "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+   "slug": "maths.diff.derivative-definition",
+   "name": "The derivative as a rate and a slope",
+   "subject": "maths",
+   "chapter": "differentiation",
+   "mastery": null,
+   "state": "not_seen",
+   "evidence_count": 0,
+   "wrong_count": 0,
+   "provisional": false,
+   "last_practised_at": null,
+   "carried_forward": false,
+   "estimate_confidence": "low",
+   "evidence_note": "No answers yet, so there is no estimate.",
+   "beliefs": []
+  }
+ },
+ "GET /revision/chapters/:chapter": {
+  "status": 200,
+  "body": {
+   "chapter": "differentiation",
+   "missed_questions": [],
+   "low_mastery": [],
+   "notes": [],
+   "repeating_beliefs": []
+  }
+ },
+ "GET /learner/map": {
+  "status": 200,
+  "body": {
+   "chapter_id": null,
+   "concepts": [
+    {
+     "concept_id": "bbdf6e84-d113-5f30-8d5d-fb72275df52c",
+     "slug": "maths.diff.derivative-definition",
+     "name": "The derivative as a rate and a slope",
+     "subject": "maths",
+     "chapter": "differentiation",
+     "mastery": null,
+     "state": "not_seen",
+     "evidence_count": 0,
+     "wrong_count": 0,
+     "provisional": false,
+     "last_practised_at": null,
+     "carried_forward": false,
+     "estimate_confidence": "low",
+     "evidence_note": "No answers yet, so there is no estimate."
+    }
+   ]
+  }
+ },
+ "GET /diagnosis": {
+  "status": 200,
+  "body": {
+   "weak_concepts": [],
+   "wrong_beliefs": [],
+   "number_mistakes": []
+  }
+ },
+ "GET /diagnosis/root-cause/bbdf6e84-d113-5f30-8d5d-fb72275df52c": {
+  "status": 409,
+  "body": {
+   "error": {
+    "code": "not_failed_twice",
+    "message": "The prerequisite check starts after two wrong tries."
+   }
+  }
+ },
+ "GET /sessions/current": {
+  "status": 200,
+  "body": {
+   "session": null
+  }
+ },
+ "POST /sessions": {
+  "status": 201,
+  "body": {
+   "id": "7ecba904-b34f-47e8-a8f1-37e508a8273f",
+   "goal": "Finish the derivative lesson",
+   "planned_minutes": 25,
+   "status": "active",
+   "started_at": "2026-11-26T04:01:41.525411Z",
+   "ended_at": null,
+   "active_seconds": 0,
+   "remaining_seconds": 1500
+  }
+ },
+ "POST /sessions/:id/pause": {
+  "status": 200,
+  "body": {
+   "id": "7ecba904-b34f-47e8-a8f1-37e508a8273f",
+   "goal": "Finish the derivative lesson",
+   "planned_minutes": 25,
+   "status": "paused",
+   "started_at": "2026-11-26T04:01:41.525411Z",
+   "ended_at": null,
+   "active_seconds": 0,
+   "remaining_seconds": 1500
+  }
+ },
+ "POST /sessions/:id/resume": {
+  "status": 200,
+  "body": {
+   "id": "7ecba904-b34f-47e8-a8f1-37e508a8273f",
+   "goal": "Finish the derivative lesson",
+   "planned_minutes": 25,
+   "status": "active",
+   "started_at": "2026-11-26T04:01:41.525411Z",
+   "ended_at": null,
+   "active_seconds": 0,
+   "remaining_seconds": 1500
+  }
+ },
+ "POST /sessions/:id/end": {
+  "status": 200,
+  "body": {
+   "id": "7ecba904-b34f-47e8-a8f1-37e508a8273f",
+   "goal": "Finish the derivative lesson",
+   "planned_minutes": 25,
+   "status": "completed",
+   "started_at": "2026-11-26T04:01:41.525411Z",
+   "ended_at": "2026-11-26T04:01:41.556080Z",
+   "active_seconds": 0,
+   "remaining_seconds": 1500
+  }
+ },
+ "POST /reports": {
+  "status": 201,
+  "body": {
+   "id": "a01a234d-b1dd-48b9-95ce-8af0ef029f61",
+   "status": "open",
+   "target_type": "lesson_block",
+   "target_id": "9a822309-297e-506c-a7e0-afe2d8154bc2",
+   "created_at": "2026-11-26T04:01:41.566287Z"
+  }
+ },
+ "POST /events": {
+  "status": 200,
+  "body": {
+   "accepted": 1,
+   "duplicate": false
+  }
+ }
+}
