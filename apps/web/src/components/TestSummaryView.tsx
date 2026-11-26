@@ -3,14 +3,15 @@ import { useEffect } from "react";
 import { MainButton } from "@/components/MainButton";
 import type { Run } from "@/lib/assess";
 import { markTopicCompleted } from "@/lib/milestone";
-import { useNextTopic } from "@/lib/next-topic";
-import { testSummary } from "@/lib/summaries";
+import { useChapterHref } from "@/lib/next-topic";
+import { nextTopicLink, testSummary } from "@/lib/summaries";
 
 /** The end of a topic test: what passed, what is carried forward (the API's evidence-based words), and the next topic, open even if failed. */
 export function TestSummaryView({ run }: { run: Run }) {
   const s = testSummary(run);
   const last = run.concepts[run.concepts.length - 1]?.id ?? null;
-  const { next, chapterHref } = useNextTopic(last);
+  const chapterHref = useChapterHref(last);
+  const next = nextTopicLink(s);
   useEffect(() => markTopicCompleted(), []);
   return (
     <>

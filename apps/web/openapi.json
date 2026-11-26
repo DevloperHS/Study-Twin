@@ -2645,6 +2645,30 @@
     ],
     "title": "BlockOut"
    },
+   "CarriedForward": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "text"
+    ],
+    "title": "CarriedForward"
+   },
    "ChallengeIn": {
     "properties": {
      "reason": {
@@ -2906,6 +2930,25 @@
      "difficulty"
     ],
     "title": "ConceptItem"
+   },
+   "ConceptLink": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name"
+    ],
+    "title": "ConceptLink"
    },
    "ConceptState": {
     "type": "string",
@@ -3173,6 +3216,47 @@
     ],
     "title": "DiagnosisOut"
    },
+   "DiagnosticConceptResult": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "mastery": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "state",
+     "mastery",
+     "evidence_note"
+    ],
+    "title": "DiagnosticConceptResult"
+   },
    "DiagnosticStartIn": {
     "properties": {
      "chapter_id": {
@@ -3200,6 +3284,46 @@
      "chapter_id"
     ],
     "title": "DiagnosticStartIn"
+   },
+   "DiagnosticSummary": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "diagnostic",
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "provisional": {
+      "type": "boolean",
+      "title": "Provisional"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/DiagnosticConceptResult"
+      },
+      "type": "array",
+      "title": "Concepts"
+     },
+     "not_known": {
+      "items": {
+       "$ref": "#/components/schemas/NotKnown"
+      },
+      "type": "array",
+      "title": "Not Known"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "text",
+     "provisional",
+     "concepts",
+     "not_known"
+    ],
+    "title": "DiagnosticSummary"
    },
    "DueItem": {
     "properties": {
@@ -3930,6 +4054,30 @@
     ],
     "title": "MissedQuestion"
    },
+   "NotKnown": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "text"
+    ],
+    "title": "NotKnown"
+   },
    "NoteIn": {
     "properties": {
      "text": {
@@ -4127,6 +4275,27 @@
     },
     "type": "object",
     "title": "NotePatch"
+   },
+   "NumericFlag": {
+    "properties": {
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "unit"
+    ],
+    "title": "NumericFlag",
+    "description": "The answer needs a number. Only the unit to expect is shown, never the value or the tolerance."
    },
    "NumericIn": {
     "properties": {
@@ -4371,6 +4540,16 @@
      "position": {
       "type": "integer",
       "title": "Position"
+     },
+     "numeric": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NumericFlag"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -4731,6 +4910,49 @@
     ],
     "title": "RootCheckStartIn"
    },
+   "RootCheckSummary": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "root_check",
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "complete": {
+      "type": "boolean",
+      "title": "Complete"
+     },
+     "root": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptLink"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "chain": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptLink"
+      },
+      "type": "array",
+      "title": "Chain"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "text",
+     "complete",
+     "root",
+     "chain"
+    ],
+    "title": "RootCheckSummary"
+   },
    "RunOut": {
     "properties": {
      "id": {
@@ -4811,8 +5033,25 @@
      "summary": {
       "anyOf": [
        {
-        "additionalProperties": true,
-        "type": "object"
+        "oneOf": [
+         {
+          "$ref": "#/components/schemas/TopicTestSummary"
+         },
+         {
+          "$ref": "#/components/schemas/DiagnosticSummary"
+         },
+         {
+          "$ref": "#/components/schemas/RootCheckSummary"
+         }
+        ],
+        "discriminator": {
+         "propertyName": "kind",
+         "mapping": {
+          "diagnostic": "#/components/schemas/DiagnosticSummary",
+          "root_check": "#/components/schemas/RootCheckSummary",
+          "topic_test": "#/components/schemas/TopicTestSummary"
+         }
+        }
        },
        {
         "type": "null"
@@ -4823,14 +5062,12 @@
      "walk": {
       "anyOf": [
        {
-        "additionalProperties": true,
-        "type": "object"
+        "$ref": "#/components/schemas/WalkView"
        },
        {
         "type": "null"
        }
-      ],
-      "title": "Walk"
+      ]
      }
     },
     "type": "object",
@@ -5288,6 +5525,100 @@
      "type"
     ],
     "title": "TextSelected"
+   },
+   "TopicConceptResult": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "carried_forward": {
+      "type": "boolean",
+      "title": "Carried Forward"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "passed",
+     "state",
+     "carried_forward",
+     "evidence_note",
+     "text"
+    ],
+    "title": "TopicConceptResult"
+   },
+   "TopicTestSummary": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "const": "topic_test",
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/TopicConceptResult"
+      },
+      "type": "array",
+      "title": "Concepts"
+     },
+     "carried_forward": {
+      "items": {
+       "$ref": "#/components/schemas/CarriedForward"
+      },
+      "type": "array",
+      "title": "Carried Forward"
+     },
+     "next_topic_open": {
+      "type": "boolean",
+      "title": "Next Topic Open"
+     },
+     "next_topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptLink"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "text",
+     "concepts",
+     "carried_forward",
+     "next_topic_open"
+    ],
+    "title": "TopicTestSummary"
    },
    "ValidationError": {
     "properties": {

@@ -131,8 +131,9 @@ One question at a time ("Question 2 of 3"). MCQ is radios; MSQ is checkboxes plu
 selection is a real answer). Nothing says or implies how many options are right. The confidence choice (Guessing, Fairly
 sure, Certain) comes BEFORE submit: the main button "Submit answer" stays disabled (`aria-disabled`) until the selection fits
 the kind and a confidence is chosen. After the answer only the API's band is shown: Passed, Almost, Not yet (no score, no
-count). "Next question" re-reads the run. The question payload has no numeric flag, so when the API answers 422
-`numeric_answer_required` the screen reveals "Your number" and "Unit" and the student submits again.
+count). "Next question" re-reads the run. A question whose payload has `numeric: {unit}` shows "Your number" and "Unit" (the
+unit starts with the expected one; no unit box when `unit` is null) before the first submit, and submit stays disabled until a
+number is typed.
 Offline: a run is never started offline ("Tests need internet"), and while offline the submit button is disabled with
 "Grading needs internet"; the choices stay on screen.
 
@@ -145,8 +146,8 @@ lists each concept's state with its evidence note, and lists `not_known` under "
 **Topic test (US-9).** Started from the lesson ("Mark topic complete", a secondary button; the main button stays "Finish and go
 to the next topic"), from the quick checks, or from the timer. It posts `{concept_ids: [id]}`. The summary ("Topic test finished")
 lists passed or Not yet per concept and the API's `carried_forward` texts (evidence-based wording) under "Carried forward".
-The main button is "Open the next topic: <name>" whatever the result (next topic in the chapter, else the first topic of the
-chapter it leads to, else back to the chapter). Finishing sets the first-completed-topic flag used by the install hint.
+The main button is "Open the next topic: <name>" whatever the result; the name and id come from `summary.next_topic` (the API
+works out the next topic in the chapter, else the first topic of the chapter it leads to); with none it is "Back to the chapter". Finishing sets the first-completed-topic flag used by the install hint.
 
 **Inline questions (US-7).** The lesson reads the student's effective question setting (`GET /preferences`; the run payload
 carries the same value as `question_frequency`) and offers a "Quick check" card (a link to the real topic test of the topic)
@@ -222,17 +223,14 @@ The tests answer questions by reading the test content they imported (A = a, B =
 
 ## 7. API gaps found (apps/api is not edited here)
 
-- The question payload has no numeric flag or unit, so the web app only learns that a question wants a number from the 422
-  `numeric_answer_required` after a first submit. A `numeric: {unit}` hint on the question would let the screen show the field up front.
 - There is no "inline question" route. Quick checks in the lesson therefore open the real topic test of the topic; they are not a
   single question graded in place. The cadence still follows `question_frequency`.
 - `GET /revision/refreshers` needs a study session id that belongs to the student. With no timer session ever started the web app
-  cannot ask for refreshers. A server that opened or looked up the current session itself would remove this.
+  cannot ask for refreshers. `POST /sessions` always starts a running timer (and a later start marks an unfinished one
+  interrupted), so the web app cannot open a session just for refreshers without a false timer and false interruption signals.
+  The events_audit component would need a session that does not run a timer, or revision a way to count its cap without one.
 - `POST /assessment/diagnostics` and `GET /revision/chapters/{id}` name a chapter by the chapter text stored on its concepts, not by the
   chapter id used by `GET /chapters/{id}`. The web app reads that text from `GET /learner/map`.
-- `RunOut.summary` and `RunOut.walk` are typed as free objects in OpenAPI; the web app narrows them by hand (`src/lib/summaries.ts`).
-  Typed response models would make the generated types carry them.
-- A topic test summary has `next_topic_open` but not the id of the next topic; the web app derives it from the chapter overview.
 - `POST /revision/review` takes a self-reported result. The only graded questions are in assessment runs, so "Practise" on a due item
   is a self check and says so. A graded single-question practice route would be better.
 - `POST /notes` records `kind` only in an event and reports a kind derived from the source block, so the web app keeps the

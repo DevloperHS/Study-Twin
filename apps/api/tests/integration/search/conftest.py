@@ -18,7 +18,6 @@ import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
@@ -30,9 +29,8 @@ from content_topic.ids import block_uuid, chapter_uuid, concept_uuid, question_u
 from db import config as dbconfig
 from db.models import Attempt, Concept, LessonBlock, Misconception, Question
 from db.session import ensure_student
-from identity_consent.deps import require_consent
 from llm import InMemoryAICallSink, LimitGate, LLMSettings, RetryPolicy
-from search import Embedder, get_embedder, router
+from search import Embedder, get_embedder
 
 API_DIR = Path(__file__).resolve().parents[3]
 SECRET = "test-secret-which-is-long-enough-for-hs256-use"
@@ -118,7 +116,6 @@ def client(owner_engine: Engine, embedders: dict) -> Iterator[TestClient]:
     mp.setenv("APP_DATABASE_URL", dbconfig.app_url(owner_engine.url).render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
     app = create_app()  # includes the real consent routes
-    app.include_router(router, dependencies=[Depends(require_consent)])
     app.dependency_overrides[get_embedder] = lambda: embedders["current"]
     with TestClient(app) as test_client:  # one event loop for every request
         yield test_client
