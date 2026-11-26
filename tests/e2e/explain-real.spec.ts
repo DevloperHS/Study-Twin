@@ -1,6 +1,6 @@
 import { expect, press, seededIds, test } from "./fixtures";
 
-// Spends ONE real Gemini call. Runs only with E2E_REAL_AI=1 (the API process then holds the real key) and only
+// Spends ONE real model call. Runs only with E2E_REAL_AI=1 (the API process then holds the real key) and only
 // in one project, so a full run never uses more than one call. If the provider refuses (limit or outage) the API
 // answers with the written lesson (fallback) and this test says so and skips instead of passing.
 test("a real AI explanation is labelled AI explanation and lists the lesson blocks it used", async ({ page, student }, info) => {
