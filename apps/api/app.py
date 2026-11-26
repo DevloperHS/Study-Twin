@@ -2,6 +2,7 @@
 
 from fastapi import Depends, FastAPI
 
+from assessment.router import router as assessment_router
 from common.errors import install_error_handlers
 from content_topic.router import router as content_router
 from events_audit.router import router as events_router
@@ -28,6 +29,7 @@ def create_app() -> FastAPI:
     app.include_router(revision_router, dependencies=gate)
     app.include_router(explain_router, dependencies=gate)
     app.include_router(search_router, dependencies=gate)
+    app.include_router(assessment_router, dependencies=gate)
 
     @app.get("/api/v1/health")
     def health() -> dict:
