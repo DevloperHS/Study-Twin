@@ -81,7 +81,26 @@ def build_content(root: Path) -> None:
         edit_json(d, "lessons", fix_lessons)
 
 
+def real_ai_env() -> None:
+    """The real model is used only when E2E_REAL_AI=1 (the key comes from the environment or the repo-root .env, never printed).
+    Otherwise the key is removed, so explanations take the real no-key fallback path and no quota is spent."""
+    for name in [n for n in os.environ if n.startswith("GEMINI_")]:
+        if os.environ.get("E2E_REAL_AI") != "1":
+            del os.environ[name]
+    if os.environ.get("E2E_REAL_AI") != "1" or os.environ.get("GEMINI_API_KEY"):
+        return
+    for parent in Path(__file__).resolve().parents:
+        dotenv = parent / ".env"
+        if dotenv.is_file():
+            for line in dotenv.read_text(encoding="utf-8").splitlines():
+                name, sep, value = line.partition("=")
+                if sep and name.strip().startswith("GEMINI_"):
+                    os.environ.setdefault(name.strip(), value.strip().strip('"').strip("'"))
+            break
+
+
 def main() -> None:
+    real_ai_env()
     admin = create_engine(dbconfig.test_owner_url(), isolation_level="AUTOCOMMIT")
     name = f"studytwin_e2e_{uuid.uuid4().hex[:10]}"
     with admin.connect() as conn:
