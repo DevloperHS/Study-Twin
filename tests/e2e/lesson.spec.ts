@@ -23,6 +23,9 @@ test.describe("home, chapter and lesson", () => {
     const due = page.getByTestId("due-list");
     await expect(due).toContainText("The chain rule");
     await expect(due).toContainText("Shaky");
+    const map = page.getByTestId("learner-map");
+    await expect(map.getByTestId("map-row").filter({ hasText: "The chain rule" })).toContainText("Shaky");
+    await expect(map.getByTestId("map-row").filter({ hasText: "Slope of a line" })).toContainText("Not seen");
     await page.goto(`/chapter?id=${ids.appsId}`);
     await expect(page.getByTestId("prereq-state").first()).toHaveText("Shaky");
   });
@@ -145,21 +148,26 @@ test.describe("select mode", () => {
     await expect(page.getByTestId("sheet-selected")).toHaveText("A small change in x gives a small change in the output.");
   });
 
-  test("asking for an explanation shows an honest result: AI answer, the lesson fallback, or a plain unavailable message", async ({ page, student }) => {
+  test("with no AI key the API answers fallback: the sheet shows the approved text, labelled, and says the AI was not used", async ({ page, student }) => {
     const ids = await seededIds(student);
     await page.goto(`/lesson?c=${ids.chainId}`);
+    const calls: { status: number; body: { fallback?: boolean; reason?: string; label?: string } }[] = [];
+    page.on("response", async (r) => {
+      if (r.url().endsWith("/api/v1/explain") && r.request().method() === "POST") calls.push({ status: r.status(), body: await r.json() });
+    });
     await press(page.getByTestId("word-token").filter({ hasText: /^derivative$/ }).first());
-    await page.getByRole("button", { name: "Simpler", exact: true }).click();
-
-    const answer = page.getByTestId("explain-answer");
-    const problem = page.getByTestId("explain-problem");
-    await expect(answer.or(problem)).toBeVisible();
-    if (await answer.isVisible()) {
-      const label = await page.getByTestId("answer-label").textContent();
-      if (label === "AI explanation") await expect(page.getByText("Lesson content used")).toBeVisible();
-      else await expect(page.getByTestId("answer-fallback")).toBeVisible();
-    } else {
-      await expect(problem).toContainText("Reviewed by a person");
+    for (const mode of ["simpler", "steps", "example"]) {
+      await page.getByTestId(`mode-${mode}`).click();
+      await expect(page.getByTestId("answer-label")).toHaveText("Reviewed by a person");
+      await expect(page.getByTestId("answer-fallback")).toContainText("The AI was not used");
+      await expect(page.getByTestId("explain-answer")).toContainText("derivative");
+      await expect(page.getByText("AI explanation", { exact: true })).toHaveCount(0);
+    }
+    expect(calls.length).toBe(3);
+    for (const c of calls) {
+      expect(c.status).toBe(200);
+      expect(c.body.fallback).toBe(true);
+      expect(c.body.label).toBe("Reviewed by a person");
     }
   });
 });

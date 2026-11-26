@@ -5,7 +5,7 @@ import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
 import { lastLesson, type LastLesson } from "@/lib/progress";
-import { useChapters, useDue, useSubjects, STATE_LABEL, type ConceptState, type SubjectName } from "@/lib/queries";
+import { useChapters, useDue, useLearnerMap, useSubjects, STATE_LABEL, type ConceptState, type SubjectName } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between border-t border-line py-3 text-lg";
 
@@ -74,6 +74,50 @@ function DueToday() {
   );
 }
 
+function LearnerMap() {
+  const map = useLearnerMap();
+  return (
+    <section aria-labelledby="map" className="mb-8">
+      <h2 id="map" className="m-0 mb-2 text-xl font-semibold">
+        Your map
+      </h2>
+      <QueryGate query={map} what="your map">
+        {({ concepts }) => {
+          if (concepts.length === 0)
+            return (
+              <p className="m-0 border-t border-line pt-3 text-muted" data-testid="map-empty">
+                Your map appears once a person has approved a chapter.
+              </p>
+            );
+          const chapters = [...new Set(concepts.map((c) => c.chapter))];
+          return (
+            <div data-testid="learner-map">
+              {chapters.map((ch) => (
+                <div key={ch} className="mb-4">
+                  <h3 className="m-0 mb-1 text-base font-semibold text-muted">{ch}</h3>
+                  <ul className="m-0 list-none p-0">
+                    {concepts
+                      .filter((c) => c.chapter === ch)
+                      .map((c) => (
+                        <li key={c.concept_id} data-testid="map-row">
+                          <Link href={`/lesson?c=${c.concept_id}`} className={`${rowClass} flex-wrap`}>
+                            <span>{c.name}</span>
+                            <span className="text-sm font-semibold">{STATE_LABEL[c.state as ConceptState] ?? c.state}</span>
+                            {c.state !== "not_seen" && c.evidence_note ? <span className="basis-full text-sm text-muted">{c.evidence_note}</span> : null}
+                          </Link>
+                        </li>
+                      ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          );
+        }}
+      </QueryGate>
+    </section>
+  );
+}
+
 function HomeBody() {
   const subjects = useSubjects();
   const [last, setLast] = useState<LastLesson | null>(null);
@@ -85,6 +129,7 @@ function HomeBody() {
       {({ subjects: chosen }) => (
         <>
           <DueToday />
+          {chosen.length > 0 ? <LearnerMap /> : null}
 
           <section aria-labelledby="continue" className="mb-8">
             <h2 id="continue" className="m-0 mb-2 text-xl font-semibold">
