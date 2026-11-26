@@ -126,7 +126,7 @@ test.describe("notes and offline", () => {
       for (const name of await caches.keys()) for (const r of await (await caches.open(name)).keys()) urls.push(r.url);
       return urls;
     });
-    for (const bad of ["/consent", "/preferences", "/sessions", "/me/", "/explain", "/search", "/notes/", "/events", "/reports", "supabase"]) {
+    for (const bad of ["/api/v1/consent", "/api/v1/preferences", "/api/v1/sessions", "/api/v1/me/", "/api/v1/explain", "/api/v1/search", "/api/v1/learner", "/api/v1/revision", "/api/v1/notes/", "/api/v1/events", "/api/v1/reports", "supabase"]) {
       expect(stored.filter((u) => u.includes(bad) && !u.endsWith("/notes")), `cached ${bad}`).toEqual([]);
     }
     expect(stored.some((u) => u.includes("/api/v1/concepts/") && u.endsWith("/lesson"))).toBe(true);

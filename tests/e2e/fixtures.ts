@@ -5,7 +5,7 @@ import path from "node:path";
 
 export const API = "http://127.0.0.1:8123";
 const SECRET = "e2e-secret-which-is-long-enough-for-hs256";
-// Matches NEXT_PUBLIC_SUPABASE_URL in playwright.config.ts: supabase-js stores the session under sb-<first label>-auth-token.
+// Matches NEXT_PUBLIC_SUPABASE_URL in playwright.config.ts: the Supabase auth library stores the session under sb-<first label>-auth-token.
 export const STORAGE_KEY = "sb-e2e-auth-token";
 
 const b64 = (o: object | Buffer) => Buffer.from(o instanceof Buffer ? o : JSON.stringify(o)).toString("base64url");

@@ -56,6 +56,12 @@ test.describe("accessibility audit (axe, WCAG 2.1 A and AA)", () => {
     await page.goto("/settings");
     await expect(page.getByRole("heading", { name: "When should questions appear?" })).toBeVisible();
     expect(await audit(page), "settings").toEqual([]);
+
+    await page.goto("/search");
+    await page.getByLabel("Search your notes, topics and mistakes").fill("chain rule");
+    await page.getByRole("button", { name: "Search" }).click();
+    await expect(page.getByTestId("search-results")).toBeVisible();
+    expect(await audit(page), "search").toEqual([]);
   });
 
   test("the lesson can be used with the keyboard only", async ({ page, student }) => {

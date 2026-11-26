@@ -20,6 +20,7 @@ type ExplainResponse = {
   source_block_ids: string[];
   fallback: boolean;
   reason: string | null;
+  has_numbers?: boolean;
 };
 
 const MODES: { mode: Mode; label: string; note: NoteSource }[] = [
@@ -218,6 +219,11 @@ export function ExplainSheet({ target, blocks, conceptId, onClose }: Props) {
                   </p>
                 ) : null}
                 <p className="m-0 mt-1 whitespace-pre-line">{answer.text}</p>
+                {isAI && answer.has_numbers ? (
+                  <p className="m-0 mt-2 text-sm text-muted" data-testid="numbers-note">
+                    This explanation has numbers in it. Check them against your lesson.
+                  </p>
+                ) : null}
                 {used && used.length > 0 ? (
                   <div className="mt-3">
                     <p className="m-0 text-sm font-semibold">Lesson content used</p>
