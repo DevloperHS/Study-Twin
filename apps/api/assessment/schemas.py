@@ -119,6 +119,7 @@ class TopicTestSummary(BaseModel):
     concepts: list[TopicConceptResult]
     carried_forward: list[CarriedForward]
     next_topic_open: bool
+    next_topic: ConceptLink | None = None  # where "open the next topic" goes; null at the end of the line
 
 
 class DiagnosticConceptResult(BaseModel):

@@ -5598,6 +5598,16 @@
      "next_topic_open": {
       "type": "boolean",
       "title": "Next Topic Open"
+     },
+     "next_topic": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptLink"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",

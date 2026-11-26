@@ -15,3 +15,7 @@ export const testSummary = (run: Run): TestSummary =>
 
 export const diagnosticSummary = (run: Run): DiagnosticSummary =>
   run.summary?.kind === "diagnostic" ? run.summary : { kind: "diagnostic", text: "", provisional: true, concepts: [], not_known: [] };
+
+/** Where "open the next topic" goes, from the id the API names; null at the end of the line. */
+export const nextTopicLink = (s: Pick<TestSummary, "next_topic">): { href: string; name: string } | null =>
+  s.next_topic ? { href: `/lesson?c=${s.next_topic.concept_id}`, name: s.next_topic.name } : null;

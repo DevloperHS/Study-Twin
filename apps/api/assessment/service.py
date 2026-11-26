@@ -12,7 +12,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from assessment import grading, numeric, planning, rootcheck, store, summary
+from assessment import grading, nexttopic, numeric, planning, rootcheck, store, summary
 from assessment.schemas import (
     AnswerIn,
     AnswerOut,
@@ -114,13 +114,19 @@ def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item
         next_question=_question_out(session, pending, names) if pending and run.status == "in_progress" else None,
         question_frequency=frequency, notes=[i.note for i in items if i.note], skipped_concepts=skipped or [],
         next_topic_open=run.kind == "topic_test" and run.status == "finished",
-        summary=_typed_summary(run), walk=_walk(session, student_id, run),
+        summary=_typed_summary(session, run), walk=_walk(session, student_id, run),
     )
 
 
-def _typed_summary(run: Run) -> dict[str, Any] | None:
-    """The stored summary with its kind named, so the response can tell the three shapes apart."""
-    return {**run.summary, "kind": run.kind} if run.summary is not None else None
+def _typed_summary(session: Session, run: Run) -> dict[str, Any] | None:
+    """The stored summary with its kind named (so the response can tell the three shapes apart) and, for a topic
+    test, the topic that follows the last one tested."""
+    if run.summary is None:
+        return None
+    typed = {**run.summary, "kind": run.kind}
+    if run.kind == "topic_test":
+        typed["next_topic"] = nexttopic.next_topic(session, uuid.UUID(run.concept_ids[-1]))
+    return typed
 
 
 def _walk(session: Session, student_id: uuid.UUID, run: Run) -> WalkView | None:

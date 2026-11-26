@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Run } from "@/lib/assess";
-import { diagnosticSummary, testSummary } from "@/lib/summaries";
+import { diagnosticSummary, nextTopicLink, testSummary } from "@/lib/summaries";
 
 const base = {
   id: "r1",
@@ -33,5 +33,17 @@ describe("run summaries", () => {
   it("a diagnostic summary is provisional by default", () => {
     const run = { ...base, kind: "diagnostic", summary: null } as unknown as Run;
     expect(diagnosticSummary(run)).toMatchObject({ provisional: true, concepts: [], not_known: [] });
+  });
+});
+
+describe("the next topic", () => {
+  it("opens the lesson of the concept the API names", () => {
+    const summary = { kind: "topic_test", text: "", concepts: [], carried_forward: [], next_topic_open: true, next_topic: { concept_id: "c-9", name: "Finding maxima" } } as const;
+    expect(nextTopicLink(summary)).toEqual({ href: "/lesson?c=c-9", name: "Finding maxima" });
+  });
+  it("is null at the end of the line", () => {
+    const summary = { kind: "topic_test", text: "", concepts: [], carried_forward: [], next_topic_open: true, next_topic: null } as const;
+    expect(nextTopicLink(summary)).toBeNull();
+    expect(nextTopicLink({ ...summary, next_topic: undefined })).toBeNull();
   });
 });

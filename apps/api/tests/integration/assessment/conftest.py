@@ -247,6 +247,17 @@ class World:
             ":k, :b, 'approved', 'tester')", {"i": bid, "c": concept_id, "k": kind, "b": body})
         return bid
 
+    def chapter_overview(self, anchor: uuid.UUID, chapter: str, title: str, subject: str = "Maths") -> None:
+        """The approved overview block that makes a chapter exist for students (it has no table of its own)."""
+        from content_topic.ids import OVERVIEW_KIND, chapter_uuid
+
+        body = json.dumps({"chapter_id": str(chapter_uuid(subject, chapter)), "subject": subject, "chapter": chapter,
+                           "title": title, "covers": "c", "why_it_matters": "w", "leads_to": "l"})
+        self._run(
+            "INSERT INTO lesson_blocks (id, concept_id, position, kind, body, status, approved_by) "
+            "VALUES (:i, :c, 0, :k, :b, 'approved', 'tester')",
+            {"i": uuid.uuid4(), "c": anchor, "k": OVERVIEW_KIND, "b": body})
+
     def session(self, student_id: uuid.UUID) -> uuid.UUID:
         sid = uuid.uuid4()
         self._run("INSERT INTO study_sessions (id, student_id) VALUES (:i, :s)", {"i": sid, "s": student_id})

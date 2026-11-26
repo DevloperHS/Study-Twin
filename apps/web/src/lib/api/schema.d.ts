@@ -2073,6 +2073,7 @@ export interface components {
             carried_forward: components["schemas"]["CarriedForward"][];
             /** Next Topic Open */
             next_topic_open: boolean;
+            next_topic?: components["schemas"]["ConceptLink"] | null;
         };
         /** ValidationError */
         ValidationError: {
