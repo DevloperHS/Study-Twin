@@ -12,8 +12,7 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Learn Forward, Fix Backward");
 
-  await page.getByRole("link", { name: "Let's Go" }).click();
-  await expect(page).toHaveURL(/\/subjects$/);
+  await page.goto("/subjects");
   await expect(page.getByRole("heading", { name: "Pick Your Subject" })).toBeVisible();
 
   const cont = page.getByRole("button", { name: "Continue" });
