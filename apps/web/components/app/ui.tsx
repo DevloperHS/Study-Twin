@@ -5,8 +5,12 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiError, onConsentRequired } from "@/src/lib/api";
 
+/** Phone frame: full screen on a phone; on wider screens a 390 x 844 (Android-size) card, centred. */
+export const PHONE =
+  "mx-auto flex h-dvh w-full max-w-[390px] flex-col overflow-hidden bg-white min-[476px]:my-[max(12px,calc((100dvh_-_844px)/2))] min-[476px]:h-[min(844px,calc(100dvh_-_24px))] min-[476px]:rounded-[32px] min-[476px]:shadow-card";
+
 /**
- * Phone screen used by every app page: 100dvh, max 480 px wide and centred, a header with Back and the title,
+ * Phone screen used by every app page (see PHONE), a header with Back and the title,
  * a scrolling body, and at most one main button pinned at the bottom.
  */
 export function Screen({
@@ -26,7 +30,7 @@ export function Screen({
   const router = useRouter();
   useConsentRedirect();
   return (
-    <div className="mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-white min-[481px]:shadow-card">
+    <div className={PHONE}>
       <header className="flex h-14 shrink-0 items-center gap-1 border-b border-chip px-1 pt-[env(safe-area-inset-top)]">
         {back !== "none" ? (
           <button
@@ -225,8 +229,8 @@ export function Confirm({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 min-[481px]:items-center" onClick={onClose}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-[480px] rounded-t-3xl bg-white p-5 min-[481px]:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 min-[476px]:items-center" onClick={onClose}>
+      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-[390px] rounded-t-3xl bg-white p-5 min-[476px]:rounded-3xl" onClick={(e) => e.stopPropagation()}>
         <h2 id="confirm-title" className="font-display text-lg font-bold text-title">{title}</h2>
         <div className="mt-2 font-body text-sm leading-5 text-muted">{body}</div>
         <div className="mt-5 flex flex-col gap-2">

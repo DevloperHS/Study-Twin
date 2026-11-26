@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: PageProps<"/reader/[slug]">):
 /** `?page` is only known at request time, so reading it sits under Suspense. */
 export default function ReaderPage({ params, searchParams }: PageProps<"/reader/[slug]">) {
   return (
-    <Suspense fallback={<div className="mx-auto h-dvh w-full max-w-[480px] bg-white" />}>
+    <Suspense fallback={<div className="mx-auto h-dvh w-full max-w-[390px] bg-white" />}>
       <Reader params={params} searchParams={searchParams} />
     </Suspense>
   );

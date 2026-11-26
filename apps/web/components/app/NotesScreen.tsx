@@ -163,7 +163,7 @@ function EditNote({ note, onClose, onSaved }: { note: S["NoteOut"]; onClose: () 
   const [busy, setBusy] = useState(false);
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="edit-title" className="w-full max-w-[480px] rounded-t-3xl bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="edit-title" className="w-full max-w-[390px] rounded-t-3xl bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
         <h2 id="edit-title" className="font-display text-lg font-bold text-title">Edit note</h2>
         <label className="mt-3 block font-body text-sm text-title">
           Your note

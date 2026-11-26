@@ -1,5 +1,6 @@
 "use client";
 
+import { PHONE } from "@/components/app/ui";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { READER_COPY } from "@/lib/copy";
@@ -187,7 +188,7 @@ export function NotesReader({ title, meta, src, external = false, backHref }: Pr
       className={
         focus
           ? "fixed inset-0 z-50 flex flex-col bg-white"
-          : "relative mx-auto flex h-dvh w-full max-w-[480px] flex-col bg-white shadow-card"
+          : `relative ${PHONE}`
       }
     >
       {focus ? (
