@@ -88,7 +88,15 @@ def main() -> None:
     os.environ["APP_DATABASE_URL"] = dbconfig.app_url(owner.url).render_as_string(hide_password=False)
     for key in [k for k in os.environ if k.startswith("GEMINI_")]:
         del os.environ[key]
+    from fastapi import Depends
+
     from app import app
+    from identity_consent.deps import require_consent
+    from visuals.router import router as visuals_router
+
+    # Until the coordinator mounts the visuals router in apps/api/app.py, mount it here exactly the way app.py mounts the others (behind consent).
+    if not any(getattr(r, "path", "").startswith("/api/v1/visuals") for r in app.routes):
+        app.include_router(visuals_router, dependencies=[Depends(require_consent)])
 
     uvicorn.run(app, host="127.0.0.1", port=PORT, log_level="warning")
 
