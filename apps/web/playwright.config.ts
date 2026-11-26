@@ -13,5 +13,7 @@ export default defineConfig({
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // A placeholder public key for the build; tests stub Supabase Auth (e2e/app.spec.ts).
+    env: { NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "e2e-placeholder-anon-key" },
   },
 });

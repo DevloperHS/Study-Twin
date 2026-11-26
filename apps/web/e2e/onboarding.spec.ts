@@ -41,8 +41,10 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
     expect(box!.width).toBeGreaterThanOrEqual(44);
   }
 
+  // Continue goes to the consent screen; the 3D notes stay reachable at /subjects/<slug>.
   await cont.click();
-  await expect(page).toHaveURL(/\/subjects\/physics$/);
+  await expect(page).toHaveURL(/\/consent$/);
+  await page.goto("/subjects/physics");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
 
   const electro = page.getByRole("listitem", { name: "Electrostatics" }).getByRole("link");
@@ -80,9 +82,7 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
 test("Chemistry: The Solid State opens in the Reader; Voids opens page 6", async ({ page }) => {
   await serveThreeLocally(page);
   await page.goto("/subjects");
-  await page.getByRole("radio", { name: /Chemistry/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/subjects\/chemistry$/);
+  await page.goto("/subjects/chemistry");
 
   const card = page.getByRole("listitem", { name: "The Solid State" });
   await expect(card).toContainText("NCERT Class 12, Unit 1");
@@ -194,9 +194,7 @@ test("notes pages cannot be framed by other sites", async ({ request }) => {
 
 test("subjects without topics show Topics coming soon", async ({ page }) => {
   await page.goto("/subjects");
-  await page.getByRole("radio", { name: /Biology/ }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page).toHaveURL(/\/subjects\/biology$/);
+  await page.goto("/subjects/biology");
   await expect(page.getByRole("heading", { name: "Topics coming soon" })).toBeVisible();
   await page.getByRole("link", { name: "Subjects" }).click();
   await expect(page).toHaveURL(/\/subjects$/);

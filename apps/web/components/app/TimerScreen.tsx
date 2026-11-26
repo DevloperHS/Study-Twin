@@ -19,8 +19,8 @@ export function TimerScreen() {
   const [busy, setBusy] = useState(false);
   const [ending, setEnding] = useState(false);
   const [ended, setEnded] = useState<S["SessionView"]>();
-  const [now, setNow] = useState(() => Date.now());
-  const left = !s ? undefined : s.status !== "active" ? s.remaining_seconds : Math.max(0, Math.round(s.remaining_seconds - (now - at) / 1000));
+  const [now, setNow] = useState(0);
+  const left = !s ? undefined : s.status !== "active" ? s.remaining_seconds : Math.max(0, Math.round(s.remaining_seconds - (Math.max(now, at) - at) / 1000));
 
   async function act(fn: () => Promise<S["SessionView"]>) {
     setBusy(true);

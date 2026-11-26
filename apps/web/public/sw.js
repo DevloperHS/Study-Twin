@@ -3,9 +3,10 @@
  * Rules (PRD 4.10): never cache API calls, answer keys, graded responses or sign-in tokens.
  * Only same-origin GET requests without an Authorization header are ever cached.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const SHELL_CACHE = `studytwin-shell-${VERSION}`;
-const SHELL = ["/", "/subjects", "/subjects/physics", "/hero.webp", "/icons/icon-192.png"];
+const SHELL = ["/", "/subjects", "/subjects/physics", "/home", "/learn", "/notes", "/revision", "/progress", "/timer", "/settings", "/consent", "/hero.webp", "/icons/icon-192.png"];
+// Lesson pages are kept when opened (network first); their text is kept by the app in localStorage.
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
