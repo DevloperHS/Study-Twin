@@ -6,12 +6,12 @@ import { SUBJECTS_COPY } from "@/lib/copy";
 import { DEFAULT_SUBJECT, SUBJECTS, savePickedSubjects, type SubjectId } from "@/lib/subjects";
 import { setCurrentSubject } from "@/src/lib/current";
 import { SubjectButton } from "./SubjectButton";
-import { AtomIcon, CalculatorIcon, DnaIcon, FlaskIcon } from "./SubjectIcons";
+import { AtomIcon, MathsIcon, DnaIcon, FlaskIcon } from "./SubjectIcons";
 
 const ICONS: Record<SubjectId, ReactNode> = {
   Physics: <AtomIcon />,
   Chemistry: <FlaskIcon />,
-  Maths: <CalculatorIcon />,
+  Maths: <MathsIcon />,
   Biology: <DnaIcon />,
 };
 
@@ -79,7 +79,7 @@ export function SubjectPicker({ initial = DEFAULT_SUBJECT, onContinue }: Props) 
           />
         ))}
       </div>
-      <div className="mt-auto flex w-full flex-col items-center pt-11 [@media(max-height:700px)]:pt-6">
+      <div className="flex w-full flex-col items-center pt-12 [@media(max-height:700px)]:pt-6">
         <button
           type="button"
           onClick={handleContinue}
