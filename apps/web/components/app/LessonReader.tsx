@@ -6,6 +6,7 @@ import { lineSpan, pieces, tex, wordSpan, type Piece } from "@/src/lib/math";
 import { withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
 import { ExplainSheet, type Pick } from "./ExplainSheet";
+import { PencilLayer, type Ink } from "./PencilLayer";
 import { ReportSheet } from "./ReportSheet";
 import { Chip, ErrorBox, Loading, MainButton, Muted, Screen, SecondaryButton, SourceLabel } from "./ui";
 
@@ -20,9 +21,24 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
   const [tapped, setTapped] = useState<Tapped | null>(null);
   const [scope, setScope] = useState<Scope>("word");
   const [ask, setAsk] = useState<Pick | null>(null);
+  const [pen, setPen] = useState(false);
+  const [hint, setHint] = useState<string>();
+  const [inkClear, setInkClear] = useState(0);
   const blocks = lesson.data?.blocks ?? [];
   useBlockOpenedEvents(conceptId, blocks);
   const pick = tapped ? toPick(tapped, scope, blocks, conceptId, concept.data?.name) : null;
+
+  function onInk(ink: Ink | null) {
+    setTapped(null);
+    const r = ink && inkPick(ink, blocks);
+    if (!r) {
+      setHint("Nothing was circled. Draw a loop around some words, or underline them.");
+      setInkClear((n) => n + 1);
+      return;
+    }
+    setHint(r.hint);
+    setAsk(r.pick);
+  }
 
   /** Tap only (never long-press): a tap on a word or formula selects it; a tap elsewhere clears. */
   function onTap(e: React.MouseEvent) {
@@ -44,6 +60,19 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
     <Screen
       title={concept.data?.name || "Lesson"}
       back="/learn"
+      right={
+        blocks.length ? (
+          <button
+            type="button"
+            aria-pressed={pen}
+            aria-label="Pen"
+            onClick={() => { setPen((v) => !v); setTapped(null); setHint(undefined); setInkClear((n) => n + 1); }}
+            className={`relative z-40 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 ${pen ? "border-brand bg-brand text-white" : "border-chip bg-white text-brand"}`}
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3" /></svg>
+          </button>
+        ) : undefined
+      }
       footer={
         pick && tapped ? (
           <div className="flex flex-col gap-2">
@@ -70,6 +99,13 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
           {"You're offline."} Showing the copy saved on {new Date(lesson.data?.offlineCopyAt || concept.data!.offlineCopyAt!).toLocaleString()}.
         </p>
       )}
+      {pen && (
+        <p role="status" className="relative z-40 mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">
+          Pen is on: draw a loop around words or underline them. Turn the pen off to scroll or tap.
+        </p>
+      )}
+      {hint && <p role="status" className="relative z-40 mb-3 rounded-2xl border-2 border-chip px-4 py-3 font-body text-sm text-title">{hint}</p>}
+      {pen && <PencilLayer onInk={onInk} clearKey={inkClear} />}
       {lesson.loading && <Loading />}
       {lesson.error && <ErrorBox error={lesson.error} retry={lesson.reload} />}
       {concept.data && concept.data.prerequisites.length > 0 && (
@@ -92,7 +128,7 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
             const b = blocks.find((x) => x.id === id);
             return b ? `Block ${b.position}: ${b.body.slice(0, 48)}${b.body.length > 48 ? "…" : ""}` : "Lesson block";
           }}
-          onClose={() => { setAsk(null); setTapped(null); }}
+          onClose={() => { setAsk(null); setTapped(null); setHint(undefined); setInkClear((n) => n + 1); }}
         />
       )}
       {report && (
@@ -170,6 +206,27 @@ function toPick(t: Tapped, scope: Scope, blocks: S["BlockOut"][], conceptId: str
   if (p.type === "formula") return { blockId: b.id, kind: "term", termId: `f${p.index}`, text: p.tex };
   const sp = wordSpan(p);
   return { blockId: b.id, kind: "word", ...sp, text: cps.slice(sp.start, sp.end).join("") };
+}
+
+/** Pencil result → a "line" selection: first line only (with a hint if the ink crossed lines), max 600 characters. */
+function inkPick(ink: Ink, blocks: S["BlockOut"][]): { pick: Pick; hint?: string } | null {
+  const b = blocks.find((x) => x.id === ink.blockId);
+  if (!b) return null;
+  if (ink.formulaBlock) return { pick: { blockId: b.id, kind: "term", termId: "f0", text: b.body } };
+  const ps = pieces(b.body);
+  const hits = ink.pieces.map((k) => ps[k]).filter((p): p is Exclude<Piece, { type: "space" }> => !!p && p.type !== "space");
+  if (!hits.length) return null;
+  const first = Math.min(...hits.map((p) => p.line));
+  const kept = hits.filter((p) => p.line === first);
+  let hint = kept.length < hits.length ? "Your mark went over more than one line, so only the first line is explained." : undefined;
+  const start = Math.min(...kept.map((p) => p.start));
+  let end = Math.max(...kept.map((p) => p.end));
+  if (end - start > 600) {
+    end = start + 600;
+    hint = "That was long, so only the first 600 characters are explained.";
+  }
+  const text = Array.from(b.body).slice(start, end).join("");
+  return { pick: { blockId: b.id, kind: "line", start, end, text }, hint };
 }
 
 function highlight(pick: Pick, b: S["BlockOut"]): Hl | undefined {
