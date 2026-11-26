@@ -24,7 +24,6 @@ from app import create_app
 from common import auth
 from db import config as dbconfig
 from db.session import ensure_student, student_session
-from learner_model.router import router
 from learner_model.schemas import AttemptIn
 
 API_DIR = Path(__file__).resolve().parents[3]
@@ -174,7 +173,6 @@ def client(owner_engine: Engine) -> Iterator[TestClient]:
     mp.setenv("APP_DATABASE_URL", dbconfig.app_url(owner_engine.url).render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
     app = create_app()
-    app.include_router(router)
     yield TestClient(app)
     auth.get_engine.cache_clear()
     mp.undo()

@@ -14,7 +14,6 @@ import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
-from fastapi import Depends
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 from sqlalchemy.engine import make_url
@@ -68,12 +67,9 @@ def app_engine(owner_engine: Engine) -> Iterator[Engine]:
 
 def build_client(owner_engine: Engine) -> TestClient:
     """A new app with a new engine pool: what a restarted server looks like."""
-    from assessment.router import router as assessment_router
-    from identity_consent.deps import require_consent
 
     auth.get_engine.cache_clear()
     app = create_app()
-    app.include_router(assessment_router, dependencies=[Depends(require_consent)])
     return TestClient(app)
 
 
