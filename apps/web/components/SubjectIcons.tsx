@@ -50,43 +50,15 @@ export function MathsIcon() {
   );
 }
 
-/* DNA: two strands of a real double helix (x = c ± a·sin t), the strand behind drawn fainter,
-   base pairs as rungs that shorten where the strands cross. */
-const HELIX = (() => {
-  const c = 24, amp = 12, y0 = 5, y1 = 43, turns = 1.5, n = 72;
-  const at = (k: number, sign: number) => {
-    const t = (k / n) * turns * 2 * Math.PI;
-    return { x: c + sign * amp * Math.sin(t), y: y0 + ((y1 - y0) * k) / n, front: sign * Math.cos(t) >= 0 };
-  };
-  const segs: { d: string; front: boolean }[] = [];
-  for (const sign of [1, -1]) {
-    let d = "", front: boolean | null = null;
-    for (let k = 0; k <= n; k++) {
-      const p = at(k, sign);
-      if (front !== null && p.front !== front) {
-        d += ` L${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
-        segs.push({ d, front });
-        d = "";
-      }
-      d += `${d ? " L" : "M"}${p.x.toFixed(2)} ${p.y.toFixed(2)}`;
-      front = p.front;
-    }
-    segs.push({ d, front: front! });
-  }
-  const rungs: string[] = [];
-  for (let k = 3; k < n; k += 6) {
-    const a = at(k, 1), b = at(k, -1);
-    if (Math.abs(a.x - b.x) > 4) rungs.push(`M${(a.x - Math.sign(a.x - b.x) * 1.6).toFixed(2)} ${a.y.toFixed(2)}H${(b.x + Math.sign(a.x - b.x) * 1.6).toFixed(2)}`);
-  }
-  return { segs, rungs: rungs.join("") };
-})();
+/* DNA: a double helix with open ends (short straight stubs), two crossings, a wide middle and four base-pair rungs. */
+const STRAND = "M18 4V8C18 11.5 21.5 13 24 15.5C28 19.5 34 20 34 24C34 28 28 28.5 24 32.5C21.5 35 18 36.5 18 40V44";
 
 export function DnaIcon() {
   return (
-    <svg {...base}>
-      <path d={HELIX.rungs} strokeWidth={1.8} opacity={0.55} />
-      {HELIX.segs.filter((s) => !s.front).map((s, i) => <path key={`b${i}`} d={s.d} opacity={0.4} />)}
-      {HELIX.segs.filter((s) => s.front).map((s, i) => <path key={`f${i}`} d={s.d} strokeWidth={2.8} />)}
+    <svg {...base} strokeWidth={2.4}>
+      <path d={STRAND} />
+      <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
+      <path d="M18.4 10H29.6M17.1 20H30.9M17.1 28H30.9M18.4 38H29.6" />
     </svg>
   );
 }
