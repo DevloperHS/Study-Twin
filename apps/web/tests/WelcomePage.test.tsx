@@ -32,7 +32,7 @@ describe("Welcome carousel", () => {
     expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
   });
 
-  it("auto-advances every 4 s and stops on the last slide, where Let's go opens consent", () => {
+  it("auto-advances every 4 s and stops on the last slide, where Let's go opens the subject screen", () => {
     render(<WelcomePage />);
     act(() => vi.advanceTimersByTime(4000));
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("See it in 3D. Ask anything.");
@@ -43,7 +43,7 @@ describe("Welcome carousel", () => {
     expect(screen.getByRole("group", { name: "3 of 3" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Let's go" }));
-    expect(routerPush).toHaveBeenCalledWith("/consent");
+    expect(routerPush).toHaveBeenCalledWith("/subjects");
   });
 
   it("dots, arrow keys; no auto-advance with reduced motion", () => {

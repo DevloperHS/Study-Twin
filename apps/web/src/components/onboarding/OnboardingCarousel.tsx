@@ -8,7 +8,7 @@ import { FIGURES } from "./figures";
 
 const AUTO_MS = 4000;
 const DOT_STEP = 28; // px between dot centres
-const NEXT_HREF = "/consent"; // no sign-in anywhere
+const NEXT_HREF = "/subjects"; // pick a subject, then consent (no sign-in anywhere)
 
 function subscribeMotion(cb: () => void) {
   const m = window.matchMedia("(prefers-reduced-motion: reduce)");

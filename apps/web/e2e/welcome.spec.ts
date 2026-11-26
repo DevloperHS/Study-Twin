@@ -59,7 +59,7 @@ test("welcome carousel: swipe, dots and the yellow dot move together; Let's go o
   }
   await s.check();
   await page.getByRole("button", { name: "Let's go" }).click();
-  await expect(page).toHaveURL(/\/consent$/);
+  await expect(page).toHaveURL(/\/subjects$/);
 });
 
 test("welcome carousel auto-advances every 4 s and stops on slide 3", async ({ page }) => {
@@ -83,6 +83,6 @@ test("reduced motion: no auto-advance, no slide animation", async ({ page }) => 
   await expect(heading(page)).toHaveText("See it in 3D. Ask anything.");
   expect(await heading(page).evaluate((el) => getComputedStyle(el.parentElement!).animationName)).toBe("none");
   await page.getByRole("button", { name: "Skip" }).click();
-  await expect(page).toHaveURL(/\/consent$/);
+  await expect(page).toHaveURL(/\/subjects$/);
   await s.check();
 });
