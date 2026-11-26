@@ -1,6 +1,7 @@
 "use client";
 // Supabase Auth JS. There is no bypass: when the project is not configured the app says so.
-import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
+// Only the auth part of Supabase JS is used (the full client also ships database and realtime code this app never calls).
+import { AuthClient, type Session } from "@supabase/auth-js";
 import { useEffect, useState } from "react";
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -8,13 +9,22 @@ const KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
 
 export const supabaseConfigured = URL_.length > 0 && KEY.length > 0;
 
-let client: SupabaseClient | null = null;
+type Sb = { auth: InstanceType<typeof AuthClient> };
+let client: Sb | null = null;
 
-export function supabase(): SupabaseClient | null {
+export function supabase(): Sb | null {
   if (!supabaseConfigured) return null;
-  client ??= createClient(URL_, KEY, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false },
-  });
+  // Same storage key Supabase JS uses: sb-<project ref>-auth-token.
+  client ??= {
+    auth: new AuthClient({
+      url: `${URL_.replace(/\/$/, "")}/auth/v1`,
+      headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
+      storageKey: `sb-${new URL(URL_).hostname.split(".")[0]}-auth-token`,
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+    }),
+  };
   return client;
 }
 
