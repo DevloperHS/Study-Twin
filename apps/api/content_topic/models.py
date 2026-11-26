@@ -7,18 +7,20 @@ its own file so a question can be read, shown and exported without it.
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
 FORMAT_VERSION = 1
 PURPOSE_OPTION_COUNT = {"A": 4, "B": 5, "C": 5}  # A is an MCQ, B and C are MSQ
 
 Status = Literal["draft", "checks_passed", "approved", "pulled"]
 Purpose = Literal["A", "B", "C"]
-BlockKind = Literal["text", "formula", "diagram"]
+BlockKind = Literal["text", "formula", "diagram", "interactive"]
 ContentId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9._-]*$", min_length=1, max_length=120)]
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+WidgetId = Annotated[str, StringConstraints(pattern=r"^[a-z0-9]+\.[a-z0-9][a-z0-9-]*$", max_length=80)]
+ImageRef = Annotated[str, StringConstraints(pattern=r"^[a-z0-9][a-z0-9/_.-]*$", max_length=200)]
 
 
 class Strict(BaseModel):
@@ -63,15 +65,51 @@ class Chapter(Reviewable):
     concepts: list[Concept]
 
 
+class Fallback(Strict):
+    """What a student sees when the widget can not run: a step list with the caption, and maybe a still image."""
+
+    steps: Annotated[list[Text], Field(min_length=1, max_length=30)]
+    image_ref: ImageRef | None = None
+
+
+INTERACTIVE_FIELDS = ("widget", "params", "caption", "description", "fallback")
+
+
 class LessonBlock(Reviewable):
+    """kind `interactive` (docs/specs/visuals.md): names a human-built widget and gives parameters that the
+    validator checks against the widget's schema. It has no `body`; the other kinds have no widget fields."""
+
     id: ContentId
     concept: ContentId
     version: int = Field(default=1, ge=1, le=99)
     kind: BlockKind = "text"
-    body: Text
+    body: Annotated[str, StringConstraints(strip_whitespace=True)] = ""
     formula_terms: list[str] = []
     concept_tags: list[ContentId] = []
     diagram_ref: str | None = None
+    widget: WidgetId | None = None
+    params: dict[str, Any] | None = None
+    caption: Text | None = None
+    description: Text | None = None
+    fallback: Fallback | None = None
+    belief_starts: dict[ContentId, dict[str, Any]] = {}  # belief id -> param overrides that expose that belief
+
+    @model_validator(mode="after")
+    def _fields_fit_the_kind(self):
+        given = [f for f in INTERACTIVE_FIELDS if getattr(self, f) is not None]
+        if self.kind == "interactive":
+            missing = [f for f in INTERACTIVE_FIELDS if f not in given]
+            if missing:
+                raise ValueError(f"an interactive block needs {', '.join(missing)}")
+            if self.body.strip():
+                raise ValueError("an interactive block has no body: use caption")
+        else:
+            if given or self.belief_starts:
+                raise ValueError("widget, params, caption, description, fallback and belief_starts "
+                                 "are only for kind interactive")
+            if not self.body.strip():
+                raise ValueError("body must not be empty")
+        return self
 
 
 class Lessons(Strict):

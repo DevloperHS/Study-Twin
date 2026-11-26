@@ -39,6 +39,7 @@ EVENT_TYPES = (
     "report_filed",
     "refresher_shown",
     "diagnosis_challenged",
+    "widget_interacted",
 )
 
 

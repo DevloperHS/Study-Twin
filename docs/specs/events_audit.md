@@ -53,8 +53,10 @@ db/migrations/versions/0007_events_audit.py
 - **Own schema.** Tables this component adds (`event_batches`, `session_clock`, `audit_log`,
   `limit_counters`) live in Postgres schema `events_audit`, so the db component's table list and model
   parity tests stay true. Student tables there have row-level security like the rest.
-- **Client may send only client signals.** POST /events accepts `lesson_block_opened`, `text_selected`
-  and `refresher_shown`. Evidence-bearing types (`question_answered`, `diagnostic_answered`,
+- **Client may send only client signals.** POST /events accepts `lesson_block_opened`, `text_selected`,
+  `refresher_shown` and `widget_interacted` (PRD 2.15; details exactly `widget`, `block_id`, `action` in
+  `changed_param|stepped|rotated|reset|finished`, `count` 1..100000; a signal only, it never changes a score or a
+  state; added to the database type check by migration 0010). Evidence-bearing types (`question_answered`, `diagnostic_answered`,
   `session_*`, `report_filed`, `explain_requested`, `note_saved`, `diagnosis_challenged`) are written by
   the server component that owns the action, through `record_event`. A client can therefore not forge
   an answer. Unknown types are rejected (422).
