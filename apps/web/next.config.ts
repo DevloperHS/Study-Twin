@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  // The browser calls same-origin /api/v1/*; this forwards it to the API, so the API needs no CORS change.
+  async rewrites() {
+    const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+    return [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }];
+  },
   async headers() {
     return [
       {
