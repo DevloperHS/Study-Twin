@@ -8,4 +8,5 @@ type Loader = () => Promise<{ default: ComponentType<WidgetProps<never>> }>;
 export const WIDGET_LOADERS: Record<WidgetId, Loader> = {
   "core.concept-map": () => import("./concept-map/Widget") as unknown as ReturnType<Loader>,
   "maths.tangent-explorer": () => import("./tangent-explorer/Widget") as unknown as ReturnType<Loader>,
+  "maths.chain-rule-viewer": () => import("./chain-rule-viewer/Widget") as unknown as ReturnType<Loader>,
 } as Record<WidgetId, Loader>;
