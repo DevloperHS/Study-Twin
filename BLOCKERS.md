@@ -1,7 +1,10 @@
 # Blockers and things only the owner can do
 
-- [ ] **Gemini API key.** Create a key in Google AI Studio (free tier, no billing). Put it in `.env` as `GEMINI_API_KEY`. Needed for real-call tests, content drafting, and explanations.
-- [ ] **Supabase project.** Create a project. Put `SUPABASE_URL`, `SUPABASE_JWT_SECRET` and the web anon key in `.env`. Needed to run the app against real sign-in. Automated tests use their own signed tokens and a local Postgres.
-- [ ] **Human review of content.** Every lesson, question and answer key must be approved by a person. See `docs/REVIEW-QUEUE.md`.
-- [ ] **Render deploy.** Create the two services from `render.yaml` once it exists.
-- [ ] **Docker Desktop** must be running for the local database.
+- [x] **Gemini API key.** Set in `.env` as `GEMINI_API_KEY` (free tier, no billing).
+- [ ] **Supabase project.** Create one and put `SUPABASE_URL`, `SUPABASE_JWT_SECRET`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env`. Without it the web app shows "Sign-in is not set up yet". Automated tests sign their own tokens.
+- [ ] **Human review of content.** Every lesson, question and answer key must be approved by a person: set `status` to `approved` and fill `approved_by` in the file, then re-import. See `docs/REVIEW-QUEUE.md`. Until then students see no lessons.
+- [ ] **Gemini free-tier quota.** About 20 requests a day per model, reset at midnight Pacific (about 13:30 IST). Eleven Maths concepts still need generating. Resume with `uv run --env-file ../../.env python ../../content_build/run.py build` from `apps/api`.
+- [ ] **Lawyer review** of India's data-protection rules, the consent text, and the AI provider's terms for the intended users, before any public launch.
+- [ ] **Real-phone test** on an iPhone and a mid-range Android (PRD 4.10).
+- [ ] **Render deploy.** Create the two services once a `render.yaml` exists.
+- [ ] **Docker Desktop** must be running for the local database. On Windows, port 54329 can fall inside a reserved range after a restart. Set `DB_PORT` (for example 54500) and update the database URLs in `.env` to match.

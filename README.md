@@ -12,7 +12,10 @@
 ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-free%20tier-4285F4?logo=googlegemini&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Tests](https://img.shields.io/badge/tests-pytest%20%2B%20Hypothesis-0A9EDC?logo=pytest&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js%20PWA-in%20progress-000000?logo=nextdotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-PWA-000000?logo=nextdotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-45ba4b?logo=playwright&logoColor=white)
 
 ---
 
@@ -51,7 +54,7 @@ The full product spec is in [docs/PRD-v7.md](docs/PRD-v7.md).
 
 ---
 
-## Features (in the API today)
+## Features
 
 - **Consent and data rights:** plain consent text, subject choice, question settings, full data export and delete.
 - **Learner model:** mastery from Bayesian Knowledge Tracing, concept states (Not seen, Shaky, Understood, Solid), rebuildable from the saved answers.
@@ -60,6 +63,8 @@ The full product spec is in [docs/PRD-v7.md](docs/PRD-v7.md).
 - **Select to explain:** explanations from approved content, with a shared cache, per-student limits and a fallback to the written lesson.
 - **Notes and search:** saved notes plus hybrid search (keyword and meaning) over notes, concepts, lessons and your own past mistakes.
 - **Study timer and events:** server-clock timer up to 60 minutes, an append-only event log, and "Report a problem" on any lesson or question.
+- **Assessment:** a 3-question diagnostic (skippable, shown as a first guess) and a topic test with transfer, true-grasp and misconception questions, graded by code only. Finishing a test opens the next topic even when it was failed.
+- **Phone-first web app (PWA):** onboarding and consent, home with Due today, lesson reader with KaTeX, tap-to-explain, notes that read offline, study timer, topic test, diagnosis with an "I disagree" action, root-cause walk, refreshers with "Why this?", chapter revision and search.
 - **Content pipeline:** a validated file format, an importer that can never mark content approved, and a generator with number and unit checks.
 
 **Privacy and safety**
@@ -82,7 +87,7 @@ The full product spec is in [docs/PRD-v7.md](docs/PRD-v7.md).
 | Content checks | sympy (equations and numbers), pint (units) |
 | Tests | pytest, Hypothesis, a real Postgres database and real signed tokens, with no mocks of our own code |
 | Local services | Docker Compose |
-| Web app | Next.js PWA, **in progress** (not on `main` yet) |
+| Web app | Next.js (App Router), TypeScript, Tailwind CSS, TanStack Query, KaTeX, a service worker for offline lessons, Vitest and Playwright |
 
 ---
 
@@ -103,6 +108,8 @@ apps/api/
   search/             notes and hybrid search
   events_audit/       events, timer, reports, call log, limit counters
   tests/              unit and integration tests
+apps/web/              Next.js PWA (screens, select mode, service worker)
+tests/e2e/            Playwright tests on the real stack, including the loop test
 content/              chapter files (lessons, questions, answer keys, sources)
 content_build/        chapter-building pipeline
 docs/                 PRD and per-component specs
@@ -171,7 +178,27 @@ Every route except the health check needs `Authorization: Bearer <token>`, and e
 >
 > Then call the API with `-H "Authorization: Bearer <that token>"`. This is for development only.
 
-### 5. Run the tests
+### 5. Run the web app
+
+```bash
+cd apps/web
+cp .env.example .env.local      # set NEXT_PUBLIC_API_URL, and the two NEXT_PUBLIC_SUPABASE_* values
+npm install
+npm run dev
+```
+
+Open http://localhost:3000 on a phone-sized window. Until the Supabase values are set, the app shows "Sign-in is not set up yet" rather than faking a sign-in. To refresh the typed API client after the API changes, run the script in `apps/web/scripts`.
+
+Browser tests run the real stack (real Postgres, real API, the built web app) at 360, 390 and 1280 px:
+
+```bash
+npm test                        # unit tests
+npx playwright test             # end-to-end tests
+```
+
+> **Windows note.** After a restart, port 54329 can fall inside a reserved range and Docker will refuse to bind it. Start the database with another port, for example `DB_PORT=54500 docker compose up -d`, and change the port in `DATABASE_URL` and `TEST_DATABASE_URL` to match.
+
+### 6. Run the backend tests
 
 ```bash
 cd apps/api
@@ -184,7 +211,7 @@ Tests run against the real Postgres from step 2. Each test module builds its own
 uv run --env-file ../../.env pytest tests -q -m gemini
 ```
 
-### 6. Content
+### 7. Content
 
 ```bash
 # check every chapter file
@@ -215,14 +242,14 @@ Generated content is marked `checks_passed`. It becomes visible to students only
 
 ## Final thoughts
 
-Study Twin is a working **prototype**. The backend is built and tested end to end: the learner model, diagnosis, revision, explanations, notes and search all run against a real database, with more than 800 automated tests.
+Study Twin is a working **prototype**. The backend and the phone-first web app are built and tested end to end against a real database: the learner model, assessment, diagnosis, revision, explanations, notes and search, with more than 1,000 backend tests and over 200 browser tests.
 
 **Not finished yet**
 
-- The **assessment** component (diagnostic quiz, topic test and grading routes) is partly built and not merged.
-- The **phone-first web app** (Next.js PWA) is partly built and not merged. Until it lands there is no student-facing UI on `main`.
-- **Content:** one of twelve Maths concepts is generated, and none is approved. Biology, Physics and Chemistry chains are not started.
-- The end-to-end loop test and the release checks in the PRD are still to do.
+- **Content:** one of twelve Maths concepts is generated, and none is approved, so a student sees no lessons until a person approves some. Physics, Chemistry and Biology chains are not started.
+- **Real sign-in** needs a Supabase project. Until then the app stops at a configuration message.
+- Still to do from the PRD's release checks: the human spot check of questions, the real-phone test on an iPhone and an Android, and the AI cost check.
+- A few small gaps between the web app and the API are listed in [STATUS.md](STATUS.md).
 
 **Things to know before relying on it**
 
@@ -231,6 +258,6 @@ Study Twin is a working **prototype**. The backend is built and tested end to en
 - **Legal review** of India's data-protection rules, and of the AI provider's terms for the intended users, is needed before any public launch.
 - Claims about learning gain are deliberately absent. They need real students to be measured first.
 
-**Next steps:** finish assessment and the web app, generate and review the remaining chapters, run the loop test with a simulated student, and test on real phones.
+**Next steps:** generate and review the remaining chapters, set up Supabase, test on real phones, and deploy.
 
 **License:** not chosen yet.
