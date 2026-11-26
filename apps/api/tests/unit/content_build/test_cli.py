@@ -1,3 +1,4 @@
+import os
 
 from content_build.chain_maths import MATHS_CHAIN
 from content_build.cli import main, plan_text
@@ -39,7 +40,10 @@ def test_unknown_command_is_a_usage_error(capsys):
 
 
 def test_main_without_a_key_stops_before_any_call(tmp_path, monkeypatch, capsys):
-    monkeypatch.setattr("content_build.cli.load_env", lambda start: {})
+    # A real folder with no .env and no GEMINI_* settings in the process: the run must stop before any call.
+    monkeypatch.setattr("content_build.cli.REPO_ROOT", tmp_path)
+    for name in [n for n in os.environ if n.startswith("GEMINI_")]:
+        monkeypatch.delenv(name)
     assert main(["build"]) == 2
     out = capsys.readouterr()
     assert "GEMINI_API_KEY" in out.out + out.err
