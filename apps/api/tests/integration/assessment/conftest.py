@@ -243,6 +243,19 @@ class World:
         cid = self.concept(name, chapter, prereqs, difficulty)
         return cid, {p: self.question(cid, p) for p in "ABC"}
 
+    def block(self, concept_id: uuid.UUID, kind: str, body: str) -> uuid.UUID:
+        bid = uuid.uuid4()
+        self._run(
+            "INSERT INTO lesson_blocks (id, concept_id, position, kind, body, status, approved_by) VALUES "
+            "(:i, :c, (SELECT coalesce(max(position), 0) + 1 FROM lesson_blocks WHERE concept_id = :c), "
+            ":k, :b, 'approved', 'tester')", {"i": bid, "c": concept_id, "k": kind, "b": body})
+        return bid
+
+    def session(self, student_id: uuid.UUID) -> uuid.UUID:
+        sid = uuid.uuid4()
+        self._run("INSERT INTO study_sessions (id, student_id) VALUES (:i, :s)", {"i": sid, "s": student_id})
+        return sid
+
     def pull(self, question_id: uuid.UUID) -> None:
         self._run("UPDATE questions SET status = 'pulled' WHERE id = :i", {"i": question_id})
 
