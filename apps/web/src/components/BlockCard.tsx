@@ -31,7 +31,7 @@ function Lines({ block, onSelect }: { block: LessonBlock; onSelect: (t: Target) 
                 key={t.start}
                 type="button"
                 data-testid="formula-token"
-                                onClick={() => onSelect({ block, token: t })}
+                onClick={() => onSelect({ block, token: t })}
                 className="mx-0.5 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-transparent px-1 align-middle"
               >
                 <Katex latex={t.latex ?? ""} />
@@ -101,7 +101,7 @@ export function BlockCard({ block, conceptId, index, onSelect }: Props) {
         <button
           type="button"
           data-testid="formula-token"
-                    onClick={() => onSelect({ block, token: { kind: "formula", text: block.body, start: 0, end: block.body.length, latex: block.body, termId: "f0" } })}
+          onClick={() => onSelect({ block, token: { kind: "formula", text: block.body, start: 0, end: block.body.length, latex: block.body, termId: "f0" } })}
           className="block min-h-11 w-full overflow-x-auto bg-transparent py-2 text-center"
         >
           <Katex latex={block.body} display />
