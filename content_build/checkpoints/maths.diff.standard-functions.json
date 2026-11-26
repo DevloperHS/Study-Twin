@@ -1,0 +1,383 @@
+{
+  "concept": "maths.diff.standard-functions",
+  "chapter": "differentiation",
+  "state": "done",
+  "reason": "",
+  "lesson": {
+    "blocks": [
+      {
+        "kind": "text",
+        "body": "Standard functions like trigonometric, exponential, and logarithmic functions have specific rate-of-change formulas. Unlike polynomials where powers decrease by 1, trigonometric functions differentiate into other trigonometric functions, $e^x$ remains identical to itself, and $\\ln x$ converts into an algebraic fraction. Recognizing these standard derivatives instantly is essential for calculus in JEE.",
+        "formula_terms": [
+          "e^x",
+          "\\ln x"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}(\\sin x) = \\cos x, \\quad \\frac{d}{dx}(\\cos x) = -\\sin x, \\quad \\frac{d}{dx}(\\tan x) = \\sec^2 x",
+        "formula_terms": [
+          "\\frac{d}{dx}(\\sin x) = \\cos x",
+          "\\frac{d}{dx}(\\cos x) = -\\sin x",
+          "\\frac{d}{dx}(\\tan x) = \\sec^2 x"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}(e^x) = e^x, \\quad \\frac{d}{dx}(a^x) = a^x \\ln a, \\quad \\frac{d}{dx}(\\ln x) = \\frac{1}{x}",
+        "formula_terms": [
+          "\\frac{d}{dx}(e^x) = e^x",
+          "\\frac{d}{dx}(a^x) = a^x \\ln a",
+          "\\frac{d}{dx}(\\ln x) = \\frac{1}{x}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "Real-world setting: Local train motion. A suburban train's position in meters along a straight track after $t$ seconds is $s(t) = 5\\sin t + 2e^t - 3\\ln t$. To find its instantaneous velocity at $t = 2$ seconds, we differentiate $s(t)$ term-by-term: $v(t) = \\frac{ds}{dt} = 5\\cos t + 2e^t - \\frac{3}{t}$. Substituting $t = 2$, the velocity is $v(2) = 5\\cos 2 + 2e^2 - 1.5$ meters per second.",
+        "formula_terms": [
+          "t",
+          "s(t) = 5\\sin t + 2e^t - 3\\ln t",
+          "t = 2",
+          "s(t)",
+          "v(t) = \\frac{ds}{dt} = 5\\cos t + 2e^t - \\frac{3}{t}",
+          "v(2) = 5\\cos 2 + 2e^2 - 1.5"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "When the base of a log or exponential function is not $e$, convert it first. For $y = \\log_a x$, change base to natural logarithm: $y = \\frac{\\ln x}{\\ln a}$. Differentiating gives $\\frac{dy}{dx} = \\frac{1}{x \\ln a}$. For general exponential function $a^x$, the derivative is $a^x \\ln a$. The extra factor $\\ln a$ appears because $a^x = e^{x \\ln a}$.",
+        "formula_terms": [
+          "e",
+          "y = \\log_a x",
+          "y = \\frac{\\ln x}{\\ln a}",
+          "\\frac{dy}{dx} = \\frac{1}{x \\ln a}",
+          "a^x",
+          "a^x \\ln a",
+          "\\ln a",
+          "a^x = e^{x \\ln a}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "A common JEE trap involves trigonometric inputs in degrees. Calculus differentiation formulas strictly require angles in radians. To differentiate $\\sin(x^\\circ)$, convert degrees to radians as $\\sin\\left(\\frac{\\pi x}{180}\\right)$, which differentiates to $\\frac{\\pi}{180}\\cos\\left(\\frac{\\pi x}{180}\\right)$. Also note that $\\frac{d}{dx}(\\ln x) = \\frac{1}{x}$ requires $x > 0$, whereas $\\frac{d}{dx}(\\ln |x|) = \\frac{1}{x}$ is valid for all non-zero $x$.",
+        "formula_terms": [
+          "\\sin(x^\\circ)",
+          "\\sin\\left(\\frac{\\pi x}{180}\\right)",
+          "\\frac{\\pi}{180}\\cos\\left(\\frac{\\pi x}{180}\\right)",
+          "\\frac{d}{dx}(\\ln x) = \\frac{1}{x}",
+          "x > 0",
+          "\\frac{d}{dx}(\\ln |x|) = \\frac{1}{x}",
+          "x"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "These standard results serve as building blocks for composite functions. In upcoming topics, you will combine them with the Chain Rule, Product Rule, and Quotient Rule. Recognizing these derivatives quickly will also help you solve integration problems, where integration acts as the reverse process of differentiation.",
+        "formula_terms": []
+      }
+    ]
+  },
+  "questions": [
+    {
+      "purpose": "A",
+      "scenario": "During a heavy monsoon spell in Jaipur, the water level $h(t)$ in meters inside an irrigation reservoir after $t$ hours ($t > 0$) is modeled by $h(t) = 3\\sin t + 4^t - 5\\ln t$. An engineer needs to determine the instantaneous rate of change of the water level with respect to time.",
+      "prompt": "What is the correct expression for the rate of change of water level $\\frac{dh}{dt}$ in meters per hour?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\frac{dh}{dt} = 3\\cos t + 4^t \\ln 4 - \\frac{5}{t}$"
+        },
+        {
+          "id": "b",
+          "text": "$\\frac{dh}{dt} = -3\\cos t + 4^t - \\frac{5}{t}$"
+        },
+        {
+          "id": "c",
+          "text": "$\\frac{dh}{dt} = 3\\cos t + 4 \\cdot 4^{t-1} - 5t$"
+        },
+        {
+          "id": "d",
+          "text": "$\\frac{dh}{dt} = 3\\sin t + 4^t \\ln 4 - \\frac{5}{t^2}$"
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "b",
+          "belief_name": "forgetting natural log for general exponential",
+          "belief_description": "Assuming the derivative of $a^t$ is just $a^t$ without multiplying by $\\ln a$."
+        },
+        {
+          "option": "c",
+          "belief_name": "applying power rule to exponential and log",
+          "belief_description": "Treating $a^t$ like a power function $t^n$ and $\\ln t$ like a polynomial."
+        },
+        {
+          "option": "d",
+          "belief_name": "incorrect trigonometric and log derivatives",
+          "belief_description": "Believing the derivative of $\\sin t$ is $\\sin t$ and derivative of $\\ln t$ is $1/t^2$."
+        }
+      ],
+      "explanation": "To find $\\frac{dh}{dt}$, we differentiate $h(t) = 3\\sin t + 4^t - 5\\ln t$ term-by-term. The derivative of $3\\sin t$ is $3\\cos t$, the derivative of $4^t$ is $4^t \\ln 4$, and the derivative of $-5\\ln t$ is $-\\frac{5}{t}$. Combining these gives $\\frac{dh}{dt} = 3\\cos t + 4^t \\ln 4 - \\frac{5}{t}$.",
+      "claims": [
+        {
+          "option": "a",
+          "kind": "derivative",
+          "expr": "3*sin(t) + 4^t - 5*log(t)",
+          "var": "t",
+          "claimed": "3*cos(t) + 4^t*log(4) - 5/t",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "derivative",
+          "expr": "3*sin(t) + 4^t - 5*log(t)",
+          "var": "t",
+          "claimed": "-3*cos(t) + 4^t - 5/t",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "derivative",
+          "expr": "3*sin(t) + 4^t - 5*log(t)",
+          "var": "t",
+          "claimed": "3*cos(t) + 4*4^(t-1) - 5*t",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "derivative",
+          "expr": "3*sin(t) + 4^t - 5*log(t)",
+          "var": "t",
+          "claimed": "3*sin(t) + 4^t*log(4) - 5/t^2",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "purpose": "B",
+      "scenario": "A tea vendor measures the temperature of chai cooling down in a metal pot at a roadside stall in Delhi. To model such continuous physical processes, students analyze standard differentiation rules for transcendental functions.",
+      "prompt": "Which of the following statements about derivatives of trigonometric, exponential, and logarithmic functions are correct? (Select all that apply)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative of $e^x$ with respect to $x$ is $e^x$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $\\ln x$ with respect to $x$ is $\\frac{1}{x}$ for all $x > 0$."
+        },
+        {
+          "id": "c",
+          "text": "The second derivative of $\\sin x$ with respect to $x$ is $-\\sin x$."
+        },
+        {
+          "id": "d",
+          "text": "The derivative of $\\log_{10} x$ with respect to $x$ is $\\frac{1}{x}$."
+        },
+        {
+          "id": "e",
+          "text": "The derivative of $\\sin(x^\\circ)$ with respect to $x$ is $\\cos(x^\\circ)$."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "d",
+          "belief_name": "ignoring base conversion in logarithms",
+          "belief_description": "Believing that logarithms of any base differentiate to $1/x$ without dividing by $\\ln(\\text{base})$."
+        },
+        {
+          "option": "e",
+          "belief_name": "ignoring radian conversion for trig differentiation",
+          "belief_description": "Assuming calculus differentiation formulas for trigonometric functions work directly in degrees."
+        }
+      ],
+      "explanation": "Statements (a), (b), and (c) are standard differentiation results: $\\frac{d}{dx}(e^x) = e^x$, $\\frac{d}{dx}(\\ln x) = \\frac{1}{x}$, and $\\frac{d^2}{dx^2}(\\sin x) = \\frac{d}{dx}(\\cos x) = -\\sin x$. Statement (d) is false because $\\frac{d}{dx}(\\log_{10} x) = \\frac{1}{x \\ln 10}$. Statement (e) is false because angles in degrees must be converted to radians first, yielding $\\frac{\\pi}{180}\\cos(x^\\circ)$.",
+      "claims": [
+        {
+          "option": "a",
+          "kind": "derivative",
+          "expr": "exp(x)",
+          "var": "x",
+          "claimed": "exp(x)",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "derivative",
+          "expr": "log(x)",
+          "var": "x",
+          "claimed": "1/x",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "derivative",
+          "expr": "sin(x)",
+          "var": "x",
+          "claimed": "-sin(x)",
+          "at": "",
+          "order": 2,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "derivative",
+          "expr": "log(x)/log(10)",
+          "var": "x",
+          "claimed": "1/x",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "e",
+          "kind": "derivative",
+          "expr": "sin(pi*x/180)",
+          "var": "x",
+          "claimed": "cos(pi*x/180)",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "purpose": "C",
+      "scenario": "During an IPL match at Wankhede Stadium, an acoustic sensor records sound intensity variations. A data analyst models the signal as $S(t) = 6\\cos t + 2^t + 4\\ln t$, where $t > 0$ is time in seconds.",
+      "prompt": "Which of the following statements about differentiating individual terms in $S(t)$ represent correct mathematical evaluation? (Select all that apply)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative of $6\\cos t$ with respect to $t$ is $-6\\sin t$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $2^t$ with respect to $t$ is $t \\cdot 2^{t-1}$."
+        },
+        {
+          "id": "c",
+          "text": "The derivative of $4\\ln t$ with respect to $t$ is $\\frac{4}{t}$."
+        },
+        {
+          "id": "d",
+          "text": "The derivative of $6\\cos t$ with respect to $t$ is $6\\sin t$."
+        },
+        {
+          "id": "e",
+          "text": "The derivative of $4\\ln t$ with respect to $t$ is $\\frac{4}{t \\ln 10}$."
+        }
+      ],
+      "correct": [
+        "a",
+        "c"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "b",
+          "belief_name": "power rule applied to exponential",
+          "belief_description": "Treating an exponential function $a^t$ like a power function $t^n$ by bringing down the exponent."
+        },
+        {
+          "option": "d",
+          "belief_name": "missing negative sign in cosine derivative",
+          "belief_description": "Forgetting that the derivative of $\\cos t$ includes a negative sign, giving $-\\sin t$."
+        },
+        {
+          "option": "e",
+          "belief_name": "unnecessary base 10 conversion for natural log",
+          "belief_description": "Incorrectly adding a factor of $\\ln 10$ when differentiating a natural logarithm $\\ln t$."
+        }
+      ],
+      "explanation": "Options (a) and (c) are mathematically correct: $\\frac{d}{dt}(6\\cos t) = -6\\sin t$ and $\\frac{d}{dt}(4\\ln t) = \\frac{4}{t}$. Option (b) incorrectly uses the power rule on an exponential function; the true derivative is $2^t \\ln 2$. Option (d) misses the negative sign required for the cosine derivative. Option (e) unnecessarily adds a base-10 logarithmic scaling factor to a natural log.",
+      "claims": [
+        {
+          "option": "a",
+          "kind": "derivative",
+          "expr": "6*cos(t)",
+          "var": "t",
+          "claimed": "-6*sin(t)",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "derivative",
+          "expr": "2^t",
+          "var": "t",
+          "claimed": "t*2^(t-1)",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "derivative",
+          "expr": "4*log(t)",
+          "var": "t",
+          "claimed": "4/t",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "derivative",
+          "expr": "6*cos(t)",
+          "var": "t",
+          "claimed": "6*sin(t)",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "e",
+          "kind": "derivative",
+          "expr": "4*log(t)",
+          "var": "t",
+          "claimed": "4/(t*log(10))",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        }
+      ]
+    }
+  ],
+  "drafted": 3,
+  "dropped": [],
+  "decisions": []
+}

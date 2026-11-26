@@ -46,7 +46,7 @@
       "concept": "maths.diff.derivative-definition",
       "version": 1,
       "kind": "formula",
-      "body": "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}",
+      "body": "\\frac{dy}{dx} = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}",
       "formula_terms": [
         "\\frac{dy}{dx} = \\frac{f(x + h) - f(x)}{h}"
       ],
@@ -83,7 +83,7 @@
       "concept": "maths.diff.derivative-definition",
       "version": 1,
       "kind": "text",
-      "body": "Real-world setting: Auto-rickshaw distance. An auto-rickshaw moves along a straight road such that its position in meters is $s(t) = 3t^2 + 2t$, where $t$ is time in seconds. To find its instantaneous speed at $t = 2$, we take the derivative $s'(t) = 6t + 2$. Substituting $t = 2$ gives $s'(2) = 6 \\cdot 2 + 2 = 14$ meters per second. The derivative converts position into instantaneous velocity.",
+      "body": "An auto-rickshaw moves along a straight road such that its position in meters is $s(t) = 3t^2 + 2t$, where $t$ is time in seconds. To find its instantaneous speed at $t = 2$, we take the derivative $s'(t) = 6t + 2$. Substituting $t = 2$ gives $s'(2) = 6 \\cdot 2 + 2 = 14$ meters per second. The derivative converts position into instantaneous velocity.",
       "formula_terms": [
         "s(t) = 3t^2 + 2t",
         "t",
@@ -146,6 +146,408 @@
       "formula_terms": [],
       "concept_tags": [
         "maths.diff.derivative-definition"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b01",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "Differentiating functions using first principles can be tedious. Shortcut rules allow us to differentiate algebraic terms directly. The Power Rule helps differentiate powers of $x$, the Constant Multiple Rule handles constants multiplied by functions, and the Sum Rule lets us differentiate terms added or subtracted together term by term.",
+      "formula_terms": [
+        "x"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b02",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}(x^n) = n \\cdot x^{n-1}",
+      "formula_terms": [
+        "\\frac{d}{dx}(x^n) = n \\cdot x^{n-1}"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b03",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}[a \\cdot f(x) + b \\cdot g(x)] = a \\cdot \\frac{d}{dx}f(x) + b \\cdot \\frac{d}{dx}g(x)",
+      "formula_terms": [
+        "\\frac{d}{dx}[a \\cdot f(x) + b \\cdot g(x)] = a \\cdot \\frac{d}{dx}f(x) + b \\cdot \\frac{d}{dx}g(x)"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b04",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "A ball hit vertically upwards reaches a height of $h(t) = 20t - 5t^2$ metres after $t$ seconds. To find velocity $v(t) = \\frac{dh}{dt}$, differentiate term by term. We get \\frac{d}{dt}(20t) = 20 and \\frac{d}{dt}(-5t^2) = -10t. Adding these gives $v(t) = 20 - 10t$.",
+      "formula_terms": [
+        "h(t) = 20t - 5t^2",
+        "t",
+        "v(t) = \\frac{dh}{dt}",
+        "v(t) = 20 - 10t"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b05",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "To differentiate expressions with roots or reciprocals, first express them as powers of $x$. For instance, rewrite $\\frac{1}{x^4}$ as $x^{-4}$, yielding derivative $-4x^{-5} = -\\frac{4}{x^5}$. Similarly, express $\\sqrt{x}$ as $x^{1/2}$, which differentiates to $\\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}$. Always convert radicals to fractional exponents before applying the power rule.",
+      "formula_terms": [
+        "x",
+        "\\frac{1}{x^4}",
+        "x^{-4}",
+        "-4x^{-5} = -\\frac{4}{x^5}",
+        "\\sqrt{x}",
+        "x^{1/2}",
+        "\\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b06",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "A frequent slip is confusing the derivative of a constant with a constant multiple. The derivative of a standalone constant is zero, $\\frac{d}{dx}(c) = 0$, whereas $\\frac{d}{dx}(c \\cdot f(x)) = c \\cdot f'(x)$. Also, remember that the sum rule only applies across terms added or subtracted, not across multiplication or division.",
+      "formula_terms": [
+        "\\frac{d}{dx}(c) = 0",
+        "\\frac{d}{dx}(c \\cdot f(x)) = c \\cdot f'(x)"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b07",
+      "concept": "maths.diff.basic-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "For any polynomial function, apply these rules to each term separately. For example, if $f(x) = 3x^4 - 5x^3 + 2x - 7$, then $f'(x) = 12x^3 - 15x^2 + 2$. Mastering this term-by-term technique allows fast computation of tangents and rate equations in JEE calculus and physics problems.",
+      "formula_terms": [
+        "f(x) = 3x^4 - 5x^3 + 2x - 7",
+        "f'(x) = 12x^3 - 15x^2 + 2"
+      ],
+      "concept_tags": [
+        "maths.diff.basic-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b01",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "text",
+      "body": "Standard functions like trigonometric, exponential, and logarithmic functions have specific rate-of-change formulas. Unlike polynomials where powers decrease by 1, trigonometric functions differentiate into other trigonometric functions, $e^x$ remains identical to itself, and $\\ln x$ converts into an algebraic fraction. Recognizing these standard derivatives instantly is essential for calculus in JEE.",
+      "formula_terms": [
+        "e^x",
+        "\\ln x"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b02",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}(\\sin x) = \\cos x, \\quad \\frac{d}{dx}(\\cos x) = -\\sin x, \\quad \\frac{d}{dx}(\\tan x) = \\sec^2 x",
+      "formula_terms": [
+        "\\frac{d}{dx}(\\sin x) = \\cos x",
+        "\\frac{d}{dx}(\\cos x) = -\\sin x",
+        "\\frac{d}{dx}(\\tan x) = \\sec^2 x"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b03",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}(e^x) = e^x, \\quad \\frac{d}{dx}(a^x) = a^x \\ln a, \\quad \\frac{d}{dx}(\\ln x) = \\frac{1}{x}",
+      "formula_terms": [
+        "\\frac{d}{dx}(e^x) = e^x",
+        "\\frac{d}{dx}(a^x) = a^x \\ln a",
+        "\\frac{d}{dx}(\\ln x) = \\frac{1}{x}"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b04",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "text",
+      "body": "A suburban train's position in meters along a straight track after $t$ seconds is $s(t) = 5\\sin t + 2e^t - 3\\ln t$. To find its instantaneous velocity at $t = 2$ seconds, we differentiate $s(t)$ term-by-term: $v(t) = \\frac{ds}{dt} = 5\\cos t + 2e^t - \\frac{3}{t}$. Substituting $t = 2$, the velocity is $v(2) = 5\\cos 2 + 2e^2 - 1.5$ meters per second.",
+      "formula_terms": [
+        "t",
+        "s(t) = 5\\sin t + 2e^t - 3\\ln t",
+        "t = 2",
+        "s(t)",
+        "v(t) = \\frac{ds}{dt} = 5\\cos t + 2e^t - \\frac{3}{t}",
+        "v(2) = 5\\cos 2 + 2e^2 - 1.5"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b05",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "text",
+      "body": "When the base of a log or exponential function is not $e$, convert it first. For $y = \\log_a x$, change base to natural logarithm: $y = \\frac{\\ln x}{\\ln a}$. Differentiating gives $\\frac{dy}{dx} = \\frac{1}{x \\ln a}$. For general exponential function $a^x$, the derivative is $a^x \\ln a$. The extra factor $\\ln a$ appears because $a^x = e^{x \\ln a}$.",
+      "formula_terms": [
+        "e",
+        "y = \\log_a x",
+        "y = \\frac{\\ln x}{\\ln a}",
+        "\\frac{dy}{dx} = \\frac{1}{x \\ln a}",
+        "a^x",
+        "a^x \\ln a",
+        "\\ln a",
+        "a^x = e^{x \\ln a}"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b06",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "text",
+      "body": "A common JEE trap involves trigonometric inputs in degrees. Calculus differentiation formulas strictly require angles in radians. To differentiate $\\sin(x^\\circ)$, convert degrees to radians as $\\sin\\left(\\frac{\\pi x}{180}\\right)$, which differentiates to $\\frac{\\pi}{180}\\cos\\left(\\frac{\\pi x}{180}\\right)$. Also note that $\\frac{d}{dx}(\\ln x) = \\frac{1}{x}$ requires $x > 0$, whereas $\\frac{d}{dx}(\\ln |x|) = \\frac{1}{x}$ is valid for all non-zero $x$.",
+      "formula_terms": [
+        "\\sin(x^\\circ)",
+        "\\sin\\left(\\frac{\\pi x}{180}\\right)",
+        "\\frac{\\pi}{180}\\cos\\left(\\frac{\\pi x}{180}\\right)",
+        "\\frac{d}{dx}(\\ln x) = \\frac{1}{x}",
+        "x > 0",
+        "\\frac{d}{dx}(\\ln |x|) = \\frac{1}{x}",
+        "x"
+      ],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b07",
+      "concept": "maths.diff.standard-functions",
+      "version": 1,
+      "kind": "text",
+      "body": "These standard results serve as building blocks for composite functions. In upcoming topics, you will combine them with the Chain Rule, Product Rule, and Quotient Rule. Recognizing these derivatives quickly will also help you solve integration problems, where integration acts as the reverse process of differentiation.",
+      "formula_terms": [],
+      "concept_tags": [
+        "maths.diff.standard-functions"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b01",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "When two changing quantities are multiplied together, their combined rate of change depends on both quantities and how fast each is changing. The derivative of a product is not simply the product of their derivatives: $\\frac{d}{dx}[u(x)v(x)] \\neq \\frac{du}{dx} \\cdot \\frac{dv}{dx}$. Instead, as one quantity changes, it scales the rate of change of the other, requiring us to add both contributions together.",
+      "formula_terms": [
+        "\\frac{d}{dx}[u(x)v(x)] \\neq \\frac{du}{dx} \\cdot \\frac{dv}{dx}"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b02",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}[u \\cdot v] = u \\cdot \\frac{dv}{dx} + v \\cdot \\frac{du}{dx}",
+      "formula_terms": [
+        "\\frac{d}{dx}[u \\cdot v] = u \\cdot \\frac{dv}{dx} + v \\cdot \\frac{du}{dx}"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b03",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "Let $n(t) = 10 + 2t$ be the rides completed per hour at hour $t$, and $p(t) = 50 + 5t$ be the average fare in rupees per ride. Total revenue rate is $R(t) = n(t) \\cdot p(t)$. To find how fast revenue rate grows at $t = 2$ hours, apply the product rule: $\\frac{dR}{dt} = n(t)\\frac{dp}{dt} + p(t)\\frac{dn}{dt}$. At $t = 2$, $n(2) = 14$ and $p(2) = 60$, so $\\frac{dR}{dt} = 14(5) + 60(2) = 70 + 120 = 190$ rupees per hour squared.",
+      "formula_terms": [
+        "n(t) = 10 + 2t",
+        "p(t) = 50 + 5t",
+        "R(t) = n(t) \\cdot p(t)",
+        "t = 2",
+        "\\frac{dR}{dt} = n(t)\\frac{dp}{dt} + p(t)\\frac{dn}{dt}",
+        "t = 2",
+        "n(2) = 14",
+        "p(2) = 60",
+        "\\frac{dR}{dt} = 14(5) + 60(2) = 70 + 120 = 190"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b04",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "To differentiate a quotient $\\frac{d}{dx}\\left[\\frac{u}{v}\\right]$, we use the quotient rule. It is derived by rewriting $\\frac{u}{v}$ as $u \\cdot v^{-1}$ and applying the product rule alongside the power rule. The result has the denominator squared in the bottom, while the top is (bottom times derivative of top) minus (top times derivative of bottom).",
+      "formula_terms": [
+        "\\frac{d}{dx}\\left[\\frac{u}{v}\\right]",
+        "\\frac{u}{v}",
+        "u \\cdot v^{-1}"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b05",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "formula",
+      "body": "\\frac{d}{dx}\\left[\\frac{u}{v}\\right] = \\frac{v \\cdot \\frac{du}{dx} - u \\cdot \\frac{dv}{dx}}{v^2}",
+      "formula_terms": [
+        "\\frac{d}{dx}\\left[\\frac{u}{v}\\right] = \\frac{v \\cdot \\frac{du}{dx} - u \\cdot \\frac{dv}{dx}}{v^2}"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b06",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "A common slip in the quotient rule is swapping the terms in the numerator. Remember that subtraction is not commutative: you must start with $v \\cdot \\frac{du}{dx}$, not $u \\cdot \\frac{dv}{dx}$. Another tip: for expressions like $\\frac{1}{g(x)}$, writing them as $g(x)^{-1}$ and using the power rule is usually quicker than running the full quotient rule.",
+      "formula_terms": [
+        "v \\cdot \\frac{du}{dx}",
+        "u \\cdot \\frac{dv}{dx}",
+        "\\frac{1}{g(x)}",
+        "g(x)^{-1}"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
+      ],
+      "diagram_ref": null
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b07",
+      "concept": "maths.diff.product-quotient-rules",
+      "version": 1,
+      "kind": "text",
+      "body": "In JEE questions, the product rule extends to three or more functions: $\\frac{d}{dx}(uvw) = u'vw + uv'w + uvw'$. Quotient rule is indispensable when analyzing rational functions to find maximum/minimum points or determining intervals where a function increases or decreases.",
+      "formula_terms": [
+        "\\frac{d}{dx}(uvw) = u'vw + uv'w + uvw'"
+      ],
+      "concept_tags": [
+        "maths.diff.product-quotient-rules"
       ],
       "diagram_ref": null
     }

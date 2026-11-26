@@ -96,6 +96,291 @@
           "text": "The average rate of cooling between $t = 0$ and $t = 10\\text{ minutes}$ equals $-6.5^\\circ\\text{C per minute}$."
         }
       ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.a",
+      "concept": "maths.diff.basic-rules",
+      "purpose": "A",
+      "version": 1,
+      "scenario": "An electric auto-rickshaw moves along a straight road. Its position from the starting point is given by $s(t) = 3t^3 - 4t^2 + 6t + 12$ metres after $t$ seconds.",
+      "prompt": "What is the instantaneous velocity of the auto-rickshaw at $t = 2$ seconds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$18\\text{ m/s}$"
+        },
+        {
+          "id": "b",
+          "text": "$26\\text{ m/s}$"
+        },
+        {
+          "id": "c",
+          "text": "$34\\text{ m/s}$"
+        },
+        {
+          "id": "d",
+          "text": "$42\\text{ m/s}$"
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.b",
+      "concept": "maths.diff.basic-rules",
+      "purpose": "B",
+      "version": 1,
+      "scenario": "During heavy monsoon rains, the volume of water $V(t)$ in thousands of litres stored in a housing society tank after $t$ hours is modeled by $V(t) = 4t^{3/2} + 5t + 8$ for $t \\ge 0$.",
+      "prompt": "Which of the following statements regarding the rate of water flow $V'(t)$ into the tank are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The constant 8 in $V(t)$ contributes zero to the rate of water flow $V'(t)$."
+        },
+        {
+          "id": "b",
+          "text": "At $t = 4$ hours, water is filling the tank at a rate of 17 thousand litres per hour."
+        },
+        {
+          "id": "c",
+          "text": "The rate of water flow $V'(t)$ is given by $6\\sqrt{t} + 5$."
+        },
+        {
+          "id": "d",
+          "text": "At $t = 1$ hour, the rate of water flow is 9 thousand litres per hour."
+        },
+        {
+          "id": "e",
+          "text": "The rate of water flow $V'(t)$ decreases as $t$ increases for all $t > 0$."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules.c",
+      "concept": "maths.diff.basic-rules",
+      "purpose": "C",
+      "version": 1,
+      "scenario": "A farmer tracks the weight $W(x)$ in kilograms of wheat harvested from a test plot, given by $W(x) = (2x^2 + 3)(x + 4)$, where $x$ is the quantity of organic fertilizer applied in kilograms.",
+      "prompt": "A student wants to find the rate of change of crop yield $\\frac{dW}{dx}$. Which of the following statements are mathematically correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Expanding $(2x^2 + 3)(x + 4)$ into a polynomial allows term-by-term differentiation using power and sum rules."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $W(x)$ with respect to $x$ is $6x^2 + 16x + 3$."
+        },
+        {
+          "id": "c",
+          "text": "The derivative of $(2x^2 + 3)(x + 4)$ equals the product of their separate derivatives, yielding $4x$."
+        },
+        {
+          "id": "d",
+          "text": "After expanding to $2x^3 + 8x^2 + 3x + 12$, the constant term 12 remains unchanged in the derivative."
+        },
+        {
+          "id": "e",
+          "text": "The sum rule allows differentiating a product of two expressions by differentiating each term inside both factors separately."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.a",
+      "concept": "maths.diff.standard-functions",
+      "purpose": "A",
+      "version": 1,
+      "scenario": "During a heavy monsoon spell in Jaipur, the water level $h(t)$ in meters inside an irrigation reservoir after $t$ hours ($t > 0$) is modeled by $h(t) = 3\\sin t + 4^t - 5\\ln t$. An engineer needs to determine the instantaneous rate of change of the water level with respect to time.",
+      "prompt": "What is the correct expression for the rate of change of water level $\\frac{dh}{dt}$ in meters per hour?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$\\frac{dh}{dt} = 3\\cos t + 4^t \\ln 4 - \\frac{5}{t}$"
+        },
+        {
+          "id": "b",
+          "text": "$\\frac{dh}{dt} = -3\\cos t + 4^t - \\frac{5}{t}$"
+        },
+        {
+          "id": "c",
+          "text": "$\\frac{dh}{dt} = 3\\cos t + 4 \\cdot 4^{t-1} - 5t$"
+        },
+        {
+          "id": "d",
+          "text": "$\\frac{dh}{dt} = 3\\sin t + 4^t \\ln 4 - \\frac{5}{t^2}$"
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.b",
+      "concept": "maths.diff.standard-functions",
+      "purpose": "B",
+      "version": 1,
+      "scenario": "A tea vendor measures the temperature of chai cooling down in a metal pot at a roadside stall in Delhi. To model such continuous physical processes, students analyze standard differentiation rules for transcendental functions.",
+      "prompt": "Which of the following statements about derivatives of trigonometric, exponential, and logarithmic functions are correct? (Select all that apply)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative of $e^x$ with respect to $x$ is $e^x$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $\\ln x$ with respect to $x$ is $\\frac{1}{x}$ for all $x > 0$."
+        },
+        {
+          "id": "c",
+          "text": "The second derivative of $\\sin x$ with respect to $x$ is $-\\sin x$."
+        },
+        {
+          "id": "d",
+          "text": "The derivative of $\\log_{10} x$ with respect to $x$ is $\\frac{1}{x}$."
+        },
+        {
+          "id": "e",
+          "text": "The derivative of $\\sin(x^\\circ)$ with respect to $x$ is $\\cos(x^\\circ)$."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions.c",
+      "concept": "maths.diff.standard-functions",
+      "purpose": "C",
+      "version": 1,
+      "scenario": "During an IPL match at Wankhede Stadium, an acoustic sensor records sound intensity variations. A data analyst models the signal as $S(t) = 6\\cos t + 2^t + 4\\ln t$, where $t > 0$ is time in seconds.",
+      "prompt": "Which of the following statements about differentiating individual terms in $S(t)$ represent correct mathematical evaluation? (Select all that apply)",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative of $6\\cos t$ with respect to $t$ is $-6\\sin t$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $2^t$ with respect to $t$ is $t \\cdot 2^{t-1}$."
+        },
+        {
+          "id": "c",
+          "text": "The derivative of $4\\ln t$ with respect to $t$ is $\\frac{4}{t}$."
+        },
+        {
+          "id": "d",
+          "text": "The derivative of $6\\cos t$ with respect to $t$ is $6\\sin t$."
+        },
+        {
+          "id": "e",
+          "text": "The derivative of $4\\ln t$ with respect to $t$ is $\\frac{4}{t \\ln 10}$."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.a",
+      "concept": "maths.diff.product-quotient-rules",
+      "purpose": "A",
+      "version": 1,
+      "scenario": "A agricultural field in Punjab yields $Y(t) = 20 + 3t$ quintals of wheat per acre at week $t$. The market price is $P(t) = 2000 + 100t$ rupees per quintal. Total revenue per acre is $R(t) = Y(t) \u0000 \u0000 P(t)$.",
+      "prompt": "What is the rate of change of revenue per acre with respect to time at $t = 3$ weeks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$9800$ rupees per week"
+        },
+        {
+          "id": "b",
+          "text": "$300$ rupees per week"
+        },
+        {
+          "id": "c",
+          "text": "$6900$ rupees per week"
+        },
+        {
+          "id": "d",
+          "text": "$2900$ rupees per week"
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.b",
+      "concept": "maths.diff.product-quotient-rules",
+      "purpose": "B",
+      "version": 1,
+      "scenario": "An express train's fuel consumption per kilometer is given by $F(v) = \\frac{100 + 0.05v^2}{v}$ liters per km, where $v > 0$ is the train's speed in km/h.",
+      "prompt": "Which of the following statements about $\\frac{dF}{dv}$ are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative function is $\\frac{dF}{dv} = \\frac{0.05v^2 - 100}{v^2}$."
+        },
+        {
+          "id": "b",
+          "text": "At $v = 20\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $-0.20\\text{ L/km}^2$."
+        },
+        {
+          "id": "c",
+          "text": "At $v = 40\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $-0.0125\\text{ L/km}^2$."
+        },
+        {
+          "id": "d",
+          "text": "At $v = 50\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $0.02\\text{ L/km}^2$."
+        },
+        {
+          "id": "e",
+          "text": "The critical speed that minimizes fuel consumption per kilometer is $v = 40\\text{ km/h}$."
+        }
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules.c",
+      "concept": "maths.diff.product-quotient-rules",
+      "purpose": "C",
+      "version": 1,
+      "scenario": "A solar battery efficiency index is modeled by $E(t) = \\frac{u(t)}{v(t)}$, where $u(t) = t^2 + 4$ is stored energy and $v(t) = 2t + 1$ is temperature at hour $t$. A technician evaluates $\\frac{dE}{dt}$ at $t = 1$.",
+      "prompt": "Which of the following statements are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "At $t = 1$, the exact rate of change $\\frac{dE}{dt}$ is $-\\frac{4}{9}$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative function is $\\frac{dE}{dt} = \\frac{2t^2 + 2t - 8}{(2t+1)^2}$."
+        },
+        {
+          "id": "c",
+          "text": "At $t = 1$, the rate of change is $1$ because $\\frac{dE}{dt} = \\frac{u'(t)}{v'(t)}$."
+        },
+        {
+          "id": "d",
+          "text": "At $t = 1$, the rate of change is $\\frac{4}{9}$ because the numerator is $u(t)v'(t) - v(t)u'(t)$."
+        },
+        {
+          "id": "e",
+          "text": "At $t = 1$, the rate of change is $-\\frac{4}{3}$ because the denominator is not squared."
+        }
+      ]
     }
   ]
 }

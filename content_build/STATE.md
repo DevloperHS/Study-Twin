@@ -1,17 +1,17 @@
 # Content build state
 
-Updated 2026-11-26 06:46 UTC. Run ended: **quota: main**.
+Updated 2026-11-26 08:28 UTC. Run ended: **quota: main**.
 
-Concepts finished: 1. Held back: 0. Still to build: 11.
-Questions drafted 3, kept 3, dropped 0.
-Model calls this run: none. Served from the disk cache: 0.
+Concepts finished: 4. Held back: 0. Still to build: 8.
+Questions drafted 12, kept 12, dropped 0.
+Model calls this run: {'check': 3, 'main': 5}. Served from the disk cache: 2.
 
 ## Differentiation
 
 - `maths.diff.derivative-definition`: done: 3 questions kept, 8 blocks
-- `maths.diff.basic-rules`: to do
-- `maths.diff.standard-functions`: to do
-- `maths.diff.product-quotient-rules`: to do
+- `maths.diff.basic-rules`: done: 3 questions kept, 7 blocks
+- `maths.diff.standard-functions`: done: 3 questions kept, 7 blocks
+- `maths.diff.product-quotient-rules`: done: 3 questions kept, 7 blocks
 - `maths.diff.chain-rule`: to do
 - `maths.diff.implicit-differentiation`: to do
 
