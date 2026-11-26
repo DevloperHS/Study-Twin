@@ -45,8 +45,11 @@ def build_content(root: Path) -> None:
     write_chapter(root, "maths", "e2e-diff", diff)
     apps = chapter_files("maths", "e2e-apps", {"e2e.maxima": ["e2e.chain"], "e2e.area": ["e2e.chain"], "e2e.rates": ["e2e.chain"]}, "approved", REVIEWER)
     write_chapter(root, "maths", "e2e-apps", apps)
+    # One concept whose first question also needs a number (12.5 m/s, 1% tolerance): the numeric flag.
+    speed = chapter_files("maths", "e2e-speed", {"e2e.speed": []}, "approved", REVIEWER)
+    write_chapter(root, "maths", "e2e-speed", speed)
 
-    names = {"e2e.slope": "Slope of a line", "e2e.chain": "The chain rule", "e2e.maxima": "Finding maxima", "e2e.area": "Area under a curve", "e2e.rates": "Related rates"}
+    names = {"e2e.slope": "Slope of a line", "e2e.chain": "The chain rule", "e2e.maxima": "Finding maxima", "e2e.area": "Area under a curve", "e2e.rates": "Related rates", "e2e.speed": "Speed of a car"}
     bodies = {
         "e2e.slope": "The slope tells how steep a line is.\nIt is rise over run.",
         "e2e.chain": (
@@ -56,10 +59,11 @@ def build_content(root: Path) -> None:
         "e2e.maxima": "A maximum is where the slope changes from positive to negative.",
         "e2e.area": "The area under a curve adds up many thin strips.",
         "e2e.rates": "Related rates link how two changing quantities move together.",
+        "e2e.speed": "Speed is distance divided by time.",
     }
 
     def fix_chapter(data):
-        data["title"] = {"e2e-diff": "Differentiation basics", "e2e-apps": "Using derivatives"}[data["id"]]
+        data["title"] = {"e2e-diff": "Differentiation basics", "e2e-apps": "Using derivatives", "e2e-speed": "Motion basics"}[data["id"]]
         data["overview"] = {
             "covers": "How a function changes and how to measure it.",
             "why_it_matters": "Every rate of change in physics starts here.",
@@ -77,7 +81,13 @@ def build_content(root: Path) -> None:
             if b["id"].endswith(".b3"):
                 b["body"] = "The tangent line touches the curve at one point"
 
-    for chapter in ("e2e-diff", "e2e-apps"):
+    def numeric_key(data):
+        for k in data["keys"]:
+            if k["question"] == "e2e.speed.qa":
+                k["numeric_key"] = {"value": 12.5, "unit": "m/s", "tolerance": 0.01}
+
+    edit_json(root / "maths" / "e2e-speed", "answer_keys", numeric_key)
+    for chapter in ("e2e-diff", "e2e-apps", "e2e-speed"):
         d = root / "maths" / chapter
         edit_json(d, "chapter", fix_chapter)
         edit_json(d, "lessons", fix_lessons)

@@ -1527,6 +1527,14 @@ export interface components {
             /** Note */
             note?: string | null;
         };
+        /**
+         * NumericFlag
+         * @description The answer needs a number. Only the unit to expect is shown, never the value or the tolerance.
+         */
+        NumericFlag: {
+            /** Unit */
+            unit: string | null;
+        };
         /** NumericIn */
         NumericIn: {
             /** Value */
@@ -1630,6 +1638,7 @@ export interface components {
             }[];
             /** Position */
             position: number;
+            numeric?: components["schemas"]["NumericFlag"] | null;
         };
         /** RefresherItem */
         RefresherItem: {

@@ -6,7 +6,8 @@ import {
   confidenceChoices,
   frequencyNote,
   inlineCheckpoints,
-  needsNumeric,
+  initialNumeric,
+  numericField,
   pickSessionId,
   resumeHref,
   runStartPath,
@@ -61,11 +62,18 @@ describe("band wording", () => {
   });
 });
 
-describe("needsNumeric", () => {
-  it("is true only for the numeric_answer_required error", () => {
-    expect(needsNumeric({ code: "numeric_answer_required" })).toBe(true);
-    expect(needsNumeric({ code: "invalid_selection" })).toBe(false);
-    expect(needsNumeric(null)).toBe(false);
+describe("the numeric flag of a question", () => {
+  it("a question without the flag asks for no number", () => {
+    expect(numericField({ numeric: null })).toBeNull();
+    expect(numericField({})).toBeNull();
+  });
+  it("a flagged question asks for a number and starts the unit with the one the key expects", () => {
+    expect(numericField({ numeric: { unit: "m/s" } })).toEqual({ unit: "m/s" });
+    expect(numericField({ numeric: { unit: null } })).toEqual({ unit: null });
+  });
+  it("the unit box is filled with the expected unit, and is empty (and not shown) when there is none", () => {
+    expect(initialNumeric({ numeric: { unit: "m/s" } })).toEqual({ value: "", unit: "m/s" });
+    expect(initialNumeric({ numeric: { unit: null } })).toEqual({ value: "", unit: "" });
   });
 });
 

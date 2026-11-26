@@ -50,9 +50,16 @@ export function buildAnswer(i: AnswerInput): S["AnswerIn"] {
 const BAND: Record<AnswerResult["band"], string> = { passed: "Passed", almost: "Almost", not_yet: "Not yet" };
 export const bandLabel = (band: AnswerResult["band"]): string => BAND[band];
 
-/** The API asks for a number (and unit) when the question has a numeric key; the question payload does not say so up front. */
-export function needsNumeric(err: { code?: string } | null | undefined): boolean {
-  return err?.code === "numeric_answer_required";
+type Flagged = { numeric?: { unit: string | null } | null };
+
+/** The question says up front when it needs a number (and the unit to expect); null when it does not. */
+export function numericField(q: Flagged): { unit: string | null } | null {
+  return q.numeric ?? null;
+}
+
+/** The number box starts empty; the unit box starts with the unit the question expects. */
+export function initialNumeric(q: Flagged): { value: string; unit: string } {
+  return { value: "", unit: numericField(q)?.unit ?? "" };
 }
 
 /** After which block (1 based count of blocks read) a quick check is offered, for the student's question setting. */

@@ -4,14 +4,15 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MainButton } from "@/components/MainButton";
 import { MathText } from "@/components/MathText";
 import { QueryGate } from "@/components/QueryGate";
-import { ApiFailure, apiFetch } from "@/lib/api";
+import { apiFetch } from "@/lib/api";
 import {
   bandLabel,
   buildAnswer,
   canSubmit,
   confidenceChoices,
   frequencyNote,
-  needsNumeric,
+  initialNumeric,
+  numericField,
   runPath,
   type AnswerResult,
   type Confidence,
@@ -75,8 +76,7 @@ function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; sk
   const [selected, setSelected] = useState<string[]>([]);
   const [none, setNone] = useState(false);
   const [confidence, setConfidence] = useState<Confidence | null>(null);
-  const [numeric, setNumeric] = useState({ value: "", unit: "" });
-  const [numericNeeded, setNumericNeeded] = useState(false);
+  const [numeric, setNumeric] = useState(() => (run.next_question ? initialNumeric(run.next_question) : { value: "", unit: "" }));
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,13 +84,14 @@ function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; sk
   const shownAt = useRef(Date.now());
 
   if (!q) return null;
+  const numericAsked = numericField(q);
   const total = run.progress.total;
   const position = result ? result.progress.done : run.progress.done + 1;
   const toggle = (id: string) => {
     setNone(false);
     setSelected((cur) => (q.kind === "mcq" ? [id] : cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
   };
-  const ready = canSubmit({ kind: q.kind, selected, none, confidence }) && online && !busy && (!numericNeeded || numeric.value.trim() !== "");
+  const ready = canSubmit({ kind: q.kind, selected, none, confidence }) && online && !busy && (!numericAsked || numeric.value.trim() !== "");
 
   async function submit() {
     if (!confidence || !ready) return;
@@ -103,14 +104,11 @@ function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; sk
         none,
         confidence,
         responseMs: Date.now() - shownAt.current,
-        numeric: numericNeeded ? numeric : undefined,
+        numeric: numericAsked ? { value: numeric.value, unit: numericAsked.unit === null ? undefined : numeric.unit } : undefined,
       });
       setResult(await apiFetch<AnswerResult>(runPath(kind, run.id, "/answers"), { method: "POST", body }));
     } catch (e) {
-      if (e instanceof ApiFailure && needsNumeric(e)) {
-        setNumericNeeded(true);
-        setError("This question also needs a number. Type it with its unit, then submit again.");
-      } else setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -203,8 +201,11 @@ function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; sk
               </label>
             ))}
           </div>
-          {numericNeeded ? (
-            <div className="mb-4 flex flex-wrap gap-3">
+          {numericAsked ? (
+            <div className="mb-4 flex flex-wrap gap-3" data-testid="numeric-answer">
+              <p className="m-0 w-full">
+                This question also needs a number{numericAsked.unit ? `, in ${numericAsked.unit} or another unit that fits` : ""}.
+              </p>
               <label className="flex flex-col gap-1 font-medium">
                 Your number
                 <input
@@ -214,14 +215,16 @@ function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; sk
                   className="min-h-12 w-40 rounded-lg border border-black px-3 text-base"
                 />
               </label>
-              <label className="flex flex-col gap-1 font-medium">
-                Unit
-                <input
-                  value={numeric.unit}
-                  onChange={(e) => setNumeric((n) => ({ ...n, unit: e.target.value }))}
-                  className="min-h-12 w-32 rounded-lg border border-black px-3 text-base"
-                />
-              </label>
+              {numericAsked.unit !== null ? (
+                <label className="flex flex-col gap-1 font-medium">
+                  Unit
+                  <input
+                    value={numeric.unit}
+                    onChange={(e) => setNumeric((n) => ({ ...n, unit: e.target.value }))}
+                    className="min-h-12 w-32 rounded-lg border border-black px-3 text-base"
+                  />
+                </label>
+              ) : null}
             </div>
           ) : null}
           {skippable ? (

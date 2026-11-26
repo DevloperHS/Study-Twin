@@ -4128,6 +4128,27 @@
     "type": "object",
     "title": "NotePatch"
    },
+   "NumericFlag": {
+    "properties": {
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "type": "object",
+    "required": [
+     "unit"
+    ],
+    "title": "NumericFlag",
+    "description": "The answer needs a number. Only the unit to expect is shown, never the value or the tolerance."
+   },
    "NumericIn": {
     "properties": {
      "value": {
@@ -4371,6 +4392,16 @@
      "position": {
       "type": "integer",
       "title": "Position"
+     },
+     "numeric": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NumericFlag"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
