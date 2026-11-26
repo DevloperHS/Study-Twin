@@ -6,13 +6,13 @@ import { SUBJECTS_COPY } from "@/lib/copy";
 import { DEFAULT_SUBJECT, SUBJECTS, savePickedSubjects, type SubjectId } from "@/lib/subjects";
 import { setCurrentSubject } from "@/src/lib/current";
 import { SubjectButton } from "./SubjectButton";
-import { AtomIcon, MathsIcon, DnaIcon, FlaskIcon } from "./SubjectIcons";
+import { AtomIcon, MathsIcon, SproutIcon, FlaskIcon } from "./SubjectIcons";
 
 const ICONS: Record<SubjectId, ReactNode> = {
   Physics: <AtomIcon />,
   Chemistry: <FlaskIcon />,
   Maths: <MathsIcon />,
-  Biology: <DnaIcon />,
+  Biology: <SproutIcon />,
 };
 
 const NEXT_KEYS = new Set(["ArrowRight", "ArrowDown"]);

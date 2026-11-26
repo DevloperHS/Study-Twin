@@ -50,20 +50,17 @@ export function MathsIcon() {
   );
 }
 
-/* Biology: an open-ended DNA double helix (two crossings, four base-pair rungs) with a small two-leaf
-   sprout growing from its top rung, for life. Line art, one stroke weight, symmetric. */
-const STRAND = "M16.2 16.2V17.9C16.2 20.44 20.75 21.52 24.0 23.34C29.2 26.24 37.0 26.6 37.0 29.5C37.0 32.4 29.2 32.76 24.0 35.66C20.75 37.47 16.2 38.56 16.2 41.1V45";
-const LEAF = "M24 12C19.5 12 15.6 9.4 14.6 4.6C19.6 4.6 23.3 7.4 24 12Z";
-
-export function DnaIcon() {
+/* Biology: a young sprout (life). A big and a small leaf on a curved stem whose line runs on as each
+   leaf's middle vein, standing on a ground line with three short roots. Line art, one stroke weight. */
+export function SproutIcon() {
   return (
     <svg {...base}>
-      <path d={STRAND} />
-      <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
-      <path d="M16.72 19.35H31.28M15.94 26.3H32.06M15.94 32.7H32.06M16.72 39.65H31.28" />
-      <path d="M24 19.35V12" />
-      <path d={LEAF} />
-      <path d={LEAF} transform="matrix(-1 0 0 1 48 0)" />
+      <path d="M22.6 23.5C14.5 23.5 9.5 16.5 11.5 7.5C19.5 8 25.5 14 22.6 23.5Z" />
+      <path d="M27.4 29C29 23.2 33.5 20.6 39 21.4C37.6 26.6 32.8 29.6 27.4 29Z" />
+      <path d="M24 38.5C24 31 23.2 24.5 15.5 13.5" />
+      <path d="M24 32C25.6 28.4 29 26 34.2 24.4" />
+      <path d="M12 38.5Q24 36.6 36 38.5" />
+      <path d="M24 38.5V43.5M24 39.4Q21.6 40.8 20 43.6M24 39.4Q26.4 40.8 28 43.6" strokeWidth={1.8} />
     </svg>
   );
 }
