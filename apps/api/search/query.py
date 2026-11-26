@@ -130,7 +130,7 @@ def _lessons(session: Session, scope: Scope, q: str) -> list[Hit]:
     stmt = (
         select(LessonBlock.id, LessonBlock.body, LessonBlock.concept_id, Concept.name, Concept.subject, Concept.chapter)
         .join(Concept, Concept.id == LessonBlock.concept_id)
-        .where(LessonBlock.status == "approved", Concept.status == "approved", LessonBlock.kind != OVERVIEW_KIND,
+        .where(LessonBlock.status == "approved", Concept.status == "approved", LessonBlock.kind != OVERVIEW_KIND, LessonBlock.kind != "interactive",
                _matches(body_vector, tsq), *scope.where())
         .order_by(func.ts_rank_cd(body_vector, tsq).desc(), LessonBlock.position)
         .limit(PER_LIST)
