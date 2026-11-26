@@ -50,15 +50,20 @@ export function MathsIcon() {
   );
 }
 
-/* DNA: a double helix with open ends (short straight stubs), two crossings, a wide middle and four base-pair rungs. */
-const STRAND = "M18 4V8C18 11.5 21.5 13 24 15.5C28 19.5 34 20 34 24C34 28 28 28.5 24 32.5C21.5 35 18 36.5 18 40V44";
+/* DNA: a tilted double helix. The ends flare open, the end sections are filled, the middle has base-pair rungs. */
+const STRAND = "M15.8 4.2Q18 5.5 18 8C18 11.5 21.5 13 24 15.5C28 19.5 34 20 34 24C34 28 28 28.5 24 32.5C21.5 35 18 36.5 18 40Q18 42.5 15.8 43.8";
+const END = "M18 8C18 11.5 21.5 13 24 15.5C26.5 13 30 11.5 30 8Z";
 
 export function DnaIcon() {
   return (
-    <svg {...base} strokeWidth={2.4}>
-      <path d={STRAND} />
-      <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
-      <path d="M18.4 10H29.6M17.1 20H30.9M17.1 28H30.9M18.4 38H29.6" />
+    <svg {...base}>
+      <g transform="rotate(45 24 24)">
+        <path d={END} fill="currentColor" />
+        <path d={END} fill="currentColor" transform="matrix(1 0 0 -1 0 48)" />
+        <path d={STRAND} />
+        <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
+        <path d="M18.9 19H29.1M14.6 22H33.4M14.6 26H33.4M18.9 29H29.1" />
+      </g>
     </svg>
   );
 }
