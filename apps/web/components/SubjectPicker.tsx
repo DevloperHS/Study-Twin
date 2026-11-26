@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { SUBJECTS_COPY } from "@/lib/copy";
-import { DEFAULT_SUBJECT, SUBJECTS, savePickedSubjects, subjectPath, type SubjectId } from "@/lib/subjects";
+import { DEFAULT_SUBJECT, SUBJECTS, savePickedSubjects, type SubjectId } from "@/lib/subjects";
+import { setCurrentSubject } from "@/src/lib/current";
 import { SubjectButton } from "./SubjectButton";
 import { AtomIcon, CalculatorIcon, DnaIcon, FlaskIcon } from "./SubjectIcons";
 
@@ -19,7 +20,7 @@ const PREV_KEYS = new Set(["ArrowLeft", "ArrowUp"]);
 
 type Props = {
   initial?: SubjectId;
-  /** Called with the picked subject. Defaults to saving it and opening that subject's topics. */
+  /** Called with the picked subject. Defaults to saving it and going to consent, which opens Home. */
   onContinue?: (subject: SubjectId) => void;
 };
 
@@ -51,7 +52,8 @@ export function SubjectPicker({ initial = DEFAULT_SUBJECT, onContinue }: Props) 
       return;
     }
     savePickedSubjects([picked]);
-    router.push(subjectPath(picked));
+    setCurrentSubject(picked);
+    router.push("/consent");
   };
 
   return (

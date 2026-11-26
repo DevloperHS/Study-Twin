@@ -99,20 +99,21 @@ describe("SubjectPicker", () => {
     expect(onContinue).toHaveBeenCalledWith("Maths");
   });
 
-  it("by default saves the choice and goes to that subject's topics", async () => {
+  it("by default saves the choice and goes to consent", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
     await user.click(subject(/Chemistry/));
     await user.click(continueButton());
     expect(JSON.parse(sessionStorage.getItem(PICKED_SUBJECTS_KEY)!)).toEqual(["Chemistry"]);
-    expect(routerPush).toHaveBeenCalledWith("/subjects/chemistry");
+    expect(routerPush).toHaveBeenCalledWith("/consent");
+    expect(localStorage.getItem("studytwin.subject")).toBe("Chemistry");
   });
 
-  it("goes to the Physics topics when nothing is changed", async () => {
+  it("keeps Physics when nothing is changed", async () => {
     const user = userEvent.setup();
     render(<SubjectPicker />);
     await user.click(continueButton());
-    expect(routerPush).toHaveBeenCalledWith("/subjects/physics");
+    expect(JSON.parse(sessionStorage.getItem(PICKED_SUBJECTS_KEY)!)).toEqual(["Physics"]);
   });
 
   it("starts from an earlier choice", () => {
