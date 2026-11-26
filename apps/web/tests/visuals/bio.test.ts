@@ -35,7 +35,7 @@ describe("scenes move forward and never back", () => {
   it("replication: the helix opens, then new bases are added, then it is sealed", () => {
     const n = N("replication");
     let open = 0, added = 0;
-    for (const pos of grid(n - 1)) {
+    for (const pos of grid(n)) {
       const s = replicationScene(pos, n);
       expect(s.open).toBeGreaterThanOrEqual(open);
       expect(s.added).toBeGreaterThanOrEqual(added);
@@ -45,7 +45,7 @@ describe("scenes move forward and never back", () => {
     const first = replicationScene(0, n);
     expect(first.open).toBe(0);
     expect(first.added).toBe(0);
-    const last = replicationScene(n - 1, n);
+    const last = replicationScene(n, n);
     expect(last.open).toBe(SEQUENCE.length);
     expect(last.added).toBe(SEQUENCE.length);
     expect(last.sealed).toBe(true);
@@ -54,23 +54,23 @@ describe("scenes move forward and never back", () => {
   it("transcription: a bubble opens, mRNA grows, is released, the DNA closes", () => {
     const n = N("transcription");
     let rna = 0;
-    for (const pos of grid(n - 1)) {
+    for (const pos of grid(n)) {
       const s = transcriptionScene(pos, n);
       expect(s.rna).toBeGreaterThanOrEqual(rna);
       rna = s.rna;
     }
     expect(transcriptionScene(0, n).rna).toBe(0);
-    expect(transcriptionScene(n - 1, n).rna).toBe(SEQUENCE.length);
-    expect(transcriptionScene(n - 1, n).released).toBe(true);
-    expect(transcriptionScene(n - 1, n).open).toBe(0);
+    expect(transcriptionScene(n, n).rna).toBe(SEQUENCE.length);
+    expect(transcriptionScene(n, n).released).toBe(true);
+    expect(transcriptionScene(n, n).open).toBe(0);
   });
   it("cut and join: cut, pieces move together, then joined", () => {
     const n = N("cut_and_join");
     expect(cutAndJoinScene(0, n)).toMatchObject({ cut: false, joined: false });
-    const end = cutAndJoinScene(n - 1, n);
+    const end = cutAndJoinScene(n, n);
     expect(end.joined).toBe(true);
     expect(end.gap).toBe(0);
-    const mid = cutAndJoinScene(2, n);
+    const mid = cutAndJoinScene(3, n);
     expect(mid.cut).toBe(true);
     expect(mid.gap).toBeGreaterThan(0);
   });

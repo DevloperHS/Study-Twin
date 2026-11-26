@@ -3,6 +3,8 @@ import { useEffect, useRef } from "react";
 import { Katex } from "@/components/Katex";
 import { ReportProblem } from "@/components/ReportProblem";
 import { recordSignal } from "@/lib/events";
+import { LazyInteractiveBlock } from "@/visuals/LazyInteractiveBlock";
+import type { InteractiveBlockData } from "@/visuals/types";
 import type { LessonBlock } from "@/lib/queries";
 import { tokenize, type Token } from "@/lib/selection";
 
@@ -107,6 +109,8 @@ export function BlockCard({ block, conceptId, index, onSelect }: Props) {
           <Katex latex={block.body} display />
           <span className="sr-only"> (tap to explain)</span>
         </button>
+      ) : block.kind === "interactive" ? (
+        <LazyInteractiveBlock block={block as unknown as InteractiveBlockData} />
       ) : (
         <figure className="m-0">
           <div className="flex min-h-24 items-center justify-center rounded-lg border border-line p-4 text-sm text-muted">

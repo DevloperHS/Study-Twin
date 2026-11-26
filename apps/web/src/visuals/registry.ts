@@ -11,4 +11,5 @@ export const WIDGET_LOADERS: Record<WidgetId, Loader> = {
   "maths.chain-rule-viewer": () => import("./chain-rule-viewer/Widget") as unknown as ReturnType<Loader>,
   "physics.field-viewer": () => import("./field-viewer/Widget") as unknown as ReturnType<Loader>,
   "chem.molecule-viewer": () => import("./molecule-viewer/Widget") as unknown as ReturnType<Loader>,
-} as Record<WidgetId, Loader>;
+  "bio.step-animation": () => import("./step-animation/Widget") as unknown as ReturnType<Loader>,
+};

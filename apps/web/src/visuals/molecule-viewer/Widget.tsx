@@ -38,7 +38,7 @@ export default function MoleculeViewer({ params, plan, description, onInteract }
         ))}
       </div>
       <p className="my-2 text-sm font-semibold" data-testid="molecule-summary">
-        {SHAPE_NAME[shape]}: {n} outer atoms, <span className="text-accent">{HYBRIDISATION[shape]}</span> hybridised centre, bond angles {bondAngles(shape).join(", ")}°.
+        {SHAPE_NAME[shape]}: {n} outer atoms, <span className="font-bold">{HYBRIDISATION[shape]}</span> hybridised centre, bond angles {bondAngles(shape).join(", ")}°.
       </p>
       {noGl ? (
         <p role="status" data-testid="webgl-missing" className="my-2 rounded-lg border border-line p-3 text-sm">

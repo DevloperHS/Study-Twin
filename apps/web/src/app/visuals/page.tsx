@@ -5,7 +5,6 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Screen } from "@/components/Screen";
 import { InteractiveBlock } from "@/visuals/InteractiveBlock";
-import { WIDGET_LOADERS } from "@/visuals/registry";
 import { SAMPLE_BLOCKS, SAMPLE_MAP, SAMPLE_PLANS } from "@/visuals/samples";
 import { WIDGET_IDS } from "@/visuals/schemas";
 
@@ -15,7 +14,7 @@ function Gallery() {
   return (
     <>
       <p className="mb-4 mt-0 text-sm text-muted">Every interactive widget with sample values.</p>
-      {WIDGET_IDS.filter((id) => id in WIDGET_LOADERS).map((id) => (
+      {WIDGET_IDS.map((id) => (
         <div key={id} className="mb-6 border-t border-line pt-4">
           <InteractiveBlock block={SAMPLE_BLOCKS[id]} plan={plan} data={id === "core.concept-map" ? SAMPLE_MAP : undefined} />
         </div>
