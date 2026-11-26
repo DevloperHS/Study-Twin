@@ -56,7 +56,8 @@ test.describe("offline and the service worker (assessment)", () => {
     await page.goto("/diagnosis");
     await expect(page.getByTestId("weak-concept").first()).toBeVisible();
     await page.goto("/");
-    await expect(page.getByTestId("due-list")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Due today" })).toBeVisible();
+    await expect(page.getByTestId("learner-map")).toBeVisible();
     await page.goto(`/lesson?c=${ids.chainId}`);
     await expect(page.getByTestId("lesson-block").first()).toBeVisible();
     await page.waitForTimeout(3500); // the worker stores the shell two seconds after load

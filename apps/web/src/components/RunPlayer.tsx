@@ -69,7 +69,7 @@ function Options({ q, selected, none, onToggle, onNone }: { q: Question; selecte
   );
 }
 
-function Player({ kind, run, skippable, refetch, onFinishedRun }: { kind: RunKind; run: Run; skippable: boolean; refetch: () => Promise<Run | null>; onFinishedRun: (r: Run) => void }) {
+function Player({ kind, run, skippable, refetch }: { kind: RunKind; run: Run; skippable: boolean; refetch: () => Promise<unknown> }) {
   const online = useOnline();
   const q = run.next_question;
   const [selected, setSelected] = useState<string[]>([]);
@@ -80,20 +80,8 @@ function Player({ kind, run, skippable, refetch, onFinishedRun }: { kind: RunKin
   const [result, setResult] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // The parent keys this component by question id, so every question starts with clean state and a fresh clock.
   const shownAt = useRef(Date.now());
-
-  // A new question starts clean.
-  const qid = q?.id;
-  useEffect(() => {
-    setSelected([]);
-    setNone(false);
-    setConfidence(null);
-    setNumeric({ value: "", unit: "" });
-    setNumericNeeded(false);
-    setResult(null);
-    setError(null);
-    shownAt.current = Date.now();
-  }, [qid]);
 
   if (!q) return null;
   const total = run.progress.total;
@@ -131,8 +119,7 @@ function Player({ kind, run, skippable, refetch, onFinishedRun }: { kind: RunKin
   async function next() {
     setBusy(true);
     try {
-      const fresh = await refetch();
-      if (fresh?.status === "finished") onFinishedRun(fresh);
+      await refetch(); // a finished run shows its summary through the parent
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
@@ -145,8 +132,7 @@ function Player({ kind, run, skippable, refetch, onFinishedRun }: { kind: RunKin
     setError(null);
     try {
       await apiFetch(runPath(kind, run.id, "/skip"), { method: "POST", body: { question_id: q!.id } });
-      const fresh = await refetch();
-      if (fresh?.status === "finished") onFinishedRun(fresh);
+      await refetch();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     } finally {
@@ -176,7 +162,7 @@ function Player({ kind, run, skippable, refetch, onFinishedRun }: { kind: RunKin
           <MathText text={q.stem} />
         </p>
         {result ? (
-          <div className="flex flex-col gap-2" aria-hidden={false}>
+          <div className="flex flex-col gap-2">
             {q.options.map((o) => (
               <p key={o.id} className={`${optionClass(selected.includes(o.id))} m-0`}>
                 <MathText text={o.text} />
@@ -299,8 +285,7 @@ export function RunPlayer({ kind, runId, skippable = false, summary, onFinished 
             kind={kind}
             run={r}
             skippable={skippable}
-            refetch={async () => (await query.refetch()).data ?? null}
-            onFinishedRun={() => undefined}
+            refetch={() => query.refetch()}
           />
         )
       }

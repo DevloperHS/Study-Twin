@@ -10,7 +10,7 @@ import { testSummary } from "@/lib/summaries";
 export function TestSummaryView({ run }: { run: Run }) {
   const s = testSummary(run);
   const last = run.concepts[run.concepts.length - 1]?.id ?? null;
-  const { next, chapterHref, ready } = useNextTopic(last);
+  const { next, chapterHref } = useNextTopic(last);
   useEffect(() => markTopicCompleted(), []);
   return (
     <>
@@ -52,7 +52,7 @@ export function TestSummaryView({ run }: { run: Run }) {
           Open the next topic: {next.name}
         </MainButton>
       ) : chapterHref ? (
-        <MainButton href={chapterHref}>{ready ? "Back to the chapter" : "Back to the chapter"}</MainButton>
+        <MainButton href={chapterHref}>Back to the chapter</MainButton>
       ) : (
         <MainButton href="/">Back to Today</MainButton>
       )}
