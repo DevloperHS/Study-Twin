@@ -50,20 +50,20 @@ export function MathsIcon() {
   );
 }
 
-/* DNA: a tilted double helix. The ends flare open, the end sections are filled, the middle has base-pair rungs. */
-const STRAND = "M15.8 4.2Q18 5.5 18 8C18 11.5 21.5 13 24 15.5C28 19.5 34 20 34 24C34 28 28 28.5 24 32.5C21.5 35 18 36.5 18 40Q18 42.5 15.8 43.8";
-const END = "M18 8C18 11.5 21.5 13 24 15.5C26.5 13 30 11.5 30 8Z";
+/* Biology: an open-ended DNA double helix (two crossings, four base-pair rungs) with a small two-leaf
+   sprout growing from its top rung, for life. Line art, one stroke weight, symmetric. */
+const STRAND = "M16.2 16.2V17.9C16.2 20.44 20.75 21.52 24.0 23.34C29.2 26.24 37.0 26.6 37.0 29.5C37.0 32.4 29.2 32.76 24.0 35.66C20.75 37.47 16.2 38.56 16.2 41.1V45";
+const LEAF = "M24 12C19.5 12 15.6 9.4 14.6 4.6C19.6 4.6 23.3 7.4 24 12Z";
 
 export function DnaIcon() {
   return (
     <svg {...base}>
-      <g transform="rotate(45 24 24)">
-        <path d={END} fill="currentColor" />
-        <path d={END} fill="currentColor" transform="matrix(1 0 0 -1 0 48)" />
-        <path d={STRAND} />
-        <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
-        <path d="M18.9 19H29.1M14.6 22H33.4M14.6 26H33.4M18.9 29H29.1" />
-      </g>
+      <path d={STRAND} />
+      <path d={STRAND} transform="matrix(-1 0 0 1 48 0)" />
+      <path d="M16.72 19.35H31.28M15.94 26.3H32.06M15.94 32.7H32.06M16.72 39.65H31.28" />
+      <path d="M24 19.35V12" />
+      <path d={LEAF} />
+      <path d={LEAF} transform="matrix(-1 0 0 1 48 0)" />
     </svg>
   );
 }
