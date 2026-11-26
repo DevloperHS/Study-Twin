@@ -139,12 +139,12 @@ test("Reader at 390 px: mobile layout, header on top, notes fill the rest", asyn
   await expect(book.getByRole("slider", { name: "Page" })).toBeVisible();
 });
 
-test("Reader is capped at 480 px and centred on wide screens; unknown notes show not found", async ({ page }) => {
+test("Reader is a 390 px phone card, centred, on wide screens; unknown notes show not found", async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 800 });
   await page.goto("/reader/magnetism");
   const box = await page.locator('iframe[title="Magnetism notes"]').boundingBox();
-  expect(box!.width).toBe(480);
-  expect(box!.x).toBe(260);
+  expect(box!.width).toBe(390);
+  expect(box!.x).toBe(305);
   // The shell streams first (status 200), then Next.js shows its not-found page.
   await page.goto("/reader/not-a-topic");
   await expect(page.getByText("This page could not be found.")).toBeVisible();

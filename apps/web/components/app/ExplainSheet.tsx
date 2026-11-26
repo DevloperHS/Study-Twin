@@ -85,7 +85,7 @@ export function ExplainSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="ex-title"
-        className="flex max-h-[78dvh] w-full max-w-[480px] flex-col rounded-t-3xl bg-white shadow-card"
+        className="flex max-h-[78dvh] w-full max-w-[390px] flex-col rounded-t-3xl bg-white shadow-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start gap-2 border-b border-chip px-5 pt-4 pb-3">
