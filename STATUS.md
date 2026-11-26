@@ -34,12 +34,10 @@ Last full backend run on `main`: 1058 passed, 13 skipped, 1 failed (a real Gemin
 
 ## Known gaps between the web app and the API
 
-1. The question payload has no numeric flag or unit; the web learns it from a 422 after the first submit.
-2. No inline single-question answer route; quick checks open the topic test.
-3. Refreshers need a study session id; none show before a timer session exists.
-4. Chapters are named by text on concepts, not by id (no chapters table).
-5. `RunOut.summary` and `RunOut.walk` are untyped in OpenAPI.
-6. The topic test summary has no id for the next topic.
-7. Revision practice is self-reported.
+1. No inline single-question answer route; quick checks open the topic test.
+2. Refreshers need a study session id; none show before a timer session exists. Opening one needs an events_audit change
+   (`POST /sessions` always starts a running timer), so the web does not do it.
+3. Chapters are named by text on concepts, not by id (no chapters table).
+4. Revision practice is self-reported.
 
 See BLOCKERS.md for what needs the owner.
