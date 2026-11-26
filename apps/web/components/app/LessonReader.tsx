@@ -7,6 +7,7 @@ import { withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
 import { ExplainSheet, type Pick } from "./ExplainSheet";
 import { PencilLayer, type Ink } from "./PencilLayer";
+import { Refreshers } from "./Refreshers";
 import { ReportSheet } from "./ReportSheet";
 import { Chip, ErrorBox, Loading, MainButton, Muted, Screen, SecondaryButton, SourceLabel } from "./ui";
 
@@ -106,6 +107,7 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
       )}
       {hint && <p role="status" className="relative z-40 mb-3 rounded-2xl border-2 border-chip px-4 py-3 font-body text-sm text-title">{hint}</p>}
       {pen && <PencilLayer onInk={onInk} clearKey={inkClear} />}
+      {blocks.length > 0 && <Refreshers conceptId={conceptId} />}
       {lesson.loading && <Loading />}
       {lesson.error && <ErrorBox error={lesson.error} retry={lesson.reload} />}
       {concept.data && concept.data.prerequisites.length > 0 && (
