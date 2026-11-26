@@ -42,7 +42,7 @@ export function Providers({ children }: { children: ReactNode }) {
             .getEntriesByType("resource")
             .map((e) => e.name)
             .filter((n) => n.startsWith(location.origin + "/_next/static/"));
-          const pages = ["/", "/lesson", "/chapter", "/notes", "/timer", "/settings", "/welcome", "/signin"];
+          const pages = ["/", "/lesson", "/chapter", "/notes", "/search", "/timer", "/settings", "/welcome", "/signin"];
           reg.active?.postMessage({ type: "precache", urls: [...pages.map((p) => location.origin + p), ...loaded] });
         })
         .catch(() => undefined);

@@ -8,6 +8,7 @@ import { Protected } from "@/components/Protected";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/notes", label: "Notes" },
+  { href: "/search", label: "Search" },
   { href: "/timer", label: "Timer" },
   { href: "/settings", label: "Settings" },
 ];
