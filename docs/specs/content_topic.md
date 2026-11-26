@@ -36,6 +36,7 @@ The importer reads `DATABASE_URL` (or `ALEMBIC_DATABASE_URL`) as the owner role.
 ```
 content/
   schema/                       generated JSON Schemas (chapter, lessons, questions, answer_keys)
+  schema/widgets/               one hand-written <widget-id>.params.schema.json per widget (see visuals.md)
   <subject>/<chapter>/
     chapter.json                chapter overview, concepts, sources, prerequisite edges
     lessons.json                lesson blocks, in teaching order (basics to advanced)
@@ -72,6 +73,13 @@ text blocks; the LaTeX itself for formula blocks; the caption for diagram blocks
 `concept_tags` (concept ids), `diagram_ref` (required for diagram blocks), `status`, `approved_by`. List order is
 teaching order within a concept.
 
+`kind: "interactive"` (PRD 2.15, full contract in `docs/specs/visuals.md`) has no `body`. It carries `widget` (id
+such as `maths.tangent-explorer`), `params` (object, checked against the widget's schema file), `caption`,
+`description` (plain text for screen readers), `fallback` (`{"steps":[text, ...], "image_ref": "relative/path"}`,
+mandatory, at least one step) and optionally `belief_starts` (`{belief id: param overrides}`: the start case that
+exposes that wrong belief). The other kinds must not carry these fields. The importer copies `status` from the file
+like for any block and never approves.
+
 **questions.json**: each question: `id`, `concept`, `purpose` (`A | B | C`), `version`, `scenario` (the real-world
 situation), `prompt` (what is asked), `options` (`[{"id":"a","text":"..."}]`: 4 for A which is MCQ, 5 for B and C which
 are MSQ), `status`, `approved_by`. Exactly one question per concept and purpose in a file.
@@ -87,7 +95,15 @@ wrong option count; duplicate ids (concepts, blocks, questions, options, beliefs
 scenario text of another purpose for the same concept; `approved` without `approved_by`; a block or question for an
 unknown concept; a question without an answer key (or the reverse); an answer key naming an unknown option or
 belief; MCQ without exactly one correct option; a wrong option without a named belief, or a correct option that has
-one; a diagram block without `diagram_ref`; `concept_tags` naming an unknown concept.
+one; a diagram block without `diagram_ref`; `concept_tags` naming an unknown concept. For interactive blocks:
+a widget with no params schema file (`unknown_widget`, except the built-in `core.concept-map`); params outside the
+schema's fixed ranges or shape (`bad_params`); any string in params, caption, description, fallback or
+`belief_starts` that looks like markup or script, i.e. contains `<`, a backtick, `=>`, `${`, `javascript:`, an
+`on...=` handler, `eval(`, `import(`, `function(`, `data:type/`, `window.`/`document.`, or an HTML or URL
+escape of `<` (`unsafe_text`); a belief start naming an unknown belief or a belief of another concept
+(`unknown_belief`, `belief_concept_mismatch`) or overrides that break the schema (`bad_start`); a schema file that
+does not parse or uses a JSON Schema keyword outside the supported subset (`widget_schema_invalid`). A missing
+`fallback` is a parse error.
 
 Pydantic models are in `content_topic/models.py`. `export_schema` writes the JSON Schemas.
 
@@ -124,6 +140,9 @@ The shared `db` tables are used as they are. Constraints that shape the mapping:
   visible to students when that block and its anchor concept are approved. The lesson route never returns it.
 - Diagram blocks keep a JSON body `{"ref","caption"}`. `formula_terms` and `concept_tags` are validated in the file
   but are not stored (no column). The read API derives `formula_terms` from the `$...$` parts of a text body.
+- Interactive blocks (`lesson_blocks.kind = 'interactive'`; the column has no check on kind, so no migration) keep
+  a JSON body `{widget, params, caption, description, fallback, belief_starts}` (sorted keys). `belief_starts` is for
+  code only and is never returned to a student.
 - A question's stem is `scenario + blank line + prompt`. `answer_keys.option_beliefs` stores belief ids; belief
   names stay in the file. A follow-up migration adding `meta jsonb` to `lesson_blocks` and a `chapters` table would
   remove these workarounds.
@@ -139,7 +158,7 @@ person"). Unknown or unapproved ids give 404 `{"error":{"code":"not_found",...}}
 | `GET /subjects/{subject}/chapters` | `{subject, chapters:[{id,title,concept_count}], reviewed_by_person}` |
 | `GET /chapters/{id}` | `{id,subject,title,covers,why_it_matters,leads_to_text,concepts:[{id,name,difficulty}],prerequisites:[{concept_id,name,chapter_id}],leads_to:[{chapter_id,title}],reviewed_by_person}` |
 | `GET /concepts/{id}` | `{id,chapter_id,name,difficulty,sources,prerequisites:[{id,name}],reviewed_by_person}` |
-| `GET /concepts/{id}/lesson` | `{concept_id,blocks:[{id,position,kind,body,formula_terms,diagram_ref}],reviewed_by_person}` |
+| `GET /concepts/{id}/lesson` | `{concept_id,blocks:[{id,position,kind,body,formula_terms,diagram_ref,interactive}],reviewed_by_person}`. `interactive` is `null` except for kind `interactive` (then `body` is the caption and `interactive` is `{widget,params,caption,description,fallback:{steps,image_ref}}`) |
 | `GET /graph/{chapter_id}` | `{chapter_id,concepts:[{id,name,difficulty,chapter_id}],edges:[{concept_id,prerequisite_id}]}` |
 
 The consent dependency from identity_consent is added by the coordinator when it mounts `router`.

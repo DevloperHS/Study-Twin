@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampX, derivative, DERIVATIVE_TEXT, f, fmt, halve, sampleCurve, secantSlope, startX, tangentSteps } from "@/visuals/tangent-explorer/math";
+import { clampX, derivative, DERIVATIVE_TEXT, f, fmt, halve, sampleCurve, secantSlope, tangentSteps } from "@/visuals/tangent-explorer/math";
 import { TANGENT_FUNCTIONS } from "@/visuals/tangent-explorer/schema";
 
 const pts = (fn: (typeof TANGENT_FUNCTIONS)[number]) => (fn === "lnx" ? [0.3, 0.7, 1, 2.5, 3] : [-3, -1.7, -0.4, 0, 0.9, 2, 3]);
@@ -48,12 +48,6 @@ describe("tangent explorer maths", () => {
     expect(halve(1)).toBe(0.5);
     expect(halve(0.012)).toBe(0.01);
     expect(halve(0.01)).toBe(0.01);
-  });
-
-  it("has a short list of starting points; a start index outside it is clamped", () => {
-    expect(startX("x2", 0)).toBeTypeOf("number");
-    expect(startX("x2", 99)).toBe(startX("x2", 3));
-    for (const fn of TANGENT_FUNCTIONS) for (let i = 0; i < 4; i++) expect(clampX(fn, startX(fn, i))).toBe(startX(fn, i));
   });
 
   it("samples a curve with only finite points", () => {

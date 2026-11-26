@@ -1,32 +1,37 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "maths.tangent-explorer.params",
-  "title": "Tangent explorer parameters",
+  "title": "maths.tangent-explorer params",
+  "description": "Secant line becoming the tangent as h shrinks. Every value has a fixed range; no free text.",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "fn"
+    "function",
+    "x",
+    "h"
   ],
   "properties": {
-    "fn": {
-      "type": "string",
+    "function": {
       "enum": [
         "x2",
         "x3",
         "sinx",
         "ex",
         "lnx"
-      ]
+      ],
+      "description": "Which curve to draw."
     },
-    "x0": {
+    "x": {
       "type": "number",
       "minimum": -3,
-      "maximum": 3
+      "maximum": 3,
+      "description": "Where the tangent is wanted."
     },
     "h": {
       "type": "number",
-      "minimum": 0.01,
-      "maximum": 2
+      "minimum": 0.001,
+      "maximum": 2,
+      "description": "Starting gap between the two points."
     }
-  }
+  },
+  "start_cases": {}
 }

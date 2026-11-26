@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chainDerivative, chainParts, chainSteps, compose, innerDerivative, innerValue, numericCheck, outerDerivative, slipValue, startXFor } from "@/visuals/chain-rule-viewer/math";
+import { chainDerivative, chainParts, chainSteps, compose, innerDerivative, innerValue, numericCheck, outerDerivative, slipValue } from "@/visuals/chain-rule-viewer/math";
 import { INNER, OUTER } from "@/visuals/chain-rule-viewer/schema";
 import { fmt } from "@/visuals/tangent-explorer/math";
 
@@ -46,9 +46,5 @@ describe("chain rule maths", () => {
     expect(s).toHaveLength(5);
     expect(s[3].body).toContain(fmt(2 * Math.cos(1)));
     expect(s[4].body).toContain(fmt(numericCheck("sin", "x2", 1).numeric));
-  });
-
-  it("start points are inside the allowed range", () => {
-    for (let i = 0; i < 12; i++) expect(Math.abs(startXFor(i))).toBeLessThanOrEqual(2);
   });
 });

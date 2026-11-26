@@ -79,11 +79,11 @@ test.describe("bio step animation", () => {
     await expect(b.getByTestId("step-title")).toHaveText("Step 3 of 5: Primase adds primers");
   });
 
-  test("a Shaky plan starts slower, at step 2, with the steps listed", async ({ page }) => {
+  test("a Shaky plan starts slower with the steps listed", async ({ page }) => {
     await openGallery(page, "?plan=shaky");
     const b = await ready(page, ID);
     await expect(b.getByRole("button", { name: "Speed 0.5" })).toHaveAttribute("aria-pressed", "true");
-    await expect(b.getByTestId("step-title")).toHaveText("Step 2 of 5: Helicase unwinds the strands");
+    await expect(b.getByTestId("step-title")).toHaveText("Step 1 of 5: The DNA double helix");
     await expect(b.getByTestId("steps")).toContainText("Ligase joins the pieces");
     // the student can still change the speed
     await b.getByRole("button", { name: "Speed 1.5" }).click();

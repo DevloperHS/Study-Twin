@@ -20,10 +20,31 @@ export function block(page: Page, id: string): Locator {
   return page.locator(`[data-testid="interactive-block"][data-widget="${id}"]`);
 }
 
+/** Waits until the page height stops changing, so a widget that loads above does not move the one under test. */
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        let last = -1;
+        let still = 0;
+        const tick = () => {
+          const h = document.documentElement.scrollHeight;
+          still = h === last ? still + 1 : 0;
+          last = h;
+          if (still >= 20) resolve();
+          else requestAnimationFrame(tick);
+        };
+        tick();
+      }),
+  );
+}
+
 export async function ready(page: Page, id: string): Promise<Locator> {
   const b = block(page, id);
   await b.scrollIntoViewIfNeeded();
   await expect(b.locator('[data-testid="widget"]')).toBeVisible({ timeout: 20_000 });
+  await settle(page);
+  await b.scrollIntoViewIfNeeded();
   return b;
 }
 

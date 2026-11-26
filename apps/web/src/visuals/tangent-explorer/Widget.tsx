@@ -3,10 +3,10 @@ import { useRef, useState } from "react";
 import { Shell, StepList } from "../shell";
 import type { WidgetProps } from "../types";
 import { Btn, Row, Slider } from "../ui";
-import { clampX, derivative, DERIVATIVE_TEXT, f, FN_TEXT, fmt, halve, H_MIN, sampleCurve, secantSlope, startX, tangentSteps, viewFor, type Fn } from "./math";
+import { clampX, derivative, DERIVATIVE_TEXT, f, FN_TEXT, fmt, halve, H_MIN, sampleCurve, secantSlope, tangentSteps, viewFor, type Fn } from "./math";
 import { TANGENT_FUNCTIONS } from "./schema";
 
-export type TangentParams = { fn: Fn; x0?: number; h?: number };
+export type TangentParams = { function: Fn; x: number; h: number };
 
 const W = 320;
 const H = 190;
@@ -42,9 +42,10 @@ function Axes({ xr, yr, X, Y }: { xr: { xmin: number; xmax: number }; yr: [numbe
 }
 
 export default function TangentExplorer({ params, plan, description, onInteract }: WidgetProps<TangentParams>) {
-  const [fn, setFn] = useState<Fn>(params.fn);
-  const [x0, setX0] = useState(() => clampX(params.fn, params.x0 !== undefined && plan.start === 0 ? params.x0 : startX(params.fn, plan.start)));
-  const [h, setH] = useState(params.h ?? 1);
+  const [fn, setFn] = useState<Fn>(params.function);
+  const startH = Math.min(2, Math.max(H_MIN, params.h)); // the slider starts at 0.01
+  const [x0, setX0] = useState(() => clampX(params.function, params.x));
+  const [h, setH] = useState(startH);
   const [steps, setSteps] = useState(plan.steps_on);
   const dragging = useRef(false);
   const svg = useRef<SVGSVGElement>(null);
@@ -135,7 +136,7 @@ export default function TangentExplorer({ params, plan, description, onInteract 
       <Row>
         <Btn onClick={() => { setH(halve(h)); onInteract("stepped"); }}>Halve h</Btn>
         <Btn pressed={steps} onClick={() => setSteps((s) => !s)}>Show the steps</Btn>
-        <Btn onClick={() => { setX0(clampX(fn, startX(fn, plan.start))); setH(params.h ?? 1); onInteract("reset"); }}>Restart</Btn>
+        <Btn onClick={() => { setFn(params.function); setX0(clampX(params.function, params.x)); setH(startH); onInteract("reset"); }}>Restart</Btn>
       </Row>
       {steps ? <StepList steps={tangentSteps(fn, x0, h)} /> : null}
     </Shell>

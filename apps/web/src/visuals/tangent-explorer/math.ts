@@ -33,16 +33,6 @@ export const secantSlope = (fn: Fn, x0: number, h: number) => (F[fn](x0 + h) - F
 export const clampX = (fn: Fn, x: number) => (fn === "lnx" ? Math.max(LN_MIN, x) : x);
 export const halve = (h: number) => Math.max(H_MIN, h / 2);
 
-const STARTS: Record<Fn, [number, number, number, number]> = {
-  x2: [1, -1, 2, 0.5],
-  x3: [1, -1, 1.5, 0.5],
-  sinx: [1, 0.5, 2, -1],
-  ex: [0, 1, -1, 0.5],
-  lnx: [1, 2, 0.5, 3],
-};
-/** The plan's `start` picks one of four starting points. */
-export const startX = (fn: Fn, start: number) => STARTS[fn][Math.min(3, Math.max(0, Math.floor(start)))];
-
 /** The window the plots show. */
 export function viewFor(fn: Fn): { xmin: number; xmax: number } {
   return fn === "lnx" ? { xmin: 0, xmax: 4.5 } : { xmin: -3.2, xmax: 3.2 };

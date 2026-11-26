@@ -1,33 +1,21 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "core.concept-map.params",
-  "title": "Concept map parameters",
+  "title": "core.concept-map params",
+  "description": "Which concepts to draw: a subject, a chapter, or both. Ids only; no free text.",
   "type": "object",
   "additionalProperties": false,
-  "required": [
-    "chapter_id",
-    "subject"
-  ],
   "properties": {
-    "chapter_id": {
-      "type": "string",
-      "format": "uuid"
-    },
     "subject": {
       "type": "string",
-      "enum": [
-        "maths",
-        "physics",
-        "chemistry",
-        "biology"
-      ]
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 120,
+      "description": "Subject slug, for example maths."
     },
-    "initial_view": {
+    "chapter": {
       "type": "string",
-      "enum": [
-        "map",
-        "list"
-      ]
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 120,
+      "description": "Chapter slug or id, for example differentiation."
     }
   }
 }

@@ -1,17 +1,16 @@
 import type { Schema } from "../validate";
 
-export const SUBJECTS = ["maths", "physics", "chemistry", "biology"] as const;
+const SLUG = "^[a-z0-9][a-z0-9._-]*$";
 
+// The API treats core.concept-map as built in with exactly these two optional parameters (ids only).
 export const conceptMapSchema: Schema = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
-  $id: "core.concept-map.params",
-  title: "Concept map parameters",
+  title: "core.concept-map params",
+  description: "Which concepts to draw: a subject, a chapter, or both. Ids only; no free text.",
   type: "object",
   additionalProperties: false,
-  required: ["chapter_id", "subject"],
   properties: {
-    chapter_id: { type: "string", format: "uuid" },
-    subject: { type: "string", enum: [...SUBJECTS] },
-    initial_view: { type: "string", enum: ["map", "list"] },
+    subject: { type: "string", pattern: SLUG, maxLength: 120, description: "Subject slug, for example maths." },
+    chapter: { type: "string", pattern: SLUG, maxLength: 120, description: "Chapter slug or id, for example differentiation." },
   },
 };

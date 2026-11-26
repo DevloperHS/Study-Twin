@@ -107,7 +107,7 @@ test.describe("topic test (US-9)", () => {
     for (const text of bodies) {
       expect(text).not.toMatch(/"correct"|"explanation"|option_beliefs|belief|numeric_key|right_count|n_correct|"key"/i);
       const run = JSON.parse(text) as { next_question: Record<string, unknown> | null };
-      if (run.next_question) expect(Object.keys(run.next_question).sort()).toEqual(["concept_id", "concept_name", "id", "kind", "options", "position", "stem"]);
+      if (run.next_question) expect(Object.keys(run.next_question).sort()).toEqual(["concept_id", "concept_name", "id", "kind", "numeric", "options", "position", "stem"]);
     }
   });
 

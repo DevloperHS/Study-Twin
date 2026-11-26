@@ -283,6 +283,31 @@ def test_numeric_answers_are_checked_by_code_with_units(student, world):
     assert patterns and patterns[0]["status"] == "hypothesis" and "sign" in patterns[0]["belief"]
 
 
+def test_the_question_says_before_submit_that_a_number_is_needed_and_in_what_unit(student, world):
+    ch = world.chapter()
+    cid = world.concept("Speed flag", ch)
+    qa = world.question(cid, "A", numeric_key={"value": 12.5, "unit": "m/s", "tolerance": 0.01})
+    world.question(cid, "B"), world.question(cid, "C")
+    run = start_test(student, [cid]).json()
+    question = run["next_question"]
+    assert question["numeric"] == {"unit": "m/s"}
+    assert "12.5" not in str(run) and "tolerance" not in str(run)
+    student.answer("tests", run["id"], qa, qa.right_answer(), numeric={"value": "12.5", "unit": "m/s"})
+    assert student.get(f"/assessment/tests/{run['id']}").json()["next_question"]["numeric"] is None
+    # a key without a unit: the flag asks for a number and no unit
+    cid2 = world.concept("Count flag", ch)
+    world.question(cid2, "A", numeric_key={"value": 4, "tolerance": 0.0})
+    world.question(cid2, "B"), world.question(cid2, "C")
+    run2 = start_test(student, [cid2]).json()
+    assert run2["next_question"]["numeric"] == {"unit": None}
+
+
+def test_a_question_without_a_numeric_key_has_no_numeric_flag(student, world):
+    cid, _ = world.full_concept("Plain", world.chapter())
+    run = start_test(student, [cid]).json()
+    assert run["next_question"]["numeric"] is None
+
+
 @pytest.mark.parametrize("route", ["tests"])
 def test_start_route_needs_consent_and_a_token(client, no_consent_student, route):
     assert client.post(f"/api/v1/assessment/{route}", json={}).status_code == 401

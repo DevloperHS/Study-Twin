@@ -5,7 +5,7 @@ const ID = "maths.chain-rule-viewer";
 
 test.describe("chain rule viewer", () => {
   test("steps through outer derivative times inner derivative, highlighting each part, ending with a numeric check", async ({ page }) => {
-    await openGallery(page, "?plan=shaky"); // steps are on, start x is -1 for this plan (start index 1)
+    await openGallery(page, "?plan=shaky"); // steps are on
     const b = await ready(page, ID);
     const formula = b.getByTestId("chain-formula");
     const titles = ["Name the parts", "Outer derivative", "Inner derivative", "Multiply", "Check with a number"];

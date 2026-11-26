@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { apiFetch } from "@/lib/api";
 import { useReducedMotion } from "./motion";
-import { DEFAULT_PLAN, parsePlan, type Plan } from "./plan";
+import { DEFAULT_PLAN, mergeParams, parsePlan, type Plan } from "./plan";
 import { WIDGET_LOADERS } from "./registry";
 import { createReporter } from "./report";
 import { isWidgetId, WIDGET_SCHEMAS } from "./schemas";
@@ -58,7 +58,13 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
     retry: false,
     staleTime: 60_000,
   });
-  const plan = given ?? planQuery.data ?? DEFAULT_PLAN;
+  const rawPlan = given ?? planQuery.data ?? DEFAULT_PLAN;
+  // The plan's starting case is merged over the block's parameters and checked against the schema again; if it does not fit, it is ignored.
+  const { params, plan } = useMemo(() => {
+    if (!checked.ok || !("id" in checked) || !rawPlan.overrides) return { params: block.params, plan: { ...rawPlan, overrides: null } };
+    const merged = mergeParams(block.params, rawPlan.overrides);
+    return validate(WIDGET_SCHEMAS[checked.id], merged).ok ? { params: merged, plan: rawPlan } : { params: block.params, plan: { ...rawPlan, overrides: null } };
+  }, [checked, rawPlan, block.params]);
   const planReady = Boolean(given) || !planQuery.isPending;
 
   const report = useMemo(() => createReporter(block.widget, block.id), [block.widget, block.id]);
@@ -92,7 +98,7 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
     const W = Comp;
     body = (
       <Suspense fallback={<p role="status" className="text-sm">Loading…</p>}>
-        <W params={block.params as never} plan={plan} reducedMotion={reduced} onInteract={report} description={block.description} data={data} />
+        <W params={params as never} plan={plan} reducedMotion={reduced} onInteract={report} description={block.description} data={data} />
       </Suspense>
     );
   }

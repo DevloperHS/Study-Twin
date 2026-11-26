@@ -1,7 +1,7 @@
 // A tiny validator for the small JSON Schema subset the widget parameter schemas use.
 // It never compiles anything to code (no eval, no new Function), so it is safe under a strict CSP.
-// Supported: type (object, array, number, integer, string, boolean), enum, minimum, maximum, minItems, maxItems,
-// items, properties, required, additionalProperties false, format "uuid".
+// Supported (the same subset the API checks content with): type (object, array, number, integer, string, boolean),
+// enum, minimum, maximum, minItems, maxItems, items, properties, required, additionalProperties false, pattern, maxLength.
 
 export type Schema = {
   type?: "object" | "array" | "number" | "integer" | "string" | "boolean";
@@ -14,7 +14,10 @@ export type Schema = {
   properties?: Record<string, Schema>;
   required?: string[];
   additionalProperties?: boolean;
-  format?: "uuid";
+  pattern?: string;
+  minLength?: number;
+  maxLength?: number;
+  start_cases?: Record<string, unknown>;
   default?: unknown;
   description?: string;
   title?: string;
@@ -24,7 +27,6 @@ export type Schema = {
 
 export type Result = { ok: true } | { ok: false; path: string; message: string };
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fail = (path: string, message: string): Result => ({ ok: false, path, message });
 
 export function validate(schema: Schema, value: unknown, path = "$"): Result {
@@ -42,8 +44,11 @@ export function validate(schema: Schema, value: unknown, path = "$"): Result {
       return typeof value === "boolean" ? { ok: true } : fail(path, "must be true or false");
     case "string": {
       if (typeof value !== "string") return fail(path, "must be text");
-      if (schema.format === "uuid" && !UUID.test(value)) return fail(path, "must be an id");
-      if (!schema.enum && schema.format !== "uuid") return fail(path, "free text is not allowed");
+      if (!schema.enum && !schema.pattern) return fail(path, "free text is not allowed");
+      if (schema.maxLength !== undefined && value.length > schema.maxLength) return fail(path, "is too long");
+      if (schema.minLength !== undefined && value.length < schema.minLength) return fail(path, "is too short");
+      // A schema pattern is data written by a widget author and checked by the API; a RegExp never runs it as code.
+      if (schema.pattern && !new RegExp(schema.pattern).test(value)) return fail(path, "does not match the allowed pattern");
       return { ok: true };
     }
     case "array": {

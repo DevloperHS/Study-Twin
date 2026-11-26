@@ -11,8 +11,8 @@ export type MoleculeParams = { shape: Shape; show_labels?: boolean };
 
 export default function MoleculeViewer({ params, plan, description, onInteract }: WidgetProps<MoleculeParams>) {
   const [shape, setShape] = useState<Shape>(params.shape);
-  // A plan that starts above 0 opens on the central atom, so the hybridisation is read first.
-  const [selected, setSelected] = useState<string | null>(plan.start > 0 ? "c" : null);
+  // When the steps are on (a new or Shaky idea), open on the central atom so the hybridisation is read first.
+  const [selected, setSelected] = useState<string | null>(plan.steps_on ? "c" : null);
   const [steps, setSteps] = useState(plan.steps_on);
   const [noGl, setNoGl] = useState(false);
   const items = useMemo(() => items3D(shape), [shape]);

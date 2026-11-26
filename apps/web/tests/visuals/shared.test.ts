@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Counter } from "@/visuals/report";
 import { applyDrag, applyKey, INITIAL_ROTATION, isFullTurn, KEY_STEP_DEG } from "@/visuals/shared/rotate3d";
-import { parsePlan, DEFAULT_PLAN } from "@/visuals/plan";
+import { parsePlan, mergeParams, DEFAULT_PLAN } from "@/visuals/plan";
 
 describe("interaction counter", () => {
   it("adds up repeated actions and empties after a flush", () => {
@@ -35,12 +35,21 @@ describe("rotation state", () => {
 });
 
 describe("plan", () => {
-  it("accepts a plan from the API and clamps what it cannot trust", () => {
-    expect(parsePlan({ variant: "expose", start: 2, pace: 0.5, steps_on: true, reason: "You hold a wrong belief here." })).toEqual({
-      variant: "expose", start: 2, pace: 0.5, steps_on: true, reason: "You hold a wrong belief here.",
+  it("reads the plan the API sends", () => {
+    expect(parsePlan({ variant: "small_steps", start: { h: 1.5 }, pace: "slow", steps_on: true, reason: "Your answers on this are mixed." })).toEqual({
+      variant: "small_steps", overrides: { h: 1.5 }, pace: 0.5, steps_on: true, reason: "Your answers on this are mixed.",
     });
-    expect(parsePlan({ variant: "x", start: -4, pace: 99, steps_on: "yes", reason: 5 })).toEqual({ ...DEFAULT_PLAN, variant: "x", pace: 2 });
+    expect(parsePlan({ variant: "short", start: null, pace: "fast", steps_on: false, reason: "" })).toMatchObject({ overrides: null, pace: 1.5, steps_on: false });
+  });
+  it("trusts nothing else", () => {
+    expect(parsePlan({ variant: "<x>", start: [1], pace: 5, steps_on: "yes", reason: 5 })).toEqual(DEFAULT_PLAN);
     expect(parsePlan(null)).toEqual(DEFAULT_PLAN);
-    expect(parsePlan({ pace: 0 }).pace).toBe(0.25);
+    expect(parsePlan({ pace: "normal" }).pace).toBe(1);
+    expect(parsePlan({ pace: "constructor" }).pace).toBe(1);
+  });
+  it("merges a starting case over the block's own parameters", () => {
+    expect(mergeParams({ function: "x2", x: 1, h: 0.5 }, { h: 1.5 })).toEqual({ function: "x2", x: 1, h: 1.5 });
+    expect(mergeParams({ a: 1 }, null)).toEqual({ a: 1 });
+    expect(mergeParams("not an object", { h: 1 })).toBe("not an object");
   });
 });

@@ -12,12 +12,13 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from assessment import grading, numeric, planning, rootcheck, store, summary
+from assessment import grading, nexttopic, numeric, planning, rootcheck, store, summary
 from assessment.schemas import (
     AnswerIn,
     AnswerOut,
     ConceptRef,
     DiagnosticStartIn,
+    NumericFlag,
     Progress,
     QuestionOut,
     RootCheckStartIn,
@@ -40,6 +41,7 @@ from learner_model.schemas import AttemptIn
 from learner_model.service import apply_diagnostic, apply_topic_test, record_attempt, refresh_concept
 from misconception import walk
 from misconception.beliefs import check_number_mistake, record_belief_pass, record_wrong_option
+from misconception.schemas import WalkView
 
 CONTEXT = {"diagnostic": "diagnostic", "topic_test": "topic_test", "root_check": "review"}
 
@@ -88,8 +90,16 @@ def _refresh_pending(session: Session, student_id: uuid.UUID, run: Run,
 def _question_out(session: Session, item: Item, names: dict[uuid.UUID, str]) -> QuestionOut:
     q = get_approved_question(session, item.question_id)
     assert q is not None  # _refresh_pending replaced or skipped every pending item that was pulled
-    return QuestionOut(id=q.id, concept_id=q.concept_id, concept_name=names.get(q.concept_id, ""), kind=q.kind,
+    return QuestionOut(numeric=_numeric_flag(session, item.question_id), id=q.id, concept_id=q.concept_id, concept_name=names.get(q.concept_id, ""), kind=q.kind,
                        stem=q.stem, options=[{"id": o.id, "text": o.text} for o in q.options], position=item.position)
+
+
+def _numeric_flag(session: Session, question_id: uuid.UUID) -> NumericFlag | None:
+    """Whether the question also needs a number, and the unit to expect. Nothing else of the key is read out."""
+    key = get_answer_key(session, question_id)
+    if key is None or not key.numeric_key:
+        return None
+    return NumericFlag(unit=key.numeric_key.get("unit") or None)
 
 
 def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item], frequency: str,
@@ -104,15 +114,25 @@ def _run_out(session: Session, student_id: uuid.UUID, run: Run, items: list[Item
         next_question=_question_out(session, pending, names) if pending and run.status == "in_progress" else None,
         question_frequency=frequency, notes=[i.note for i in items if i.note], skipped_concepts=skipped or [],
         next_topic_open=run.kind == "topic_test" and run.status == "finished",
-        summary=run.summary, walk=_walk(session, student_id, run),
+        summary=_typed_summary(session, run), walk=_walk(session, student_id, run),
     )
 
 
-def _walk(session: Session, student_id: uuid.UUID, run: Run) -> dict[str, Any] | None:
+def _typed_summary(session: Session, run: Run) -> dict[str, Any] | None:
+    """The stored summary with its kind named (so the response can tell the three shapes apart) and, for a topic
+    test, the topic that follows the last one tested."""
+    if run.summary is None:
+        return None
+    typed = {**run.summary, "kind": run.kind}
+    if run.kind == "topic_test":
+        typed["next_topic"] = nexttopic.next_topic(session, uuid.UUID(run.concept_ids[-1]))
+    return typed
+
+
+def _walk(session: Session, student_id: uuid.UUID, run: Run) -> WalkView | None:
     if run.kind != "root_check":
         return None
-    view = walk.get_walk(session, student_id, uuid.UUID(run.concept_ids[0]))
-    return view.model_dump(mode="json") if view else None
+    return walk.get_walk(session, student_id, uuid.UUID(run.concept_ids[0]))
 
 
 def _sync(session: Session, student_id: uuid.UUID, run: Run) -> tuple[Run, list[Item]]:

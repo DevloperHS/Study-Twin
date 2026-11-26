@@ -30,7 +30,7 @@ export const SAMPLE_BLOCKS: Record<WidgetId, InteractiveBlockData> = {
     id: "gallery-map",
     kind: "interactive",
     widget: "core.concept-map",
-    params: { chapter_id: "22222222-2222-4222-8222-222222222222", subject: "maths" },
+    params: { subject: "maths", chapter: "differentiation" },
     caption: "How the concepts of Differentiation depend on each other.",
     description: "A map of six concepts in the chapter Differentiation. Arrows go from a concept you need first to the concept that uses it. Each concept shows its state: Not seen, Shaky, Understood or Solid.",
     fallback: { steps: ["Limits comes first (Solid).", "Limits and Continuity lead to Derivative as slope (Shaky, carried forward).", "Derivative as slope leads to Differentiation rules, then to Chain rule (Not seen) and Product rule (Shaky)."] },
@@ -39,7 +39,7 @@ export const SAMPLE_BLOCKS: Record<WidgetId, InteractiveBlockData> = {
     id: "gallery-tangent",
     kind: "interactive",
     widget: "maths.tangent-explorer",
-    params: { fn: "x2", x0: 1, h: 1 },
+    params: { function: "x2", x: 1, h: 1 },
     caption: "Make h smaller and watch the secant turn into the tangent.",
     description: "A plot of y equals x squared with a point on it. A line through the point and a second point h further along (the secant) turns into the tangent as h shrinks. Below it, the derivative curve 2x is drawn with the current slope marked.",
     fallback: { steps: ["Pick the point (1, 1) on y = x².", "With h = 1 the secant slope is (f(2) − f(1)) / 1 = 3.", "With h = 0.1 the slope is 2.1.", "As h goes to 0 the slope goes to 2, which is the derivative 2x at x = 1."] },
@@ -82,9 +82,20 @@ export const SAMPLE_BLOCKS: Record<WidgetId, InteractiveBlockData> = {
   },
 };
 
-export const SAMPLE_PLANS: Record<string, Plan> = {
-  default: { variant: "default", start: 0, pace: 1, steps_on: false, reason: "" },
-  shaky: { variant: "small_steps", start: 1, pace: 0.5, steps_on: true, reason: "This idea is Shaky for you, so the steps are on and the pace is slower." },
-  expose: { variant: "expose", start: 2, pace: 1, steps_on: true, reason: "You answered a question with a common wrong idea, so this starts from the case that shows it." },
-  solid: { variant: "short", start: 0, pace: 1.5, steps_on: false, reason: "This idea is Solid for you, so you get the short version." },
+const PLANS: Record<string, Plan> = {
+  default: { variant: "standard", overrides: null, pace: 1, steps_on: false, reason: "" },
+  shaky: { variant: "small_steps", overrides: null, pace: 0.5, steps_on: true, reason: "Your answers on this are mixed (based on 3 wrong of 4), so it goes in smaller steps with the steps shown." },
+  expose: { variant: "small_steps", overrides: {}, pace: 1, steps_on: true, reason: "Your answers may point to a slip here, so this starts from the case that shows it." },
+  solid: { variant: "short", overrides: null, pace: 1.5, steps_on: false, reason: "You have answered this well (based on 5 right of 5), so you get the short version." },
 };
+
+/** The plan a gallery visit asks for (?plan=...). A starting case ("expose") carries parameter overrides that fit the widget. */
+export function samplePlan(name: string, widget: WidgetId): Plan {
+  const plan = PLANS[name] ?? PLANS.default;
+  if (name !== "expose") return plan;
+  const start: Partial<Record<WidgetId, Record<string, unknown>>> = {
+    "maths.tangent-explorer": { x: -1, h: 1.5 },
+    "maths.chain-rule-viewer": { x: 0.5 },
+  };
+  return { ...plan, overrides: start[widget] ?? null };
+}

@@ -49,6 +49,7 @@ through the owner engine, sign real JWTs and call the real app. No mocks.
 | `service.py` | start, get, answer, skip, finish for all three kinds |
 | `rootcheck.py` | the root-check glue around `misconception.walk` |
 | `summary.py` | plain evidence-based wording of results |
+| `nexttopic.py` | the topic after the last tested one, from the chapter overview order the web reads |
 | `router.py` | `router` (prefix `/api/v1/assessment`), every route behind `require_consent` |
 | migration `0009_assessment.py` | schema `assessment`: `runs`, `run_items`, RLS for the app role |
 
@@ -74,10 +75,13 @@ status (pending|answered|skipped), selected (jsonb), confidence, passed, band, n
 - **Idempotent submit.** `attempt_id` is created when the run is built and never comes from the client. A retry of
   an answered question with the same selection returns the stored result (200, nothing is written again); a
   different selection is 409 `already_answered`.
-- **Key access.** `db.grading.get_answer_key` is called only inside the submit path. Questions are read with
+- **Key access.** `db.grading.get_answer_key` is called in the submit path, and once more to build the numeric flag
+  (only the unit is read out of it). Questions are read with
   `db.content` views (no key). A question without a key is never served.
 - **What a response may hold.** Question payload: `id, concept_id, concept_name, kind ("mcq"|"msq"), stem,
-  options [{id, text}], position`. No purpose, no key, no belief, no number of right options. Answer response:
+  options [{id, text}], position, numeric`. `numeric` is `{unit: string|null}` when the answer key holds a number
+  to check (the unit to expect, or null for a plain number) and `null` otherwise; never the value or the tolerance, so
+  the screen shows the number and unit fields before the first submit. No purpose, no key, no belief, no number of right options. Answer response:
   `passed`, `band` (`passed` | `almost` | `not_yet`), `finished`, `progress`. Error messages for a bad selection
   say only what is wrong with the shape of the request, never anything about the key.
 - **Grading.** MCQ needs exactly one option; MSQ any subset of the five (empty means "none of these"). Option ids
@@ -146,11 +150,15 @@ The same four run routes exist under `diagnostics`, `tests` and `root-checks`; a
 
 Run: `{id, kind, status, chapter_id, concepts: [{id, name}], progress: {done, total}, next_question: Question | null,
 question_frequency, notes: [str], skipped_concepts: [{id, name, reason}], next_topic_open, summary, walk}`.
+`summary` is a union told apart by `kind` (`topic_test`, `diagnostic`, `root_check`; the stored summary gets its `kind` when
+the run is read) and `walk` is a `WalkView` (root checks only); both are typed models in OpenAPI.
 
-Summary (topic test): `{text, concepts: [{concept_id, name, passed, state, carried_forward, evidence_note, text}],
-carried_forward: [{concept_id, name, text}], next_topic_open: true}`.
-Summary (diagnostic): `{text, provisional: true, concepts: [{concept_id, name, state, mastery, evidence_note}],
-not_known: [{concept_id, name, text}]}`. Summary (root check): `{text, complete, root, chain}`.
+Every summary also carries `kind`. Summary (topic test): `{kind, text, concepts: [{concept_id, name, passed, state, carried_forward, evidence_note, text}],
+carried_forward: [{concept_id, name, text}], next_topic_open: true, next_topic: {concept_id, name} | null}`, where
+`next_topic` is the next topic in the chapter's teaching order, else the first topic of the first chapter it leads to,
+else null (computed when the run is read, from the last concept tested).
+Summary (diagnostic): `{kind, text, provisional: true, concepts: [{concept_id, name, state, mastery, evidence_note}],
+not_known: [{concept_id, name, text}]}`. Summary (root check): `{kind, text, complete, root, chain}`.
 
 ## 7. Boundaries
 
@@ -176,7 +184,7 @@ not_known: [{concept_id, name, text}]}`. Summary (root check): `{text, complete,
 12. Review and simplify.
 
 Status: all twelve tasks are done. Test files: `test_assessment_schema`, `test_diagnostic`, `test_topic_test`,
-`test_resume_and_isolation`, `test_pulled_questions`, `test_root_check`, `test_leakage_and_settings` (every route
+`test_resume_and_isolation`, `test_pulled_questions`, `test_root_check`, `test_typed_shapes` (union summary, walk, next topic), `test_routes_mounted_once`, `test_leakage_and_settings` (every route
 and error checked on raw text; route inventory read from `/openapi.json`), `test_chain_rule_loop` (task 11, HTTP
 level: diagnostic, failed Chain Rule test, finish, `GET /revision/refreshers`, `GET /diagnosis`); unit tests for
 grading (all 32 MSQ combinations, Hypothesis) and numeric answers (Hypothesis on tolerance and unit conversion).

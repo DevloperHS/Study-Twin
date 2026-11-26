@@ -12,7 +12,7 @@ import { layersOf, layoutGraph, moveFocus, STATE_LABEL, whyThis, type Dir, type 
 // Loaded only when the student taps "3D view".
 const Viewer3D = lazy(() => import("../shared/Viewer3D").then((m) => ({ default: m.Viewer3D })));
 
-export type ConceptMapParams = { chapter_id: string; subject: "maths" | "physics" | "chemistry" | "biology"; initial_view?: "map" | "list" };
+export type ConceptMapParams = { chapter?: string; subject?: string };
 
 const NW = 156;
 const NH = 64;
@@ -40,12 +40,12 @@ const aria = (n: MapNode) => `${n.name}, ${STATE_LABEL[n.state]}${n.carried_forw
 export default function ConceptMapWidget({ params, description, onInteract, data: given }: WidgetProps<ConceptMapParams>) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const q = useQuery({
-    queryKey: ["concept-map", params.chapter_id, params.subject],
-    queryFn: () => loadConceptMap(params.chapter_id, params.subject),
-    enabled: !given,
+    queryKey: ["concept-map", params.chapter ?? "", params.subject ?? ""],
+    queryFn: () => loadConceptMap(params),
+    enabled: !given && Boolean(params.chapter || params.subject),
   });
   const data = (given as MapData | undefined) ?? q.data;
-  const [view, setView] = useState<"map" | "list" | "3d">(params.initial_view ?? "map");
+  const [view, setView] = useState<"map" | "list" | "3d">("map");
   const [selected, setSelected] = useState<string | null>(null);
   const [why, setWhy] = useState(false);
 
@@ -53,7 +53,7 @@ export default function ConceptMapWidget({ params, description, onInteract, data
     return (
       <Shell title="Concept map" description={description}>
         <p role={q.isError ? "alert" : "status"} className="my-2 text-sm">
-          {q.isError ? "The map could not be loaded. Check your connection and try again." : "Loading the map…"}
+          {!params.chapter && !params.subject ? "This map has no chapter or subject to show." : q.isError ? "The map could not be loaded. Check your connection and try again." : "Loading the map…"}
         </p>
       </Shell>
     );

@@ -94,16 +94,25 @@ test.describe("tangent explorer", () => {
     await expect(b.getByTestId("steps")).toContainText("Secant slope");
   });
 
-  test("personalised: a Shaky plan shows the steps, starts at another point, and says why", async ({ page }) => {
+  test("personalised: a Shaky plan shows the steps and says why", async ({ page }) => {
     await openGallery(page, "?plan=shaky");
     const b = await ready(page, ID);
     await expect(b.getByTestId("steps")).toBeVisible();
-    await expect(b.getByTestId("x-slider-value")).toHaveText("-1.00"); // start index 1 for x²
     await b.getByTestId("why-version").click();
-    await expect(b.getByTestId("plan-reason")).toContainText("Shaky");
+    await expect(b.getByTestId("plan-reason")).toContainText("mixed");
     // the student can still turn the steps off
     await b.getByRole("button", { name: "Show the steps" }).click();
     await expect(b.getByTestId("steps")).toHaveCount(0);
+  });
+
+  test("a starting case from the plan (a belief the answers may point to) starts at x = -1 with a wide gap h = 1.5", async ({ page }) => {
+    await openGallery(page, "?plan=expose");
+    const b = await ready(page, ID);
+    await expect(b.getByTestId("x-slider-value")).toHaveText("-1.00");
+    await expect(b.getByTestId("h-slider-value")).toHaveText("1.50");
+    await expect(b.getByTestId("secant-slope")).toHaveText(secant((x) => x * x, -1, 1.5).toFixed(4));
+    await b.getByTestId("why-version").click();
+    await expect(b.getByTestId("plan-reason")).toContainText("may point to a slip");
   });
 
   test("reports interactions as widget_interacted signals", async ({ page }) => {

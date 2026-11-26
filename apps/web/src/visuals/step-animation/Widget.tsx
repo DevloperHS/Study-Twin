@@ -128,11 +128,11 @@ export default function StepAnimation({ params, plan, reducedMotion, description
   const [process, setProcess] = useState<Process>(params.process);
   const steps = STEPS[process];
   const total = steps.length;
-  const startIndex = Math.min(total - 1, plan.start);
+  const startIndex = 0;
   const [s, dispatch] = useReducer(
     (st: ReturnType<typeof initPlayer>, a: Parameters<typeof reducePlayer>[1]) => reducePlayer(st, a, total, reducedMotion, startIndex),
     undefined,
-    () => initPlayer(total, plan, reducedMotion),
+    () => initPlayer(total, { start: startIndex, pace: plan.pace }, reducedMotion),
   );
   const [showSteps, setShowSteps] = useState(plan.steps_on);
   const { c } = stepOf(s.pos, total);

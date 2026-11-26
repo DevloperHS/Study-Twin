@@ -102,8 +102,35 @@ class DiagnosisChallenged(EventBase):
     type: Literal["diagnosis_challenged"]
 
 
+WIDGET_ACTIONS = ("changed_param", "stepped", "rotated", "reset", "finished")
+MAX_WIDGET_COUNT = 100_000
+_WIDGET_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,119}")
+
+
+class WidgetInteracted(EventBase):
+    """A learning SIGNAL from an interactive widget. It is not proof of understanding and never changes a
+    score or a state. details: widget (widget id), block_id (content id), action (WIDGET_ACTIONS), count (>= 1)."""
+
+    type: Literal["widget_interacted"]
+
+    @field_validator("details")
+    @classmethod
+    def _widget_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) != {"widget", "block_id", "action", "count"}:
+            raise ValueError("details needs exactly widget, block_id, action and count")
+        for key in ("widget", "block_id"):
+            if not isinstance(d[key], str) or not _WIDGET_ID.fullmatch(d[key]):
+                raise ValueError(f"{key} must be a content id")
+        if d["action"] not in WIDGET_ACTIONS:
+            raise ValueError(f"action is one of {', '.join(WIDGET_ACTIONS)}")
+        count = d["count"]
+        if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= MAX_WIDGET_COUNT:
+            raise ValueError(f"count is a whole number from 1 to {MAX_WIDGET_COUNT}")
+        return d
+
+
 Event = Annotated[
-    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged,
+    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted,
     Field(discriminator="type"),
 ]
 EVENT_TYPES: tuple[str, ...] = tuple(
@@ -112,8 +139,8 @@ EVENT_TYPES: tuple[str, ...] = tuple(
 
 # What the browser may report. Everything else is written by the server component that owns the
 # action, so a client can not forge an answer or a session.
-ClientEvent = Annotated[LessonBlockOpened | TextSelected | RefresherShown, Field(discriminator="type")]
-CLIENT_EVENT_TYPES = frozenset({"lesson_block_opened", "text_selected", "refresher_shown"})
+ClientEvent = Annotated[LessonBlockOpened | TextSelected | RefresherShown | WidgetInteracted, Field(discriminator="type")]
+CLIENT_EVENT_TYPES = frozenset({"lesson_block_opened", "text_selected", "refresher_shown", "widget_interacted"})
 
 event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
 client_event_adapter: TypeAdapter[ClientEvent] = TypeAdapter(ClientEvent)

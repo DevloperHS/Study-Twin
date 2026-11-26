@@ -22,7 +22,6 @@ from app import create_app
 from common import auth
 from db import config as dbconfig
 from db.session import ensure_student, student_session
-from misconception.router import router
 
 API_DIR = Path(__file__).resolve().parents[3]
 SECRET = "test-secret-which-is-long-enough-for-hs256-use"
@@ -78,7 +77,6 @@ def client(owner_engine: Engine) -> Iterator[TestClient]:
     mp.setenv("APP_DATABASE_URL", dbconfig.app_url(owner_engine.url).render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
     app = create_app()
-    app.include_router(router)
     yield TestClient(app)
     auth.get_engine.cache_clear()
     mp.undo()

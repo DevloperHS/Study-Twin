@@ -5,18 +5,17 @@ import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import { Screen } from "@/components/Screen";
 import { InteractiveBlock } from "@/visuals/InteractiveBlock";
-import { SAMPLE_BLOCKS, SAMPLE_MAP, SAMPLE_PLANS } from "@/visuals/samples";
+import { SAMPLE_BLOCKS, SAMPLE_MAP, samplePlan } from "@/visuals/samples";
 import { WIDGET_IDS } from "@/visuals/schemas";
 
 function Gallery() {
   const planName = useSearchParams().get("plan") ?? "default";
-  const plan = SAMPLE_PLANS[planName] ?? SAMPLE_PLANS.default;
   return (
     <>
       <p className="mb-4 mt-0 text-sm text-muted">Every interactive widget with sample values.</p>
       {WIDGET_IDS.map((id) => (
         <div key={id} className="mb-6 border-t border-line pt-4">
-          <InteractiveBlock block={SAMPLE_BLOCKS[id]} plan={plan} data={id === "core.concept-map" ? SAMPLE_MAP : undefined} />
+          <InteractiveBlock block={SAMPLE_BLOCKS[id]} plan={samplePlan(planName, id)} data={id === "core.concept-map" ? SAMPLE_MAP : undefined} />
         </div>
       ))}
     </>

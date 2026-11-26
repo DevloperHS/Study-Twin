@@ -4,7 +4,7 @@ import { Shell } from "../shell";
 import type { WidgetProps } from "../types";
 import { Btn, Row, Slider } from "../ui";
 import { fmt } from "../tangent-explorer/math";
-import { chainParts, chainSteps, numericCheck, slipValue, startXFor, type Inner, type Outer } from "./math";
+import { chainParts, chainSteps, numericCheck, slipValue, type Inner, type Outer } from "./math";
 import { INNER, OUTER } from "./schema";
 
 export type ChainParams = { outer: Outer; inner: Inner; x?: number };
@@ -24,7 +24,7 @@ function Part({ on, part, children }: { on: boolean; part: string; children: Rea
 export default function ChainRuleViewer({ params, plan, description, onInteract }: WidgetProps<ChainParams>) {
   const [outer, setOuter] = useState<Outer>(params.outer);
   const [inner, setInner] = useState<Inner>(params.inner);
-  const startX = plan.start === 0 ? (params.x ?? startXFor(0)) : startXFor(plan.start);
+  const startX = params.x ?? 1;
   const [x, setX] = useState(startX);
   const [stepping, setStepping] = useState(plan.steps_on);
   const [i, setI] = useState(0);
@@ -69,7 +69,7 @@ export default function ChainRuleViewer({ params, plan, description, onInteract 
           <Part on={hl === "innerDeriv" || hl === "product"} part="innerDeriv">{p.innerDeriv}</Part>
         </div>
       </div>
-      {plan.variant === "expose" ? (
+      {plan.overrides ? (
         <p data-testid="slip" className="my-2 rounded-lg border border-black p-3 text-sm">
           A common slip: stop after the outer derivative. That gives {fmt(slipValue(outer, inner, x))} at x = {fmt(x)}, which is not the slope. The inner derivative {p.innerDeriv} is missing.
         </p>

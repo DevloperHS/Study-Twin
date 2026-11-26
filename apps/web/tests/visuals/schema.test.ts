@@ -14,7 +14,7 @@ function valid(schema: Schema, r: () => number): unknown {
     case "number": return (schema.minimum ?? 0) + r() * ((schema.maximum ?? 1) - (schema.minimum ?? 0));
     case "integer": return Math.floor((schema.minimum ?? 0) + r() * ((schema.maximum ?? 10) - (schema.minimum ?? 0) + 1));
     case "boolean": return r() < 0.5;
-    case "string": return "3f2b8c1e-5a4d-4e6f-9a7b-1c2d3e4f5a6b";
+    case "string": return "differentiation";
     case "array": {
       const n = (schema.minItems ?? 0) + Math.floor(r() * ((schema.maxItems ?? 3) - (schema.minItems ?? 0) + 1));
       return Array.from({ length: n }, () => valid(schema.items!, r));
@@ -66,13 +66,13 @@ describe.each(WIDGET_IDS)("%s params schema", (id) => {
           expect(validate(schema, { ...v, [k]: "<img src=x onerror=alert(1)>" }).ok).toBe(false);
           expect(validate(schema, { ...v, [k]: "constructor" }).ok).toBe(false);
         }
-        if (p.format === "uuid") expect(validate(schema, { ...v, [k]: "1); alert(1" }).ok).toBe(false);
+        if (p.pattern) expect(validate(schema, { ...v, [k]: "1); alert(1" }).ok).toBe(false);
       }
     }
   });
   it("has no free-form string anywhere", () => {
     const walk = (s: Schema) => {
-      if (s.type === "string") expect(Boolean(s.enum) || s.format === "uuid").toBe(true);
+      if (s.type === "string") expect(Boolean(s.enum) || Boolean(s.pattern)).toBe(true);
       Object.values(s.properties ?? {}).forEach(walk);
       if (s.items) walk(s.items);
     };

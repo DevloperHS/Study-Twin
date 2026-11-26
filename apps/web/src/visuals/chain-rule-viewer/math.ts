@@ -55,7 +55,3 @@ export function chainSteps(o: Outer, i: Inner, x: number): ChainStep[] {
     { title: "Check with a number", body: `A tiny step either side of x = ${fmt(x)} gives a slope of ${fmt(c.numeric)}. The rule gave ${fmt(c.exact)}. ${c.ok ? "They agree." : "They differ."}`, highlight: "none" },
   ];
 }
-
-const STARTS = [1, -1, 0.5, 1.5, -0.5, 2, -2, 0, 0.8, -1.5, 1.2, 0.3];
-/** The plan's `start` picks the starting x from a short list. */
-export const startXFor = (start: number) => STARTS[Math.min(STARTS.length - 1, Math.max(0, Math.floor(start)))];
