@@ -1,7 +1,43 @@
 {
   "$defs": {
+    "Fallback": {
+      "additionalProperties": false,
+      "description": "What a student sees when the widget can not run: a step list with the caption, and maybe a still image.",
+      "properties": {
+        "steps": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 30,
+          "minItems": 1,
+          "title": "Steps",
+          "type": "array"
+        },
+        "image_ref": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "pattern": "^[a-z0-9][a-z0-9/_.-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image Ref"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "title": "Fallback",
+      "type": "object"
+    },
     "LessonBlock": {
       "additionalProperties": false,
+      "description": "kind `interactive` (docs/specs/visuals.md): names a human-built widget and gives parameters that the\nvalidator checks against the widget's schema. It has no `body`; the other kinds have no widget fields.",
       "properties": {
         "status": {
           "default": "draft",
@@ -65,13 +101,14 @@
           "enum": [
             "text",
             "formula",
-            "diagram"
+            "diagram",
+            "interactive"
           ],
           "title": "Kind",
           "type": "string"
         },
         "body": {
-          "minLength": 1,
+          "default": "",
           "title": "Body",
           "type": "string"
         },
@@ -105,12 +142,90 @@
           ],
           "default": null,
           "title": "Diagram Ref"
+        },
+        "widget": {
+          "anyOf": [
+            {
+              "maxLength": 80,
+              "pattern": "^[a-z0-9]+\\.[a-z0-9][a-z0-9-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Widget"
+        },
+        "params": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Params"
+        },
+        "caption": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caption"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "fallback": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Fallback"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "belief_starts": {
+          "default": {},
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9._-]*$": {
+              "additionalProperties": true,
+              "type": "object"
+            }
+          },
+          "propertyNames": {
+            "maxLength": 120,
+            "minLength": 1
+          },
+          "title": "Belief Starts",
+          "type": "object"
         }
       },
       "required": [
         "id",
-        "concept",
-        "body"
+        "concept"
       ],
       "title": "LessonBlock",
       "type": "object"

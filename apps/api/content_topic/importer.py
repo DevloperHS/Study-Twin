@@ -199,12 +199,23 @@ def _overview_spec(chapter: Chapter) -> BlockSpec:
                      chapter.approved_by, chapter.approved_at, chapter.concepts[0].id, 0, OVERVIEW_KIND, body)
 
 
+def _block_body(blk) -> str:
+    """What lesson_blocks.body holds: text as is; a diagram or an interactive block as JSON (docs/specs/visuals.md)."""
+    if blk.kind == "diagram":
+        return json.dumps({"ref": blk.diagram_ref, "caption": blk.body})
+    if blk.kind == "interactive":
+        return json.dumps({"widget": blk.widget, "params": blk.params, "caption": blk.caption,
+                           "description": blk.description, "fallback": blk.fallback.model_dump(),
+                           "belief_starts": blk.belief_starts}, sort_keys=True)
+    return blk.body
+
+
 def _block_specs(b: ChapterBundle) -> list[BlockSpec]:
     specs = [_overview_spec(b.chapter)]
     ordinals: Counter = Counter()
     for blk in b.lessons.blocks:
         ordinals[blk.concept] += 1
-        body = json.dumps({"ref": blk.diagram_ref, "caption": blk.body}) if blk.kind == "diagram" else blk.body
+        body = _block_body(blk)
         specs.append(BlockSpec(blk.id, blk.version, blk.status, blk.approved_by, blk.approved_at, blk.concept,
                                ordinals[blk.concept], blk.kind, body))
     return specs
@@ -329,10 +340,11 @@ def import_bundles(session: Session, bundles: list[ChapterBundle]) -> ImportRepo
     return report
 
 
-def import_tree(engine, root) -> ImportReport:
-    """Validate everything under `root`, then load it in one transaction. Needs the owner engine."""
+def import_tree(engine, root, widget_dir=None) -> ImportReport:
+    """Validate everything under `root`, then load it in one transaction. Needs the owner engine.
+    `widget_dir`: where widget params schemas live (default: content/schema/widgets)."""
     bundles, issues = load_tree(resolve_root(root))
-    issues += validate_bundles(bundles)
+    issues += validate_bundles(bundles, widget_dir)
     if issues:
         raise ContentInvalid(issues)
     with Session(engine) as session, session.begin():
