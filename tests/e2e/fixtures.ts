@@ -92,7 +92,9 @@ export async function seededIds(student: Student) {
   const overview = await student.api<Overview>(`/api/v1/chapters/${diff.id}`);
   const chain = overview.json.concepts.find((c) => c.name === "The chain rule")!;
   const slope = overview.json.concepts.find((c) => c.name === "Slope of a line")!;
-  return { diffId: diff.id, appsId: apps.id, chainId: chain.id, slopeId: slope.id };
+  const appsOverview = await student.api<Overview>(`/api/v1/chapters/${apps.id}`);
+  const maxima = appsOverview.json.concepts.find((c) => c.name === "Finding maxima")!;
+  return { diffId: diff.id, appsId: apps.id, chainId: chain.id, slopeId: slope.id, maximaId: maxima.id };
 }
 
 export async function noSidewaysScroll(page: Page): Promise<boolean> {
