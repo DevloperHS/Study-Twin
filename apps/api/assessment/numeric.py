@@ -18,7 +18,7 @@ DEFAULT_TOLERANCE = 0.01  # relative
 _ALLOWED = re.compile(r"[0-9eE+\-*/^(). ]+")
 _POWER = re.compile(r"\*\*|\^")
 _BIG_EXPONENT = re.compile(r"[eE]\s*[+-]?\s*\d{4,}")  # 1e999999 would take sympy a minute
-_SMALL_POWER =re.compile(r"(\*\*|\^)\s*-?\d{1,2}(?![\d.])")
+_SMALL_POWER = re.compile(r"(\*\*|\^)\s*-?\d{1,2}(?![\d.])")
 
 
 class NumericError(ValueError):

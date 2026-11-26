@@ -1,4 +1,6 @@
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from assessment.numeric import NumericError, check_numeric, parse_number
 
@@ -48,3 +50,19 @@ def test_value_in_key_unit_is_reported_for_slip_detection():
 def test_bad_number_text_is_an_error_for_the_caller_to_report():
     with pytest.raises(NumericError):
         check_numeric("twelve", "m/s", KEY)
+
+
+@settings(max_examples=100, deadline=None)
+@given(value=st.floats(min_value=0.001, max_value=1e6), tolerance=st.sampled_from([0.001, 0.01, 0.05]),
+       factor=st.floats(min_value=-0.9, max_value=0.9))
+def test_property_a_number_is_correct_exactly_when_it_is_within_the_relative_tolerance(value, tolerance, factor):
+    key = {"value": value, "tolerance": tolerance}
+    assert check_numeric(repr(value * (1 + factor * tolerance)), None, key).correct
+    assert not check_numeric(repr(value * (1 + 2 * tolerance)), None, key).correct
+
+
+@settings(max_examples=100, deadline=None)
+@given(kmh=st.floats(min_value=1, max_value=500))
+def test_property_speed_units_convert(kmh):
+    assert check_numeric(repr(kmh), "km/h", {"value": kmh / 3.6, "unit": "m/s"}).correct
+    assert not check_numeric(repr(kmh), "m/s", {"value": kmh / 3.6, "unit": "m/s", "tolerance": 0.001}).correct
