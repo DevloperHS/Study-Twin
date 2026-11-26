@@ -94,6 +94,7 @@ function TimerBody() {
               {session.goal ? <p className="m-0 text-lg">Goal: {session.goal}</p> : null}
               <p
                 data-testid="timer-clock"
+                data-tracked-number
                 className="my-2 text-[4rem] font-bold leading-none tracking-tight text-accent"
                 role="timer"
                 aria-label={`${formatClock(left)} left`}
@@ -112,7 +113,7 @@ function TimerBody() {
           ) : finished ? (
             <section aria-label="Session finished" className="my-8 text-center" data-testid="timer-finished">
               <p className="m-0 text-lg">{finished.status === "completed" ? "Session complete" : "Session ended"}</p>
-              <p className="my-2 text-[3rem] font-bold leading-none text-accent">{Math.round(finished.active_seconds / 60)}</p>
+              <p data-tracked-number className="my-2 text-[3rem] font-bold leading-none text-accent">{Math.round(finished.active_seconds / 60)}</p>
               <p className="m-0 text-muted">minutes studied</p>
               <p className="mt-4 text-muted" data-testid="timer-test-offer">
                 Next, take the topic test to see what stuck. The test arrives with the assessment update, so this button is not
