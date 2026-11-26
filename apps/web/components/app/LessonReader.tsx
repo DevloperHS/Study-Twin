@@ -2,11 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, sendEvent, type S } from "@/src/lib/api";
-import { pieces, tex } from "@/src/lib/math";
+import { lineSpan, pieces, tex, wordSpan, type Piece } from "@/src/lib/math";
 import { withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
+import { ExplainSheet, type Pick } from "./ExplainSheet";
 import { ReportSheet } from "./ReportSheet";
-import { ErrorBox, Loading, MainButton, Muted, Screen, SourceLabel } from "./ui";
+import { Chip, ErrorBox, Loading, MainButton, Muted, Screen, SecondaryButton, SourceLabel } from "./ui";
 
 type Lesson = S["Lesson"] & { offlineCopyAt?: number };
 type Concept = S["content_topic__router__ConceptDetail"] & { offlineCopyAt?: number };
@@ -16,14 +17,53 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
   const concept = useLoad<Concept>(() => withOffline(`concept.${conceptId}`, () => api.concept(conceptId)), [conceptId]);
   const lesson = useLoad<Lesson>(() => withOffline(`lesson.${conceptId}`, () => api.lesson(conceptId)), [conceptId]);
   const [report, setReport] = useState(false);
+  const [tapped, setTapped] = useState<Tapped | null>(null);
+  const [scope, setScope] = useState<Scope>("word");
+  const [ask, setAsk] = useState<Pick | null>(null);
   const blocks = lesson.data?.blocks ?? [];
   useBlockOpenedEvents(conceptId, blocks);
+  const pick = tapped ? toPick(tapped, scope, blocks, conceptId, concept.data?.name) : null;
+
+  /** Tap only (never long-press): a tap on a word or formula selects it; a tap elsewhere clears. */
+  function onTap(e: React.MouseEvent) {
+    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-piece],[data-fblock]");
+    const blockEl = el?.closest<HTMLElement>("[data-block]");
+    if (!el || !blockEl) return setTapped(null);
+    const blockId = blockEl.dataset.block!;
+    if (el.dataset.fblock !== undefined) {
+      setTapped({ blockId, piece: -1 });
+      setScope("formula");
+      return;
+    }
+    const k = Number(el.dataset.piece);
+    setTapped({ blockId, piece: k });
+    setScope(el.dataset.f !== undefined ? "formula" : "word");
+  }
 
   return (
     <Screen
       title={concept.data?.name || "Lesson"}
       back="/learn"
-      footer={blocks.length ? <MainButton onClick={() => setReport(true)}>Report a problem</MainButton> : undefined}
+      footer={
+        pick && tapped ? (
+          <div className="flex flex-col gap-2">
+            <div role="group" aria-label="What to explain" className="flex flex-wrap gap-2">
+              {scopesFor(tapped, blocks).map((sc) => (
+                <Chip key={sc} on={scope === sc} onClick={() => setScope(sc)}>{SCOPE_LABEL[sc]}</Chip>
+              ))}
+            </div>
+            <div className="flex gap-2">
+              <SecondaryButton className="!w-auto shrink-0" onClick={() => setTapped(null)}>Cancel</SecondaryButton>
+              <MainButton onClick={() => setAsk(pick)}>Explain</MainButton>
+            </div>
+          </div>
+        ) : blocks.length ? (
+          <div className="flex flex-col gap-2">
+            <Muted>Tap a word or formula to get it explained.</Muted>
+            <SecondaryButton onClick={() => setReport(true)}>Report a problem</SecondaryButton>
+          </div>
+        ) : undefined
+      }
     >
       {(lesson.data?.offlineCopyAt || concept.data?.offlineCopyAt) && (
         <p role="status" className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">
@@ -36,13 +76,24 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
         <p className="mb-3 font-body text-xs text-muted">Builds on: {concept.data.prerequisites.map((p) => p.name).join(", ")}</p>
       )}
       {lesson.data && (
-        <article className="flex flex-col gap-4 select-none [-webkit-touch-callout:none]">
+        <article onClick={onTap} onContextMenu={(e) => e.preventDefault()} className="flex flex-col gap-4 select-none [-webkit-touch-callout:none]">
           {lesson.data.reviewed_by_person && <div><SourceLabel label="Reviewed by a person" /></div>}
           {blocks.length === 0 && <Muted>This lesson has no approved blocks yet.</Muted>}
           {blocks.map((b) => (
-            <Block key={b.id} block={b} />
+            <Block key={b.id} block={b} hl={pick && pick.blockId === b.id ? highlight(pick, b) : undefined} />
           ))}
         </article>
+      )}
+      {ask && (
+        <ExplainSheet
+          pick={ask}
+          conceptId={conceptId}
+          blockText={(id) => {
+            const b = blocks.find((x) => x.id === id);
+            return b ? `Block ${b.position}: ${b.body.slice(0, 48)}${b.body.length > 48 ? "…" : ""}` : "Lesson block";
+          }}
+          onClose={() => { setAsk(null); setTapped(null); }}
+        />
       )}
       {report && (
         <ReportSheet
@@ -55,35 +106,79 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
   );
 }
 
-export function Block({ block, children }: { block: S["BlockOut"]; children?: React.ReactNode }) {
+type Hl = { start: number; end: number } | { f: number };
+const HL = "rounded bg-[#cfeee9] outline outline-2 outline-[#0B685F]/40";
+
+export function Block({ block, hl, children }: { block: S["BlockOut"]; hl?: Hl; children?: React.ReactNode }) {
   if (block.kind === "formula")
     return (
-      <div data-block={block.id} data-kind="formula" className="overflow-x-auto rounded-2xl bg-page px-3 py-2 text-center">
-        <span data-f="0" data-s="0" data-e={Array.from(block.body).length} dangerouslySetInnerHTML={{ __html: tex(block.body, true) }} />
+      <div id={`b-${block.id}`} data-block={block.id} data-kind="formula" className="overflow-x-auto rounded-2xl bg-page px-3 py-2 text-center">
+        <span data-fblock className={`inline-block cursor-pointer ${hl ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(block.body, true) }} />
         {children}
       </div>
     );
   if (block.kind === "diagram")
     return (
-      <figure data-block={block.id} className="rounded-2xl border-2 border-chip p-3">
+      <figure id={`b-${block.id}`} data-block={block.id} className="rounded-2xl border-2 border-chip p-3">
         <figcaption className="font-body text-sm text-muted">{block.body || block.diagram_ref}</figcaption>
       </figure>
     );
   const ps = pieces(block.body);
+  const on = (p: Piece) =>
+    !!hl && p.type !== "space" && ("f" in hl ? p.type === "formula" && p.index === hl.f : p.start < hl.end && p.end > hl.start);
   return (
-    <p data-block={block.id} data-kind={block.kind} className="font-serif text-[16px] leading-[1.75] text-title [overflow-wrap:anywhere]">
+    <p id={`b-${block.id}`} data-block={block.id} data-kind={block.kind} className="font-serif text-[16px] leading-[1.75] text-title [overflow-wrap:anywhere]">
       {ps.map((p, i) =>
         p.type === "space" ? (
           <span key={i}>{p.text}</span>
         ) : p.type === "formula" ? (
-          <span key={i} data-piece={i} data-f={p.index} data-s={p.start} data-e={p.end} dangerouslySetInnerHTML={{ __html: tex(p.tex) }} />
+          <span key={i} data-piece={i} data-f={p.index} data-s={p.start} data-e={p.end} className={`cursor-pointer ${on(p) ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(p.tex) }} />
         ) : (
-          <span key={i} data-piece={i} data-w data-s={p.start} data-e={p.end}>{p.text}</span>
+          <span key={i} data-piece={i} data-w data-s={p.start} data-e={p.end} className={`cursor-pointer ${on(p) ? HL : ""}`}>{p.text}</span>
         ),
       )}
       {children}
     </p>
   );
+}
+
+/* ---------------- tap selection ---------------- */
+type Tapped = { blockId: string; piece: number };
+type Scope = "word" | "formula" | "line" | "concept";
+const SCOPE_LABEL: Record<Scope, string> = { word: "This word", formula: "This formula", line: "This sentence", concept: "The whole idea" };
+
+function scopesFor(t: Tapped, blocks: S["BlockOut"][]): Scope[] {
+  if (t.piece < 0) return ["formula", "concept"];
+  const b = blocks.find((x) => x.id === t.blockId);
+  const p = b ? pieces(b.body)[t.piece] : undefined;
+  return [p?.type === "formula" ? "formula" : "word", "line", "concept"];
+}
+
+function toPick(t: Tapped, scope: Scope, blocks: S["BlockOut"][], conceptId: string, conceptName?: string): Pick | null {
+  const b = blocks.find((x) => x.id === t.blockId);
+  if (!b) return null;
+  if (scope === "concept") return { blockId: b.id, kind: "term", termId: conceptId, text: conceptName || "this idea" };
+  if (t.piece < 0) return { blockId: b.id, kind: "term", termId: "f0", text: b.body };
+  const ps = pieces(b.body);
+  const p = ps[t.piece];
+  if (!p || p.type === "space") return null;
+  const cps = Array.from(b.body);
+  if (scope === "line") {
+    const sp = lineSpan(ps, t.piece);
+    return { blockId: b.id, kind: "line", ...sp, text: cps.slice(sp.start, sp.end).join("") };
+  }
+  if (p.type === "formula") return { blockId: b.id, kind: "term", termId: `f${p.index}`, text: p.tex };
+  const sp = wordSpan(p);
+  return { blockId: b.id, kind: "word", ...sp, text: cps.slice(sp.start, sp.end).join("") };
+}
+
+function highlight(pick: Pick, b: S["BlockOut"]): Hl | undefined {
+  if (pick.kind === "term") {
+    if (pick.termId === "f0" && b.kind === "formula") return { start: 0, end: 1 };
+    const m = /^f(\d+)$/.exec(pick.termId);
+    return m ? { f: Number(m[1]) } : undefined;
+  }
+  return { start: pick.start, end: pick.end };
 }
 
 /** lesson_block_opened, once per block, when at least half of it has been on screen. */
