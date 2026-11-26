@@ -1,11 +1,12 @@
 "use client";
 import Link from "next/link";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
 import { lastLesson, type LastLesson } from "@/lib/progress";
-import { useChapters, useDue, useLearnerMap, useSubjects, STATE_LABEL, type ConceptState, type SubjectName } from "@/lib/queries";
+import { useChapters, useDue, useLearnerMap, useSubjects, STATE_LABEL, type ConceptState, type DueItem, type MapOut, type SubjectName } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between border-t border-line py-3 text-lg";
 
@@ -42,8 +43,7 @@ function SubjectChapters({ subject, onFirst }: { subject: SubjectName; onFirst: 
   );
 }
 
-function DueToday() {
-  const due = useDue();
+function DueToday({ due }: { due: UseQueryResult<{ items: DueItem[] }> }) {
   return (
     <section aria-labelledby="due" className="mb-8">
       <h2 id="due" className="m-0 mb-2 text-xl font-semibold">
@@ -74,8 +74,7 @@ function DueToday() {
   );
 }
 
-function LearnerMap() {
-  const map = useLearnerMap();
+function LearnerMap({ map }: { map: UseQueryResult<MapOut> }) {
   return (
     <section aria-labelledby="map" className="mb-8">
       <h2 id="map" className="m-0 mb-2 text-xl font-semibold">
@@ -120,16 +119,26 @@ function LearnerMap() {
 
 function HomeBody() {
   const subjects = useSubjects();
+  const due = useDue();
+  const map = useLearnerMap();
   const [last, setLast] = useState<LastLesson | null>(null);
   const [firstChapter, setFirstChapter] = useState<string | null>(null);
   useEffect(() => setLast(lastLesson()), []);
+
+  // Subjects, due today and the map load together, so the page does not jump while they arrive.
+  if (subjects.isPending || due.isPending || map.isPending)
+    return (
+      <p role="status" className="my-8 min-h-48 text-muted">
+        Loading your day…
+      </p>
+    );
 
   return (
     <QueryGate query={subjects} what="your subjects">
       {({ subjects: chosen }) => (
         <>
-          <DueToday />
-          {chosen.length > 0 ? <LearnerMap /> : null}
+          <DueToday due={due} />
+          {chosen.length > 0 ? <LearnerMap map={map} /> : null}
 
           <section aria-labelledby="continue" className="mb-8">
             <h2 id="continue" className="m-0 mb-2 text-xl font-semibold">

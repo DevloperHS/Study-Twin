@@ -88,12 +88,13 @@ export const useConceptState = (id: string) =>
   });
 
 export type MapConcept = S["ConceptStatus"];
+export type MapOut = S["MapOut"];
 
 /** Every concept the student has met or could meet, with its state (learner model). */
 export const useLearnerMap = () =>
   useQuery({ queryKey: ["learner-map"], queryFn: () => apiFetch<S["MapOut"]>("/api/v1/learner/map") });
 
-export const useLesson =(id: string | null) =>
+export const useLesson = (id: string | null) =>
   useQuery({
     queryKey: keys.lesson(id ?? ""),
     queryFn: () => readFetch<Lesson>(`/api/v1/concepts/${id}/lesson`),
