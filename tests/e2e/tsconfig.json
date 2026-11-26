@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "typeRoots": ["../../apps/web/node_modules/@types"],
+    "paths": {
+      "@playwright/test": ["../../apps/web/node_modules/@playwright/test"],
+      "@axe-core/playwright": ["../../apps/web/node_modules/@axe-core/playwright"]
+    }
+  },
+  "include": ["./**/*.ts"]
+}

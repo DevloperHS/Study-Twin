@@ -1,0 +1,4616 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Study Twin API",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/v1/consent": {
+   "get": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Get Consent",
+    "operationId": "get_consent_api_v1_consent_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentStatusOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Post Consent",
+    "operationId": "post_consent_api_v1_consent_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConsentIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConsentOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects": {
+   "get": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Get Subjects",
+    "operationId": "get_subjects_api_v1_subjects_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectsBody"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Put Subjects",
+    "operationId": "put_subjects_api_v1_subjects_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SubjectsBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectsBody"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/preferences": {
+   "get": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Get Preferences",
+    "operationId": "get_preferences_api_v1_preferences_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PreferencesOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Put Preferences",
+    "operationId": "put_preferences_api_v1_preferences_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreferencesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PreferencesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me/export": {
+   "get": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Export My Data",
+    "operationId": "export_my_data_api_v1_me_export_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/me": {
+   "delete": {
+    "tags": [
+     "identity_consent"
+    ],
+    "summary": "Delete My Data",
+    "operationId": "delete_my_data_api_v1_me_delete",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeleteOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/subjects/{subject}/chapters": {
+   "get": {
+    "summary": "Chapters Of Subject",
+    "operationId": "chapters_of_subject_api_v1_subjects__subject__chapters_get",
+    "parameters": [
+     {
+      "name": "subject",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Subject"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChapterList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/chapters/{chapter_id}": {
+   "get": {
+    "summary": "Chapter Overview",
+    "operationId": "chapter_overview_api_v1_chapters__chapter_id__get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chapter Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChapterOverview"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/concepts/{concept_id}": {
+   "get": {
+    "summary": "Concept Detail",
+    "operationId": "concept_detail_api_v1_concepts__concept_id__get",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/content_topic__router__ConceptDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/concepts/{concept_id}/lesson": {
+   "get": {
+    "summary": "Concept Lesson",
+    "operationId": "concept_lesson_api_v1_concepts__concept_id__lesson_get",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Lesson"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/graph/{chapter_id}": {
+   "get": {
+    "summary": "Chapter Graph",
+    "operationId": "chapter_graph_api_v1_graph__chapter_id__get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Chapter Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Graph"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/events": {
+   "post": {
+    "summary": "Post Events",
+    "operationId": "post_events_api_v1_events_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EventBatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BatchResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "Get Events",
+    "operationId": "get_events_api_v1_events_get",
+    "parameters": [
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 200,
+       "minimum": 1,
+       "default": 100,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "before_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 1
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": true,
+         "title": "Response Get Events Api V1 Events Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions": {
+   "post": {
+    "summary": "Start Session",
+    "operationId": "start_session_api_v1_sessions_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/current": {
+   "get": {
+    "summary": "Current Session",
+    "operationId": "current_session_api_v1_sessions_current_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Current Session Api V1 Sessions Current Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}": {
+   "get": {
+    "summary": "Get Session",
+    "operationId": "get_session_api_v1_sessions__session_id__get",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/pause": {
+   "post": {
+    "summary": "Pause Session",
+    "operationId": "pause_session_api_v1_sessions__session_id__pause_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Empty"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": " "
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/resume": {
+   "post": {
+    "summary": "Resume Session",
+    "operationId": "resume_session_api_v1_sessions__session_id__resume_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/Empty"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": " "
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/sessions/{session_id}/end": {
+   "post": {
+    "summary": "End Session",
+    "operationId": "end_session_api_v1_sessions__session_id__end_post",
+    "parameters": [
+     {
+      "name": "session_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EndBody"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/reports": {
+   "get": {
+    "summary": "Get Reports",
+    "operationId": "get_reports_api_v1_reports_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Get Reports Api V1 Reports Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "summary": "Post Report",
+    "operationId": "post_report_api_v1_reports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReportFiledOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/diagnosis": {
+   "get": {
+    "tags": [
+     "misconception"
+    ],
+    "summary": "Get Diagnosis",
+    "operationId": "get_diagnosis_api_v1_diagnosis_get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Chapter Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiagnosisOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/diagnosis/beliefs/{belief_id}/challenge": {
+   "post": {
+    "tags": [
+     "misconception"
+    ],
+    "summary": "Challenge",
+    "operationId": "challenge_api_v1_diagnosis_beliefs__belief_id__challenge_post",
+    "parameters": [
+     {
+      "name": "belief_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Belief Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChallengeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BeliefItem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/diagnosis/root-cause/{concept_id}": {
+   "get": {
+    "tags": [
+     "misconception"
+    ],
+    "summary": "Root Cause",
+    "description": "Start the walk once the concept was failed twice, or resume the one already stored.",
+    "operationId": "root_cause_api_v1_diagnosis_root_cause__concept_id__get",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WalkView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/diagnosis/root-cause/{concept_id}/choose": {
+   "post": {
+    "tags": [
+     "misconception"
+    ],
+    "summary": "Choose",
+    "operationId": "choose_api_v1_diagnosis_root_cause__concept_id__choose_post",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChoiceIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WalkView"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/learner/map": {
+   "get": {
+    "tags": [
+     "learner_model"
+    ],
+    "summary": "Get Map",
+    "operationId": "get_map_api_v1_learner_map_get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Chapter Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MapOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/learner/concepts/{concept_id}": {
+   "get": {
+    "tags": [
+     "learner_model"
+    ],
+    "summary": "Get Concept",
+    "operationId": "get_concept_api_v1_learner_concepts__concept_id__get",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/learner_model__schemas__ConceptDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/revision/due": {
+   "get": {
+    "tags": [
+     "revision"
+    ],
+    "summary": "Get Due",
+    "operationId": "get_due_api_v1_revision_due_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DueList"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/revision/refreshers": {
+   "get": {
+    "tags": [
+     "revision"
+    ],
+    "summary": "Get Refreshers",
+    "operationId": "get_refreshers_api_v1_revision_refreshers_get",
+    "parameters": [
+     {
+      "name": "concept_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Concept Id"
+      }
+     },
+     {
+      "name": "session_id",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Session Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RefresherList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/revision/chapters/{chapter_id}": {
+   "get": {
+    "tags": [
+     "revision"
+    ],
+    "summary": "Get Chapter",
+    "operationId": "get_chapter_api_v1_revision_chapters__chapter_id__get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Chapter Id"
+      }
+     },
+     {
+      "name": "subject",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChapterSet"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/revision/why/{item_id}": {
+   "get": {
+    "tags": [
+     "revision"
+    ],
+    "summary": "Get Why",
+    "operationId": "get_why_api_v1_revision_why__item_id__get",
+    "parameters": [
+     {
+      "name": "item_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Item Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Why"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/revision/review": {
+   "post": {
+    "tags": [
+     "revision"
+    ],
+    "summary": "Post Review",
+    "operationId": "post_review_api_v1_revision_review_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReviewBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReviewOutcome"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/explain": {
+   "post": {
+    "tags": [
+     "explain"
+    ],
+    "summary": "Explain",
+    "operationId": "explain_api_v1_explain_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExplainRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExplainResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/notes": {
+   "post": {
+    "summary": "Save Note",
+    "operationId": "save_note_api_v1_notes_post",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NoteIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "get": {
+    "summary": "List Notes",
+    "operationId": "list_notes_api_v1_notes_get",
+    "parameters": [
+     {
+      "name": "chapter_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Chapter Id"
+      }
+     },
+     {
+      "name": "concept_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Concept Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/notes/{note_id}": {
+   "get": {
+    "summary": "Get Note",
+    "operationId": "get_note_api_v1_notes__note_id__get",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "patch": {
+    "summary": "Edit Note",
+    "operationId": "edit_note_api_v1_notes__note_id__patch",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NotePatch"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NoteOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "summary": "Delete Note",
+    "operationId": "delete_note_api_v1_notes__note_id__delete",
+    "parameters": [
+     {
+      "name": "note_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Note Id"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/search": {
+   "get": {
+    "summary": "Search",
+    "description": "Keywords always; meaning too when the query can be embedded. The AI is only asked when the\nstudent has notes with vectors (or notes waiting for one), so a student with none costs no quota.",
+    "operationId": "search_api_v1_search_get",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 200,
+       "title": "Q"
+      }
+     },
+     {
+      "name": "subject",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 50
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Subject"
+      }
+     },
+     {
+      "name": "chapter_id",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "format": "uuid"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Chapter Id"
+      }
+     },
+     {
+      "name": "type",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "note",
+          "explanation",
+          "concept",
+          "mistake"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 50,
+       "minimum": 1,
+       "default": 20,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SearchResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_api_v1_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api V1 Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "BatchResult": {
+    "properties": {
+     "accepted": {
+      "type": "integer",
+      "title": "Accepted"
+     },
+     "duplicate": {
+      "type": "boolean",
+      "title": "Duplicate"
+     }
+    },
+    "type": "object",
+    "required": [
+     "accepted",
+     "duplicate"
+    ],
+    "title": "BatchResult"
+   },
+   "BeliefItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "belief",
+       "number_mistake"
+      ],
+      "title": "Kind"
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "concept_name": {
+      "type": "string",
+      "title": "Concept Name"
+     },
+     "belief": {
+      "type": "string",
+      "title": "Belief"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "hypothesis",
+       "confirmed",
+       "resolved",
+       "challenged"
+      ],
+      "title": "Status"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/EvidenceOut"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "can_challenge": {
+      "type": "boolean",
+      "title": "Can Challenge"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "concept_id",
+     "concept_name",
+     "belief",
+     "status",
+     "confidence",
+     "evidence_count",
+     "evidence",
+     "text",
+     "can_challenge"
+    ],
+    "title": "BeliefItem",
+    "description": "A wrong belief or a number-mistake pattern: always a status, evidence and confidence."
+   },
+   "BeliefOut": {
+    "properties": {
+     "belief_key": {
+      "type": "string",
+      "title": "Belief Key"
+     },
+     "hypothesis": {
+      "type": "string",
+      "title": "Hypothesis"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "belief_key",
+     "hypothesis",
+     "status",
+     "confidence",
+     "evidence_count"
+    ],
+    "title": "BeliefOut"
+   },
+   "BlockOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "position": {
+      "type": "integer",
+      "title": "Position"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "formula_terms": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Formula Terms"
+     },
+     "diagram_ref": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Diagram Ref"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "position",
+     "kind",
+     "body",
+     "formula_terms"
+    ],
+    "title": "BlockOut"
+   },
+   "ChallengeIn": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 1000,
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "ChallengeIn"
+   },
+   "ChapterItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "concept_count": {
+      "type": "integer",
+      "title": "Concept Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "title",
+     "concept_count"
+    ],
+    "title": "ChapterItem"
+   },
+   "ChapterList": {
+    "properties": {
+     "reviewed_by_person": {
+      "type": "boolean",
+      "title": "Reviewed By Person",
+      "default": true
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "chapters": {
+      "items": {
+       "$ref": "#/components/schemas/ChapterItem"
+      },
+      "type": "array",
+      "title": "Chapters"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subject",
+     "chapters"
+    ],
+    "title": "ChapterList"
+   },
+   "ChapterNote": {
+    "properties": {
+     "note_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Note Id"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "selected_text": {
+      "type": "string",
+      "title": "Selected Text"
+     },
+     "note_text": {
+      "type": "string",
+      "title": "Note Text"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "note_id",
+     "concept_id",
+     "selected_text",
+     "note_text",
+     "created_at"
+    ],
+    "title": "ChapterNote"
+   },
+   "ChapterOverview": {
+    "properties": {
+     "reviewed_by_person": {
+      "type": "boolean",
+      "title": "Reviewed By Person",
+      "default": true
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "covers": {
+      "type": "string",
+      "title": "Covers"
+     },
+     "why_it_matters": {
+      "type": "string",
+      "title": "Why It Matters"
+     },
+     "leads_to_text": {
+      "type": "string",
+      "title": "Leads To Text"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptItem"
+      },
+      "type": "array",
+      "title": "Concepts"
+     },
+     "prerequisites": {
+      "items": {
+       "$ref": "#/components/schemas/ExternalPrerequisite"
+      },
+      "type": "array",
+      "title": "Prerequisites"
+     },
+     "leads_to": {
+      "items": {
+       "$ref": "#/components/schemas/LeadsTo"
+      },
+      "type": "array",
+      "title": "Leads To"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "subject",
+     "title",
+     "covers",
+     "why_it_matters",
+     "leads_to_text",
+     "concepts",
+     "prerequisites",
+     "leads_to"
+    ],
+    "title": "ChapterOverview"
+   },
+   "ChapterSet": {
+    "properties": {
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "missed_questions": {
+      "items": {
+       "$ref": "#/components/schemas/MissedQuestion"
+      },
+      "type": "array",
+      "title": "Missed Questions"
+     },
+     "low_mastery": {
+      "items": {
+       "$ref": "#/components/schemas/LowMasteryConcept"
+      },
+      "type": "array",
+      "title": "Low Mastery"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/ChapterNote"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "repeating_beliefs": {
+      "items": {
+       "$ref": "#/components/schemas/RepeatingBelief"
+      },
+      "type": "array",
+      "title": "Repeating Beliefs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chapter",
+     "missed_questions",
+     "low_mastery",
+     "notes",
+     "repeating_beliefs"
+    ],
+    "title": "ChapterSet"
+   },
+   "ChoiceIn": {
+    "properties": {
+     "choice": {
+      "type": "string",
+      "enum": [
+       "fix_root_now",
+       "carry_on"
+      ],
+      "title": "Choice"
+     }
+    },
+    "type": "object",
+    "required": [
+     "choice"
+    ],
+    "title": "ChoiceIn"
+   },
+   "ConceptItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "difficulty": {
+      "type": "integer",
+      "title": "Difficulty"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "difficulty"
+    ],
+    "title": "ConceptItem"
+   },
+   "ConceptRef": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name"
+    ],
+    "title": "ConceptRef"
+   },
+   "ConceptState": {
+    "type": "string",
+    "enum": [
+     "not_seen",
+     "shaky",
+     "understood",
+     "solid"
+    ],
+    "title": "ConceptState"
+   },
+   "ConceptStatus": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "mastery": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
+     },
+     "state": {
+      "$ref": "#/components/schemas/ConceptState"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     },
+     "wrong_count": {
+      "type": "integer",
+      "title": "Wrong Count"
+     },
+     "provisional": {
+      "type": "boolean",
+      "title": "Provisional"
+     },
+     "last_practised_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Practised At"
+     },
+     "carried_forward": {
+      "type": "boolean",
+      "title": "Carried Forward"
+     },
+     "estimate_confidence": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "title": "Estimate Confidence"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "slug",
+     "name",
+     "subject",
+     "chapter",
+     "mastery",
+     "state",
+     "evidence_count",
+     "wrong_count",
+     "provisional",
+     "last_practised_at",
+     "carried_forward",
+     "estimate_confidence",
+     "evidence_note"
+    ],
+    "title": "ConceptStatus"
+   },
+   "Confidence": {
+    "type": "string",
+    "enum": [
+     "guessing",
+     "fairly_sure",
+     "certain"
+    ],
+    "title": "Confidence"
+   },
+   "ConsentIn": {
+    "properties": {
+     "policy_version": {
+      "type": "string",
+      "title": "Policy Version"
+     },
+     "ai_processing_acknowledged": {
+      "type": "boolean",
+      "title": "Ai Processing Acknowledged"
+     }
+    },
+    "type": "object",
+    "required": [
+     "policy_version",
+     "ai_processing_acknowledged"
+    ],
+    "title": "ConsentIn"
+   },
+   "ConsentOut": {
+    "properties": {
+     "policy_version": {
+      "type": "string",
+      "title": "Policy Version"
+     },
+     "accepted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Accepted At"
+     },
+     "ai_processing_acknowledged": {
+      "type": "boolean",
+      "title": "Ai Processing Acknowledged"
+     }
+    },
+    "type": "object",
+    "required": [
+     "policy_version",
+     "accepted_at",
+     "ai_processing_acknowledged"
+    ],
+    "title": "ConsentOut"
+   },
+   "ConsentStatusOut": {
+    "properties": {
+     "policy": {
+      "$ref": "#/components/schemas/PolicyOut"
+     },
+     "consented": {
+      "type": "boolean",
+      "title": "Consented"
+     },
+     "consent": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConsentOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "policy",
+     "consented",
+     "consent"
+    ],
+    "title": "ConsentStatusOut"
+   },
+   "DataItem": {
+    "properties": {
+     "item": {
+      "type": "string",
+      "title": "Item"
+     },
+     "why": {
+      "type": "string",
+      "title": "Why"
+     }
+    },
+    "type": "object",
+    "required": [
+     "item",
+     "why"
+    ],
+    "title": "DataItem"
+   },
+   "DeleteOut": {
+    "properties": {
+     "deleted": {
+      "type": "boolean",
+      "title": "Deleted"
+     },
+     "deleted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Deleted At"
+     },
+     "rows_deleted": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "type": "object",
+      "title": "Rows Deleted"
+     }
+    },
+    "type": "object",
+    "required": [
+     "deleted",
+     "deleted_at",
+     "rows_deleted"
+    ],
+    "title": "DeleteOut"
+   },
+   "DiagnosisOut": {
+    "properties": {
+     "weak_concepts": {
+      "items": {
+       "$ref": "#/components/schemas/WeakConcept"
+      },
+      "type": "array",
+      "title": "Weak Concepts"
+     },
+     "wrong_beliefs": {
+      "items": {
+       "$ref": "#/components/schemas/BeliefItem"
+      },
+      "type": "array",
+      "title": "Wrong Beliefs"
+     },
+     "number_mistakes": {
+      "items": {
+       "$ref": "#/components/schemas/BeliefItem"
+      },
+      "type": "array",
+      "title": "Number Mistakes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "weak_concepts",
+     "wrong_beliefs",
+     "number_mistakes"
+    ],
+    "title": "DiagnosisOut"
+   },
+   "DueItem": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "recall": {
+      "type": "number",
+      "title": "Recall"
+     },
+     "priority": {
+      "type": "number",
+      "title": "Priority"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "due_from": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Due From"
+     },
+     "due_until": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Due Until"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "chapter",
+     "subject",
+     "state",
+     "recall",
+     "priority",
+     "reason",
+     "due_from",
+     "due_until"
+    ],
+    "title": "DueItem"
+   },
+   "DueList": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/DueItem"
+      },
+      "type": "array",
+      "title": "Items"
+     }
+    },
+    "type": "object",
+    "required": [
+     "items"
+    ],
+    "title": "DueList"
+   },
+   "Empty": {
+    "properties": {},
+    "additionalProperties": false,
+    "type": "object",
+    "title": "Empty"
+   },
+   "EndBody": {
+    "properties": {
+     "outcome": {
+      "type": "string",
+      "enum": [
+       "completed",
+       "interrupted"
+      ],
+      "title": "Outcome",
+      "default": "completed"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "EndBody"
+   },
+   "EventBatch": {
+    "properties": {
+     "idempotency_key": {
+      "type": "string",
+      "maxLength": 100,
+      "minLength": 8,
+      "pattern": "^[A-Za-z0-9_.:\\-]+$",
+      "title": "Idempotency Key"
+     },
+     "events": {
+      "items": {
+       "oneOf": [
+        {
+         "$ref": "#/components/schemas/LessonBlockOpened"
+        },
+        {
+         "$ref": "#/components/schemas/TextSelected"
+        },
+        {
+         "$ref": "#/components/schemas/RefresherShown"
+        }
+       ],
+       "discriminator": {
+        "propertyName": "type",
+        "mapping": {
+         "lesson_block_opened": "#/components/schemas/LessonBlockOpened",
+         "refresher_shown": "#/components/schemas/RefresherShown",
+         "text_selected": "#/components/schemas/TextSelected"
+        }
+       }
+      },
+      "type": "array",
+      "maxItems": 50,
+      "minItems": 1,
+      "title": "Events"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "idempotency_key",
+     "events"
+    ],
+    "title": "EventBatch"
+   },
+   "EvidenceOut": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "wrong",
+       "pass",
+       "challenge"
+      ],
+      "title": "Kind"
+     },
+     "question_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question Id"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     },
+     "is_confirmation": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Is Confirmation"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "at": {
+      "type": "string",
+      "title": "At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "kind",
+     "at"
+    ],
+    "title": "EvidenceOut"
+   },
+   "ExplainRequest": {
+    "properties": {
+     "block_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Block Id"
+     },
+     "selection": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/SpanSelection"
+       },
+       {
+        "$ref": "#/components/schemas/TermSelection"
+       }
+      ],
+      "title": "Selection"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "explain",
+       "simpler",
+       "steps",
+       "example"
+      ],
+      "title": "Mode",
+      "default": "explain"
+     },
+     "level": {
+      "type": "string",
+      "enum": [
+       "basic",
+       "standard",
+       "advanced"
+      ],
+      "title": "Level",
+      "default": "standard"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "block_id",
+     "selection"
+    ],
+    "title": "ExplainRequest"
+   },
+   "ExplainResponse": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "label": {
+      "type": "string",
+      "enum": [
+       "AI explanation",
+       "Reviewed by a person"
+      ],
+      "title": "Label"
+     },
+     "source_block_ids": {
+      "items": {
+       "type": "string",
+       "format": "uuid"
+      },
+      "type": "array",
+      "title": "Source Block Ids"
+     },
+     "from_cache": {
+      "type": "boolean",
+      "title": "From Cache",
+      "default": false
+     },
+     "fallback": {
+      "type": "boolean",
+      "title": "Fallback",
+      "default": false
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "limit",
+         "unavailable"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "has_numbers": {
+      "type": "boolean",
+      "title": "Has Numbers",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "label",
+     "source_block_ids"
+    ],
+    "title": "ExplainResponse"
+   },
+   "ExternalPrerequisite": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "chapter_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chapter Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "chapter_id"
+    ],
+    "title": "ExternalPrerequisite"
+   },
+   "Graph": {
+    "properties": {
+     "reviewed_by_person": {
+      "type": "boolean",
+      "title": "Reviewed By Person",
+      "default": true
+     },
+     "chapter_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chapter Id"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/GraphConcept"
+      },
+      "type": "array",
+      "title": "Concepts"
+     },
+     "edges": {
+      "items": {
+       "$ref": "#/components/schemas/GraphEdge"
+      },
+      "type": "array",
+      "title": "Edges"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chapter_id",
+     "concepts",
+     "edges"
+    ],
+    "title": "Graph"
+   },
+   "GraphConcept": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "difficulty": {
+      "type": "integer",
+      "title": "Difficulty"
+     },
+     "chapter_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chapter Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "difficulty",
+     "chapter_id"
+    ],
+    "title": "GraphConcept"
+   },
+   "GraphEdge": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "prerequisite_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Prerequisite Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "prerequisite_id"
+    ],
+    "title": "GraphEdge"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LeadsTo": {
+    "properties": {
+     "chapter_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chapter Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chapter_id",
+     "title"
+    ],
+    "title": "LeadsTo"
+   },
+   "Lesson": {
+    "properties": {
+     "reviewed_by_person": {
+      "type": "boolean",
+      "title": "Reviewed By Person",
+      "default": true
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "type": "array",
+      "title": "Blocks"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "blocks"
+    ],
+    "title": "Lesson"
+   },
+   "LessonBlockOpened": {
+    "properties": {
+     "occurred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "details": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Details"
+     },
+     "type": {
+      "type": "string",
+      "const": "lesson_block_opened",
+      "title": "Type"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "LessonBlockOpened"
+   },
+   "Link": {
+    "properties": {
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "block_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block Id"
+     },
+     "note_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note Id"
+     },
+     "question_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Question Id"
+     }
+    },
+    "type": "object",
+    "title": "Link"
+   },
+   "LowMasteryConcept": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "mastery": {
+      "type": "number",
+      "title": "Mastery"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "state",
+     "mastery"
+    ],
+    "title": "LowMasteryConcept"
+   },
+   "MapOut": {
+    "properties": {
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptStatus"
+      },
+      "type": "array",
+      "title": "Concepts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "chapter_id",
+     "concepts"
+    ],
+    "title": "MapOut"
+   },
+   "MissedQuestion": {
+    "properties": {
+     "question_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Question Id"
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "concept": {
+      "type": "string",
+      "title": "Concept"
+     },
+     "stem": {
+      "type": "string",
+      "title": "Stem"
+     },
+     "last_attempted_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Attempted At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question_id",
+     "concept_id",
+     "concept",
+     "stem",
+     "last_attempted_at"
+    ],
+    "title": "MissedQuestion"
+   },
+   "NoteIn": {
+    "properties": {
+     "text": {
+      "type": "string",
+      "maxLength": 10000,
+      "minLength": 1,
+      "title": "Text"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 10000,
+      "title": "Note",
+      "default": ""
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "explanation",
+       "formula",
+       "example",
+       "diagram"
+      ],
+      "title": "Kind"
+     },
+     "source_block_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Block Id"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     }
+    },
+    "type": "object",
+    "required": [
+     "text",
+     "kind"
+    ],
+    "title": "NoteIn"
+   },
+   "NoteList": {
+    "properties": {
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/NoteOut"
+      },
+      "type": "array",
+      "title": "Notes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "notes"
+    ],
+    "title": "NoteList"
+   },
+   "NoteOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "source_block_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Source Block Id"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "explanation",
+       "formula",
+       "example",
+       "diagram"
+      ],
+      "title": "Kind"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     },
+     "embedding_status": {
+      "type": "string",
+      "enum": [
+       "ready",
+       "pending",
+       "skipped_private"
+      ],
+      "title": "Embedding Status"
+     },
+     "embedding_pending": {
+      "type": "boolean",
+      "title": "Embedding Pending"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "source_block_id",
+     "concept_id",
+     "chapter_id",
+     "kind",
+     "text",
+     "note",
+     "created_at",
+     "embedding_status",
+     "embedding_pending"
+    ],
+    "title": "NoteOut"
+   },
+   "NotePatch": {
+    "properties": {
+     "text": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 10000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "title": "NotePatch"
+   },
+   "PolicyOut": {
+    "properties": {
+     "version": {
+      "type": "string",
+      "title": "Version"
+     },
+     "data_kept": {
+      "items": {
+       "$ref": "#/components/schemas/DataItem"
+      },
+      "type": "array",
+      "title": "Data Kept"
+     },
+     "ai_notice": {
+      "type": "string",
+      "title": "Ai Notice"
+     },
+     "rights_notice": {
+      "type": "string",
+      "title": "Rights Notice"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "data_kept",
+     "ai_notice",
+     "rights_notice"
+    ],
+    "title": "PolicyOut"
+   },
+   "PreferencesIn": {
+    "properties": {
+     "question_frequency": {
+      "type": "string",
+      "enum": [
+       "after_few_lines",
+       "after_each_topic",
+       "after_section",
+       "off"
+      ],
+      "title": "Question Frequency"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question_frequency"
+    ],
+    "title": "PreferencesIn"
+   },
+   "PreferencesOut": {
+    "properties": {
+     "question_frequency": {
+      "type": "string",
+      "title": "Question Frequency"
+     },
+     "saved_frequency": {
+      "type": "string",
+      "title": "Saved Frequency"
+     },
+     "off_until": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Off Until"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question_frequency",
+     "saved_frequency",
+     "off_until"
+    ],
+    "title": "PreferencesOut"
+   },
+   "PrerequisiteItem": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "PrerequisiteItem"
+   },
+   "RefresherItem": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     },
+     "block_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block Id"
+     },
+     "body": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "chapter",
+     "reason",
+     "kind",
+     "block_id",
+     "body"
+    ],
+    "title": "RefresherItem"
+   },
+   "RefresherList": {
+    "properties": {
+     "refreshers": {
+      "items": {
+       "$ref": "#/components/schemas/RefresherItem"
+      },
+      "type": "array",
+      "title": "Refreshers"
+     },
+     "remaining": {
+      "type": "integer",
+      "title": "Remaining"
+     }
+    },
+    "type": "object",
+    "required": [
+     "refreshers",
+     "remaining"
+    ],
+    "title": "RefresherList"
+   },
+   "RefresherShown": {
+    "properties": {
+     "occurred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "details": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Details"
+     },
+     "type": {
+      "type": "string",
+      "const": "refresher_shown",
+      "title": "Type"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "RefresherShown"
+   },
+   "RepeatingBelief": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "concept": {
+      "type": "string",
+      "title": "Concept"
+     },
+     "belief": {
+      "type": "string",
+      "title": "Belief"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "concept",
+     "belief",
+     "status",
+     "evidence_count"
+    ],
+    "title": "RepeatingBelief"
+   },
+   "ReportBody": {
+    "properties": {
+     "target_type": {
+      "type": "string",
+      "enum": [
+       "question",
+       "lesson_block",
+       "explanation",
+       "diagnosis",
+       "other"
+      ],
+      "title": "Target Type"
+     },
+     "target_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Id"
+     },
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "target_type",
+     "message"
+    ],
+    "title": "ReportBody"
+   },
+   "ReportFiledOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "target_type": {
+      "type": "string",
+      "title": "Target Type"
+     },
+     "target_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Id"
+     },
+     "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Created At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "target_type",
+     "target_id",
+     "created_at"
+    ],
+    "title": "ReportFiledOut"
+   },
+   "ReviewBody": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "correct": {
+      "type": "boolean",
+      "title": "Correct"
+     },
+     "confidence": {
+      "$ref": "#/components/schemas/Confidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "correct",
+     "confidence"
+    ],
+    "title": "ReviewBody"
+   },
+   "ReviewOutcome": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "stability_days": {
+      "type": "number",
+      "title": "Stability Days"
+     },
+     "last_practised": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Last Practised"
+     },
+     "next_review_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Next Review At"
+     },
+     "recall": {
+      "type": "number",
+      "title": "Recall"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "stability_days",
+     "last_practised",
+     "next_review_at",
+     "recall"
+    ],
+    "title": "ReviewOutcome"
+   },
+   "SearchResponse": {
+    "properties": {
+     "query": {
+      "type": "string",
+      "title": "Query"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "hybrid",
+       "keyword_only"
+      ],
+      "title": "Mode"
+     },
+     "notice": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notice"
+     },
+     "results": {
+      "items": {
+       "$ref": "#/components/schemas/SearchResult"
+      },
+      "type": "array",
+      "title": "Results"
+     }
+    },
+    "type": "object",
+    "required": [
+     "query",
+     "mode",
+     "notice"
+    ],
+    "title": "SearchResponse"
+   },
+   "SearchResult": {
+    "properties": {
+     "type": {
+      "type": "string",
+      "enum": [
+       "note",
+       "explanation",
+       "concept",
+       "mistake"
+      ],
+      "title": "Type"
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "snippet": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Snippet"
+     },
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "link": {
+      "$ref": "#/components/schemas/Link"
+     }
+    },
+    "type": "object",
+    "required": [
+     "type",
+     "id",
+     "title",
+     "snippet",
+     "source",
+     "score",
+     "link"
+    ],
+    "title": "SearchResult"
+   },
+   "SessionView": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "goal": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Goal"
+     },
+     "planned_minutes": {
+      "type": "integer",
+      "title": "Planned Minutes"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Started At"
+     },
+     "ended_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ended At"
+     },
+     "active_seconds": {
+      "type": "integer",
+      "title": "Active Seconds"
+     },
+     "remaining_seconds": {
+      "type": "integer",
+      "title": "Remaining Seconds"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "goal",
+     "planned_minutes",
+     "status",
+     "started_at",
+     "ended_at",
+     "active_seconds",
+     "remaining_seconds"
+    ],
+    "title": "SessionView"
+   },
+   "SpanSelection": {
+    "properties": {
+     "start": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Start"
+     },
+     "end": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "End"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "word",
+       "formula",
+       "line",
+       "concept"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "start",
+     "end",
+     "kind"
+    ],
+    "title": "SpanSelection"
+   },
+   "StartBody": {
+    "properties": {
+     "goal": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Goal"
+     },
+     "planned_minutes": {
+      "type": "integer",
+      "maximum": 60.0,
+      "minimum": 1.0,
+      "title": "Planned Minutes",
+      "default": 60
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "StartBody"
+   },
+   "SubjectsBody": {
+    "properties": {
+     "subjects": {
+      "items": {
+       "type": "string",
+       "enum": [
+        "Physics",
+        "Chemistry",
+        "Maths",
+        "Biology"
+       ]
+      },
+      "type": "array",
+      "title": "Subjects"
+     }
+    },
+    "type": "object",
+    "required": [
+     "subjects"
+    ],
+    "title": "SubjectsBody",
+    "description": "Used for both the request and the response."
+   },
+   "TermSelection": {
+    "properties": {
+     "term_id": {
+      "type": "string",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Term Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "term_id"
+    ],
+    "title": "TermSelection"
+   },
+   "TextSelected": {
+    "properties": {
+     "occurred_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Occurred At"
+     },
+     "concept_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Id"
+     },
+     "session_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "uuid"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Session Id"
+     },
+     "details": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        },
+        {
+         "type": "number"
+        },
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "type": "object",
+      "title": "Details"
+     },
+     "type": {
+      "type": "string",
+      "const": "text_selected",
+      "title": "Type"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "type"
+    ],
+    "title": "TextSelected"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WalkView": {
+    "properties": {
+     "walk_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Walk Id"
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "concept_name": {
+      "type": "string",
+      "title": "Concept Name"
+     },
+     "complete": {
+      "type": "boolean",
+      "title": "Complete"
+     },
+     "root": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ConceptRef"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "chain": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptRef"
+      },
+      "type": "array",
+      "title": "Chain"
+     },
+     "checked": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptRef"
+      },
+      "type": "array",
+      "title": "Checked"
+     },
+     "pending": {
+      "items": {
+       "$ref": "#/components/schemas/ConceptRef"
+      },
+      "type": "array",
+      "title": "Pending"
+     },
+     "depth": {
+      "type": "integer",
+      "title": "Depth"
+     },
+     "choice": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "fix_root_now",
+         "carry_on"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Choice"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     }
+    },
+    "type": "object",
+    "required": [
+     "walk_id",
+     "concept_id",
+     "concept_name",
+     "complete",
+     "root",
+     "chain",
+     "checked",
+     "pending",
+     "depth",
+     "choice",
+     "message"
+    ],
+    "title": "WalkView"
+   },
+   "WeakConcept": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     },
+     "mastery": {
+      "type": "number",
+      "title": "Mastery"
+     },
+     "confidence": {
+      "type": "number",
+      "title": "Confidence"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     },
+     "evidence": {
+      "items": {
+       "$ref": "#/components/schemas/WeakEvidence"
+      },
+      "type": "array",
+      "title": "Evidence"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name",
+     "chapter",
+     "state",
+     "mastery",
+     "confidence",
+     "evidence_count",
+     "evidence",
+     "text"
+    ],
+    "title": "WeakConcept"
+   },
+   "WeakEvidence": {
+    "properties": {
+     "question_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Question Id"
+     },
+     "at": {
+      "type": "string",
+      "title": "At"
+     },
+     "confidence": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Confidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question_id",
+     "at"
+    ],
+    "title": "WeakEvidence"
+   },
+   "Why": {
+    "properties": {
+     "item_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Item Id"
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "evidence": {
+      "$ref": "#/components/schemas/WhyEvidence"
+     }
+    },
+    "type": "object",
+    "required": [
+     "item_id",
+     "concept_id",
+     "name",
+     "reason",
+     "evidence"
+    ],
+    "title": "Why"
+   },
+   "WhyEvidence": {
+    "properties": {
+     "wrong": {
+      "type": "integer",
+      "title": "Wrong"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "days_since_practice": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days Since Practice"
+     },
+     "recall": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recall"
+     },
+     "state": {
+      "type": "string",
+      "title": "State"
+     }
+    },
+    "type": "object",
+    "required": [
+     "wrong",
+     "total",
+     "chapter",
+     "days_since_practice",
+     "recall",
+     "state"
+    ],
+    "title": "WhyEvidence"
+   },
+   "content_topic__router__ConceptDetail": {
+    "properties": {
+     "reviewed_by_person": {
+      "type": "boolean",
+      "title": "Reviewed By Person",
+      "default": true
+     },
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "chapter_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Chapter Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "difficulty": {
+      "type": "integer",
+      "title": "Difficulty"
+     },
+     "sources": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Sources"
+     },
+     "prerequisites": {
+      "items": {
+       "$ref": "#/components/schemas/PrerequisiteItem"
+      },
+      "type": "array",
+      "title": "Prerequisites"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "chapter_id",
+     "name",
+     "difficulty",
+     "sources",
+     "prerequisites"
+    ],
+    "title": "ConceptDetail"
+   },
+   "learner_model__schemas__ConceptDetail": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "chapter": {
+      "type": "string",
+      "title": "Chapter"
+     },
+     "mastery": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 1.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mastery"
+     },
+     "state": {
+      "$ref": "#/components/schemas/ConceptState"
+     },
+     "evidence_count": {
+      "type": "integer",
+      "title": "Evidence Count"
+     },
+     "wrong_count": {
+      "type": "integer",
+      "title": "Wrong Count"
+     },
+     "provisional": {
+      "type": "boolean",
+      "title": "Provisional"
+     },
+     "last_practised_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Practised At"
+     },
+     "carried_forward": {
+      "type": "boolean",
+      "title": "Carried Forward"
+     },
+     "estimate_confidence": {
+      "type": "string",
+      "enum": [
+       "low",
+       "medium",
+       "high"
+      ],
+      "title": "Estimate Confidence"
+     },
+     "evidence_note": {
+      "type": "string",
+      "title": "Evidence Note"
+     },
+     "beliefs": {
+      "items": {
+       "$ref": "#/components/schemas/BeliefOut"
+      },
+      "type": "array",
+      "title": "Beliefs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "slug",
+     "name",
+     "subject",
+     "chapter",
+     "mastery",
+     "state",
+     "evidence_count",
+     "wrong_count",
+     "provisional",
+     "last_practised_at",
+     "carried_forward",
+     "estimate_confidence",
+     "evidence_note",
+     "beliefs"
+    ],
+    "title": "ConceptDetail"
+   }
+  }
+ }
+}
