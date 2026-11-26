@@ -3,7 +3,7 @@
 // Batched, with an idempotency key so a retry never duplicates. A failure is dropped: signals are not worth a blank screen.
 import { apiFetch } from "@/lib/api";
 
-type Signal = { type: "lesson_block_opened" | "text_selected"; concept_id?: string; details?: Record<string, string | number | boolean | null> };
+type Signal = { type: "lesson_block_opened" | "text_selected" | "widget_interacted"; concept_id?: string; details?: Record<string, string | number | boolean | null> };
 
 let queue: Signal[] = [];
 let timer: ReturnType<typeof setTimeout> | null = null;
