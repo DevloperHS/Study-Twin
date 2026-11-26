@@ -38,4 +38,6 @@ export async function answer(page: Page, right: boolean, confidence: Confidence 
 /** After a result: go to the next question or the summary. */
 export async function proceed(page: Page): Promise<void> {
   await page.getByRole("button", { name: /Next question|See your result/ }).click();
+  // The next question (or the summary) replaces the result; wait for that, so the next step never reads the old question.
+  await expect(page.getByTestId("answer-result")).toHaveCount(0);
 }

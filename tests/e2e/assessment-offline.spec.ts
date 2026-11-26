@@ -50,7 +50,7 @@ test.describe("offline and the service worker (assessment)", () => {
       await proceed(page);
     }
     await expect(page.getByRole("heading", { name: "Topic test finished" })).toBeVisible();
-    await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+    await page.goto(ids.appsDiagnostic);
     await page.getByRole("button", { name: "Start the 3 questions" }).click();
     await answer(page, true);
     await page.goto("/diagnosis");

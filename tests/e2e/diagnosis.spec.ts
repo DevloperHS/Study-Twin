@@ -42,7 +42,9 @@ test.describe("diagnosis (US-10, US-12) and root cause (US-11)", () => {
     await belief.getByRole("button", { name: "I disagree" }).click();
     await belief.getByLabel("Why do you disagree?").fill("I answered too fast, I know this one.");
     await belief.getByRole("button", { name: "Send my reason" }).click();
-    await expect(belief.getByTestId("challenged")).toContainText(/a person will review/i);
+    // The list may reorder once a belief is challenged, so look at the whole screen.
+    await expect(page.getByTestId("challenged")).toHaveCount(1);
+    await expect(page.getByTestId("challenged")).toContainText(/a person will review/i);
     const diagnosis = await student.api<{ wrong_beliefs: { status: string }[] }>("/api/v1/diagnosis");
     expect(diagnosis.json.wrong_beliefs.some((b) => b.status === "challenged")).toBe(true);
   });

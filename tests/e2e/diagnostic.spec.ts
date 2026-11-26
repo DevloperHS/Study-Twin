@@ -32,14 +32,14 @@ test.describe("diagnostic (US-2)", () => {
 
   test("skipping is allowed, and the app says what it will then not know", async ({ page, student }) => {
     const ids = await seededIds(student);
-    await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+    await page.goto(ids.appsDiagnostic);
     await page.getByRole("link", { name: "Skip the questions for now" }).click();
     await expect(page).toHaveURL(/\/chapter\?id=/);
     const open = await student.api<{ runs: unknown[] }>("/api/v1/assessment/runs/in-progress");
     expect(open.json.runs).toEqual([]);
 
     // Skipping each question one by one ends in an honest result: nothing is known yet.
-    await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+    await page.goto(ids.appsDiagnostic);
     await page.getByRole("button", { name: "Start the 3 questions" }).click();
     for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Skip this question" }).click();
     await expect(page.getByRole("heading", { name: "Your first guess" })).toBeVisible();
@@ -48,7 +48,7 @@ test.describe("diagnostic (US-2)", () => {
 
   test("a diagnostic left in the middle resumes after a reload", async ({ page, student }) => {
     const ids = await seededIds(student);
-    await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+    await page.goto(ids.appsDiagnostic);
     await page.getByRole("button", { name: "Start the 3 questions" }).click();
     await answer(page, true);
     await proceed(page);

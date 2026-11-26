@@ -59,7 +59,7 @@ test("every new assessment screen passes axe and follows the look and feel rules
   await page.getByRole("button", { name: "Start session" }).click();
   await expect(page.getByTestId("timer-status")).toContainText("Running");
 
-  await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+  await page.goto(ids.appsDiagnostic);
   await expect(page.getByTestId("diagnostic-skip-note")).toBeVisible();
   await check("diagnostic intro");
   await page.getByRole("button", { name: "Start the 3 questions" }).click();
@@ -115,7 +115,7 @@ test("every new assessment screen passes axe and follows the look and feel rules
   await check("practice");
 
   await page.goto("/");
-  student.failConcept("The chain rule");
+  student.failConcept("Related rates"); // attempts 30 days ago, so it is due
   await page.reload();
   await expect(page.getByTestId("due-item").first()).toBeVisible();
   await page.getByTestId("due-item").first().getByRole("button", { name: "Why this?" }).click();

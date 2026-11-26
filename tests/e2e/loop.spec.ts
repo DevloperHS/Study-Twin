@@ -15,7 +15,7 @@ test("the Chain Rule loop", async ({ page, student }) => {
   await expect(page.getByTestId("timer-status")).toContainText("Running");
 
   // 1. The diagnostic of the next chapter.
-  await page.goto(`/diagnostic?chapter=${ids.appsId}`);
+  await page.goto(ids.appsDiagnostic);
   await page.getByRole("button", { name: "Start the 3 questions" }).click();
   for (let i = 0; i < 3; i++) {
     await answer(page, true);

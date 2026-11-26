@@ -133,6 +133,7 @@ test.describe("topic test (US-9)", () => {
       await expect(page.getByTestId("answer-result")).toContainText("Passed");
       await tabTo(() => page.getByRole("button", { name: /Next question|See your result/ }));
       await page.keyboard.press("Enter");
+      await expect(page.getByTestId("answer-result")).toHaveCount(0);
     }
     await expect(page.getByRole("heading", { name: "Topic test finished" })).toBeVisible();
   });
