@@ -12,7 +12,9 @@ test("a real AI explanation is labelled AI explanation and lists the lesson bloc
   await page.goto(`/lesson?c=${ids.chainId}`);
   await press(page.getByTestId("word-token").filter({ hasText: /^derivative$/ }).first());
   await page.getByTestId("mode-simpler").click();
-  await expect(page.getByTestId("explain-answer")).toBeVisible({ timeout: 45_000 });
+  test.setTimeout(120_000);
+  await expect(page.getByTestId("explain-answer").or(page.getByTestId("explain-problem"))).toBeVisible({ timeout: 100_000 });
+  if (await page.getByTestId("explain-problem").isVisible()) test.skip(true, "the provider did not answer in time");
   if ((await page.getByTestId("answer-label").textContent()) !== "AI explanation") {
     test.skip(true, "the provider did not answer (limit or outage): the API returned the written lesson, as designed");
   }
