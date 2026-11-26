@@ -123,6 +123,21 @@ export function ExplainSheet({ target, blocks, conceptId, onClose }: Props) {
       ref={dialog}
       aria-labelledby="sheet-title"
       onClose={onClose}
+      onKeyDown={(e) => {
+        // Keep Tab inside the sheet: from the last control go to the first, and the other way round.
+        if (e.key !== "Tab") return;
+        const items = Array.from(dialog.current?.querySelectorAll<HTMLElement>("button:not([disabled]), textarea, input, a[href]") ?? []);
+        if (items.length === 0) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }}
       onClick={(e) => {
         if (e.target === dialog.current) dialog.current?.close();
       }}

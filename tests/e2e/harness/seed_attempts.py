@@ -1,4 +1,4 @@
-"""Records three wrong topic-test answers for a student and a concept, through the real learner_model service.
+"""Records three wrong topic-test answers, 30 days ago (so the concept is due for revision), for a student and a concept, through the real learner_model service.
 
 The assessment component (topic test screen) does not exist yet, so this stands in for it in the web tests: the
 learner model, revision and chapter routes then answer from real stored attempts. Run from apps/api:
@@ -10,6 +10,7 @@ import json
 import os
 import sys
 import uuid
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, os.getcwd())
@@ -39,7 +40,8 @@ def main(auth_user_id: str, concept_name: str) -> None:
     student_id = ensure_student(app, auth_user_id)
     results = [
         AttemptIn(attempt_id=uuid.uuid4(), question_id=r.id, correct=False, score=0.0,
-                  response={"selected": ["b"]}, confidence="certain", response_ms=9000)
+                  response={"selected": ["b"]}, confidence="certain", response_ms=9000,
+                  occurred_at=datetime.now(UTC) - timedelta(days=30))
         for r in rows
     ]
     with student_session(app, student_id) as session:

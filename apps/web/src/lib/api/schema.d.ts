@@ -315,6 +315,271 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/diagnosis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Diagnosis */
+        get: operations["get_diagnosis_api_v1_diagnosis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnosis/beliefs/{belief_id}/challenge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Challenge */
+        post: operations["challenge_api_v1_diagnosis_beliefs__belief_id__challenge_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnosis/root-cause/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Root Cause
+         * @description Start the walk once the concept was failed twice, or resume the one already stored.
+         */
+        get: operations["root_cause_api_v1_diagnosis_root_cause__concept_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/diagnosis/root-cause/{concept_id}/choose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Choose */
+        post: operations["choose_api_v1_diagnosis_root_cause__concept_id__choose_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learner/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Map */
+        get: operations["get_map_api_v1_learner_map_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/learner/concepts/{concept_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Concept */
+        get: operations["get_concept_api_v1_learner_concepts__concept_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Due */
+        get: operations["get_due_api_v1_revision_due_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/refreshers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Refreshers */
+        get: operations["get_refreshers_api_v1_revision_refreshers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/chapters/{chapter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Chapter */
+        get: operations["get_chapter_api_v1_revision_chapters__chapter_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/why/{item_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Why */
+        get: operations["get_why_api_v1_revision_why__item_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/revision/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Review */
+        post: operations["post_review_api_v1_revision_review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/explain": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Explain */
+        post: operations["explain_api_v1_explain_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Notes */
+        get: operations["list_notes_api_v1_notes_get"];
+        put?: never;
+        /** Save Note */
+        post: operations["save_note_api_v1_notes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{note_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Note */
+        get: operations["get_note_api_v1_notes__note_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Note */
+        delete: operations["delete_note_api_v1_notes__note_id__delete"];
+        options?: never;
+        head?: never;
+        /** Edit Note */
+        patch: operations["edit_note_api_v1_notes__note_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search
+         * @description Keywords always; meaning too when the query can be embedded. The AI is only asked when the
+         *     student has notes with vectors (or notes waiting for one), so a student with none costs no quota.
+         */
+        get: operations["search_api_v1_search_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -343,6 +608,59 @@ export interface components {
             /** Duplicate */
             duplicate: boolean;
         };
+        /**
+         * BeliefItem
+         * @description A wrong belief or a number-mistake pattern: always a status, evidence and confidence.
+         */
+        BeliefItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "belief" | "number_mistake";
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Concept Name */
+            concept_name: string;
+            /** Belief */
+            belief: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "hypothesis" | "confirmed" | "resolved" | "challenged";
+            /** Confidence */
+            confidence: number;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Evidence */
+            evidence: components["schemas"]["EvidenceOut"][];
+            /** Text */
+            text: string;
+            /** Can Challenge */
+            can_challenge: boolean;
+        };
+        /** BeliefOut */
+        BeliefOut: {
+            /** Belief Key */
+            belief_key: string;
+            /** Hypothesis */
+            hypothesis: string;
+            /** Status */
+            status: string;
+            /** Confidence */
+            confidence: number;
+            /** Evidence Count */
+            evidence_count: number;
+        };
         /** BlockOut */
         BlockOut: {
             /**
@@ -360,6 +678,11 @@ export interface components {
             formula_terms: string[];
             /** Diagram Ref */
             diagram_ref?: string | null;
+        };
+        /** ChallengeIn */
+        ChallengeIn: {
+            /** Reason */
+            reason: string;
         };
         /** ChapterItem */
         ChapterItem: {
@@ -384,6 +707,25 @@ export interface components {
             subject: string;
             /** Chapters */
             chapters: components["schemas"]["ChapterItem"][];
+        };
+        /** ChapterNote */
+        ChapterNote: {
+            /**
+             * Note Id
+             * Format: uuid
+             */
+            note_id: string;
+            /** Concept Id */
+            concept_id: string | null;
+            /** Selected Text */
+            selected_text: string;
+            /** Note Text */
+            note_text: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** ChapterOverview */
         ChapterOverview: {
@@ -414,33 +756,26 @@ export interface components {
             /** Leads To */
             leads_to: components["schemas"]["LeadsTo"][];
         };
-        /** ConceptDetail */
-        ConceptDetail: {
+        /** ChapterSet */
+        ChapterSet: {
+            /** Chapter */
+            chapter: string;
+            /** Missed Questions */
+            missed_questions: components["schemas"]["MissedQuestion"][];
+            /** Low Mastery */
+            low_mastery: components["schemas"]["LowMasteryConcept"][];
+            /** Notes */
+            notes: components["schemas"]["ChapterNote"][];
+            /** Repeating Beliefs */
+            repeating_beliefs: components["schemas"]["RepeatingBelief"][];
+        };
+        /** ChoiceIn */
+        ChoiceIn: {
             /**
-             * Reviewed By Person
-             * @default true
+             * Choice
+             * @enum {string}
              */
-            reviewed_by_person: boolean;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Chapter Id
-             * Format: uuid
-             */
-            chapter_id: string;
-            /** Name */
-            name: string;
-            /** Difficulty */
-            difficulty: number;
-            /** Sources */
-            sources: {
-                [key: string]: unknown;
-            }[];
-            /** Prerequisites */
-            prerequisites: components["schemas"]["PrerequisiteItem"][];
+            choice: "fix_root_now" | "carry_on";
         };
         /** ConceptItem */
         ConceptItem: {
@@ -454,6 +789,62 @@ export interface components {
             /** Difficulty */
             difficulty: number;
         };
+        /** ConceptRef */
+        ConceptRef: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * ConceptState
+         * @enum {string}
+         */
+        ConceptState: "not_seen" | "shaky" | "understood" | "solid";
+        /** ConceptStatus */
+        ConceptStatus: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Chapter */
+            chapter: string;
+            /** Mastery */
+            mastery: number | null;
+            state: components["schemas"]["ConceptState"];
+            /** Evidence Count */
+            evidence_count: number;
+            /** Wrong Count */
+            wrong_count: number;
+            /** Provisional */
+            provisional: boolean;
+            /** Last Practised At */
+            last_practised_at: string | null;
+            /** Carried Forward */
+            carried_forward: boolean;
+            /**
+             * Estimate Confidence
+             * @enum {string}
+             */
+            estimate_confidence: "low" | "medium" | "high";
+            /** Evidence Note */
+            evidence_note: string;
+        };
+        /**
+         * Confidence
+         * @enum {string}
+         */
+        Confidence: "guessing" | "fairly_sure" | "certain";
         /** ConsentIn */
         ConsentIn: {
             /** Policy Version */
@@ -501,6 +892,52 @@ export interface components {
                 [key: string]: number;
             };
         };
+        /** DiagnosisOut */
+        DiagnosisOut: {
+            /** Weak Concepts */
+            weak_concepts: components["schemas"]["WeakConcept"][];
+            /** Wrong Beliefs */
+            wrong_beliefs: components["schemas"]["BeliefItem"][];
+            /** Number Mistakes */
+            number_mistakes: components["schemas"]["BeliefItem"][];
+        };
+        /** DueItem */
+        DueItem: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Chapter */
+            chapter: string;
+            /** Subject */
+            subject: string;
+            /** State */
+            state: string;
+            /** Recall */
+            recall: number;
+            /** Priority */
+            priority: number;
+            /** Reason */
+            reason: string;
+            /**
+             * Due From
+             * Format: date-time
+             */
+            due_from: string;
+            /**
+             * Due Until
+             * Format: date-time
+             */
+            due_until: string;
+        };
+        /** DueList */
+        DueList: {
+            /** Items */
+            items: components["schemas"]["DueItem"][];
+        };
         /** Empty */
         Empty: Record<string, never>;
         /** EndBody */
@@ -518,6 +955,75 @@ export interface components {
             idempotency_key: string;
             /** Events */
             events: (components["schemas"]["LessonBlockOpened"] | components["schemas"]["TextSelected"] | components["schemas"]["RefresherShown"])[];
+        };
+        /** EvidenceOut */
+        EvidenceOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "wrong" | "pass" | "challenge";
+            /** Question Id */
+            question_id?: string | null;
+            /** Confidence */
+            confidence?: string | null;
+            /** Is Confirmation */
+            is_confirmation?: boolean | null;
+            /** Reason */
+            reason?: string | null;
+            /** At */
+            at: string;
+        };
+        /** ExplainRequest */
+        ExplainRequest: {
+            /**
+             * Block Id
+             * Format: uuid
+             */
+            block_id: string;
+            /** Selection */
+            selection: components["schemas"]["SpanSelection"] | components["schemas"]["TermSelection"];
+            /**
+             * Mode
+             * @default explain
+             * @enum {string}
+             */
+            mode: "explain" | "simpler" | "steps" | "example";
+            /**
+             * Level
+             * @default standard
+             * @enum {string}
+             */
+            level: "basic" | "standard" | "advanced";
+        };
+        /** ExplainResponse */
+        ExplainResponse: {
+            /** Text */
+            text: string;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "AI explanation" | "Reviewed by a person";
+            /** Source Block Ids */
+            source_block_ids: string[];
+            /**
+             * From Cache
+             * @default false
+             */
+            from_cache: boolean;
+            /**
+             * Fallback
+             * @default false
+             */
+            fallback: boolean;
+            /** Reason */
+            reason?: ("limit" | "unavailable") | null;
+            /**
+             * Has Numbers
+             * @default false
+             */
+            has_numbers: boolean;
         };
         /** ExternalPrerequisite */
         ExternalPrerequisite: {
@@ -629,6 +1135,128 @@ export interface components {
              */
             type: "lesson_block_opened";
         };
+        /** Link */
+        Link: {
+            /** Concept Id */
+            concept_id?: string | null;
+            /** Chapter Id */
+            chapter_id?: string | null;
+            /** Block Id */
+            block_id?: string | null;
+            /** Note Id */
+            note_id?: string | null;
+            /** Question Id */
+            question_id?: string | null;
+        };
+        /** LowMasteryConcept */
+        LowMasteryConcept: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** State */
+            state: string;
+            /** Mastery */
+            mastery: number;
+        };
+        /** MapOut */
+        MapOut: {
+            /** Chapter Id */
+            chapter_id: string | null;
+            /** Concepts */
+            concepts: components["schemas"]["ConceptStatus"][];
+        };
+        /** MissedQuestion */
+        MissedQuestion: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Concept */
+            concept: string;
+            /** Stem */
+            stem: string;
+            /**
+             * Last Attempted At
+             * Format: date-time
+             */
+            last_attempted_at: string;
+        };
+        /** NoteIn */
+        NoteIn: {
+            /** Text */
+            text: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explanation" | "formula" | "example" | "diagram";
+            /** Source Block Id */
+            source_block_id?: string | null;
+            /** Concept Id */
+            concept_id?: string | null;
+        };
+        /** NoteList */
+        NoteList: {
+            /** Notes */
+            notes: components["schemas"]["NoteOut"][];
+        };
+        /** NoteOut */
+        NoteOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Source Block Id */
+            source_block_id: string | null;
+            /** Concept Id */
+            concept_id: string | null;
+            /** Chapter Id */
+            chapter_id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explanation" | "formula" | "example" | "diagram";
+            /** Text */
+            text: string;
+            /** Note */
+            note: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Embedding Status
+             * @enum {string}
+             */
+            embedding_status: "ready" | "pending" | "skipped_private";
+            /** Embedding Pending */
+            embedding_pending: boolean;
+        };
+        /** NotePatch */
+        NotePatch: {
+            /** Text */
+            text?: string | null;
+            /** Note */
+            note?: string | null;
+        };
         /** PolicyOut */
         PolicyOut: {
             /** Version */
@@ -667,6 +1295,33 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** RefresherItem */
+        RefresherItem: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Chapter */
+            chapter: string;
+            /** Reason */
+            reason: string;
+            /** Kind */
+            kind: string;
+            /** Block Id */
+            block_id: string | null;
+            /** Body */
+            body: string | null;
+        };
+        /** RefresherList */
+        RefresherList: {
+            /** Refreshers */
+            refreshers: components["schemas"]["RefresherItem"][];
+            /** Remaining */
+            remaining: number;
+        };
         /** RefresherShown */
         RefresherShown: {
             /** Occurred At */
@@ -684,6 +1339,22 @@ export interface components {
              * @enum {string}
              */
             type: "refresher_shown";
+        };
+        /** RepeatingBelief */
+        RepeatingBelief: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Concept */
+            concept: string;
+            /** Belief */
+            belief: string;
+            /** Status */
+            status: string;
+            /** Evidence Count */
+            evidence_count: number;
         };
         /** ReportBody */
         ReportBody: {
@@ -716,6 +1387,75 @@ export interface components {
              */
             created_at: string;
         };
+        /** ReviewBody */
+        ReviewBody: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Correct */
+            correct: boolean;
+            confidence: components["schemas"]["Confidence"];
+        };
+        /** ReviewOutcome */
+        ReviewOutcome: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Stability Days */
+            stability_days: number;
+            /**
+             * Last Practised
+             * Format: date-time
+             */
+            last_practised: string;
+            /**
+             * Next Review At
+             * Format: date-time
+             */
+            next_review_at: string;
+            /** Recall */
+            recall: number;
+        };
+        /** SearchResponse */
+        SearchResponse: {
+            /** Query */
+            query: string;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "hybrid" | "keyword_only";
+            /** Notice */
+            notice: string | null;
+            /** Results */
+            results?: components["schemas"]["SearchResult"][];
+        };
+        /** SearchResult */
+        SearchResult: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "note" | "explanation" | "concept" | "mistake";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Snippet */
+            snippet: string | null;
+            /** Source */
+            source: string;
+            /** Score */
+            score: number;
+            link: components["schemas"]["Link"];
+        };
         /** SessionView */
         SessionView: {
             /**
@@ -741,6 +1481,18 @@ export interface components {
             /** Remaining Seconds */
             remaining_seconds: number;
         };
+        /** SpanSelection */
+        SpanSelection: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "word" | "formula" | "line" | "concept";
+        };
         /** StartBody */
         StartBody: {
             /** Goal */
@@ -758,6 +1510,11 @@ export interface components {
         SubjectsBody: {
             /** Subjects */
             subjects: ("Physics" | "Chemistry" | "Maths" | "Biology")[];
+        };
+        /** TermSelection */
+        TermSelection: {
+            /** Term Id */
+            term_id: string;
         };
         /** TextSelected */
         TextSelected: {
@@ -789,6 +1546,171 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WalkView */
+        WalkView: {
+            /**
+             * Walk Id
+             * Format: uuid
+             */
+            walk_id: string;
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Concept Name */
+            concept_name: string;
+            /** Complete */
+            complete: boolean;
+            root: components["schemas"]["ConceptRef"] | null;
+            /** Chain */
+            chain: components["schemas"]["ConceptRef"][];
+            /** Checked */
+            checked: components["schemas"]["ConceptRef"][];
+            /** Pending */
+            pending: components["schemas"]["ConceptRef"][];
+            /** Depth */
+            depth: number;
+            /** Choice */
+            choice: ("fix_root_now" | "carry_on") | null;
+            /** Message */
+            message: string;
+        };
+        /** WeakConcept */
+        WeakConcept: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Chapter */
+            chapter: string;
+            /** State */
+            state: string;
+            /** Mastery */
+            mastery: number;
+            /** Confidence */
+            confidence: number;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Evidence */
+            evidence: components["schemas"]["WeakEvidence"][];
+            /** Text */
+            text: string;
+        };
+        /** WeakEvidence */
+        WeakEvidence: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** At */
+            at: string;
+            /** Confidence */
+            confidence?: string | null;
+        };
+        /** Why */
+        Why: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            evidence: components["schemas"]["WhyEvidence"];
+        };
+        /** WhyEvidence */
+        WhyEvidence: {
+            /** Wrong */
+            wrong: number;
+            /** Total */
+            total: number;
+            /** Chapter */
+            chapter: string;
+            /** Days Since Practice */
+            days_since_practice: number | null;
+            /** Recall */
+            recall: number | null;
+            /** State */
+            state: string;
+        };
+        /** ConceptDetail */
+        content_topic__router__ConceptDetail: {
+            /**
+             * Reviewed By Person
+             * @default true
+             */
+            reviewed_by_person: boolean;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Chapter Id
+             * Format: uuid
+             */
+            chapter_id: string;
+            /** Name */
+            name: string;
+            /** Difficulty */
+            difficulty: number;
+            /** Sources */
+            sources: {
+                [key: string]: unknown;
+            }[];
+            /** Prerequisites */
+            prerequisites: components["schemas"]["PrerequisiteItem"][];
+        };
+        /** ConceptDetail */
+        learner_model__schemas__ConceptDetail: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Slug */
+            slug: string;
+            /** Name */
+            name: string;
+            /** Subject */
+            subject: string;
+            /** Chapter */
+            chapter: string;
+            /** Mastery */
+            mastery: number | null;
+            state: components["schemas"]["ConceptState"];
+            /** Evidence Count */
+            evidence_count: number;
+            /** Wrong Count */
+            wrong_count: number;
+            /** Provisional */
+            provisional: boolean;
+            /** Last Practised At */
+            last_practised_at: string | null;
+            /** Carried Forward */
+            carried_forward: boolean;
+            /**
+             * Estimate Confidence
+             * @enum {string}
+             */
+            estimate_confidence: "low" | "medium" | "high";
+            /** Evidence Note */
+            evidence_note: string;
+            /** Beliefs */
+            beliefs: components["schemas"]["BeliefOut"][];
         };
     };
     responses: never;
@@ -1077,7 +1999,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ConceptDetail"];
+                    "application/json": components["schemas"]["content_topic__router__ConceptDetail"];
                 };
             };
             /** @description Validation Error */
@@ -1453,6 +2375,577 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportFiledOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_diagnosis_api_v1_diagnosis_get: {
+        parameters: {
+            query?: {
+                chapter_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiagnosisOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    challenge_api_v1_diagnosis_beliefs__belief_id__challenge_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                belief_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChallengeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BeliefItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    root_cause_api_v1_diagnosis_root_cause__concept_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    choose_api_v1_diagnosis_root_cause__concept_id__choose_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChoiceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalkView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_map_api_v1_learner_map_get: {
+        parameters: {
+            query?: {
+                chapter_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_concept_api_v1_learner_concepts__concept_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                concept_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["learner_model__schemas__ConceptDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_due_api_v1_revision_due_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DueList"];
+                };
+            };
+        };
+    };
+    get_refreshers_api_v1_revision_refreshers_get: {
+        parameters: {
+            query: {
+                concept_id: string;
+                session_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RefresherList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chapter_api_v1_revision_chapters__chapter_id__get: {
+        parameters: {
+            query?: {
+                subject?: string | null;
+            };
+            header?: never;
+            path: {
+                chapter_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChapterSet"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_why_api_v1_revision_why__item_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Why"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_review_api_v1_revision_review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewOutcome"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    explain_api_v1_explain_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExplainRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplainResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_notes_api_v1_notes_get: {
+        parameters: {
+            query?: {
+                chapter_id?: string | null;
+                concept_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_note_api_v1_notes_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_note_api_v1_notes__note_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_note_api_v1_notes__note_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_note_api_v1_notes__note_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                note_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NotePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_api_v1_search_get: {
+        parameters: {
+            query: {
+                q: string;
+                subject?: string | null;
+                chapter_id?: string | null;
+                type?: ("note" | "explanation" | "concept" | "mistake") | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResponse"];
                 };
             };
             /** @description Validation Error */
