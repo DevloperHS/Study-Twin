@@ -67,7 +67,8 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
   }, [checked, rawPlan, block.params]);
   const planReady = Boolean(given) || !planQuery.isPending;
 
-  const report = useMemo(() => createReporter(block.widget, block.id), [block.widget, block.id]);
+  const reporter = useMemo(() => createReporter(block.widget, block.id), [block.widget, block.id]);
+  useEffect(() => () => reporter.dispose(), [reporter]);
 
   useEffect(() => {
     const el = holder.current;
@@ -98,7 +99,7 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
     const W = Comp;
     body = (
       <Suspense fallback={<p role="status" className="text-sm">Loading…</p>}>
-        <W params={params as never} plan={plan} reducedMotion={reduced} onInteract={report} description={block.description} data={data} />
+        <W params={params as never} plan={plan} reducedMotion={reduced} onInteract={reporter.report} description={block.description} data={data} />
       </Suspense>
     );
   }

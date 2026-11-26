@@ -17,24 +17,32 @@ export class Counter {
   }
 }
 
-/** Returns the function a widget calls on each interaction. Sent after 1.5 s of quiet, and when the page hides. */
-export function createReporter(widgetId: string, blockId: string | null): (a: Action) => void {
+export type Reporter = { report: (a: Action) => void; /** Sends what is pending and stops listening. Call when the widget goes away. */ dispose: () => void };
+
+/** Sent after 1.5 s of quiet, when the page hides, and when the widget goes away. */
+export function createReporter(widgetId: string, blockId: string | null): Reporter {
   const counter = new Counter();
   let timer: ReturnType<typeof setTimeout> | null = null;
   const send = () => {
     timer = null;
-    if (!blockId) {
-      counter.flush();
-      return;
-    }
-    for (const e of counter.flush()) {
+    const events = counter.flush();
+    if (!blockId) return;
+    for (const e of events) {
       recordSignal({ type: "widget_interacted", details: { widget: widgetId, block_id: blockId, action: e.action, count: e.count } });
     }
   };
-  if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && send());
-  return (a) => {
-    counter.add(a);
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(send, 1500);
+  const onHide = () => document.visibilityState === "hidden" && send();
+  if (typeof document !== "undefined") document.addEventListener("visibilitychange", onHide);
+  return {
+    report: (a) => {
+      counter.add(a);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(send, 1500);
+    },
+    dispose: () => {
+      if (timer) clearTimeout(timer);
+      send();
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onHide);
+    },
   };
 }
