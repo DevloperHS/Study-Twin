@@ -175,6 +175,13 @@ not_known: [{concept_id, name, text}]}`. Summary (root check): `{text, complete,
 11. Chain Rule loop at HTTP level; Hypothesis properties.
 12. Review and simplify.
 
+Status: all twelve tasks are done. Test files: `test_assessment_schema`, `test_diagnostic`, `test_topic_test`,
+`test_resume_and_isolation`, `test_pulled_questions`, `test_root_check`, `test_leakage_and_settings` (every route
+and error checked on raw text; route inventory read from `/openapi.json`), `test_chain_rule_loop` (task 11, HTTP
+level: diagnostic, failed Chain Rule test, finish, `GET /revision/refreshers`, `GET /diagnosis`); unit tests for
+grading (all 32 MSQ combinations, Hypothesis) and numeric answers (Hypothesis on tolerance and unit conversion).
+The score band is coarse on purpose: `almost` means some credit, `not_yet` means none; it never reveals a count.
+
 ## 9. Acceptance
 
 All assessment tests and the full suite pass; MSQ grading exact over all 32 combinations; pass threshold exactly 0.6;
