@@ -1715,6 +1715,651 @@
     }
    }
   },
+  "/api/v1/assessment/diagnostics": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Start Diagnostic",
+    "operationId": "start_diagnostic_api_v1_assessment_diagnostics_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DiagnosticStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/tests": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Start Test",
+    "operationId": "start_test_api_v1_assessment_tests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TestStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/root-checks": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Start Root Check",
+    "operationId": "start_root_check_api_v1_assessment_root_checks_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RootCheckStartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/runs/in-progress": {
+   "get": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Runs In Progress",
+    "description": "The student's open quizzes, so the app can offer to continue after it was closed.",
+    "operationId": "runs_in_progress_api_v1_assessment_runs_in_progress_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OpenRuns"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/diagnostics/{run_id}": {
+   "get": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Get Run",
+    "operationId": "get_run_api_v1_assessment_diagnostics__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/diagnostics/{run_id}/answers": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Answer",
+    "operationId": "post_answer_api_v1_assessment_diagnostics__run_id__answers_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnswerOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/diagnostics/{run_id}/finish": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Finish",
+    "operationId": "post_finish_api_v1_assessment_diagnostics__run_id__finish_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FinishIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/tests/{run_id}": {
+   "get": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Get Run",
+    "operationId": "get_run_api_v1_assessment_tests__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/tests/{run_id}/answers": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Answer",
+    "operationId": "post_answer_api_v1_assessment_tests__run_id__answers_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnswerOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/tests/{run_id}/finish": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Finish",
+    "operationId": "post_finish_api_v1_assessment_tests__run_id__finish_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FinishIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/root-checks/{run_id}": {
+   "get": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Get Run",
+    "operationId": "get_run_api_v1_assessment_root_checks__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/root-checks/{run_id}/answers": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Answer",
+    "operationId": "post_answer_api_v1_assessment_root_checks__run_id__answers_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnswerOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/root-checks/{run_id}/finish": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Post Finish",
+    "operationId": "post_finish_api_v1_assessment_root_checks__run_id__finish_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FinishIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/v1/assessment/diagnostics/{run_id}/skip": {
+   "post": {
+    "tags": [
+     "assessment"
+    ],
+    "summary": "Skip Question",
+    "operationId": "skip_question_api_v1_assessment_diagnostics__run_id__skip_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "uuid",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SkipIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SkipOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/v1/health": {
    "get": {
     "summary": "Health",
@@ -1738,6 +2383,90 @@
  },
  "components": {
   "schemas": {
+   "AnswerIn": {
+    "properties": {
+     "question_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Question Id"
+     },
+     "selected": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "maxItems": 5,
+      "title": "Selected"
+     },
+     "confidence": {
+      "$ref": "#/components/schemas/Confidence"
+     },
+     "response_ms": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 86400000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response Ms"
+     },
+     "numeric": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/NumericIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "question_id",
+     "selected",
+     "confidence"
+    ],
+    "title": "AnswerIn"
+   },
+   "AnswerOut": {
+    "properties": {
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "band": {
+      "type": "string",
+      "enum": [
+       "passed",
+       "almost",
+       "not_yet"
+      ],
+      "title": "Band"
+     },
+     "finished": {
+      "type": "boolean",
+      "title": "Finished"
+     },
+     "progress": {
+      "$ref": "#/components/schemas/Progress"
+     }
+    },
+    "type": "object",
+    "required": [
+     "passed",
+     "band",
+     "finished",
+     "progress"
+    ],
+    "title": "AnswerOut",
+    "description": "The only things an answer reveals: passed or not, and a coarse band."
+   },
    "BatchResult": {
     "properties": {
      "accepted": {
@@ -2178,25 +2907,6 @@
     ],
     "title": "ConceptItem"
    },
-   "ConceptRef": {
-    "properties": {
-     "concept_id": {
-      "type": "string",
-      "format": "uuid",
-      "title": "Concept Id"
-     },
-     "name": {
-      "type": "string",
-      "title": "Name"
-     }
-    },
-    "type": "object",
-    "required": [
-     "concept_id",
-     "name"
-    ],
-    "title": "ConceptRef"
-   },
    "ConceptState": {
     "type": "string",
     "enum": [
@@ -2462,6 +3172,34 @@
      "number_mistakes"
     ],
     "title": "DiagnosisOut"
+   },
+   "DiagnosticStartIn": {
+    "properties": {
+     "chapter_id": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Chapter Id"
+     },
+     "subject": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "chapter_id"
+    ],
+    "title": "DiagnosticStartIn"
    },
    "DueItem": {
     "properties": {
@@ -2808,6 +3546,12 @@
      "chapter_id"
     ],
     "title": "ExternalPrerequisite"
+   },
+   "FinishIn": {
+    "properties": {},
+    "additionalProperties": false,
+    "type": "object",
+    "title": "FinishIn"
    },
    "Graph": {
     "properties": {
@@ -3384,6 +4128,90 @@
     "type": "object",
     "title": "NotePatch"
    },
+   "NumericIn": {
+    "properties": {
+     "value": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Value"
+     },
+     "unit": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 30
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Unit"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "value"
+    ],
+    "title": "NumericIn"
+   },
+   "OpenRun": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "diagnostic",
+       "topic_test",
+       "root_check"
+      ],
+      "title": "Kind"
+     },
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "progress": {
+      "$ref": "#/components/schemas/Progress"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "chapter_id",
+     "progress"
+    ],
+    "title": "OpenRun"
+   },
+   "OpenRuns": {
+    "properties": {
+     "runs": {
+      "items": {
+       "$ref": "#/components/schemas/OpenRun"
+      },
+      "type": "array",
+      "title": "Runs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "runs"
+    ],
+    "title": "OpenRuns"
+   },
    "PolicyOut": {
     "properties": {
      "version": {
@@ -3483,6 +4311,80 @@
      "name"
     ],
     "title": "PrerequisiteItem"
+   },
+   "Progress": {
+    "properties": {
+     "done": {
+      "type": "integer",
+      "title": "Done"
+     },
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "done",
+     "total"
+    ],
+    "title": "Progress"
+   },
+   "QuestionOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "concept_name": {
+      "type": "string",
+      "title": "Concept Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "mcq",
+       "msq"
+      ],
+      "title": "Kind"
+     },
+     "stem": {
+      "type": "string",
+      "title": "Stem"
+     },
+     "options": {
+      "items": {
+       "additionalProperties": {
+        "type": "string"
+       },
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Options"
+     },
+     "position": {
+      "type": "integer",
+      "title": "Position"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "concept_id",
+     "concept_name",
+     "kind",
+     "stem",
+     "options",
+     "position"
+    ],
+    "title": "QuestionOut",
+    "description": "What a student may see before answering: no purpose, no key, no belief, no count of right options."
    },
    "RefresherItem": {
     "properties": {
@@ -3814,6 +4716,141 @@
     ],
     "title": "ReviewOutcome"
    },
+   "RootCheckStartIn": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "concept_id"
+    ],
+    "title": "RootCheckStartIn"
+   },
+   "RunOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "diagnostic",
+       "topic_test",
+       "root_check"
+      ],
+      "title": "Kind"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "in_progress",
+       "finished"
+      ],
+      "title": "Status"
+     },
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "concepts": {
+      "items": {
+       "$ref": "#/components/schemas/assessment__schemas__ConceptRef"
+      },
+      "type": "array",
+      "title": "Concepts"
+     },
+     "progress": {
+      "$ref": "#/components/schemas/Progress"
+     },
+     "next_question": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/QuestionOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "question_frequency": {
+      "type": "string",
+      "title": "Question Frequency"
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "skipped_concepts": {
+      "items": {
+       "$ref": "#/components/schemas/SkippedConcept"
+      },
+      "type": "array",
+      "title": "Skipped Concepts"
+     },
+     "next_topic_open": {
+      "type": "boolean",
+      "title": "Next Topic Open"
+     },
+     "summary": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Summary"
+     },
+     "walk": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Walk"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "chapter_id",
+     "concepts",
+     "progress",
+     "next_question",
+     "question_frequency",
+     "notes",
+     "skipped_concepts",
+     "next_topic_open",
+     "summary",
+     "walk"
+    ],
+    "title": "RunOut"
+   },
    "SearchResponse": {
     "properties": {
      "query": {
@@ -3976,6 +5013,62 @@
     ],
     "title": "SessionView"
    },
+   "SkipIn": {
+    "properties": {
+     "question_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Question Id"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "question_id"
+    ],
+    "title": "SkipIn"
+   },
+   "SkipOut": {
+    "properties": {
+     "finished": {
+      "type": "boolean",
+      "title": "Finished"
+     },
+     "progress": {
+      "$ref": "#/components/schemas/Progress"
+     }
+    },
+    "type": "object",
+    "required": [
+     "finished",
+     "progress"
+    ],
+    "title": "SkipOut"
+   },
+   "SkippedConcept": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "reason"
+    ],
+    "title": "SkippedConcept"
+   },
    "SpanSelection": {
     "properties": {
      "start": {
@@ -4072,6 +5165,55 @@
      "term_id"
     ],
     "title": "TermSelection"
+   },
+   "TestStartIn": {
+    "properties": {
+     "concept_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string",
+         "format": "uuid"
+        },
+        "type": "array",
+        "maxItems": 30,
+        "minItems": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Concept Ids"
+     },
+     "chapter_id": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Chapter Id"
+     },
+     "subject": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 50
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subject"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "TestStartIn"
    },
    "TextSelected": {
     "properties": {
@@ -4210,7 +5352,7 @@
      "root": {
       "anyOf": [
        {
-        "$ref": "#/components/schemas/ConceptRef"
+        "$ref": "#/components/schemas/misconception__schemas__ConceptRef"
        },
        {
         "type": "null"
@@ -4219,21 +5361,21 @@
      },
      "chain": {
       "items": {
-       "$ref": "#/components/schemas/ConceptRef"
+       "$ref": "#/components/schemas/misconception__schemas__ConceptRef"
       },
       "type": "array",
       "title": "Chain"
      },
      "checked": {
       "items": {
-       "$ref": "#/components/schemas/ConceptRef"
+       "$ref": "#/components/schemas/misconception__schemas__ConceptRef"
       },
       "type": "array",
       "title": "Checked"
      },
      "pending": {
       "items": {
-       "$ref": "#/components/schemas/ConceptRef"
+       "$ref": "#/components/schemas/misconception__schemas__ConceptRef"
       },
       "type": "array",
       "title": "Pending"
@@ -4451,6 +5593,25 @@
     ],
     "title": "WhyEvidence"
    },
+   "assessment__schemas__ConceptRef": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "title": "ConceptRef"
+   },
    "content_topic__router__ConceptDetail": {
     "properties": {
      "reviewed_by_person": {
@@ -4610,6 +5771,25 @@
      "beliefs"
     ],
     "title": "ConceptDetail"
+   },
+   "misconception__schemas__ConceptRef": {
+    "properties": {
+     "concept_id": {
+      "type": "string",
+      "format": "uuid",
+      "title": "Concept Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "concept_id",
+     "name"
+    ],
+    "title": "ConceptRef"
    }
   }
  }
