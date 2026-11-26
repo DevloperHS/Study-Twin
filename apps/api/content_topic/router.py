@@ -21,11 +21,12 @@ from common.auth import current_student_id, get_engine
 from common.errors import ApiError
 from content_topic.chapters import ChapterInfo, get_chapter, list_chapters
 from content_topic.ids import chapter_uuid, ordinal_of
+from content_topic.widgets import parse_interactive_body
 from db.models import Concept, ConceptEdge, LessonBlock
 from db.session import system_session
 
 FORMULA_IN_TEXT = re.compile(r"\$([^$]+)\$")
-LESSON_KINDS = ("text", "formula", "diagram")
+LESSON_KINDS = ("text", "formula", "diagram", "interactive")
 
 
 class Reviewed(BaseModel):
@@ -86,13 +87,29 @@ class ConceptDetail(Reviewed):
     prerequisites: list[PrerequisiteItem]
 
 
+class FallbackOut(BaseModel):
+    steps: list[str]
+    image_ref: str | None = None
+
+
+class InteractiveOut(BaseModel):
+    """An interactive widget block (docs/specs/visuals.md). Never carries belief starts or any answer key."""
+
+    widget: str
+    params: dict
+    caption: str
+    description: str
+    fallback: FallbackOut
+
+
 class BlockOut(BaseModel):
     id: uuid.UUID
     position: int
     kind: str
-    body: str
+    body: str  # for kind interactive: the caption
     formula_terms: list[str]
     diagram_ref: str | None = None
+    interactive: InteractiveOut | None = None  # set only when kind is interactive
 
 
 class Lesson(Reviewed):
@@ -221,11 +238,16 @@ def _block_out(b: LessonBlock) -> BlockOut:
     ref = None
     body = b.body
     terms = FORMULA_IN_TEXT.findall(body) if b.kind == "text" else [body] if b.kind == "formula" else []
+    widget = None
     if b.kind == "diagram":
         data = json.loads(body)
         body, ref = data["caption"], data["ref"]
+    elif b.kind == "interactive":
+        stored = parse_interactive_body(body)
+        body = stored.caption
+        widget = InteractiveOut(**stored.model_dump(exclude={"belief_starts"}))
     return BlockOut(id=b.id, position=ordinal_of(b.position), kind=b.kind, body=body, formula_terms=terms,
-                    diagram_ref=ref)
+                    diagram_ref=ref, interactive=widget)
 
 
 @router.get("/concepts/{concept_id}/lesson", response_model=Lesson)

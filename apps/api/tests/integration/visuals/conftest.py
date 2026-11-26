@@ -9,6 +9,7 @@ import shutil
 import time
 import uuid
 from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import jwt
@@ -37,6 +38,7 @@ from tests.unit.visuals.builders import chapter_with_interactive
 from visuals.router import router as visuals_router
 
 API_DIR = Path(__file__).resolve().parents[3]
+BASE = datetime(2026, 3, 2, 9, 0, tzinfo=UTC)
 SECRET = "test-secret-which-is-long-enough-for-hs256-use"
 
 
@@ -123,22 +125,26 @@ class Person:
     def post(self, path, json=None):
         return self.client.post(f"/api/v1{path}", headers=self.headers, json=json)
 
-    def answer(self, question_id: uuid.UUID, correct: bool, n: int = 1) -> None:
+    def answer(self, question_id: uuid.UUID, correct: bool, n: int = 1, day: float = 0.0,
+               context: str = "topic_test") -> None:
         """Hand `n` graded answers to the learner model, as the assessment component does."""
         from learner_model import service
         with student_session(self.engine, self.id) as s:
             for _ in range(n):
                 service.record_attempt(s, self.id, AttemptIn(
                     attempt_id=uuid.uuid4(), question_id=question_id, correct=correct, score=1.0 if correct else 0.0,
-                    response={"selected": ["a"]}, confidence="fairly_sure", response_ms=3000, context="topic_test"))
+                    response={"selected": ["a"]}, confidence="fairly_sure", response_ms=3000, context=context,
+                    occurred_at=BASE + timedelta(days=day)))
 
 
 class Chapter:
     """One imported chapter with an interactive block on its first concept."""
 
-    def __init__(self, owner: Engine, root: Path, widget_dir: Path, graph: dict, status: str, **over):
+    def __init__(self, owner: Engine, root: Path, widget_dir: Path, graph: dict, status: str, start=None, **over):
         self.owner, self.slug, self.graph = owner, f"ch-{uuid.uuid4().hex[:8]}", graph
         self.concepts = {c: f"{self.slug}.{c}" for c in graph}  # short name -> file id
+        if start is not None:  # the block lists which start case exposes the first concept's first named belief
+            over["belief_starts"] = {self.belief_id(next(iter(graph))): start}
         files = chapter_with_interactive(
             "maths", self.slug, {self.concepts[c]: [self.concepts[p] for p in ps] for c, ps in graph.items()},
             status, "Dr Rao" if status == "approved" else None, **over)
@@ -149,7 +155,7 @@ class Chapter:
     def concept_id(self, short: str) -> uuid.UUID:
         return concept_uuid(self.concepts[short])
 
-    def block_id(self, short: str = None, n: int = 1, version: int = 1) -> uuid.UUID:
+    def block_id(self, short: str | None = None, n: int = 1, version: int = 1) -> uuid.UUID:
         first = short or next(iter(self.graph))
         return block_uuid(f"{self.concepts[first]}.i{n}", version)
 

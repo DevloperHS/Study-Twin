@@ -94,7 +94,7 @@ def test_the_reason_never_states_a_belief_as_a_fact(state, tw, beliefs):
     p = plan(state, total, wrong, beliefs, {b.key: START for b in beliefs})
     assert p.reason.endswith(".") and len(p.reason) < 200
     assert not re.search(r"\byou (believe|think|misunderstand|always|are wrong|have a misconception)\b|"
-                         r"\bmisconception\b|\bbelief\b", p.reason, re.I)
+                         r"\bmisconception\b|\bbelief\b", p.reason, re.IGNORECASE)
     for b in beliefs:
         assert b.key not in p.reason  # a belief key is never echoed
     if p.start is not None:

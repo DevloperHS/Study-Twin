@@ -1,5 +1,4 @@
 import json
-import math
 
 import pytest
 from hypothesis import given, settings
@@ -124,4 +123,3 @@ def test_unsupported_schema_keyword_is_refused_rather_than_ignored(tmp_path):
 def test_concept_map_is_a_built_in_with_no_schema_file():
     assert CONCEPT_MAP == "core.concept-map"
     assert not (WIDGET_SCHEMA_DIR / f"{CONCEPT_MAP}.params.schema.json").exists()
-    assert math.isfinite(1)

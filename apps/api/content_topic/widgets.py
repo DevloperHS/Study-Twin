@@ -17,6 +17,8 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel
+
 from content_topic.loader import REPO_ROOT, Issue
 
 WIDGET_SCHEMA_DIR = REPO_ROOT / "content" / "schema" / "widgets"
@@ -175,3 +177,26 @@ def load_widget_schemas(directory: Path = WIDGET_SCHEMA_DIR) -> tuple[dict[str, 
             continue
         schemas[widget] = schema
     return schemas, issues
+
+
+# --- what lesson_blocks.body holds for kind `interactive` -------------------------------------
+
+
+class StoredFallback(BaseModel):
+    steps: list[str]
+    image_ref: str | None = None
+
+
+class StoredInteractive(BaseModel):
+    """The JSON the importer writes into `body`. `belief_starts` is for code only: it never reaches a student."""
+
+    widget: str
+    params: dict[str, Any]
+    caption: str
+    description: str
+    fallback: StoredFallback
+    belief_starts: dict[str, dict[str, Any]] = {}
+
+
+def parse_interactive_body(body: str) -> StoredInteractive:
+    return StoredInteractive.model_validate_json(body)
