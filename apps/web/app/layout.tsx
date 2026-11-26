@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Roboto } from "next/font/google";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
+import "katex/dist/katex.min.css";
 import "./globals.css";
 
 const poppins = Poppins({
