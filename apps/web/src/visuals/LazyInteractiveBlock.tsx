@@ -5,7 +5,7 @@ import type { InteractiveBlockData } from "./types";
 
 const Block = dynamic(() => import("./InteractiveBlock"), {
   ssr: false,
-  loading: () => <p role="status" className="m-0 text-sm">Loading the interactive…</p>,
+  loading: () => <p role="status" className="m-0 min-h-80 text-sm">Loading the interactive…</p>,
 });
 
 /** A lesson block as the lesson route returns it: id, the caption as body, and the interactive payload (only for kind interactive). */

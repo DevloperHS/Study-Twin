@@ -94,7 +94,7 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
   if (!checked.ok) body = <StaticFallback block={block} note="This interactive could not be shown. Here is the same idea in steps." />;
   else if (failed) body = <StaticFallback block={block} note="The interactive version could not load. Here is the same idea in steps." />;
   else if (reduced && !opened) body = <StaticFallback block={block} note="Reduce motion is on, so the animation is off. Here are the steps." onOpen={() => setOpened(true)} />;
-  else if (!Comp || !planReady) body = <p role="status" className="m-0 rounded-xl border border-line p-3 text-sm" data-testid="widget-loading">Loading the interactive…</p>;
+  else if (!Comp || !planReady) body = <p role="status" className="m-0 min-h-80 rounded-xl border border-line p-3 text-sm" data-testid="widget-loading">Loading the interactive…</p>;
   else {
     const W = Comp;
     body = (

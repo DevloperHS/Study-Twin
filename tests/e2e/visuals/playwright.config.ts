@@ -10,6 +10,7 @@ const webgl = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader",
 export default defineConfig({
   testDir: ".",
   testMatch: /.*\.spec\.ts/,
+  // the real-stack tests (real/*.real.ts) have their own config
   outputDir: "../../../apps/web/test-results",
   fullyParallel: true,
   workers: 3,

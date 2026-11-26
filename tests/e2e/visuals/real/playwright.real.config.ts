@@ -8,7 +8,7 @@ const webgl = { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader",
 
 export default defineConfig({
   testDir: ".",
-  testMatch: /.*\.spec\.ts/,
+  testMatch: /.*\.real\.ts/, // named .real.ts so the main suite and the visuals suite do not pick them up
   outputDir: "../../../../apps/web/test-results",
   fullyParallel: false,
   workers: 1,

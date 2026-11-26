@@ -14,6 +14,13 @@ for (const id of ["core.concept-map", "maths.tangent-explorer", "physics.field-v
     await cdp.send("Network.enable");
     await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 });
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __cls: number };
+      w.__cls = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!e.hadRecentInput) w.__cls += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
     const t0 = Date.now();
     await page.goto(`/visuals?only=${id}`);
     await expect(page.getByRole("heading", { name: "Widget gallery" })).toBeVisible();
@@ -25,8 +32,11 @@ for (const id of ["core.concept-map", "maths.tangent-explorer", "physics.field-v
     }));
     await expect(page.locator(`[data-widget="${id}"] [data-testid="widget"]`)).toBeVisible({ timeout: 20_000 });
     const usable = Date.now() - t0;
-    console.log(`PERF ${id}: first contentful paint ${Math.round(fcp)} ms, widget usable ${usable} ms`);
+    await page.waitForTimeout(500);
+    const cls = await page.evaluate(() => (window as unknown as { __cls: number }).__cls);
+    console.log(`PERF ${id}: first contentful paint ${Math.round(fcp)} ms, widget usable ${usable} ms, layout shift ${cls.toFixed(3)}`);
     expect(fcp).toBeLessThan(2500);
     expect(usable).toBeLessThan(6000);
+    expect(cls).toBeLessThan(0.1);
   });
 }
