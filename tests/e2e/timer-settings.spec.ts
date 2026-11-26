@@ -75,6 +75,10 @@ test.describe("question settings", () => {
     await page.getByLabel(/Off for now/).check();
     await expect(page.getByTestId("off-note")).toContainText("turn back on after your session");
     await expect(page.getByText("Off turns back on after the session.")).toBeVisible();
+    // The screen answers at once; the server may need a moment to take the choice.
+    await expect
+      .poll(async () => (await student.api<{ question_frequency: string }>("/api/v1/preferences")).json.question_frequency)
+      .toBe("off");
     const prefs = await student.api<{ question_frequency: string; saved_frequency: string; off_until: string | null }>("/api/v1/preferences");
     expect(prefs.json).toMatchObject({ question_frequency: "off", saved_frequency: "after_section" });
     expect(prefs.json.off_until).not.toBeNull();

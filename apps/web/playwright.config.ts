@@ -26,14 +26,14 @@ export default defineConfig({
       cwd: "../api",
       url: `http://127.0.0.1:${API_PORT}/api/v1/health`,
       timeout: 120_000,
-      reuseExistingServer: false,
+      reuseExistingServer: !!process.env.E2E_REUSE,
       env: { E2E_API_PORT: String(API_PORT), E2E_JWT_SECRET: JWT_SECRET },
     },
     {
       command: `npm run build && npx next start -p ${WEB_PORT} -H 127.0.0.1`,
       url: `http://127.0.0.1:${WEB_PORT}/signin`,
       timeout: 300_000,
-      reuseExistingServer: false,
+      reuseExistingServer: !!process.env.E2E_REUSE,
       env: {
         NEXT_PUBLIC_API_URL: "",
         API_INTERNAL_URL: `http://127.0.0.1:${API_PORT}`,

@@ -43,10 +43,10 @@ def build_content(root: Path) -> None:
 
     diff = chapter_files("maths", "e2e-diff", {"e2e.slope": [], "e2e.chain": ["e2e.slope"]}, "approved", REVIEWER)
     write_chapter(root, "maths", "e2e-diff", diff)
-    apps = chapter_files("maths", "e2e-apps", {"e2e.maxima": ["e2e.chain"]}, "approved", REVIEWER)
+    apps = chapter_files("maths", "e2e-apps", {"e2e.maxima": ["e2e.chain"], "e2e.area": ["e2e.chain"], "e2e.rates": ["e2e.chain"]}, "approved", REVIEWER)
     write_chapter(root, "maths", "e2e-apps", apps)
 
-    names = {"e2e.slope": "Slope of a line", "e2e.chain": "The chain rule", "e2e.maxima": "Finding maxima"}
+    names = {"e2e.slope": "Slope of a line", "e2e.chain": "The chain rule", "e2e.maxima": "Finding maxima", "e2e.area": "Area under a curve", "e2e.rates": "Related rates"}
     bodies = {
         "e2e.slope": "The slope tells how steep a line is.\nIt is rise over run.",
         "e2e.chain": (
@@ -54,6 +54,8 @@ def build_content(root: Path) -> None:
             "A small change in x gives a small change in the output."
         ),
         "e2e.maxima": "A maximum is where the slope changes from positive to negative.",
+        "e2e.area": "The area under a curve adds up many thin strips.",
+        "e2e.rates": "Related rates link how two changing quantities move together.",
     }
 
     def fix_chapter(data):

@@ -5,7 +5,9 @@ import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
 import { apiFetch } from "@/lib/api";
+import { lastLesson, type LastLesson } from "@/lib/progress";
 import { markTopicCompleted } from "@/lib/milestone";
+import { rememberSession } from "@/lib/session-id";
 import { keys, type SessionView } from "@/lib/queries";
 import { formatClock, remainingNow } from "@/lib/timer";
 
@@ -33,6 +35,8 @@ function TimerBody() {
   const [goal, setGoal] = useState("");
   const [minutes, setMinutes] = useState(25);
   const [finished, setFinished] = useState<SessionView | null>(null);
+  const [last, setLast] = useState<LastLesson | null>(null);
+  useEffect(() => setLast(lastLesson()), []);
 
   const store = (s: SessionView | null) => qc.setQueryData<Current>(keys.session, { session: s });
   const start = useMutation({
@@ -40,6 +44,7 @@ function TimerBody() {
       apiFetch<SessionView>("/api/v1/sessions", { method: "POST", body: { goal: goal.trim() || null, planned_minutes: minutes } }),
     onSuccess: (s) => {
       setFinished(null);
+      rememberSession(s.id);
       store(s);
     },
   });
@@ -116,8 +121,7 @@ function TimerBody() {
               <p data-tracked-number className="my-2 text-[3rem] font-bold leading-none text-accent">{Math.round(finished.active_seconds / 60)}</p>
               <p className="m-0 text-muted">minutes studied</p>
               <p className="mt-4 text-muted" data-testid="timer-test-offer">
-                Next, take the topic test to see what stuck. The test arrives with the assessment update, so this button is not
-                active yet.
+                Next, take the topic test to see what stuck. It needs internet, and you can stop and carry on later.
               </p>
             </section>
           ) : (
@@ -172,9 +176,13 @@ function TimerBody() {
               </MainButton>
             )
           ) : finished ? (
-            <MainButton disabled note="The topic test is not available yet.">
-              Take the topic test
-            </MainButton>
+            last ? (
+              <MainButton href={`/test?concept=${last.conceptId}`}>Take the topic test: {last.name}</MainButton>
+            ) : (
+              <MainButton href="/" note="Open a topic first, then its test is offered here.">
+                Pick a topic
+              </MainButton>
+            )
           ) : (
             <MainButton type="submit" form="start-form" busy={start.isPending}>
               Start session

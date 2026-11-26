@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
-import { STATE_LABEL, useChapter, useConceptState } from "@/lib/queries";
+import { STATE_LABEL, useChapter, useConceptState, useLearnerMap } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between gap-3 border-t border-line py-3";
 
@@ -29,6 +29,24 @@ function PrereqState({ id }: { id: string }) {
     <span className="text-sm font-semibold" data-testid="prereq-state">
       {label}
     </span>
+  );
+}
+
+/** The revision set is keyed by the chapter name the learner model stores on its concepts, so it is read from the map. */
+function ChapterChecks({ id, chapterTitle, concepts, subject }: { id: string; chapterTitle: string; concepts: string[]; subject: string }) {
+  const map = useLearnerMap();
+  if (map.isPending) return <p className="m-0 min-h-14 border-t border-line py-3 text-muted">Loading…</p>;
+  const name = encodeURIComponent(map.data?.concepts.find((k) => concepts.includes(k.concept_id))?.chapter ?? chapterTitle);
+  const sub = encodeURIComponent(subject);
+  return (
+    <>
+      <Link href={`/diagnostic?chapter=${name}&subject=${sub}&cid=${id}`} className={rowClass}>
+        Start with 3 quick questions
+      </Link>
+      <Link href={`/revision?chapter=${name}&subject=${sub}`} className={rowClass}>
+        Revise this chapter
+      </Link>
+    </>
   );
 }
 
@@ -62,6 +80,9 @@ function ChapterBody() {
                 <p className="mb-0 mt-2 text-sm text-muted">Your state for each one comes from your answers. It stays Not seen until you take a topic test.</p>
               </>
             )}
+          </Section>
+          <Section title="Check where you are">
+            <ChapterChecks id={c.id} chapterTitle={c.title} concepts={c.concepts.map((k) => k.id)} subject={c.subject} />
           </Section>
           <Section title="Topics in this chapter">
             <ol className="m-0 list-none p-0">

@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { MainButton } from "@/components/MainButton";
 import { QueryGate } from "@/components/QueryGate";
 import { Screen } from "@/components/Screen";
+import { resumeHref } from "@/lib/assess";
 import { lastLesson, type LastLesson } from "@/lib/progress";
+import { useOpenRuns, useWhy } from "@/lib/queries-assess";
 import { useChapters, useDue, useLearnerMap, useSubjects, STATE_LABEL, type ConceptState, type DueItem, type MapOut, type SubjectName } from "@/lib/queries";
 
 const rowClass = "flex min-h-14 items-center justify-between border-t border-line py-3 text-lg";
@@ -43,6 +45,60 @@ function SubjectChapters({ subject, onFirst }: { subject: SubjectName; onFirst: 
   );
 }
 
+const RESUME: Record<string, string> = { topic_test: "topic test", diagnostic: "quick questions", root_check: "root check" };
+
+/** Open runs, so a test stopped half way is one tap away (it resumes exactly where it stopped). */
+function ResumeRuns() {
+  const open = useOpenRuns();
+  const runs = open.data?.runs ?? [];
+  if (runs.length === 0) return null;
+  return (
+    <section aria-label="Unfinished" className="mb-8">
+      {runs.map((r) => (
+        <Link key={r.id} href={resumeHref(r)} className="flex min-h-14 items-center justify-between rounded-xl border border-black px-4 py-3 text-lg font-semibold">
+          <span>Resume your {RESUME[r.kind]}</span>
+          <span className="text-sm font-normal text-muted">
+            {r.progress.done} of {r.progress.total} done
+          </span>
+        </Link>
+      ))}
+    </section>
+  );
+}
+
+function DueRow({ item }: { item: DueItem }) {
+  const [why, setWhy] = useState(false);
+  const detail = useWhy(item.concept_id, why);
+  const id = `why-${item.concept_id}`;
+  return (
+    <li data-testid="due-item" className="border-t border-line py-3">
+      <Link href={`/lesson?c=${item.concept_id}`} className="flex min-h-11 items-center justify-between gap-3 text-lg">
+        <span>{item.name}</span>
+        <span className="text-sm font-semibold">{STATE_LABEL[item.state as ConceptState] ?? item.state}</span>
+      </Link>
+      <div className="mt-1 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={why}
+          aria-controls={id}
+          onClick={() => setWhy((w) => !w)}
+          className="min-h-11 rounded-lg border border-black bg-white px-4 font-semibold"
+        >
+          Why this?
+        </button>
+        <Link href={`/practice?c=${item.concept_id}`} className="inline-flex min-h-11 items-center px-2 font-semibold underline underline-offset-4">
+          Practise {item.name}
+        </Link>
+      </div>
+      {why ? (
+        <p id={id} data-testid="why-text" className="mb-0 mt-2 text-muted">
+          {detail.data ? detail.data.reason : detail.isError ? "We could not load the reason. Try again later." : "Loading the reason…"}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
 function DueToday({ due }: { due: UseQueryResult<{ items: DueItem[] }> }) {
   return (
     <section aria-labelledby="due" className="mb-8">
@@ -58,13 +114,7 @@ function DueToday({ due }: { due: UseQueryResult<{ items: DueItem[] }> }) {
           ) : (
             <ul className="m-0 list-none p-0" data-testid="due-list">
               {items.map((i) => (
-                <li key={i.concept_id}>
-                  <Link href={`/lesson?c=${i.concept_id}`} className={`${rowClass} flex-wrap`}>
-                    <span>{i.name}</span>
-                    <span className="text-sm font-semibold">{STATE_LABEL[i.state as ConceptState] ?? i.state}</span>
-                    <span className="basis-full text-sm text-muted">{i.reason}</span>
-                  </Link>
-                </li>
+                <DueRow key={i.concept_id} item={i} />
               ))}
             </ul>
           )
@@ -137,8 +187,16 @@ function HomeBody() {
     <QueryGate query={subjects} what="your subjects">
       {({ subjects: chosen }) => (
         <>
+          <ResumeRuns />
           <DueToday due={due} />
           {chosen.length > 0 ? <LearnerMap map={map} /> : null}
+          {chosen.length > 0 ? (
+            <p className="mb-8 mt-0">
+              <Link href="/diagnosis" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                See your diagnosis
+              </Link>
+            </p>
+          ) : null}
 
           <section aria-labelledby="continue" className="mb-8">
             <h2 id="continue" className="m-0 mb-2 text-xl font-semibold">

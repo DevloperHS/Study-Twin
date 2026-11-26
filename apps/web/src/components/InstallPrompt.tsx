@@ -63,7 +63,7 @@ export function InstallPrompt() {
         <>
           <p className="m-0 font-semibold">Add Study Twin to your Home Screen</p>
           <p className="mb-0 mt-2 text-muted">Tap Share, then Add to Home Screen.</p>
-          <button type="button" className="mt-3 min-h-11 px-0 font-medium text-muted underline underline-offset-4" onClick={close}>
+          <button type="button" className="mt-3 min-h-11 min-w-12 px-3 font-medium text-muted underline underline-offset-4" onClick={close}>
             Got it
           </button>
         </>

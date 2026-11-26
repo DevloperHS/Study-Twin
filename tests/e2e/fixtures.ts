@@ -92,7 +92,23 @@ export async function seededIds(student: Student) {
   const overview = await student.api<Overview>(`/api/v1/chapters/${diff.id}`);
   const chain = overview.json.concepts.find((c) => c.name === "The chain rule")!;
   const slope = overview.json.concepts.find((c) => c.name === "Slope of a line")!;
-  return { diffId: diff.id, appsId: apps.id, chainId: chain.id, slopeId: slope.id };
+  const appsOverview = await student.api<Overview>(`/api/v1/chapters/${apps.id}`);
+  const maxima = appsOverview.json.concepts.find((c) => c.name === "Finding maxima")!;
+  // The learner model and the assessment routes name a chapter by the text stored on its concepts.
+  const map = await student.api<{ concepts: { concept_id: string; chapter: string }[] }>("/api/v1/learner/map");
+  const nameOf = (id: string) => map.json.concepts.find((c) => c.concept_id === id)!.chapter;
+  const appsName = nameOf(maxima.id);
+  return {
+    diffId: diff.id,
+    appsId: apps.id,
+    chainId: chain.id,
+    slopeId: slope.id,
+    maximaId: maxima.id,
+    diffName: nameOf(chain.id),
+    appsName,
+    /** The diagnostic screen address for the "Using derivatives" chapter. */
+    appsDiagnostic: `/diagnostic?chapter=${encodeURIComponent(appsName)}&subject=maths&cid=${apps.id}`,
+  };
 }
 
 export async function noSidewaysScroll(page: Page): Promise<boolean> {
