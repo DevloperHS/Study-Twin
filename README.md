@@ -121,12 +121,21 @@ docs/                 PRD and per-component specs
 
 ### Prerequisites
 
-- [Docker](https://docs.docker.com/get-docker/) (for Postgres with pgvector)
-- [uv](https://docs.astral.sh/uv/) (installs Python and the dependencies)
+- [uv](https://docs.astral.sh/uv/) (installs Python and the dependencies) and [Node.js](https://nodejs.org/) 20 or newer
+- A free [Supabase](https://supabase.com/) project: it provides sign-in and the database (Postgres with pgvector)
 - A free [Google AI Studio](https://aistudio.google.com/) API key (no billing account needed)
-- For real sign-in: a [Supabase](https://supabase.com/) project (see the note below)
+- [Docker](https://docs.docker.com/get-docker/) is only needed to run the backend tests (step 7)
 
-### 1. Clone and configure
+Use your own Supabase project. Do not ask for someone else's keys.
+
+### 1. Set up your Supabase project (once)
+
+1. **Authentication > Sign In / Providers > Anonymous**: turn it on. The app signs students in anonymously.
+2. **Database > Extensions > `vector`**: turn it on.
+3. **Connect > Session pooler**: copy the connection string. You need it in step 2.
+4. **Project Settings > API**: copy the project URL and the `anon public` key.
+
+### 2. Clone and configure
 
 ```bash
 git clone https://github.com/DevloperHS/Study-Twin.git
@@ -134,22 +143,18 @@ cd Study-Twin
 cp .env.example .env
 ```
 
-Open `.env` and set at least:
+`.env` in the repo root is the only env file. The API reads it, and the web app reads it too (`apps/web/scripts/with-root-env.mjs`). `.env.example` is the template: copy it, never put real values in it, and never commit `.env`. Fill in:
 
-| Variable | What it is |
+| Variable | What to put |
 |---|---|
+| `DATABASE_URL` | The pooler string from step 1 (owner: migrations and the content importer only). Start it with `postgresql+psycopg://`, put your database password in place of `<DB_PASSWORD>`, and write any `@` in the password as `%40`. |
+| `APP_DB_PASSWORD` | A long random value you make up. The API runs as a limited role with this password. |
+| `APP_DATABASE_URL` | Same host as `DATABASE_URL`, with user `studytwin_app.<your project ref>` and your `APP_DB_PASSWORD`. |
+| `SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_URL` | Your project URL. Replace the project ref in the example with yours everywhere it appears. |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The `anon public` key. |
 | `GEMINI_API_KEY` | Your Google AI Studio key |
-| `SUPABASE_JWT_SECRET` | The JWT secret of your Supabase project (Project settings, API) |
 
-The other values already have working local defaults. Never commit `.env`. For any shared or hosted setup also set `APP_DB_PASSWORD` and `ANON_ID_SALT`.
-
-### 2. Start the database
-
-```bash
-docker compose up -d
-```
-
-This starts Postgres 16 with pgvector on port `54329`, with a dev database (`studytwin`) and a test database (`studytwin_test`).
+Leave `SUPABASE_JWT_SECRET` empty unless your project still signs tokens with the older shared secret (HS256). Projects with signing keys (ES256/RS256) are checked against the project's published keys, taken from `SUPABASE_URL`. The model names, limits and `NEXT_PUBLIC_API_URL` work as they are. For a shared or hosted setup also set `ANON_ID_SALT`.
 
 ### 3. Install and migrate
 
@@ -159,7 +164,17 @@ uv sync
 uv run --env-file ../../.env alembic upgrade head
 ```
 
-### 4. Run the API
+This creates the tables, the row-level-security rules and the limited `studytwin_app` role in your Supabase database. If you change `APP_DB_PASSWORD` later, run `ALTER ROLE studytwin_app PASSWORD '<new value>'` as the owner.
+
+### 4. Load the lessons
+
+```bash
+uv run --env-file ../../.env python -m content_topic.importer ../../content
+```
+
+The importer never approves anything. Students see only items whose status is `approved` with a named `approved_by`. The Differentiation chapter in `content/` is already marked approved, but it was approved without a line-by-line review: review it before real students use it. See [Content](#8-content) for the review flow.
+
+### 5. Run the API
 
 ```bash
 uv run --env-file ../../.env uvicorn app:app --port 8000
@@ -170,7 +185,7 @@ uv run --env-file ../../.env uvicorn app:app --port 8000
 
 Every route except the health check needs `Authorization: Bearer <token>`, and every content route also needs consent to be recorded first.
 
-> **Local development token.** The API verifies tokens exactly as it would in production. There is no bypass flag. To try it without Supabase, set `SUPABASE_JWT_SECRET` to any long random string and sign a token with that same secret:
+> **Local development token.** The API verifies tokens exactly as it would in production. There is no bypass flag. To try it without the web app, set `SUPABASE_JWT_SECRET` to any long random string and sign a token with that same secret:
 >
 > ```bash
 > uv run --env-file ../../.env python -c "import jwt,os,time; print(jwt.encode({'sub':'me','aud':'authenticated','exp':int(time.time())+3600}, os.environ['SUPABASE_JWT_SECRET'], algorithm='HS256'))"
@@ -178,40 +193,41 @@ Every route except the health check needs `Authorization: Bearer <token>`, and e
 >
 > Then call the API with `-H "Authorization: Bearer <that token>"`. This is for development only.
 
-### 5. Run the web app
+### 6. Run the web app
 
 ```bash
 cd apps/web
-# the web app reads the root .env (set NEXT_PUBLIC_API_URL and the two NEXT_PUBLIC_SUPABASE_* values there)
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000 on a phone-sized window. Until the Supabase values are set, the app shows "Sign-in is not set up yet" rather than faking a sign-in. To refresh the typed API client after the API changes, run the script in `apps/web/scripts`.
+Open http://localhost:3000 on a phone-sized window, with the API from step 5 running. On the first run the app asks for consent, then shows the subject you pick. The sample content is Maths, so pick Maths to see the Differentiation chapter. If the Supabase values are missing, screens say "Not connected yet" rather than faking a sign-in. To refresh the typed API client after the API changes, run `node scripts/gen-api.mjs` in `apps/web`.
 
-Browser tests run the real stack (real Postgres, real API, the built web app) at 360, 390 and 1280 px:
+Unit tests need nothing else:
 
 ```bash
-npm test                        # unit tests
-npx playwright test             # end-to-end tests
+npm test
 ```
 
-> **Windows note.** After a restart, port 54329 can fall inside a reserved range and Docker will refuse to bind it. Start the database with another port, for example `DB_PORT=54500 docker compose up -d`, and change the port in `DATABASE_URL` and `TEST_DATABASE_URL` to match.
+### 7. Run the backend tests
 
-### 6. Run the backend tests
+The tests need a local Postgres with pgvector, never your Supabase project (they build and drop throwaway databases):
 
 ```bash
+docker compose up -d      # Postgres 16 with pgvector on port 54329: databases studytwin and studytwin_test
 cd apps/api
 uv run --env-file ../../.env pytest tests -q
 ```
 
-Tests run against the real Postgres from step 2. Each test module builds its own throwaway migrated database. Tests that call the real Gemini API are marked `gemini`, use a small number of calls and skip themselves when no key is set. The free tier is small, so run them sparingly:
+Tests run against the local Postgres above (`TEST_DATABASE_URL`). Each test module builds its own throwaway migrated database. Tests that call the real Gemini API are marked `gemini`, use a small number of calls and skip themselves when no key is set. The free tier is small, so run them sparingly:
 
 ```bash
 uv run --env-file ../../.env pytest tests -q -m gemini
 ```
 
-### 7. Content
+> **Windows note.** After a restart, port 54329 can fall inside a reserved range and Docker will refuse to bind it. Start the database with another port, for example `DB_PORT=54500 docker compose up -d`, and change the port in `TEST_DATABASE_URL` to match.
+
+### 8. Content
 
 ```bash
 # check every chapter file
@@ -246,7 +262,7 @@ Study Twin is a working **prototype**. The backend and the phone-first web app a
 
 **Not finished yet**
 
-- **Content:** one of twelve Maths concepts is generated, and none is approved, so a student sees no lessons until a person approves some. Physics, Chemistry and Biology chains are not started.
+- **Content:** the Maths Differentiation chapter (4 concepts) is generated and marked approved so the app has something to show, but nobody has reviewed it line by line yet. Anything else a student sees must first be approved by a person. Physics, Chemistry and Biology chains are not started.
 - **Real sign-in** needs a Supabase project. Until then the app stops at a configuration message.
 - Still to do from the PRD's release checks: the human spot check of questions, the real-phone test on an iPhone and an Android, and the AI cost check.
 - A few small gaps between the web app and the API are listed in [STATUS.md](STATUS.md).
