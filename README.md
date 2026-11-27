@@ -182,7 +182,7 @@ Every route except the health check needs `Authorization: Bearer <token>`, and e
 
 ```bash
 cd apps/web
-cp .env.example .env.local      # set NEXT_PUBLIC_API_URL, and the two NEXT_PUBLIC_SUPABASE_* values
+# the web app reads the root .env (set NEXT_PUBLIC_API_URL and the two NEXT_PUBLIC_SUPABASE_* values there)
 npm install
 npm run dev
 ```

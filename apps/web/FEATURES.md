@@ -17,7 +17,7 @@ There is no sign-in screen. On first use the app starts an anonymous Supabase se
 (`signInAnonymously`, project `ewxqfduojkefwbxperjo`), and every call sends that session's token.
 This needs three things:
 
-1. `NEXT_PUBLIC_SUPABASE_ANON_KEY` set in `apps/web/.env.local` (see `.env.example`). Without it, screens show "Not connected yet".
+1. `NEXT_PUBLIC_SUPABASE_ANON_KEY` set in the root `.env` (see `.env.example`; `apps/web/next.config.ts` loads it). Without it, screens show "Not connected yet".
 2. Anonymous sign-ins turned on in Supabase (Authentication → Providers).
 3. The API's `SUPABASE_JWT_SECRET` set to the project's JWT secret.
 
