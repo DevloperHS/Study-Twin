@@ -22,10 +22,23 @@ function supabase(): SupabaseClient {
   return client;
 }
 
+export type SessionCode = "not_configured" | "no_session" | "anon_disabled" | "bad_anon_key" | "supabase_unreachable";
 export class SessionError extends Error {
-  constructor(public code: "not_configured" | "no_session", message: string) {
+  constructor(public code: SessionCode, message: string) {
     super(message);
   }
+}
+
+/** Turns a Supabase Auth error into a clear reason. */
+function sessionError(message = ""): SessionError {
+  const m = message.toLowerCase();
+  if (m.includes("anonymous sign-ins are disabled") || m.includes("anonymous_provider_disabled"))
+    return new SessionError("anon_disabled", "Anonymous sign-ins are turned off in Supabase. Turn them on in Authentication → Sign In / Providers → \"Allow anonymous sign-ins\".");
+  if (m.includes("invalid api key") || m.includes("no api key") || m.includes("invalid jwt"))
+    return new SessionError("bad_anon_key", "Supabase did not accept NEXT_PUBLIC_SUPABASE_ANON_KEY. Copy the anon (public) key of project ewxqfduojkefwbxperjo again into apps/web/.env.local and restart npm run dev.");
+  if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed"))
+    return new SessionError("supabase_unreachable", `Could not reach Supabase at ${SUPABASE_URL}. Check your internet and NEXT_PUBLIC_SUPABASE_URL.`);
+  return new SessionError("no_session", message || "Could not start a session.");
 }
 
 let pending: Promise<string> | null = null;
@@ -37,8 +50,13 @@ export async function accessToken(): Promise<string> {
       const sb = supabase();
       const { data } = await sb.auth.getSession();
       if (data.session?.access_token) return data.session.access_token;
-      const { data: created, error } = await sb.auth.signInAnonymously();
-      if (error || !created.session) throw new SessionError("no_session", error?.message || "Could not start a session.");
+      let created, error;
+      try {
+        ({ data: created, error } = await sb.auth.signInAnonymously());
+      } catch (e) {
+        throw sessionError(String((e as Error)?.message || e));
+      }
+      if (error || !created?.session) throw sessionError(error?.message);
       return created.session.access_token;
     } finally {
       pending = null;
