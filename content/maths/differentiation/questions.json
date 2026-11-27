@@ -3,9 +3,9 @@
   "chapter": "differentiation",
   "questions": [
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.a",
       "concept": "maths.diff.derivative-definition",
       "purpose": "A",
@@ -32,9 +32,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b",
       "concept": "maths.diff.derivative-definition",
       "purpose": "B",
@@ -65,9 +65,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.c",
       "concept": "maths.diff.derivative-definition",
       "purpose": "C",
@@ -98,9 +98,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.a",
       "concept": "maths.diff.basic-rules",
       "purpose": "A",
@@ -127,9 +127,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b",
       "concept": "maths.diff.basic-rules",
       "purpose": "B",
@@ -160,9 +160,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.c",
       "concept": "maths.diff.basic-rules",
       "purpose": "C",
@@ -193,9 +193,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.a",
       "concept": "maths.diff.standard-functions",
       "purpose": "A",
@@ -222,9 +222,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b",
       "concept": "maths.diff.standard-functions",
       "purpose": "B",
@@ -255,9 +255,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.c",
       "concept": "maths.diff.standard-functions",
       "purpose": "C",
@@ -288,9 +288,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.a",
       "concept": "maths.diff.product-quotient-rules",
       "purpose": "A",
@@ -317,9 +317,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b",
       "concept": "maths.diff.product-quotient-rules",
       "purpose": "B",
@@ -350,9 +350,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.c",
       "concept": "maths.diff.product-quotient-rules",
       "purpose": "C",

@@ -1,7 +1,7 @@
 {
-  "status": "checks_passed",
-  "approved_by": null,
-  "approved_at": null,
+  "status": "approved",
+  "approved_by": "DevloperHS",
+  "approved_at": "2026-11-27T18:26:39Z",
   "format_version": 1,
   "id": "differentiation",
   "subject": "maths",
@@ -14,9 +14,9 @@
   },
   "concepts": [
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition",
       "name": "The derivative as a rate and a slope",
       "difficulty": 2,
@@ -45,9 +45,9 @@
       "prerequisites": []
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules",
       "name": "Power, constant multiple and sum rules",
       "difficulty": 2,
@@ -78,9 +78,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions",
       "name": "Derivatives of trigonometric, exponential and log functions",
       "difficulty": 3,
@@ -111,9 +111,9 @@
       ]
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules",
       "name": "Product and quotient rules",
       "difficulty": 3,

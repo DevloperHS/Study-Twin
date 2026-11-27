@@ -3,9 +3,9 @@
   "chapter": "differentiation",
   "blocks": [
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b01",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -18,9 +18,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b02",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -39,9 +39,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b03",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -56,9 +56,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b04",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -76,9 +76,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b05",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -97,9 +97,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b06",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -120,9 +120,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b07",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -135,9 +135,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.derivative-definition.b08",
       "concept": "maths.diff.derivative-definition",
       "version": 1,
@@ -150,9 +150,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b01",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -167,9 +167,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b02",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -184,9 +184,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b03",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -201,9 +201,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b04",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -221,9 +221,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b05",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -244,9 +244,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b06",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -262,9 +262,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.basic-rules.b07",
       "concept": "maths.diff.basic-rules",
       "version": 1,
@@ -280,9 +280,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b01",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -298,9 +298,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b02",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -317,9 +317,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b03",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -336,9 +336,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b04",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -358,9 +358,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b05",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -382,9 +382,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b06",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -405,9 +405,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.standard-functions.b07",
       "concept": "maths.diff.standard-functions",
       "version": 1,
@@ -420,9 +420,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b01",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -437,9 +437,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b02",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -454,9 +454,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b03",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -479,9 +479,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b04",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -498,9 +498,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b05",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -515,9 +515,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b06",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
@@ -535,9 +535,9 @@
       "diagram_ref": null
     },
     {
-      "status": "checks_passed",
-      "approved_by": null,
-      "approved_at": null,
+      "status": "approved",
+      "approved_by": "DevloperHS",
+      "approved_at": "2026-11-27T18:26:39Z",
       "id": "maths.diff.product-quotient-rules.b07",
       "concept": "maths.diff.product-quotient-rules",
       "version": 1,
