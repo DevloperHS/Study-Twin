@@ -73,8 +73,8 @@ else if (KEY && h.status === 200) {
       bad(
         `API rejected the token (GET /api/v1/consent → 401, ${c.body?.error?.code || ""})`,
         alg === "HS256"
-          ? "set SUPABASE_JWT_SECRET in the repo's .env to this project's JWT secret (Project settings → API → JWT secret) and restart the API"
-          : `the project signs tokens with ${alg}, but the API only checks HS256 with SUPABASE_JWT_SECRET. Harsh must add ${alg}/JWKS support to apps/api, or switch the project back to the legacy JWT secret`,
+          ? "in the repo's .env set SUPABASE_JWT_SECRET to this project's JWT secret (Project settings → API → JWT secret) and restart the API"
+          : `the project signs tokens with ${alg}: in the repo's .env leave SUPABASE_JWT_SECRET empty and set SUPABASE_JWKS_URL=${SUPA}/auth/v1/.well-known/jwks.json, then restart the API`,
       );
     else bad(`GET /api/v1/consent → ${c.status} ${JSON.stringify(c.body?.error || "")}`, "see the API log");
   }

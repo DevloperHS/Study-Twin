@@ -111,7 +111,7 @@ export async function request<T>(method: string, path: string, body?: unknown, q
       Object.assign(err, {
         code: "token_rejected",
         message:
-          "The API did not accept the Supabase sign-in token. The API's SUPABASE_JWT_SECRET must be the JWT secret of project ewxqfduojkefwbxperjo (Project settings → API → JWT secret), and the project must sign tokens with that shared secret (HS256).",
+          "The API did not accept the Supabase sign-in token. In the repo's .env, either set SUPABASE_JWT_SECRET to the JWT secret of project ewxqfduojkefwbxperjo (legacy HS256), or leave it empty and set SUPABASE_JWKS_URL=https://ewxqfduojkefwbxperjo.supabase.co/auth/v1/.well-known/jwks.json (newer signing keys). Then restart the API.",
       });
     if (res.status === 403 && err.code === "consent_required") consentListeners.forEach((fn) => fn());
     throw err;
