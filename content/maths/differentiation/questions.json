@@ -295,7 +295,7 @@
       "concept": "maths.diff.product-quotient-rules",
       "purpose": "A",
       "version": 1,
-      "scenario": "A agricultural field in Punjab yields $Y(t) = 20 + 3t$ quintals of wheat per acre at week $t$. The market price is $P(t) = 2000 + 100t$ rupees per quintal. Total revenue per acre is $R(t) = Y(t) \u0000 \u0000 P(t)$.",
+      "scenario": "A agricultural field in Punjab yields $Y(t) = 20 + 3t$ quintals of wheat per acre at week $t$. The market price is $P(t) = 2000 + 100t$ rupees per quintal. Total revenue per acre is $R(t) = Y(t) \\cdot P(t)$.",
       "prompt": "What is the rate of change of revenue per acre with respect to time at $t = 3$ weeks?",
       "options": [
         {
