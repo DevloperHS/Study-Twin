@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { api, sendEvent, type S } from "@/src/lib/api";
+import { inlineCheckpoints } from "@/src/lib/assess";
 import { lineSpan, pieces, tex, wordSpan, type Piece } from "@/src/lib/math";
 import { withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
 import { LazyInteractiveBlock } from "@/src/visuals/LazyInteractiveBlock";
 import { ExplainSheet, type Pick } from "./ExplainSheet";
+import { InlineCheck } from "./InlineCheck";
 import { PencilLayer, type Ink } from "./PencilLayer";
 import { Refreshers } from "./Refreshers";
 import { ReportSheet } from "./ReportSheet";
@@ -19,6 +21,8 @@ type Concept = S["content_topic__router__ConceptDetail"] & { offlineCopyAt?: num
 export function LessonReader({ conceptId }: { conceptId: string }) {
   const concept = useLoad<Concept>(() => withOffline(`concept.${conceptId}`, () => api.concept(conceptId)), [conceptId]);
   const lesson = useLoad<Lesson>(() => withOffline(`lesson.${conceptId}`, () => api.lesson(conceptId)), [conceptId]);
+  // The student's question setting decides where quick checks are offered; without it none are.
+  const prefs = useLoad(() => api.preferences().catch(() => undefined), []);
   const [report, setReport] = useState(false);
   const [tapped, setTapped] = useState<Tapped | null>(null);
   const [scope, setScope] = useState<Scope>("word");
@@ -28,6 +32,7 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
   const [inkClear, setInkClear] = useState(0);
   const blocks = lesson.data?.blocks ?? [];
   useBlockOpenedEvents(conceptId, blocks);
+  const checkpoints = inlineCheckpoints(prefs.data?.question_frequency ?? "off", blocks.length, false);
   const pick = tapped ? toPick(tapped, scope, blocks, conceptId, concept.data?.name) : null;
 
   function onInk(ink: Ink | null) {
@@ -118,9 +123,18 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
         <article onClick={onTap} onContextMenu={(e) => e.preventDefault()} className="flex flex-col gap-4 select-none [-webkit-touch-callout:none]">
           {lesson.data.reviewed_by_person && <div><SourceLabel label="Reviewed by a person" /></div>}
           {blocks.length === 0 && <Muted>This lesson has no approved blocks yet.</Muted>}
-          {blocks.map((b) => (
-            <Block key={b.id} block={b} hl={pick && pick.blockId === b.id ? highlight(pick, b) : undefined} />
+          {blocks.map((b, i) => (
+            <Fragment key={b.id}>
+              <Block block={b} hl={pick && pick.blockId === b.id ? highlight(pick, b) : undefined} />
+              {checkpoints.includes(i + 1) && <InlineCheck conceptId={conceptId} />}
+            </Fragment>
           ))}
+          {blocks.length > 0 && (
+            <div className="flex flex-col gap-2 pb-2">
+              <p className="m-0 text-center font-body text-xs text-muted">Done reading? The topic test checks what stuck.</p>
+              <MainButton href={`/test?concept=${conceptId}`}>Take the topic test</MainButton>
+            </div>
+          )}
         </article>
       )}
       {ask && (

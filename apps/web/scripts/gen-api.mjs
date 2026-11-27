@@ -21,8 +21,8 @@ execFileSync(
   ],
   { cwd: api, stdio: "inherit" },
 );
-execFileSync(process.execPath, [join(web, "node_modules", "openapi-typescript", "bin", "cli.js"), spec, "-o", join(web, "src", "lib", "api", "schema.d.ts")], {
+execFileSync(process.execPath, [join(web, "node_modules", "openapi-typescript", "bin", "cli.js"), spec, "-o", join(web, "src", "lib", "api-types.ts")], {
   cwd: web,
   stdio: "inherit",
 });
-console.log("API types written to src/lib/api/schema.d.ts");
+console.log("API types written to src/lib/api-types.ts");

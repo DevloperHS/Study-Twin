@@ -10,7 +10,11 @@ import { useLoad } from "@/src/lib/useLoad";
 export function ChapterScreen({ id }: { id: string }) {
   const ch = useLoad(() => api.chapter(id), [id]);
   const graph = useLoad(() => api.graph(id), [id]);
+  // The quick questions are keyed by the chapter name the learner model stores on its concepts, so it is read from the map.
+  const map = useLoad(() => api.learnerMap(), []);
   const first = ch.data?.concepts[0];
+  const ids = ch.data?.concepts.map((c) => c.id) ?? [];
+  const chapterName = map.data?.concepts.find((k) => ids.includes(k.concept_id))?.chapter ?? ch.data?.title ?? "";
   return (
     <Screen
       title={ch.data?.title || "Chapter"}
@@ -52,6 +56,18 @@ export function ChapterScreen({ id }: { id: string }) {
               <CardLink key={l.chapter_id} href={`/learn/chapter/${l.chapter_id}`} title={l.title} />
             ))}
           </Section>
+          {!map.loading && (
+            <div className="mb-3">
+              <Card>
+                <Link
+                  href={`/diagnostic?chapter=${encodeURIComponent(chapterName)}&subject=${encodeURIComponent(ch.data.subject)}&cid=${id}`}
+                  className="flex min-h-11 items-center font-display text-sm font-medium text-brand underline"
+                >
+                  Start with 3 quick questions
+                </Link>
+              </Card>
+            </div>
+          )}
           <Card>
             <Link href={`/revision?chapter=${id}`} className="flex min-h-11 items-center font-display text-sm font-medium text-brand underline">
               Revise this chapter

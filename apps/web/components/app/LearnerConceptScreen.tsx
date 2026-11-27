@@ -85,6 +85,11 @@ function RootCause({ conceptId }: { conceptId: string }) {
             Where it starts: {v.root.name}
           </Link>
         )}
+        {!v.complete && (
+          <div className="mt-3">
+            <MainButton href={`/root-check?concept=${conceptId}`}>Start the short checks</MainButton>
+          </div>
+        )}
         {v.complete && v.root && !v.choice && (
           <div className="mt-3 flex flex-col gap-2">
             <MainButton onClick={() => choose("fix_root_now")}>Fix {v.root.name} first</MainButton>

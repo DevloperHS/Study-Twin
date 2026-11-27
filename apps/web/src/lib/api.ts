@@ -11,6 +11,7 @@
  * No names, email or phone are ever sent: requests carry only ids, choices and the student's own text.
  */
 import type { components } from "./api-types";
+import { runPath, runStartPath, type RunKind } from "./assess";
 import { accessToken, resetSession, SessionError } from "./session";
 
 export type S = components["schemas"];
@@ -163,6 +164,13 @@ export const api = {
   endSession: (id: string, outcome: "completed" | "interrupted") => post<S["SessionView"]>(`/sessions/${enc(id)}/end`, { outcome }),
   events: (body: S["EventBatch"]) => post<S["BatchResult"]>("/events", body),
   report: (body: S["ReportBody"]) => post<S["ReportFiledOut"]>("/reports", body),
+
+  // Assessment runs: a diagnostic, a topic test or a root check. Starting returns the open run again if there is one.
+  startRun: (kind: RunKind, body: object) => post<S["RunOut"]>(runStartPath(kind), body),
+  run: (kind: RunKind, id: string) => get<S["RunOut"]>(runPath(kind, id)),
+  answer: (kind: RunKind, id: string, body: S["AnswerIn"]) => post<S["AnswerOut"]>(runPath(kind, id, "/answers"), body),
+  skipQuestion: (id: string, question_id: string) => post<unknown>(runPath("diagnostic", id, "/skip"), { question_id }),
+  openRuns: () => get<S["OpenRuns"]>("/assessment/runs/in-progress"),
 };
 
 /** Learning signals, sent in small batches with an idempotency key. Never blocks the screen. */

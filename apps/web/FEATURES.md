@@ -79,4 +79,17 @@ Lessons can contain `interactive` blocks (six human-built widgets and the concep
 `components/app/LessonReader.tsx` renders them with `LazyInteractiveBlock`, which loads a widget only when it is needed.
 `src/visuals/net.ts` is their only link to the app: it reuses the shared API client (so they carry the same Supabase token)
 and the learning-signal queue. `/visuals` is a gallery of every widget with sample data (`?only=<widget id>`, `?plan=shaky|expose|solid`).
-Not ported yet from the earlier `src/app` screens on `main`: diagnostic, practice and test (assessment).
+
+## Assessment (questions, one at a time)
+
+| Route | Screen | API |
+|---|---|---|
+| `/test?concept=<id>` or `?chapter=<id>`, then `?run=<id>` | Topic test, then its summary (passed, carried forward, next topic) | `POST /assessment/tests`, `GET/POST .../tests/{run}`, `.../answers` |
+| `/diagnostic?chapter=<name>&subject=<s>&cid=<chapter id>`, then `?run=<id>` | Three quick questions (skippable) and a first guess | `/assessment/diagnostics...` |
+| `/root-check?concept=<id>`, then `?run=<id>&concept=<id>` | Short checks on what a topic builds on; the result stays on the topic's progress page | `/assessment/root-checks...` |
+
+`components/app/RunPlayer.tsx` plays any run. The address carries the run id, so a reload or a closed app resumes it, and
+Home lists unfinished runs under "Carry on" (`GET /assessment/runs/in-progress`). Entry points: the lesson's last button and
+its quick checks (set by the student's question frequency), the chapter's "Start with 3 quick questions", and the
+topic's root-cause section. The old "Practise" screen is not ported: Revision already does the same self-marked review.
+Pure logic is in `src/lib/assess.ts` and `src/lib/summaries.ts` (tests: `tests/assess.test.ts`, `tests/summaries.test.ts`, `tests/RunPlayer.test.tsx`).
