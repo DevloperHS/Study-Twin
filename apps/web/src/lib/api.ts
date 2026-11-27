@@ -23,6 +23,8 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
+    /** The request that failed, e.g. "GET /api/v1/consent → 500", shown under the error. */
+    public request?: string,
   ) {
     super(message);
   }
@@ -43,6 +45,14 @@ function isOffline(): boolean {
 async function parseError(res: Response): Promise<ApiError> {
   let code = `http_${res.status}`;
   let message = "Something went wrong. Please try again.";
+  // The API always answers JSON. A non-JSON 5xx comes from the Next.js proxy (next.config.ts rewrites
+  // /api/v1 to NEXT_PUBLIC_API_URL): the API is not running or the URL is wrong.
+  if (res.status >= 500 && !(res.headers.get("content-type") || "").includes("json"))
+    return new ApiError(
+      res.status,
+      "api_unreachable",
+      "The Study Twin API is not answering. Start it (apps/api: uv run --env-file ../../.env uvicorn app:app --port 8000), or set NEXT_PUBLIC_API_URL in apps/web/.env.local to where it runs, then restart npm run dev.",
+    );
   try {
     const body = await res.json();
     if (body?.error?.code) {
@@ -76,7 +86,7 @@ export async function request<T>(method: string, path: string, body?: unknown, q
   try {
     token = await accessToken();
   } catch (e) {
-    if (e instanceof SessionError) throw new ApiError(0, e.code, e.message);
+    if (e instanceof SessionError) throw new ApiError(0, e.code, e.message, "Supabase anonymous sign-in");
     throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
   }
   let res: Response;
@@ -88,7 +98,7 @@ export async function request<T>(method: string, path: string, body?: unknown, q
       cache: "no-store",
     });
   } catch {
-    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
+    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.", `${method} ${BASE}${path}`);
   }
   if (res.status === 401 && !retried) {
     await resetSession();
@@ -96,6 +106,13 @@ export async function request<T>(method: string, path: string, body?: unknown, q
   }
   if (!res.ok) {
     const err = await parseError(res);
+    err.request = `${method} ${BASE}${path} → ${res.status}`;
+    if (res.status === 401)
+      Object.assign(err, {
+        code: "token_rejected",
+        message:
+          "The API did not accept the Supabase sign-in token. The API's SUPABASE_JWT_SECRET must be the JWT secret of project ewxqfduojkefwbxperjo (Project settings → API → JWT secret), and the project must sign tokens with that shared secret (HS256).",
+      });
     if (res.status === 403 && err.code === "consent_required") consentListeners.forEach((fn) => fn());
     throw err;
   }

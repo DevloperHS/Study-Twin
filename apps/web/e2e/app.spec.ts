@@ -266,3 +266,23 @@ test("offline: an opened lesson and saved notes stay readable; search says it ne
   await expect(page.getByText("Needs internet", { exact: true }).first()).toBeVisible();
   await context.setOffline(false);
 });
+
+test("consent errors name the failing part: API not running, anonymous sign-in off, token rejected", async ({ page }) => {
+  await setup(page);
+  // The Next.js proxy answers a plain-text 500 when nothing listens at NEXT_PUBLIC_API_URL.
+  await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 500, contentType: "text/plain", body: "Internal Server Error" }));
+  await page.goto("/consent");
+  await expect(page.getByText("The API is not running")).toBeVisible();
+  await expect(page.getByText("GET /api/v1/consent → 500")).toBeVisible();
+
+  await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 401, json: { error: { code: "invalid_token", message: "Invalid token." } } }));
+  await page.reload();
+  await expect(page.getByText("The API rejected the sign-in")).toBeVisible();
+  await expect(page.getByText(/SUPABASE_JWT_SECRET/)).toBeVisible();
+
+  await page.evaluate(() => localStorage.removeItem("studytwin.auth"));
+  await page.route("**/auth/v1/**", (r) => r.fulfill({ status: 422, json: { code: "anonymous_provider_disabled", msg: "Anonymous sign-ins are disabled" } }));
+  await page.reload();
+  await expect(page.getByText("Anonymous sign-in is off")).toBeVisible();
+  await expect(page.getByText(/Allow anonymous sign-ins/)).toBeVisible();
+});

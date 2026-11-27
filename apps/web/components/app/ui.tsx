@@ -152,12 +152,22 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 }
 
 /** Error with the API's own message; offline gets the "needs internet" wording. */
+const ERROR_TITLES: Record<string, string> = {
+  offline: "Needs internet",
+  not_configured: "Not connected yet",
+  api_unreachable: "The API is not running",
+  anon_disabled: "Anonymous sign-in is off",
+  bad_anon_key: "Wrong Supabase key",
+  supabase_unreachable: "Cannot reach Supabase",
+  token_rejected: "The API rejected the sign-in",
+};
+
 export function ErrorBox({ error, retry }: { error: ApiError; retry?: () => void }) {
-  const offline = error.code === "offline";
   return (
     <div role="alert" className="rounded-3xl border-2 border-chip bg-page p-4">
-      <p className="font-display text-[15px] font-semibold text-title">{offline ? "Needs internet" : error.code === "not_configured" ? "Not connected yet" : "Something went wrong"}</p>
-      <p className="mt-1 font-body text-sm leading-5 text-muted">{error.message}</p>
+      <p className="font-display text-[15px] font-semibold text-title">{ERROR_TITLES[error.code] || "Something went wrong"}</p>
+      <p className="mt-1 font-body text-sm leading-5 text-muted [overflow-wrap:anywhere]">{error.message}</p>
+      {error.request && <p className="mt-1 font-mono text-[11px] leading-4 text-muted [overflow-wrap:anywhere]">{error.request}</p>}
       {retry && (
         <button type="button" onClick={retry} className="mt-3 min-h-11 cursor-pointer rounded-full border-2 border-brand bg-white px-4 font-display text-sm font-medium text-brand">
           Try again
