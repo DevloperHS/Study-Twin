@@ -1,5 +1,6 @@
 "use client";
 
+import { HomeTour } from "@/components/app/HomeTour";
 import { CardLink, MainButton, Screen, Section } from "@/components/app/ui";
 import { useCurrentSubject } from "@/src/lib/current";
 
@@ -7,7 +8,7 @@ import { useCurrentSubject } from "@/src/lib/current";
 export default function HomePage() {
   const s = useCurrentSubject();
   return (
-    <Screen title={s ? s.label : "Study Twin"} back="none" footer={<MainButton href="/learn">Continue learning</MainButton>}>
+    <Screen title={s ? s.label : "Study Twin"} back="none" right={<HomeTour />} footer={<MainButton href="/learn">Continue learning</MainButton>}>
       <Section title="Learn">
         <CardLink href="/learn" title="Chapters" sub="Overview, prerequisite map and lessons" />
         {s && <CardLink href={`/subjects/${s.slug}`} title="3D notes" sub="Book-style notes with 3D figures" />}
