@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clampX, derivative, DERIVATIVE_TEXT, f, fmt, halve, sampleCurve, secantSlope, tangentSteps } from "@/visuals/tangent-explorer/math";
-import { TANGENT_FUNCTIONS } from "@/visuals/tangent-explorer/schema";
+import { clampX, derivative, DERIVATIVE_TEXT, f, fmt, halve, sampleCurve, secantSlope, tangentSteps } from "@/src/visuals/tangent-explorer/math";
+import { TANGENT_FUNCTIONS } from "@/src/visuals/tangent-explorer/schema";
 
 const pts = (fn: (typeof TANGENT_FUNCTIONS)[number]) => (fn === "lnx" ? [0.3, 0.7, 1, 2.5, 3] : [-3, -1.7, -0.4, 0, 0.9, 2, 3]);
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { Counter } from "@/visuals/report";
-import { applyDrag, applyKey, INITIAL_ROTATION, isFullTurn, KEY_STEP_DEG } from "@/visuals/shared/rotate3d";
-import { parsePlan, mergeParams, DEFAULT_PLAN } from "@/visuals/plan";
+import { Counter } from "@/src/visuals/report";
+import { applyDrag, applyKey, INITIAL_ROTATION, isFullTurn, KEY_STEP_DEG } from "@/src/visuals/shared/rotate3d";
+import { parsePlan, mergeParams, DEFAULT_PLAN } from "@/src/visuals/plan";
 
 describe("interaction counter", () => {
   it("adds up repeated actions and empties after a flush", () => {

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery } from "../net";
 import { Shell } from "../shell";
 import type { Action } from "../report";
 import type { WidgetProps } from "../types";
@@ -41,7 +41,7 @@ const aria = (n: MapNode) => `${wrap(n.name).join(" ")} ${label(n)}`;
 export default function ConceptMapWidget({ params, description, onInteract, data: given }: WidgetProps<ConceptMapParams>) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const q = useQuery({
-    queryKey: ["concept-map", params.chapter ?? "", params.subject ?? ""],
+    key: `concept-map:${params.chapter ?? ""}:${params.subject ?? ""}`,
     queryFn: () => loadConceptMap(params),
     enabled: !given && Boolean(params.chapter || params.subject),
   });

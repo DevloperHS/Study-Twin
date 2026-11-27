@@ -1,66 +1,186 @@
-// Typed fetch wrapper. The API URL comes from NEXT_PUBLIC_API_URL. Errors use the shared shape
-// {"error": {"code", "message"}} (docs/specs/00-overview.md).
+/**
+ * The one typed client for the Study Twin API (apps/api). Types come from the API's own response
+ * models (src/lib/api-types.ts, generated from its OpenAPI schema).
+ *
+ * - The browser calls same-origin `/api/v1/*`; next.config.ts rewrites it to `${NEXT_PUBLIC_API_URL}/api/v1/*`.
+ * - Every call sends `Authorization: Bearer <access token>` of the anonymous Supabase session.
+ * - Errors use the API's shared shape `{error: {code, message}}` and become `ApiError`.
+ * - 401: the local session is dropped and recreated once, then the call is retried.
+ * - 403 `consent_required`: listeners (see `onConsentRequired`) send the student to /consent.
+ * - Offline: calls fail fast with code `offline` so screens can say "needs internet".
+ * No names, email or phone are ever sent: requests carry only ids, choices and the student's own text.
+ */
+import type { components } from "./api-types";
+import { accessToken, resetSession, SessionError } from "./session";
 
-export class ApiFailure extends Error {
+export type S = components["schemas"];
+export type SubjectName = "Physics" | "Chemistry" | "Maths" | "Biology";
+/** `mode` and `level` have server defaults (explain, standard). */
+export type ExplainBody = Omit<S["ExplainRequest"], "mode" | "level"> & Partial<Pick<S["ExplainRequest"], "mode" | "level">>;
+
+export class ApiError extends Error {
   constructor(
-    public readonly status: number,
-    public readonly code: string,
+    public status: number,
+    public code: string,
     message: string,
   ) {
     super(message);
-    this.name = "ApiFailure";
   }
 }
 
-type Config = { baseUrl: string; getToken: () => Promise<string | null> };
-
-let config: Config = {
-  baseUrl: process.env.NEXT_PUBLIC_API_URL ?? "",
-  getToken: async () => null,
-};
-
-export function configureApi(next: Config): void {
-  config = next;
+const BASE = "/api/v1";
+const consentListeners = new Set<() => void>();
+/** Called when the API answers 403 consent_required. Returns an unsubscribe function. */
+export function onConsentRequired(fn: () => void): () => void {
+  consentListeners.add(fn);
+  return () => consentListeners.delete(fn);
 }
 
-export function apiBaseUrl(): string {
-  return config.baseUrl;
+function isOffline(): boolean {
+  return typeof navigator !== "undefined" && navigator.onLine === false;
 }
 
-type Options = { method?: string; body?: unknown; signal?: AbortSignal };
+async function parseError(res: Response): Promise<ApiError> {
+  let code = `http_${res.status}`;
+  let message = "Something went wrong. Please try again.";
+  try {
+    const body = await res.json();
+    if (body?.error?.code) {
+      code = body.error.code;
+      message = body.error.message || message;
+    } else if (Array.isArray(body?.detail)) {
+      code = "invalid_request";
+      message = "Some details were not accepted. Please check and try again.";
+    } else if (typeof body?.detail === "string") {
+      message = body.detail === "Not Found" ? "Not found." : body.detail;
+      if (res.status === 404) code = "not_found";
+    }
+  } catch {
+    // Not JSON.
+  }
+  return new ApiError(res.status, code, message);
+}
 
-export async function apiFetch<T = unknown>(path: string, options: Options = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: "application/json" };
-  const token = await config.getToken();
-  if (token) headers.Authorization = `Bearer ${token}`;
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
+type Query = Record<string, string | number | undefined | null>;
+function qs(q?: Query): string {
+  if (!q) return "";
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== null && v !== "") p.set(k, String(v));
+  const s = p.toString();
+  return s ? `?${s}` : "";
+}
 
+export async function request<T>(method: string, path: string, body?: unknown, query?: Query, retried = false): Promise<T> {
+  if (isOffline()) throw new ApiError(0, "offline", "You're offline. This needs internet.");
+  let token: string;
+  try {
+    token = await accessToken();
+  } catch (e) {
+    if (e instanceof SessionError) throw new ApiError(0, e.code, e.message);
+    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
+  }
   let res: Response;
   try {
-    res = await fetch(config.baseUrl + path, {
-      method: options.method ?? "GET",
-      headers,
-      body: options.body === undefined ? undefined : JSON.stringify(options.body),
-      signal: options.signal,
+    res = await fetch(BASE + path + qs(query), {
+      method,
+      headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { "Content-Type": "application/json" } : {}) },
+      body: body !== undefined ? JSON.stringify(body) : undefined,
       cache: "no-store",
     });
-  } catch (e) {
-    if (e instanceof DOMException && e.name === "AbortError") throw e;
-    throw new ApiFailure(0, "network", "Cannot reach the server. Check your internet connection.");
-  }
-
-  const text = await res.text();
-  let json: unknown = null;
-  try {
-    json = text ? JSON.parse(text) : null;
   } catch {
-    json = null;
+    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
+  }
+  if (res.status === 401 && !retried) {
+    await resetSession();
+    return request<T>(method, path, body, query, true);
   }
   if (!res.ok) {
-    const err = (json as { error?: { code?: string; message?: string } } | null)?.error;
-    if (err?.code) throw new ApiFailure(res.status, err.code, err.message ?? "Something went wrong.");
-    const code = res.status === 404 ? "not_found" : res.status >= 500 ? "server_error" : "request_failed";
-    throw new ApiFailure(res.status, code, "Something went wrong on the server. Please try again.");
+    const err = await parseError(res);
+    if (res.status === 403 && err.code === "consent_required") consentListeners.forEach((fn) => fn());
+    throw err;
   }
-  return json as T;
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+const get = <T>(p: string, q?: Query) => request<T>("GET", p, undefined, q);
+const post = <T>(p: string, b?: unknown) => request<T>("POST", p, b ?? {});
+const put = <T>(p: string, b: unknown) => request<T>("PUT", p, b);
+const patch = <T>(p: string, b: unknown) => request<T>("PATCH", p, b);
+const del = <T>(p: string) => request<T>("DELETE", p);
+const enc = encodeURIComponent;
+
+/* ---------------- identity & consent ---------------- */
+export const api = {
+  consent: () => get<S["ConsentStatusOut"]>("/consent"),
+  giveConsent: (policy_version: string) => post<S["ConsentOut"]>("/consent", { policy_version, ai_processing_acknowledged: true }),
+  subjects: () => get<S["SubjectsBody"]>("/subjects"),
+  setSubjects: (subjects: SubjectName[]) => put<S["SubjectsBody"]>("/subjects", { subjects }),
+  preferences: () => get<S["PreferencesOut"]>("/preferences"),
+  setPreferences: (question_frequency: S["PreferencesIn"]["question_frequency"]) => put<S["PreferencesOut"]>("/preferences", { question_frequency }),
+  exportData: () => get<unknown>("/me/export"),
+  deleteMe: () => del<S["DeleteOut"]>("/me"),
+
+  /* ---------------- content ---------------- */
+  /** `subjectSlug` is the lowercase slug the content routes use ("maths", "physics", …). */
+  chapters: (subjectSlug: string) => get<S["ChapterList"]>(`/subjects/${enc(subjectSlug)}/chapters`),
+  chapter: (id: string) => get<S["ChapterOverview"]>(`/chapters/${enc(id)}`),
+  graph: (chapterId: string) => get<S["Graph"]>(`/graph/${enc(chapterId)}`),
+  concept: (id: string) => get<S["content_topic__router__ConceptDetail"]>(`/concepts/${enc(id)}`),
+  lesson: (conceptId: string) => get<S["Lesson"]>(`/concepts/${enc(conceptId)}/lesson`),
+
+  /* ---------------- explain ---------------- */
+  explain: (body: ExplainBody) => post<S["ExplainResponse"]>("/explain", body),
+
+  /* ---------------- notes & search ---------------- */
+  addNote: (body: S["NoteIn"]) => post<S["NoteOut"]>("/notes", body),
+  notes: (q?: { chapter_id?: string; concept_id?: string }) => get<S["NoteList"]>("/notes", q),
+  note: (id: string) => get<S["NoteOut"]>(`/notes/${enc(id)}`),
+  editNote: (id: string, body: S["NotePatch"]) => patch<S["NoteOut"]>(`/notes/${enc(id)}`, body),
+  deleteNote: (id: string) => del<void>(`/notes/${enc(id)}`),
+  search: (q: { q: string; subject?: string; chapter_id?: string; type?: string; limit?: number }) => get<S["SearchResponse"]>("/search", q),
+
+  /* ---------------- revision ---------------- */
+  due: () => get<S["DueList"]>("/revision/due"),
+  refreshers: (q?: { concept_id?: string; session_id?: string }) => get<S["RefresherList"]>("/revision/refreshers", q),
+  chapterSet: (chapterId: string, subject?: string) => get<S["ChapterSet"]>(`/revision/chapters/${enc(chapterId)}`, { subject }),
+  why: (itemId: string) => get<S["Why"]>(`/revision/why/${enc(itemId)}`),
+  review: (body: S["ReviewBody"]) => post<S["ReviewOutcome"]>("/revision/review", body),
+
+  /* ---------------- learner model & diagnosis ---------------- */
+  learnerMap: (chapterId?: string) => get<S["MapOut"]>("/learner/map", { chapter_id: chapterId }),
+  learnerConcept: (id: string) => get<S["learner_model__schemas__ConceptDetail"]>(`/learner/concepts/${enc(id)}`),
+  diagnosis: (chapterId?: string) => get<S["DiagnosisOut"]>("/diagnosis", { chapter_id: chapterId }),
+  challengeBelief: (id: string, reason: string) => post<S["BeliefItem"]>(`/diagnosis/beliefs/${enc(id)}/challenge`, { reason }),
+  rootCause: (conceptId: string) => get<S["WalkView"]>(`/diagnosis/root-cause/${enc(conceptId)}`),
+  chooseRootCause: (conceptId: string, choice: S["ChoiceIn"]["choice"]) => post<S["WalkView"]>(`/diagnosis/root-cause/${enc(conceptId)}/choose`, { choice }),
+
+  /* ---------------- study timer, events, reports ---------------- */
+  startSession: (body: S["StartBody"]) => post<S["SessionView"]>("/sessions", body),
+  currentSession: () => get<{ session: S["SessionView"] | null }>("/sessions/current"),
+  pauseSession: (id: string) => post<S["SessionView"]>(`/sessions/${enc(id)}/pause`),
+  resumeSession: (id: string) => post<S["SessionView"]>(`/sessions/${enc(id)}/resume`),
+  endSession: (id: string, outcome: "completed" | "interrupted") => post<S["SessionView"]>(`/sessions/${enc(id)}/end`, { outcome }),
+  events: (body: S["EventBatch"]) => post<S["BatchResult"]>("/events", body),
+  report: (body: S["ReportBody"]) => post<S["ReportFiledOut"]>("/reports", body),
+};
+
+/** Learning signals, sent in small batches with an idempotency key. Never blocks the screen. */
+let queue: S["EventBatch"]["events"] = [];
+let timer: ReturnType<typeof setTimeout> | undefined;
+export function sendEvent(ev: S["EventBatch"]["events"][number]): void {
+  queue.push({ occurred_at: new Date().toISOString(), ...ev });
+  clearTimeout(timer);
+  timer = setTimeout(flushEvents, queue.length >= 20 ? 0 : 3000);
+}
+export async function flushEvents(): Promise<void> {
+  if (!queue.length || isOffline()) return;
+  const events = queue.slice(0, 50);
+  queue = queue.slice(50);
+  const idempotency_key = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random();
+  try {
+    await api.events({ idempotency_key, events });
+  } catch {
+    // Signals are best effort; never bother the student about them.
+  }
 }

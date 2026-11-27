@@ -2,9 +2,8 @@
 // Renders a lesson block of kind "interactive": a widget by id, with params checked against its schema first.
 // Falls back to the static steps and description when: the params are invalid, the widget fails to load (offline before it was
 // opened), or Reduce motion is on (the student can still open the widget, without autoplay).
-import { useQuery } from "@tanstack/react-query";
 import { Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, useQuery } from "./net";
 import { useReducedMotion } from "./motion";
 import { DEFAULT_PLAN, mergeParams, parsePlan, type Plan } from "./plan";
 import { WIDGET_LOADERS } from "./registry";
@@ -52,10 +51,9 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
   }, [block.widget, block.params]);
 
   const planQuery = useQuery({
-    queryKey: ["visual-plan", block.id],
+    key: `visual-plan:${block.id}`,
     queryFn: async () => parsePlan(await apiFetch(`/api/v1/visuals/blocks/${encodeURIComponent(block.id)}/plan`)),
     enabled: !given && checked.ok,
-    retry: false,
     staleTime: 60_000,
   });
   const rawPlan = given ?? planQuery.data ?? DEFAULT_PLAN;

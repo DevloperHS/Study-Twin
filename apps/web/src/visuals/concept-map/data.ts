@@ -1,7 +1,7 @@
 "use client";
 // The ONE place the concept map gets its data. USE_V1_ROUTE true: GET /api/v1/visuals/concept-map. False: the older routes
 // GET /graph/{chapter_id} and GET /learner/map, merged here (needs a chapter id).
-import { apiFetch } from "@/lib/api";
+import { apiFetch } from "../net";
 import { mergeGraphAndMap, STATE_ORDER, type MapData, type MapState } from "./graph";
 
 const USE_V1_ROUTE = true;

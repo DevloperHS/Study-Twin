@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { atomNote, bondAngles, bonds, geometry, HYBRIDISATION, items3D } from "@/visuals/molecule-viewer/math";
-import { SHAPES } from "@/visuals/molecule-viewer/schema";
+import { atomNote, bondAngles, bonds, geometry, HYBRIDISATION, items3D } from "@/src/visuals/molecule-viewer/math";
+import { SHAPES } from "@/src/visuals/molecule-viewer/schema";
 
 const COUNT = { linear: 2, trigonal_planar: 3, tetrahedral: 4, trigonal_bipyramidal: 5, octahedral: 6, square_planar: 4 } as const;
 const ANGLES = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { validate, type Schema } from "@/visuals/validate";
-import { WIDGET_SCHEMAS, WIDGET_IDS } from "@/visuals/schemas";
+import { validate, type Schema } from "@/src/visuals/validate";
+import { WIDGET_SCHEMAS, WIDGET_IDS } from "@/src/visuals/schemas";
 
 // A small seeded generator so the "generated values" are the same on every run.
 function rng(seed: number) {

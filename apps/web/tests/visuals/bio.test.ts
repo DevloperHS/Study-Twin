@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { complementDna, complementRna, cutAndJoinScene, replicationScene, STEPS, SEQUENCE, transcriptionScene } from "@/visuals/step-animation/steps";
-import { initPlayer, nearestSpeed, reducePlayer, SPEEDS, stepOf, STEP_SECONDS, type PlayerState } from "@/visuals/step-animation/player";
-import { PROCESSES } from "@/visuals/step-animation/schema";
+import { complementDna, complementRna, cutAndJoinScene, replicationScene, STEPS, SEQUENCE, transcriptionScene } from "@/src/visuals/step-animation/steps";
+import { initPlayer, nearestSpeed, reducePlayer, SPEEDS, stepOf, STEP_SECONDS, type PlayerState } from "@/src/visuals/step-animation/player";
+import { PROCESSES } from "@/src/visuals/step-animation/schema";
 
 describe("base pairing", () => {
   it("pairs A with T and C with G in DNA, and A with U in RNA", () => {

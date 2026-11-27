@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layersOf, layoutGraph, mergeGraphAndMap, moveFocus, STATE_LABEL, whyThis, type MapData } from "@/visuals/concept-map/graph";
+import { layersOf, layoutGraph, mergeGraphAndMap, moveFocus, STATE_LABEL, whyThis, type MapData } from "@/src/visuals/concept-map/graph";
 
 const A = "00000000-0000-4000-8000-00000000000a";
 const B = "00000000-0000-4000-8000-00000000000b";

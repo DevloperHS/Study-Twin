@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { toInteractiveBlock } from "@/visuals/LazyInteractiveBlock";
+import { toInteractiveBlock } from "@/src/visuals/LazyInteractiveBlock";
 
 // The payload the lesson route returns for a block of kind interactive (docs/specs/visuals.md, section 3).
 const lessonBlock = {

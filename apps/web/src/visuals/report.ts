@@ -1,7 +1,7 @@
 "use client";
 // Reports what the student did with a widget as a learning signal (widget_interacted).
 // Signals only: they never change a score or a state. Many quick actions (a slider drag) are summed into one event.
-import { recordSignal } from "@/lib/events";
+import { recordSignal } from "./net";
 
 export type Action = "changed_param" | "stepped" | "rotated" | "reset" | "finished";
 

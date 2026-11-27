@@ -1,30 +1,50 @@
 import type { NextConfig } from "next";
 
-// With NEXT_PUBLIC_API_URL set, the browser calls the API directly (the API must allow this origin with CORS).
-// With it empty, the browser calls /api/v1/* on this origin and Next forwards it to API_INTERNAL_URL.
-const proxyTarget = process.env.NEXT_PUBLIC_API_URL ? null : (process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000");
-
-const config: NextConfig = {
-  reactStrictMode: true,
-  poweredByHeader: false,
+const nextConfig: NextConfig = {
+  cacheComponents: true,
+  partialPrefetching: true,
+  turbopack: {
+    rules: {
+      "*.css": {
+        loaders: ["@tailwindcss/turbopack"],
+        as: "*.css",
+      },
+    },
+  },
+  // The browser calls same-origin /api/v1/*; this forwards it to the API, so the API needs no CORS change.
   async rewrites() {
-    return proxyTarget ? [{ source: "/api/v1/:path*", destination: `${proxyTarget}/api/v1/:path*` }] : [];
+    const api = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000").replace(/\/$/, "");
+    return [{ source: "/api/v1/:path*", destination: `${api}/api/v1/:path*` }];
   },
   async headers() {
     return [
       {
-        source: "/sw.js",
+        source: "/(.*)",
         headers: [
-          { key: "Cache-Control", value: "no-cache" },
-          { key: "Service-Worker-Allowed", value: "/" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         ],
       },
       {
-        source: "/sw-rules.js",
-        headers: [{ key: "Cache-Control", value: "no-cache" }],
+        // In-app notes are shown in an iframe by the reader on this same site, and nowhere else.
+        // Listed after the rule above, so these values win for /notes/*.
+        source: "/notes/(.*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Security-Policy", value: "default-src 'self'; script-src 'self'" },
+        ],
       },
     ];
   },
 };
 
-export default config;
+export default nextConfig;

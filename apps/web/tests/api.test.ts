@@ -1,69 +1,70 @@
-import http from "node:http";
-import type { AddressInfo } from "node:net";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ApiFailure, apiFetch, configureApi } from "@/lib/api";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-let server: http.Server;
-let base = "";
-let lastAuth: string | undefined;
+const session = vi.hoisted(() => ({ token: "tok-1", reset: vi.fn() }));
+vi.mock("@/src/lib/session", () => ({
+  accessToken: vi.fn(async () => session.token),
+  resetSession: session.reset,
+  SessionError: class extends Error {},
+}));
 
-beforeAll(async () => {
-  server = http.createServer((req, res) => {
-    lastAuth = req.headers.authorization;
-    res.setHeader("content-type", "application/json");
-    if (req.url === "/api/v1/ok") return void res.end(JSON.stringify({ hello: "world" }));
-    if (req.url === "/api/v1/consent-needed") {
-      res.statusCode = 403;
-      return void res.end(JSON.stringify({ error: { code: "consent_required", message: "Please agree first." } }));
-    }
-    if (req.url === "/api/v1/unauth") {
-      res.statusCode = 401;
-      return void res.end(JSON.stringify({ error: { code: "missing_token", message: "Sign in to continue." } }));
-    }
-    res.statusCode = 500;
-    res.end("not json");
-  });
-  await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
-  base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  configureApi({ baseUrl: base, getToken: async () => "tok-123" });
+import { api, ApiError, onConsentRequired, request } from "@/src/lib/api";
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+let fetchMock: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
+  session.token = "tok-1";
+  session.reset.mockReset();
 });
-afterAll(() => server.close());
+afterEach(() => vi.unstubAllGlobals());
 
-const fail = (p: Promise<unknown>) =>
-  p.then(
-    () => {
-      throw new Error("expected the call to fail");
-    },
-    (e: unknown) => e as ApiFailure,
-  );
+describe("api client", () => {
+  it("calls same-origin /api/v1 with the session's bearer token", async () => {
+    fetchMock.mockResolvedValue(json(200, { subjects: ["Maths"] }));
+    await expect(api.subjects()).resolves.toEqual({ subjects: ["Maths"] });
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/v1/subjects");
+    expect(init.headers.Authorization).toBe("Bearer tok-1");
+  });
 
-describe("apiFetch", () => {
-  it("sends the bearer token and returns JSON", async () => {
-    expect(await apiFetch("/api/v1/ok")).toEqual({ hello: "world" });
-    expect(lastAuth).toBe("Bearer tok-123");
+  it("turns the shared error shape into ApiError", async () => {
+    fetchMock.mockResolvedValue(json(422, { error: { code: "selection_invalid", message: "Pick inside the block." } }));
+    const e = await api.explain({ block_id: "b", selection: { start: 0, end: 1, kind: "word" } }).catch((x) => x);
+    expect(e).toBeInstanceOf(ApiError);
+    expect(e).toMatchObject({ status: 422, code: "selection_invalid", message: "Pick inside the block." });
   });
-  it("maps the shared error shape", async () => {
-    const e = await fail(apiFetch("/api/v1/consent-needed"));
-    expect(e).toBeInstanceOf(ApiFailure);
-    expect(e.code).toBe("consent_required");
-    expect(e.status).toBe(403);
-    expect(e.message).toBe("Please agree first.");
+
+  it("on 401 drops the session, gets a new token and retries once", async () => {
+    fetchMock.mockResolvedValueOnce(json(401, { error: { code: "invalid_token", message: "x" } })).mockResolvedValueOnce(json(200, { ok: 1 }));
+    session.reset.mockImplementation(async () => { session.token = "tok-2"; });
+    await expect(request("GET", "/x")).resolves.toEqual({ ok: 1 });
+    expect(session.reset).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe("Bearer tok-2");
   });
-  it("maps a 401", async () => {
-    const e = await fail(apiFetch("/api/v1/unauth"));
-    expect(e.code).toBe("missing_token");
+
+  it("tells listeners when consent is required", async () => {
+    const fn = vi.fn();
+    const off = onConsentRequired(fn);
+    fetchMock.mockResolvedValue(json(403, { error: { code: "consent_required", message: "Please accept" } }));
+    await expect(api.due()).rejects.toMatchObject({ code: "consent_required" });
+    expect(fn).toHaveBeenCalledTimes(1);
+    off();
   });
-  it("survives a non JSON server error", async () => {
-    const e = await fail(apiFetch("/api/v1/boom"));
-    expect(e).toBeInstanceOf(ApiFailure);
-    expect(e.status).toBe(500);
-    expect(e.code).toBe("server_error");
+
+  it("fails fast when offline, without calling the network", async () => {
+    vi.stubGlobal("navigator", { onLine: false });
+    await expect(api.due()).rejects.toMatchObject({ code: "offline" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
-  it("reports a network failure as offline", async () => {
-    configureApi({ baseUrl: "http://127.0.0.1:1", getToken: async () => null });
-    const e = await fail(apiFetch("/api/v1/ok"));
-    expect(e).toBeInstanceOf(ApiFailure);
-    expect(e.code).toBe("network");
-    configureApi({ baseUrl: base, getToken: async () => "tok-123" });
+
+  it("encodes path ids and drops empty query values", async () => {
+    fetchMock.mockResolvedValue(json(200, { query: "a b", mode: "keyword_only", notice: null, results: [] }));
+    await api.search({ q: "a b", type: "", chapter_id: undefined });
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/search?q=a+b");
+    fetchMock.mockResolvedValue(json(200, {}));
+    await api.chapters("maths");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/v1/subjects/maths/chapters");
   });
 });

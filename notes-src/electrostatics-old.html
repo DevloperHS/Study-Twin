@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Electrostatics — 4 Pages with 3D Figures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex.css">
+<style>
+:root{
+  --ink:#1c2430; --soft:#4a5568; --paper:#fdfcf8; --rule:#d9d4c5;
+  --red:#c0392b; --blue:#1f5fbf; --teal:#1f8a6e;
+  --serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#171a21}
+body{
+  font-family:var(--serif);color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% -10%,#2b3040 0%,#171a21 70%) fixed;
+  overflow-x:hidden;-webkit-text-size-adjust:100%;
+}
+#desk{padding:22px 0 40px;min-height:100vh}
+#stack{width:min(860px,calc(100vw - 20px));margin:0 auto}
+.page{
+  position:relative;background:var(--paper);
+  min-height:calc(min(860px,100vw - 20px) * 1.414);
+  margin:0 0 34px;padding:clamp(18px,4.6vw,46px) clamp(16px,5vw,54px) clamp(36px,6vw,54px);
+  border-radius:3px;
+  box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);
+  background-image:linear-gradient(90deg,rgba(192,57,43,.20) 0 1px,transparent 1px);
+  background-size:100% 100%;background-position:clamp(10px,3vw,30px) 0;background-repeat:no-repeat;
+}
+.hd{display:flex;justify-content:space-between;gap:10px;font:500 11.5px var(--sans);color:var(--soft);
+  border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:14px}
+.ft{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:500 11.5px var(--sans);color:#8a8678}
+h1{font:700 clamp(21px,4.3vw,30px)/1.25 var(--sans);letter-spacing:-.01em;margin:2px 0 6px;color:#14202e}
+.sub{font:400 clamp(13.5px,2.3vw,15px)/1.6 var(--sans);color:var(--soft);margin:0 0 10px}
+.sub b{color:var(--ink);font-weight:600}
+p{font-size:clamp(15px,2.4vw,16.5px);line-height:1.72;margin:0 0 8px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:11px 0 2px}
+.step>b{
+  flex:0 0 auto;font:600 11.5px var(--sans);color:#fff;background:var(--blue);
+  border-radius:20px;padding:2px 10px;margin-top:5px;white-space:nowrap;letter-spacing:.02em
+}
+.step p{margin:0}
+.step p b{font-weight:600}
+.eq{display:flex;align-items:center;margin:2px 0 6px}
+.eq::before{content:"";flex:0 0 2.6em}
+.eq .eb{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden}
+.eq .en{flex:0 0 2.6em;text-align:right;white-space:nowrap}
+.eq .katex-display{margin:.35em 0}
+.eq .katex{font-size:1.1em}
+@media(max-width:560px){.eq::before{display:none}.eq .en{flex-basis:2.2em}.eq .katex{font-size:.98em}}
+.res{
+  border:1.6px solid var(--ink);border-radius:6px;padding:4px 8px;margin:8px 0 10px;
+  background:linear-gradient(180deg,#fff8e6,#fff3d1);
+}
+.note{font:400 13.5px/1.7 var(--sans);color:#3d4656;background:#eef3fb;border-left:3px solid var(--blue);
+  padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
+.note b{color:#1b3d78;font-weight:600}
+.m .katex{font-size:1.04em}
+.part{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:14px 0 2px}
+
+/* ---------- figures: printed straight on the page, like a book ---------- */
+.fig{margin:6px 0 2px;position:relative}
+.fig .cv{position:relative;width:100%;height:clamp(250px,52vw,350px);cursor:grab;touch-action:pan-y;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.fig .cv:active{cursor:grabbing}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:15.5px;color:var(--ink);
+  text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 4px var(--paper);will-change:transform}
+.lab.hi{font:500 12px var(--sans);color:#2d3748}
+.lab .katex{font-size:1.08em}
+.cap{font:400 13px/1.6 var(--sans);color:#2d3748;margin:0 4px 10px;text-align:center}
+.cap b{color:var(--ink);font-weight:600}
+.hint{display:block;font:400 11.5px var(--sans);color:#9a9585;margin-top:2px}
+.figrow{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px}
+.figrow .cv{height:clamp(240px,60vw,300px)}
+@media(max-width:640px){.figrow{grid-template-columns:1fr}.figrow .cv{height:clamp(300px,84vw,340px)}.figrow #cv2a{height:clamp(230px,68vw,275px)}}
+</style>
+</head>
+<body>
+<div id="desk">
+<div id="stack">
+
+<!-- ======================= PAGE 1 : charged ring ======================= -->
+<section class="page" id="p1">
+  <div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Field of a continuous charge</span></div>
+  <h1>1. Electric Field on the Axis of a Charged Ring</h1>
+  <p class="sub"><b>Problem:</b> A thin ring of radius <span class="m" data-tex="R"></span> carries a total charge <span class="m" data-tex="Q"></span> spread uniformly along it. Find the electric field at a point <span class="m" data-tex="P"></span> on its axis, a distance <span class="m" data-tex="x"></span> from the centre.</p>
+
+  <div class="fig"><div class="cv" id="cv1"></div></div>
+  <div class="cap"><b>Figure 1.</b> An element <span class="m" data-tex="dq"></span> of the ring (red) produces <span class="m" data-tex="d\vec E"></span> at <span class="m" data-tex="P"></span>. The diametrically opposite element produces <span class="m" data-tex="d\vec E'"></span> (grey). Their components perpendicular to the axis cancel.<span class="hint">Drag sideways to rotate the figure</span></div>
+
+  <div class="step"><b>Step 1</b><p><b>Symmetry.</b> Split the ring into small elements <span class="m" data-tex="dq"></span>. Each one is at the same distance <span class="m" data-tex="r=\sqrt{x^{2}+R^{2}}"></span> from <span class="m" data-tex="P"></span>, so each produces a field of the same size. The field of one element makes an angle <span class="m" data-tex="\theta"></span> with the axis; resolve it into <span class="m" data-tex="dE\cos\theta"></span> along the axis and <span class="m" data-tex="dE\sin\theta"></span> perpendicular to it. The opposite element gives the same perpendicular part in the opposite direction, so the perpendicular parts cancel in pairs and only the axial parts remain.</p></div>
+
+  <div class="step"><b>Step 2</b><p><b>One element.</b> By Coulomb's law, the element <span class="m" data-tex="dq"></span> produces</p></div>
+  <div class="eq" data-tex="dE=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{r^{2}},\qquad r^{2}=x^{2}+R^{2} \tag{1}"></div>
+  <p>Its axial component, using <span class="m" data-tex="\cos\theta=x/r"></span>, is</p>
+  <div class="eq" data-tex="\begin{aligned}dE_x&=dE\cos\theta\\&=\frac{1}{4\pi\varepsilon_0}\,\frac{dq}{x^{2}+R^{2}}\cdot\frac{x}{\sqrt{x^{2}+R^{2}}}\end{aligned} \tag{2}"></div>
+
+  <div class="step"><b>Step 3</b><p><b>Add all elements.</b> Around the ring <span class="m" data-tex="x"></span> and <span class="m" data-tex="R"></span> are constant, so they come out of the integral, and <span class="m" data-tex="\oint dq=Q"></span>:</p></div>
+  <div class="eq" data-tex="\begin{aligned}E&=\oint dE_x\\&=\frac{1}{4\pi\varepsilon_0}\,\frac{x}{(x^{2}+R^{2})^{3/2}}\oint dq\end{aligned} \tag{3}"></div>
+  <div class="eq res" data-tex="\boxed{\,E=\frac{1}{4\pi\varepsilon_0}\,\frac{Q\,x}{(x^{2}+R^{2})^{3/2}}\,} \tag{4}"></div>
+
+  <div class="note"><b>Check the limits.</b> At the centre (<span class="m" data-tex="x=0"></span>) the field is zero, because the pairs cancel completely. Far away (<span class="m" data-tex="x\gg R"></span>) the ring looks like a point charge, <span class="m" data-tex="E\to Q/4\pi\varepsilon_0x^{2}"></span>. The field is largest at <span class="m" data-tex="x=R/\sqrt{2}"></span>. For <span class="m" data-tex="Q>0"></span> it points away from the ring.</div>
+  <div class="ft">Page 1 / 4</div>
+</section>
+
+<!-- ======================= PAGE 2 : dipole fields ======================= -->
+<section class="page" id="p2">
+  <div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Electric dipole</span></div>
+  <h1>2. Electric Dipole: Field on the Axial and Equatorial Lines</h1>
+  <p class="sub"><b>Problem:</b> A dipole is a pair of charges <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> a distance <span class="m" data-tex="2a"></span> apart. Its dipole moment <span class="m" data-tex="p=q(2a)"></span> points from <span class="m" data-tex="-q"></span> to <span class="m" data-tex="+q"></span>. Find its field at a distance <span class="m" data-tex="r"></span> from the centre on (a) the axial line and (b) the equatorial line.</p>
+
+  <div class="figrow">
+    <div>
+      <div class="fig"><div class="cv" id="cv2a"></div></div>
+      <div class="cap"><b>Figure 2(a).</b> Axial point <span class="m" data-tex="P"></span>. The nearer charge wins: <span class="m" data-tex="E_{+}>E_{-}"></span>, so <span class="m" data-tex="\vec E"></span> points along <span class="m" data-tex="\vec p"></span>.</div>
+    </div>
+    <div>
+      <div class="fig"><div class="cv" id="cv2b"></div></div>
+      <div class="cap"><b>Figure 2(b).</b> Equatorial point <span class="m" data-tex="S"></span>. <span class="m" data-tex="E_{+}=E_{-}"></span>, and <span class="m" data-tex="\vec E"></span> points opposite to <span class="m" data-tex="\vec p"></span>.</div>
+    </div>
+  </div>
+  <div class="cap" style="margin-top:-4px"><span class="hint" style="margin-top:0">Drag sideways on either figure to rotate it</span></div>
+
+  <div class="part">(a) Axial line</div>
+  <div class="step"><b>Step 1</b><p>Point <span class="m" data-tex="P"></span> is <span class="m" data-tex="(r-a)"></span> from <span class="m" data-tex="+q"></span> and <span class="m" data-tex="(r+a)"></span> from <span class="m" data-tex="-q"></span>. The field of <span class="m" data-tex="+q"></span> points away from it (along <span class="m" data-tex="\vec p"></span>); the field of <span class="m" data-tex="-q"></span> points towards it (opposite to <span class="m" data-tex="\vec p"></span>).</p></div>
+  <div class="eq" data-tex="\begin{aligned}E_{+}&=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r-a)^{2}},\\E_{-}&=\frac{1}{4\pi\varepsilon_0}\frac{q}{(r+a)^{2}}\end{aligned} \tag{1}"></div>
+  <div class="step"><b>Step 2</b><p>The nearer charge dominates, so the net field is the difference:</p></div>
+  <div class="eq" data-tex="\begin{aligned}E&=E_{+}-E_{-}\\&=\frac{q}{4\pi\varepsilon_0}\left[\frac{1}{(r-a)^{2}}-\frac{1}{(r+a)^{2}}\right]\\&=\frac{q}{4\pi\varepsilon_0}\,\frac{4ar}{(r^{2}-a^{2})^{2}}\end{aligned} \tag{2}"></div>
+  <div class="eq res" data-tex="\begin{gathered}\boxed{\,E_{\text{axial}}=\frac{1}{4\pi\varepsilon_0}\frac{2pr}{(r^{2}-a^{2})^{2}}\,}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{2p}{r^{3}}\end{gathered} \tag{3}"></div>
+
+  <div class="part">(b) Equatorial line</div>
+  <div class="step"><b>Step 3</b><p>Point <span class="m" data-tex="S"></span> is the same distance <span class="m" data-tex="\sqrt{r^{2}+a^{2}}"></span> from both charges, so the two fields have equal size:</p></div>
+  <div class="eq" data-tex="E_{+}=E_{-}=\frac{1}{4\pi\varepsilon_0}\frac{q}{r^{2}+a^{2}} \tag{4}"></div>
+  <div class="step"><b>Step 4</b><p>Resolve each field along and across the axis. The perpendicular parts are equal and opposite, so they cancel; the parts along the axis add. With <span class="m" data-tex="\cos\theta=a/\sqrt{r^{2}+a^{2}}"></span>:</p></div>
+  <div class="eq" data-tex="E=2E_{+}\cos\theta=\frac{1}{4\pi\varepsilon_0}\,\frac{2qa}{(r^{2}+a^{2})^{3/2}} \tag{5}"></div>
+  <div class="eq res" data-tex="\begin{gathered}\boxed{\,E_{\text{equatorial}}=\frac{1}{4\pi\varepsilon_0}\frac{p}{(r^{2}+a^{2})^{3/2}}\,}\\[8pt]\xrightarrow{\;r\gg a\;}\;\frac{1}{4\pi\varepsilon_0}\frac{p}{r^{3}}\end{gathered} \tag{6}"></div>
+
+  <div class="note"><b>Compare.</b> For <span class="m" data-tex="r\gg a"></span> the axial field is twice the equatorial one, and it points along <span class="m" data-tex="\vec p"></span> while the equatorial field points opposite to it. Both fall off as <span class="m" data-tex="1/r^{3}"></span>, faster than the <span class="m" data-tex="1/r^{2}"></span> of a single charge, because the two opposite charges partly cancel each other's field.</div>
+  <div class="ft">Page 2 / 4</div>
+</section>
+
+<!-- ======================= PAGE 3 : torque on a dipole ======================= -->
+<section class="page" id="p3">
+  <div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Dipole in a uniform field</span></div>
+  <h1>3. Torque on a Dipole in a Uniform Electric Field</h1>
+  <p class="sub"><b>Problem:</b> A dipole of moment <span class="m" data-tex="\vec p"></span> is placed in a uniform field <span class="m" data-tex="\vec E"></span>, with <span class="m" data-tex="\vec p"></span> making an angle <span class="m" data-tex="\theta"></span> with <span class="m" data-tex="\vec E"></span>. Find the torque on it and its potential energy.</p>
+
+  <div class="fig"><div class="cv" id="cv3"></div></div>
+  <div class="cap"><b>Figure 3.</b> The forces on <span class="m" data-tex="+q"></span> and <span class="m" data-tex="-q"></span> are equal and opposite but act along different lines, a distance <span class="m" data-tex="2a\sin\theta"></span> apart: they form a couple. The torque <span class="m" data-tex="\vec\tau=\vec p\times\vec E"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>.<span class="hint">Drag sideways to rotate the figure</span></div>
+
+  <div class="step"><b>Step 1</b><p><b>Net force.</b> The field is uniform, so the force on <span class="m" data-tex="+q"></span> is <span class="m" data-tex="q\vec E"></span> and on <span class="m" data-tex="-q"></span> it is <span class="m" data-tex="-q\vec E"></span>:</p></div>
+  <div class="eq" data-tex="\begin{gathered}\vec F_{+}=q\vec E,\qquad\vec F_{-}=-q\vec E\\[4pt]\vec F_{\text{net}}=\vec F_{+}+\vec F_{-}=0\end{gathered} \tag{1}"></div>
+  <p>The dipole as a whole does not accelerate, but the two forces do not act along the same line, so they form a couple.</p>
+
+  <div class="step"><b>Step 2</b><p><b>Torque.</b> The torque of a couple is the force times the perpendicular distance between the two lines of action, which is <span class="m" data-tex="2a\sin\theta"></span>:</p></div>
+  <div class="eq" data-tex="\tau=qE\,(2a\sin\theta)=(2aq)\,E\sin\theta \tag{2}"></div>
+  <div class="eq res" data-tex="\boxed{\,\tau=pE\sin\theta\,}\qquad\vec\tau=\vec p\times\vec E \tag{3}"></div>
+  <p>By the right-hand rule, <span class="m" data-tex="\vec\tau"></span> is perpendicular to the plane of <span class="m" data-tex="\vec p"></span> and <span class="m" data-tex="\vec E"></span>, in the sense that turns <span class="m" data-tex="\vec p"></span> towards <span class="m" data-tex="\vec E"></span>.</p>
+
+  <div class="step"><b>Step 3</b><p><b>Potential energy.</b> The work done against this torque in turning the dipole from <span class="m" data-tex="90^{\circ}"></span> to <span class="m" data-tex="\theta"></span> is stored as potential energy (taking <span class="m" data-tex="U=0"></span> at <span class="m" data-tex="90^{\circ}"></span>):</p></div>
+  <div class="eq" data-tex="U(\theta)=\int_{90^{\circ}}^{\theta}pE\sin\theta'\,d\theta'=-pE\cos\theta \tag{4}"></div>
+  <div class="eq res" data-tex="\boxed{\,U=-\vec p\cdot\vec E\,} \tag{5}"></div>
+
+  <div class="note"><b>Special cases.</b> <span class="m" data-tex="\theta=0^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=-pE"></span> (minimum), so this is stable equilibrium. <span class="m" data-tex="\theta=180^{\circ}"></span>: <span class="m" data-tex="\tau=0"></span> and <span class="m" data-tex="U=+pE"></span> (maximum), unstable equilibrium. <span class="m" data-tex="\theta=90^{\circ}"></span>: the torque is largest, <span class="m" data-tex="\tau=pE"></span>. In a non-uniform field there is a net force as well.</div>
+  <div class="ft">Page 3 / 4</div>
+</section>
+
+<!-- ======================= PAGE 4 : parallel-plate capacitor ======================= -->
+<section class="page" id="p4">
+  <div class="hd"><span>Physics · Class 12 · Electrostatics</span><span>Capacitance</span></div>
+  <h1>4. Capacitance of a Parallel-Plate Capacitor</h1>
+  <p class="sub"><b>Problem:</b> Two large parallel metal plates, each of area <span class="m" data-tex="A"></span>, are a small distance <span class="m" data-tex="d"></span> apart and carry charges <span class="m" data-tex="+Q"></span> and <span class="m" data-tex="-Q"></span>. Find the capacitance.</p>
+
+  <div class="fig"><div class="cv" id="cv4"></div></div>
+  <div class="cap"><b>Figure 4.</b> The charge sits on the inner faces of the plates. The Gaussian pillbox (green) has one cap inside the metal, where <span class="m" data-tex="E=0"></span>, and the other cap in the gap, where the field is uniform.<span class="hint">Drag sideways to rotate the figure</span></div>
+
+  <div class="step"><b>Step 1</b><p><b>Surface charge.</b> The charge on each plate spreads over its inner face:</p></div>
+  <div class="eq" data-tex="\sigma=\frac{Q}{A} \tag{1}"></div>
+
+  <div class="step"><b>Step 2</b><p><b>Field in the gap (Gauss's law).</b> Take a small pillbox with one cap of area <span class="m" data-tex="\Delta A"></span> inside the metal and the other cap in the gap. Inside the metal <span class="m" data-tex="E=0"></span>, and on the side wall <span class="m" data-tex="\vec E"></span> is parallel to the surface, so only the cap in the gap contributes:</p></div>
+  <div class="eq" data-tex="\begin{aligned}\Phi&=\underbrace{E\,\Delta A}_{\text{cap in gap}}+\underbrace{0}_{\text{cap in metal}}+\underbrace{0}_{\text{side wall}}\\&=E\,\Delta A\end{aligned} \tag{2}"></div>
+  <p>The pillbox encloses the charge <span class="m" data-tex="\sigma\,\Delta A"></span>, so Gauss's law gives</p>
+  <div class="eq" data-tex="E\,\Delta A=\frac{\sigma\,\Delta A}{\varepsilon_0}\;\Rightarrow\;E=\frac{\sigma}{\varepsilon_0}=\frac{Q}{\varepsilon_0A} \tag{3}"></div>
+
+  <div class="step"><b>Step 3</b><p><b>Potential difference.</b> The field is uniform in the gap, so</p></div>
+  <div class="eq" data-tex="V=\int_{0}^{d}E\,dl=E\,d=\frac{Q\,d}{\varepsilon_0A} \tag{4}"></div>
+
+  <div class="step"><b>Step 4</b><p><b>Capacitance.</b> Capacitance is the charge stored per unit potential difference:</p></div>
+  <div class="eq res" data-tex="\boxed{\,C=\frac{Q}{V}=\frac{\varepsilon_0A}{d}\,} \tag{5}"></div>
+
+  <div class="note"><b>Remarks.</b> <span class="m" data-tex="C"></span> depends only on the geometry (<span class="m" data-tex="A"></span> and <span class="m" data-tex="d"></span>), not on <span class="m" data-tex="Q"></span> or <span class="m" data-tex="V"></span>. The result holds when <span class="m" data-tex="d\ll\sqrt{A}"></span>, so edge effects can be ignored. A dielectric of constant <span class="m" data-tex="K"></span> filling the gap raises it to <span class="m" data-tex="C=K\varepsilon_0A/d"></span>. The energy stored in the gap has density <span class="m" data-tex="\tfrac12\varepsilon_0E^{2}"></span>.</div>
+  <div class="ft">Page 4 / 4</div>
+</section>
+
+</div><!-- /stack -->
+</div><!-- /desk -->
+
+<script src="three.min.js"></script>
+<script src="katex.min.js"></script>
+<script>
+/* ============ equations ============ */
+function renderEq(el){
+  var tex=el.getAttribute('data-tex');
+  if(el.classList.contains('m')){
+    try{ katex.render(tex,el,{displayMode:false,throwOnError:false,strict:false}); }catch(e){ el.textContent=tex; }
+    return;
+  }
+  var tag='', mm=tex.match(/\\tag\{([^}]*)\}\s*$/);
+  if(mm){ tag=mm[1]; tex=tex.slice(0,mm.index); }
+  var body=document.createElement('div'); body.className='eb'; el.appendChild(body);
+  try{ katex.render(tex,body,{displayMode:true,throwOnError:false,strict:false}); }catch(e){ body.textContent=tex; }
+  if(tag){ var n=document.createElement('div'); n.className='en'; n.textContent='('+tag+')'; el.appendChild(n); }
+}
+document.querySelectorAll('[data-tex]').forEach(renderEq);
+
+/* if an equation is still wider than its line (very small phones), shrink it a little instead of overlapping its number */
+function fitEq(){
+  document.querySelectorAll('.eq .eb').forEach(function(b){
+    var k=b.querySelector('.katex'); if(!k) return;
+    k.style.fontSize='';
+    var w=0; b.querySelectorAll('.katex-html > .base').forEach(function(x){ w+=x.getBoundingClientRect().width; });
+    var avail=b.clientWidth-2;
+    if(w>avail && avail>0){
+      var f=parseFloat(getComputedStyle(k).fontSize);
+      k.style.fontSize=(f*Math.max(.7,avail/w))+'px';
+    }
+  });
+}
+fitEq();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitEq);
+addEventListener('load',fitEq);
+var _ft; addEventListener('resize',function(){ clearTimeout(_ft); _ft=setTimeout(fitEq,120); });
+window.__fitEq=fitEq;
+
+/* ============ drawing tools ============ */
+var INK=0x161b26, RED=0xc0392b, BLUE=0x1f5fbf, NAVY=0x14306e, TEAL=0x1f8a6e, AMBER=0xb45309, PURPLE=0x6b3fa0, GREY=0x8a93a3, STEEL=0x2c5282;
+var Y=new THREE.Vector3(0,1,0);
+function $(id){ return document.getElementById(id); }
+function V(x,y,z){ return new THREE.Vector3(x,y,z); }
+function mkLine(pts,color,op,dashed){
+  var g=new THREE.BufferGeometry().setFromPoints(pts);
+  var m=dashed?new THREE.LineDashedMaterial({color:color,transparent:true,opacity:op==null?1:op,dashSize:.1,gapSize:.08})
+              :new THREE.LineBasicMaterial({color:color,transparent:true,opacity:op==null?1:op});
+  var l=new THREE.Line(g,m); if(dashed) l.computeLineDistances(); return l;
+}
+function arcLine(c,u,v,r,a0,a1,color,op){
+  var pts=[],i,n=28;
+  for(i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; pts.push(c.clone().addScaledVector(u,r*Math.cos(a)).addScaledVector(v,r*Math.sin(a))); }
+  return mkLine(pts,color,op);
+}
+function ring(r,tube,color){
+  return new THREE.Mesh(new THREE.TorusGeometry(r,tube,6,96),new THREE.MeshBasicMaterial({color:color}));
+}
+function tube(a,b,r,color){
+  var d=b.clone().sub(a), L=d.length();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8),new THREE.MeshBasicMaterial({color:color}));
+  m.position.copy(a).addScaledVector(d,.5); m.quaternion.setFromUnitVectors(Y,d.normalize()); return m;
+}
+function arrow(from,dir,len,color,shaftR,headLen){
+  var g=new THREE.Group(); dir=dir.clone().normalize();
+  shaftR=shaftR||0.026; var head=headLen||Math.min(.27,len*.38), sh=Math.max(.01,len-head);
+  var mat=new THREE.MeshBasicMaterial({color:color});
+  var s=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,sh,8),mat); s.position.y=sh/2;
+  var c=new THREE.Mesh(new THREE.ConeGeometry(shaftR*3.4,head,12),mat); c.position.y=sh+head/2;
+  g.add(s); g.add(c); g.quaternion.setFromUnitVectors(Y,dir); g.position.copy(from); return g;
+}
+function dot(p,r,color){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),new THREE.MeshBasicMaterial({color:color})); m.position.copy(p); return m; }
+function faint(color,op){ return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}); }
+function slab(w,t,d,color,fillOp,pos){
+  var g=new THREE.Group(), geo=new THREE.BoxGeometry(w,t,d);
+  g.add(new THREE.Mesh(geo,faint(color,fillOp)));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.85})));
+  g.position.copy(pos); return g;
+}
+function circleY(r,y,color,op,dashed){
+  var p=[],i; for(i=0;i<=72;i++){var a=i/72*Math.PI*2; p.push(V(r*Math.cos(a),y,r*Math.sin(a)));}
+  return mkLine(p,color,op,dashed);
+}
+function pillbox(r,h,color,cx,cy,cz){
+  var g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48,1,true),faint(color,.08)));
+  g.add(circleY(r,h/2,color,1)); g.add(circleY(r,-h/2,color,1));
+  for(var i=0;i<8;i++){ var a=i/8*Math.PI*2, x=r*Math.cos(a), z=r*Math.sin(a); g.add(mkLine([V(x,-h/2,z),V(x,h/2,z)],color,.45)); }
+  g.position.set(cx,cy,cz); return g;
+}
+/* dimension line with end ticks (tick direction t) */
+function dimLine(a,b,t,len,color){
+  var g=new THREE.Group(); g.add(mkLine([a,b],color,.95));
+  g.add(mkLine([a.clone().addScaledVector(t,-len),a.clone().addScaledVector(t,len)],color,.95));
+  g.add(mkLine([b.clone().addScaledVector(t,-len),b.clone().addScaledVector(t,len)],color,.95));
+  return g;
+}
+
+/* ============ Figure: orthographic book-style drawing, rotates only when dragged ============ */
+function Figure(cvEl,spec){
+  var self=this, W=1,H=1, dirty=true;
+  var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2.5));
+  renderer.setClearColor(0x000000,0);
+  cvEl.appendChild(renderer.domElement);
+  var scene=new THREE.Scene(), cam=new THREE.OrthographicCamera(-1,1,1,-1,-80,80);
+  var az=spec.az*Math.PI/180, el=spec.el*Math.PI/180, dist=30, labels=[];
+  var t=spec.target||[0,0,0], tgt=V(t[0],t[1],t[2]);
+  spec.build(scene);
+  (spec.labels||[]).forEach(function(L){
+    var d=document.createElement('div'); d.className='lab'+(L.cls?' '+L.cls:'');
+    if(L.tex) katex.render(L.tex,d,{throwOnError:false}); else d.textContent=L.text;
+    cvEl.appendChild(d); labels.push({el:d,p:V(L.p[0],L.p[1],L.p[2]),dx:L.dx||0,dy:L.dy||0});
+  });
+  function size(){
+    var r=cvEl.getBoundingClientRect(); W=Math.max(60,r.width); H=Math.max(60,r.height);
+    renderer.setSize(W,H,false);
+    var aspect=W/H, halfH=spec.half, halfW=halfH*aspect, minW=spec.minHalfW||halfH;
+    if(halfW<minW){ halfW=minW; halfH=halfW/aspect; }
+    cam.left=-halfW; cam.right=halfW; cam.top=halfH; cam.bottom=-halfH; cam.updateProjectionMatrix(); dirty=true;
+  }
+  function draw(){
+    cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az), tgt.y+dist*Math.sin(el), tgt.z+dist*Math.cos(el)*Math.cos(az));
+    cam.lookAt(tgt); cam.updateMatrixWorld();
+    var v=new THREE.Vector3();
+    labels.forEach(function(L){
+      v.copy(L.p).project(cam);
+      L.el.style.transform='translate('+((v.x*.5+.5)*W+L.dx)+'px,'+((-v.y*.5+.5)*H+L.dy)+'px) translate(-50%,-50%)';
+    });
+    renderer.render(scene,cam);
+  }
+  function loop(){ if(dirty){ dirty=false; draw(); } requestAnimationFrame(loop); }
+  var drag=null;
+  cvEl.addEventListener('pointerdown',function(e){ drag={x:e.clientX,y:e.clientY}; try{cvEl.setPointerCapture(e.pointerId);}catch(_){} });
+  cvEl.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    var dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+    az-=dx*0.010; el=Math.max(.05,Math.min(1.45,el+dy*0.007)); dirty=true;
+  });
+  function up(){ drag=null; }
+  cvEl.addEventListener('pointerup',up); cvEl.addEventListener('pointercancel',up);
+  self.setView=function(a,e){ az=a*Math.PI/180; el=e*Math.PI/180; dirty=true; };
+  (window.__figs=window.__figs||[]).push(self);
+  new ResizeObserver(size).observe(cvEl);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){dirty=true;});
+  addEventListener('load',function(){dirty=true;});
+  size(); loop();
+}
+
+/* ---------------- Figure 1: charged ring ---------------- */
+(function(){
+  var R=1.3, px=2.1, L=1.5, phi=1.9;
+  var O=V(0,0,0), P=V(px,0,0), e1=V(0,R*Math.sin(phi),R*Math.cos(phi)), e2=e1.clone().negate();
+  var u1=P.clone().sub(e1).normalize(), u2=P.clone().sub(e2).normalize();
+  var c=u1.x*L, foot=V(px+c,0,0), t1=P.clone().addScaledVector(u1,L), t2=P.clone().addScaledVector(u2,L);
+  var w=V(0,u1.y,u1.z).normalize(), th=Math.acos(u1.x);
+  var arcMid=P.clone().addScaledVector(V(1,0,0),.95*Math.cos(th/2)).addScaledVector(w,.95*Math.sin(th/2));
+  new Figure($('cv1'),{
+    az:30, el:18, half:2.3, minHalfW:3.3, target:[1.6,0,0],
+    build:function(s){
+      s.add(mkLine([V(-1.9,0,0),V(4.9,0,0)],INK,.5,true));
+      var rg=ring(R,.022,RED); rg.rotation.y=Math.PI/2; s.add(rg);
+      for(var i=0;i<20;i++){ var a=i/20*Math.PI*2; s.add(dot(V(0,R*Math.sin(a),R*Math.cos(a)),.04,RED)); }
+      s.add(dot(e1,.09,RED)); s.add(dot(e2,.07,GREY));
+      s.add(mkLine([O,e1],INK,.8,true));
+      s.add(mkLine([e1,P],INK,.95));
+      s.add(mkLine([e2,P],GREY,.6,true));
+      s.add(dot(P,.06,INK)); s.add(dot(O,.04,INK));
+      s.add(arrow(P,u1,L,BLUE,.03));
+      s.add(arrow(P,u2,L,GREY,.022));
+      s.add(mkLine([foot,t1],BLUE,.9,true));
+      s.add(mkLine([foot,t2],GREY,.8,true));
+      s.add(arrow(P,V(1,0,0),2*c,NAVY,.036));
+      s.add(arcLine(P,V(1,0,0),w,.6,0,th,INK,1));
+    },
+    labels:[
+      {tex:'dq',p:[e1.x,e1.y,e1.z],dx:-16,dy:-8},
+      {tex:'R',p:[e1.x*.5,e1.y*.5,e1.z*.5],dx:-11,dy:2},
+      {tex:'r',p:[(e1.x+P.x)/2,(e1.y+P.y)/2,(e1.z+P.z)/2],dx:4,dy:-11},
+      {tex:'x',p:[px/2,0,0],dx:0,dy:14},
+      {tex:'P',p:[P.x,P.y,P.z],dx:-10,dy:13},
+      {tex:'\\theta',p:[arcMid.x,arcMid.y,arcMid.z],dx:9,dy:-1},
+      {tex:'d\\vec E',p:[t1.x,t1.y,t1.z],dx:16,dy:10},
+      {tex:'d\\vec E\'',p:[t2.x,t2.y,t2.z],dx:18,dy:-8},
+      {tex:'dE\\sin\\theta',p:[(foot.x+t1.x)/2,(foot.y+t1.y)/2,(foot.z+t1.z)/2],dx:40,dy:8},
+      {tex:'\\vec E',p:[px+2*c,0,0],dx:16,dy:-10}
+    ]
+  });
+})();
+
+/* ---------------- Figure 2(a): dipole, axial point ---------------- */
+(function(){
+  var a=.7, P=V(2.6,0,0);
+  new Figure($('cv2a'),{
+    az:22, el:16, half:1.9, minHalfW:3.15, target:[1.55,0,0],
+    build:function(s){
+      s.add(mkLine([V(-1.6,0,0),V(5.0,0,0)],INK,.45,true));
+      s.add(tube(V(-a,0,0),V(a,0,0),.02,INK));
+      s.add(dot(V(a,0,0),.17,RED)); s.add(dot(V(-a,0,0),.17,STEEL));
+      s.add(arrow(V(-a,-.55,0),V(1,0,0),2*a,INK,.028));
+      s.add(dot(P,.06,INK));
+      s.add(arrow(P,V(1,0,0),1.5,BLUE,.03));
+      s.add(arrow(P,V(-1,0,0),.5,BLUE,.03));
+      s.add(mkLine([P,V(P.x,.55,0)],INK,.5,true));
+      s.add(arrow(V(P.x,.55,0),V(1,0,0),1.0,NAVY,.036));
+      s.add(dimLine(V(0,-1.05,0),V(P.x,-1.05,0),V(0,1,0),.08,INK));
+    },
+    labels:[
+      {tex:'+q',p:[a,0,0],dx:0,dy:-17},
+      {tex:'-q',p:[-a,0,0],dx:0,dy:-17},
+      {tex:'\\vec p',p:[0,-.55,0],dx:0,dy:15},
+      {tex:'P',p:[P.x,0,0],dx:-2,dy:16},
+      {tex:'r',p:[P.x/2,-1.05,0],dx:0,dy:14},
+      {tex:'E_{+}',p:[4.1,0,0],dx:6,dy:15},
+      {tex:'E_{-}',p:[2.1,0,0],dx:-4,dy:-15},
+      {tex:'\\vec E',p:[3.6,.55,0],dx:14,dy:-4}
+    ]
+  });
+})();
+
+/* ---------------- Figure 2(b): dipole, equatorial point ---------------- */
+(function(){
+  var a=.7, S=V(0,1.8,0), Ep=S.clone().sub(V(a,0,0)).normalize(), Em=V(-a,0,0).sub(S).normalize(), AL=.9;
+  var tp=S.clone().addScaledVector(Ep,AL), tm=S.clone().addScaledVector(Em,AL);
+  var thv=Math.atan2(Ep.y,-Ep.x), netL=-2*AL*Ep.x;
+  var am=S.clone().addScaledVector(V(-1,0,0),.6*Math.cos(thv/2)).addScaledVector(V(0,1,0),.6*Math.sin(thv/2));
+  new Figure($('cv2b'),{
+    az:28, el:20, half:2.95, minHalfW:2.4, target:[0,.35,0],
+    build:function(s){
+      var disc=new THREE.Mesh(new THREE.CircleGeometry(2.1,64),faint(GREY,.10)); disc.rotation.y=Math.PI/2; s.add(disc);
+      var pts=[]; for(var i=0;i<=72;i++){ var t=i/72*Math.PI*2; pts.push(V(0,2.1*Math.sin(t),2.1*Math.cos(t))); }
+      s.add(mkLine(pts,GREY,.9,true));
+      s.add(tube(V(-a,0,0),V(a,0,0),.02,INK));
+      s.add(dot(V(a,0,0),.17,RED)); s.add(dot(V(-a,0,0),.17,STEEL));
+      s.add(arrow(V(-a,-.5,0),V(1,0,0),2*a,INK,.028));
+      s.add(mkLine([V(a,0,0),S],INK,.6,true)); s.add(mkLine([V(-a,0,0),S],INK,.6,true));
+      s.add(dot(S,.06,INK));
+      s.add(arrow(S,Ep,AL,BLUE,.03)); s.add(arrow(S,Em,AL,BLUE,.03));
+      s.add(arrow(S,V(-1,0,0),netL,NAVY,.036));
+      s.add(arcLine(S,V(-1,0,0),V(0,1,0),.6,0,thv,INK,1));
+      s.add(dimLine(V(-1.6,0,0),V(-1.6,S.y,0),V(1,0,0),.08,INK));
+    },
+    labels:[
+      {tex:'+q',p:[a,0,0],dx:24,dy:0},
+      {tex:'-q',p:[-a,0,0],dx:-24,dy:0},
+      {tex:'\\vec p',p:[0,-.5,0],dx:0,dy:15},
+      {tex:'S',p:[S.x,S.y,S.z],dx:13,dy:10},
+      {tex:'r',p:[-1.6,S.y/2,0],dx:-11,dy:0},
+      {tex:'\\sqrt{r^{2}+a^{2}}',p:[a/2,S.y/2,0],dx:50,dy:-4},
+      {tex:'E_{+}',p:[tp.x,tp.y,tp.z],dx:-6,dy:-14},
+      {tex:'E_{-}',p:[tm.x,tm.y,tm.z],dx:-17,dy:4},
+      {tex:'\\vec E',p:[S.x-netL,S.y,S.z],dx:-14,dy:-4},
+      {tex:'\\theta',p:[am.x,am.y,am.z],dx:-9,dy:-8},
+      {text:'equatorial plane',p:[0,-2.1,0],dx:0,dy:14,cls:'hi'}
+    ]
+  });
+})();
+
+/* ---------------- Figure 3: dipole in a uniform field ---------------- */
+(function(){
+  var a=1.1, th=40*Math.PI/180, d=V(Math.cos(th),Math.sin(th),0);
+  var qp=d.clone().multiplyScalar(a), qm=d.clone().multiplyScalar(-a);
+  var O=V(0,0,0), pTip=d.clone().multiplyScalar(.8);
+  new Figure($('cv3'),{
+    az:-35, el:20, half:2.9, minHalfW:3.4, target:[0,0,0],
+    build:function(s){
+      var pl=new THREE.Mesh(new THREE.PlaneGeometry(5.4,5.2),faint(GREY,.08)); s.add(pl);
+      s.add(mkLine([V(-2.7,-2.6,0),V(2.7,-2.6,0),V(2.7,2.6,0),V(-2.7,2.6,0),V(-2.7,-2.6,0)],GREY,.8,true));
+      [-2.1,-1.5,1.5,2.1].forEach(function(y){ s.add(arrow(V(-2.4,y,0),V(1,0,0),4.8,BLUE,.014,.24)); });
+      s.add(mkLine([V(-2.4,qp.y,0),V(2.4,qp.y,0)],INK,.4,true));
+      s.add(mkLine([V(-2.4,qm.y,0),V(2.4,qm.y,0)],INK,.4,true));
+      s.add(tube(qm,qp,.02,INK));
+      s.add(dot(qp,.17,RED)); s.add(dot(qm,.17,STEEL)); s.add(dot(O,.045,INK));
+      s.add(arrow(qp,V(1,0,0),1.0,AMBER,.035));
+      s.add(arrow(qm,V(-1,0,0),1.0,AMBER,.035));
+      s.add(arrow(O,d,.8,INK,.03));
+      s.add(arcLine(O,V(1,0,0),V(0,1,0),.65,0,th,INK,1));
+      s.add(dimLine(V(2.5,qm.y,0),V(2.5,qp.y,0),V(1,0,0),.08,INK));
+      s.add(arrow(O,V(0,0,-1),2.0,PURPLE,.036));
+    },
+    labels:[
+      {tex:'+q',p:[qp.x,qp.y,qp.z],dx:-17,dy:-10},
+      {tex:'-q',p:[qm.x,qm.y,qm.z],dx:-17,dy:-10},
+      {tex:'\\vec p',p:[pTip.x,pTip.y,0],dx:-15,dy:-6},
+      {tex:'\\theta',p:[.95*Math.cos(th/2),.95*Math.sin(th/2),0],dx:12,dy:10},
+      {tex:'\\vec F_{+}',p:[qp.x+1.0,qp.y,0],dx:14,dy:-12},
+      {tex:'\\vec F_{-}',p:[qm.x-1.0,qm.y,0],dx:-14,dy:14},
+      {tex:'2a\\sin\\theta',p:[2.5,0,0],dx:40,dy:0},
+      {tex:'\\vec E',p:[2.4,2.1,0],dx:14,dy:-6},
+      {tex:'\\vec\\tau',p:[0,0,-2.0],dx:12,dy:-10}
+    ]
+  });
+})();
+
+/* ---------------- Figure 4: parallel-plate capacitor ---------------- */
+(function(){
+  var yt=1.01, yb=-1.01, pw=4.6, pd=3.2;
+  var bx=.9, bz=.7, bh=.55, by=yt-.11-bh/2+.12;
+  new Figure($('cv4'),{
+    az:30, el:22, half:2.7, minHalfW:3.45, target:[0,0,0],
+    build:function(s){
+      s.add(slab(pw,.22,pd,RED,.10,V(0,yt,0)));
+      s.add(slab(pw,.22,pd,STEEL,.10,V(0,yb,0)));
+      var xs=[-1.8,-.9,0,.9,1.8], zs=[-1,0,1];
+      xs.forEach(function(x){ zs.forEach(function(z){
+        s.add(dot(V(x,yt-.11,z),.05,RED)); s.add(dot(V(x,yb+.11,z),.05,STEEL));
+        if(Math.abs(x-bx)<1.0&&Math.abs(z-bz)<1.05) return;
+        s.add(arrow(V(x,yt-.2,z),V(0,-1,0),1.55,BLUE,.022,.22));
+      }); });
+      s.add(pillbox(.5,bh,TEAL,bx,by,bz));
+      s.add(arrow(V(bx,by-bh/2,bz),V(0,-1,0),1.3,NAVY,.034,.24));
+      s.add(dimLine(V(2.65,yb+.11,0),V(2.65,yt-.11,0),V(1,0,0),.08,INK));
+    },
+    labels:[
+      {tex:'+Q',p:[-2.0,yt+.11,1.6],dx:-4,dy:-14},
+      {tex:'-Q',p:[-2.0,yb-.11,1.6],dx:-4,dy:16},
+      {tex:'A',p:[1.6,yt+.11,-.9],dx:0,dy:-2},
+      {tex:'d',p:[2.65,0,0],dx:12,dy:0},
+      {tex:'\\vec E',p:[-1.8,0,1.0],dx:-12,dy:0},
+      {tex:'\\Delta A',p:[bx+.5,by+bh/2,bz],dx:20,dy:0},
+      {text:'pillbox',p:[bx,yt+.11,bz],dx:0,dy:-18,cls:'hi'}
+    ]
+  });
+})();
+</script>
+</body>
+</html>

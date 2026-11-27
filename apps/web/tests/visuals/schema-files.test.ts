@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { WIDGET_IDS, WIDGET_SCHEMAS } from "@/visuals/schemas";
+import { WIDGET_IDS, WIDGET_SCHEMAS } from "@/src/visuals/schemas";
 
 // content/schema/widgets/<id>.params.schema.json is generated from the typed schema (single source of truth).
 // Run `UPDATE_WIDGET_SCHEMAS=1 npx vitest run tests/visuals/schema-files.test.ts` after changing a schema.

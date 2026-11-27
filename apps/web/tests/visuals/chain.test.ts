@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { chainDerivative, chainParts, chainSteps, compose, innerDerivative, innerValue, numericCheck, outerDerivative, slipValue } from "@/visuals/chain-rule-viewer/math";
-import { INNER, OUTER } from "@/visuals/chain-rule-viewer/schema";
-import { fmt } from "@/visuals/tangent-explorer/math";
+import { chainDerivative, chainParts, chainSteps, compose, innerDerivative, innerValue, numericCheck, outerDerivative, slipValue } from "@/src/visuals/chain-rule-viewer/math";
+import { INNER, OUTER } from "@/src/visuals/chain-rule-viewer/schema";
+import { fmt } from "@/src/visuals/tangent-explorer/math";
 
 const XS = [-2, -1.3, -0.5, 0, 0.4, 1, 1.9, 2];
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampCharge, contourSegments, fieldAt, potentialAt, probe, seedPoints, traceLine, type Charge } from "@/visuals/field-viewer/math";
+import { clampCharge, contourSegments, fieldAt, potentialAt, probe, seedPoints, traceLine, type Charge } from "@/src/visuals/field-viewer/math";
 
 function rng(seed: number) {
   let s = seed >>> 0;

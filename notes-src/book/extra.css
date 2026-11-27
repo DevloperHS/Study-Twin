@@ -1,0 +1,30 @@
+/* ---- additions for the converted notes (the template's own styles above are copied unchanged) ---- */
+.eq[data-tex]{display:flex;align-items:center;text-align:left;line-height:1.4}
+.eq .eb{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden}
+.eq .en{flex:0 0 2.6em;text-align:right;white-space:nowrap;font:500 12px var(--sans);color:var(--soft)}
+.eq .katex-display{margin:.3em 0}
+.eq .katex{font-size:1.04em}
+.res .eq{margin:2px 0}
+.m .katex{font-size:1.02em}
+.step{display:flex;gap:10px;align-items:flex-start;margin:14px 0 2px}
+.step>b{flex:0 0 auto;font:700 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--acc);background:var(--accb);border-radius:999px;padding:3px 9px;margin-top:4px;white-space:nowrap}
+.step p{margin:0}
+.lab .katex{font-size:1.06em}
+.lab.hi{font:500 11.5px var(--sans);color:#4b5563}
+.ro>div{overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+.ro .katex{font-size:1.02em}
+.ro table.tb{white-space:normal}
+.unit{font:400 12px/1.5 var(--sans);color:var(--soft);margin:2px 0 6px}
+.dotc{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.fn{font:400 12px/1.55 var(--sans);color:var(--soft);border-top:1px solid var(--rule);margin-top:12px;padding-top:6px}
+.sl.one{grid-template-columns:1fr}
+.sl.two{grid-template-columns:1fr 1fr}
+.sl label b{color:var(--acc);font-weight:700}
+table.tb svg{display:block;margin:auto}
+table.tb .katex{font-size:1em}
+.ok{color:var(--acc);font-weight:600}
+.bad{color:#c0392b;font-weight:600}
+.vbar{position:absolute;right:8px;bottom:8px;display:flex;gap:4px;z-index:3}
+.vbar button{font:600 11px/1 var(--sans);padding:7px 9px;min-width:38px;border-radius:8px;border:1px solid #d6dbe1;background:rgba(255,255,255,.94);color:#374151;cursor:pointer}
+.vbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.vbar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}

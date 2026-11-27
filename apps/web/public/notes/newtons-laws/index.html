@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultant of Two Forces — Interactive 3D Figure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="katex.css">
+<style>
+:root{
+  --ink:#1c2430; --soft:#4a5568; --paper:#fdfcf8; --rule:#d9d4c5;
+  --red:#c0392b; --blue:#1f5fbf; --teal:#1f8a6e;
+  --serif:'Source Serif 4','Source Serif Pro',Georgia,'Times New Roman',serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#171a21}
+body{
+  font-family:var(--serif);color:var(--ink);
+  background:radial-gradient(1200px 700px at 50% -10%,#2b3040 0%,#171a21 70%) fixed;
+  overflow-x:hidden;-webkit-text-size-adjust:100%;
+}
+#desk{padding:22px 0 40px;min-height:100vh}
+#stack{width:min(860px,calc(100vw - 20px));margin:0 auto}
+.page{
+  position:relative;background:var(--paper);
+  min-height:calc(min(860px,100vw - 20px) * 1.414);
+  margin:0 0 34px;padding:clamp(18px,4.6vw,46px) clamp(16px,5vw,54px) clamp(36px,6vw,54px);
+  border-radius:3px;
+  box-shadow:0 1px 0 #fff inset,0 18px 40px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);
+  background-image:linear-gradient(90deg,rgba(192,57,43,.20) 0 1px,transparent 1px);
+  background-size:100% 100%;background-position:clamp(10px,3vw,30px) 0;background-repeat:no-repeat;
+}
+.hd{display:flex;justify-content:space-between;gap:10px;font:500 11.5px var(--sans);color:var(--soft);
+  border-bottom:1px solid var(--rule);padding-bottom:7px;margin-bottom:14px}
+.ft{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:500 11.5px var(--sans);color:#8a8678}
+h1{font:700 clamp(21px,4.3vw,30px)/1.25 var(--sans);letter-spacing:-.01em;margin:2px 0 6px;color:#14202e}
+.sub{font:400 clamp(13.5px,2.3vw,15px)/1.6 var(--sans);color:var(--soft);margin:0 0 10px}
+.sub b{color:var(--ink);font-weight:600}
+p{font-size:clamp(15px,2.4vw,16.5px);line-height:1.72;margin:0 0 8px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:11px 0 2px}
+.step>b{
+  flex:0 0 auto;font:600 11.5px var(--sans);color:#fff;background:var(--blue);
+  border-radius:20px;padding:2px 10px;margin-top:5px;white-space:nowrap;letter-spacing:.02em
+}
+.step p{margin:0}
+.step p b{font-weight:600}
+.eq{display:flex;align-items:center;margin:2px 0 6px}
+.eq::before{content:"";flex:0 0 2.6em}
+.eq .eb{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden}
+.eq .en{flex:0 0 2.6em;text-align:right;white-space:nowrap}
+.eq .katex-display{margin:.35em 0}
+.eq .katex{font-size:1.1em}
+@media(max-width:560px){.eq::before{display:none}.eq .en{flex-basis:2.2em}.eq .katex{font-size:.98em}}
+.res{
+  border:1.6px solid var(--ink);border-radius:6px;padding:4px 8px;margin:8px 0 10px;
+  background:linear-gradient(180deg,#fff8e6,#fff3d1);
+}
+.note{font:400 13.5px/1.7 var(--sans);color:#3d4656;background:#eef3fb;border-left:3px solid var(--blue);
+  padding:8px 12px;margin:10px 0;border-radius:0 5px 5px 0}
+.note b{color:#1b3d78;font-weight:600}
+.m .katex{font-size:1.04em}
+.part{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--blue);margin:14px 0 2px}
+
+/* ---------- figures: printed straight on the page, like a book ---------- */
+.fig{margin:6px 0 2px;position:relative}
+.fig .cv{position:relative;width:100%;height:clamp(250px,52vw,350px);cursor:grab;touch-action:pan-y;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.fig .cv:active{cursor:grabbing}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.lab{position:absolute;left:0;top:0;pointer-events:none;white-space:nowrap;font-size:15.5px;color:var(--ink);
+  text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 4px var(--paper);will-change:transform}
+.lab.hi{font:500 12px var(--sans);color:#2d3748}
+.lab .katex{font-size:1.08em}
+.cap{font:400 13px/1.6 var(--sans);color:#2d3748;margin:0 4px 10px;text-align:center}
+.cap b{color:var(--ink);font-weight:600}
+.hint{display:block;font:400 11.5px var(--sans);color:#9a9585;margin-top:2px}
+.figrow{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px}
+.figrow .cv{height:clamp(240px,60vw,300px)}
+@media(max-width:640px){.figrow{grid-template-columns:1fr}.figrow .cv{height:clamp(300px,84vw,340px)}.figrow #cv2a{height:clamp(230px,68vw,275px)}}
+
+.cv{touch-action:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:2px 0 8px}
+.chip{font:500 13px/1 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid #c9ccd3;background:#fff;color:#1a2233;cursor:pointer}
+.chip.on{background:#1f5fbf;border-color:#1f5fbf;color:#fff}
+#ro{text-align:center;margin:4px 0 10px;line-height:2}
+</style>
+<!-- Study Twin: in-app reading layout (white pages, no desk). Loaded last so it wins. The only change to the original notes. -->
+<link rel="stylesheet" href="../in-app.css"></head>
+<body><div id="desk"><div id="stack">
+<section class="page" id="p1">
+  <div class="hd"><span>Physics · Vectors</span><span>Resultant of two forces</span></div>
+  <h1>Resultant of Two Forces</h1>
+  <p class="sub"><b>Task:</b> Two forces <span class="m" data-tex="\vec F_1"></span> and <span class="m" data-tex="\vec F_2"></span> act at a point with angle <span class="m" data-tex="\theta"></span> between them. Drag the tip of either arrow to change that force. Drag empty space to rotate the view.</p>
+  <div class="fig"><div class="cv" id="cv1" style="height:clamp(300px,78vw,420px)"></div></div>
+  <div class="chips">
+    <button class="chip" data-k="reset">Reset</button>
+    <button class="chip" data-k="0">&theta; = 0&deg;</button>
+    <button class="chip" data-k="90">&theta; = 90&deg;</button>
+    <button class="chip" data-k="180">&theta; = 180&deg;</button>
+    <button class="chip" data-k="lock">Lock lengths</button>
+  </div>
+  <div id="ro"><div id="ro1"></div><div id="ro2"></div></div>
+  <div class="cap"><b>Figure 1.</b> Blue: <span class="m" data-tex="\vec F_1"></span>. Red: <span class="m" data-tex="\vec F_2"></span>. Dark blue: the resultant <span class="m" data-tex="\vec R"></span>, the diagonal of the parallelogram. 1 grid square = 10 N. With "Lock lengths" on, dragging changes only the angle.</div>
+  <div class="step"><b>Step 1</b><p><b>Resultant.</b> Use the cosine rule on the parallelogram:</p></div>
+  <div class="eq res" data-tex="\boxed{\,R=\sqrt{F_1^{2}+F_2^{2}+2F_1F_2\cos\theta}\,} \tag{1}"></div>
+  <div class="step"><b>Step 2</b><p><b>Direction.</b> The angle <span class="m" data-tex="\varphi"></span> of <span class="m" data-tex="\vec R"></span> from <span class="m" data-tex="\vec F_1"></span>:</p></div>
+  <div class="eq" data-tex="\tan\varphi=\frac{F_2\sin\theta}{F_1+F_2\cos\theta} \tag{2}"></div>
+  <div class="step"><b>Step 3</b><p><b>Special cases.</b> Try them with the buttons:</p></div>
+  <div class="eq" data-tex="\begin{aligned}\theta=0^\circ&:\ R=F_1+F_2\\\theta=90^\circ&:\ R=\sqrt{F_1^{2}+F_2^{2}}\\\theta=180^\circ&:\ R=|F_1-F_2|\end{aligned} \tag{3}"></div>
+  <div class="note"><b>Check.</b> <span class="m" data-tex="R"></span> is largest at <span class="m" data-tex="\theta=0^\circ"></span> and smallest at <span class="m" data-tex="180^\circ"></span>. It always lies between <span class="m" data-tex="|F_1-F_2|"></span> and <span class="m" data-tex="F_1+F_2"></span>.</div>
+  <div class="ft">Page 1 / 1</div>
+</section>
+</div></div>
+<script src="three.min.js"></script><script src="katex.min.js"></script>
+<script>
+/* ============ equations ============ */
+function renderEq(el){
+  var tex=el.getAttribute('data-tex');
+  if(el.classList.contains('m')){
+    try{ katex.render(tex,el,{displayMode:false,throwOnError:false,strict:false}); }catch(e){ el.textContent=tex; }
+    return;
+  }
+  var tag='', mm=tex.match(/\\tag\{([^}]*)\}\s*$/);
+  if(mm){ tag=mm[1]; tex=tex.slice(0,mm.index); }
+  var body=document.createElement('div'); body.className='eb'; el.appendChild(body);
+  try{ katex.render(tex,body,{displayMode:true,throwOnError:false,strict:false}); }catch(e){ body.textContent=tex; }
+  if(tag){ var n=document.createElement('div'); n.className='en'; n.textContent='('+tag+')'; el.appendChild(n); }
+}
+document.querySelectorAll('[data-tex]').forEach(renderEq);
+
+/* if an equation is still wider than its line (very small phones), shrink it a little instead of overlapping its number */
+function fitEq(){
+  document.querySelectorAll('.eq .eb').forEach(function(b){
+    var k=b.querySelector('.katex'); if(!k) return;
+    k.style.fontSize='';
+    var w=0; b.querySelectorAll('.katex-html > .base').forEach(function(x){ w+=x.getBoundingClientRect().width; });
+    var avail=b.clientWidth-2;
+    if(w>avail && avail>0){
+      var f=parseFloat(getComputedStyle(k).fontSize);
+      k.style.fontSize=(f*Math.max(.7,avail/w))+'px';
+    }
+  });
+}
+fitEq();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitEq);
+addEventListener('load',fitEq);
+var _ft; addEventListener('resize',function(){ clearTimeout(_ft); _ft=setTimeout(fitEq,120); });
+window.__fitEq=fitEq;
+
+/* ============ drawing tools ============ */
+var INK=0x161b26, RED=0xc0392b, BLUE=0x1f5fbf, NAVY=0x14306e, TEAL=0x1f8a6e, AMBER=0xb45309, PURPLE=0x6b3fa0, GREY=0x8a93a3, STEEL=0x2c5282;
+var Y=new THREE.Vector3(0,1,0);
+function $(id){ return document.getElementById(id); }
+function V(x,y,z){ return new THREE.Vector3(x,y,z); }
+function mkLine(pts,color,op,dashed){
+  var g=new THREE.BufferGeometry().setFromPoints(pts);
+  var m=dashed?new THREE.LineDashedMaterial({color:color,transparent:true,opacity:op==null?1:op,dashSize:.1,gapSize:.08})
+              :new THREE.LineBasicMaterial({color:color,transparent:true,opacity:op==null?1:op});
+  var l=new THREE.Line(g,m); if(dashed) l.computeLineDistances(); return l;
+}
+function arcLine(c,u,v,r,a0,a1,color,op){
+  var pts=[],i,n=28;
+  for(i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; pts.push(c.clone().addScaledVector(u,r*Math.cos(a)).addScaledVector(v,r*Math.sin(a))); }
+  return mkLine(pts,color,op);
+}
+function ring(r,tube,color){
+  return new THREE.Mesh(new THREE.TorusGeometry(r,tube,6,96),new THREE.MeshBasicMaterial({color:color}));
+}
+function tube(a,b,r,color){
+  var d=b.clone().sub(a), L=d.length();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,8),new THREE.MeshBasicMaterial({color:color}));
+  m.position.copy(a).addScaledVector(d,.5); m.quaternion.setFromUnitVectors(Y,d.normalize()); return m;
+}
+function arrow(from,dir,len,color,shaftR,headLen){
+  var g=new THREE.Group(); dir=dir.clone().normalize();
+  shaftR=shaftR||0.026; var head=headLen||Math.min(.27,len*.38), sh=Math.max(.01,len-head);
+  var mat=new THREE.MeshBasicMaterial({color:color});
+  var s=new THREE.Mesh(new THREE.CylinderGeometry(shaftR,shaftR,sh,8),mat); s.position.y=sh/2;
+  var c=new THREE.Mesh(new THREE.ConeGeometry(shaftR*3.4,head,12),mat); c.position.y=sh+head/2;
+  g.add(s); g.add(c); g.quaternion.setFromUnitVectors(Y,dir); g.position.copy(from); return g;
+}
+function dot(p,r,color){ var m=new THREE.Mesh(new THREE.SphereGeometry(r,12,10),new THREE.MeshBasicMaterial({color:color})); m.position.copy(p); return m; }
+function faint(color,op){ return new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}); }
+function slab(w,t,d,color,fillOp,pos){
+  var g=new THREE.Group(), geo=new THREE.BoxGeometry(w,t,d);
+  g.add(new THREE.Mesh(geo,faint(color,fillOp)));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:INK,transparent:true,opacity:.85})));
+  g.position.copy(pos); return g;
+}
+function circleY(r,y,color,op,dashed){
+  var p=[],i; for(i=0;i<=72;i++){var a=i/72*Math.PI*2; p.push(V(r*Math.cos(a),y,r*Math.sin(a)));}
+  return mkLine(p,color,op,dashed);
+}
+function pillbox(r,h,color,cx,cy,cz){
+  var g=new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,48,1,true),faint(color,.08)));
+  g.add(circleY(r,h/2,color,1)); g.add(circleY(r,-h/2,color,1));
+  for(var i=0;i<8;i++){ var a=i/8*Math.PI*2, x=r*Math.cos(a), z=r*Math.sin(a); g.add(mkLine([V(x,-h/2,z),V(x,h/2,z)],color,.45)); }
+  g.position.set(cx,cy,cz); return g;
+}
+/* dimension line with end ticks (tick direction t) */
+function dimLine(a,b,t,len,color){
+  var g=new THREE.Group(); g.add(mkLine([a,b],color,.95));
+  g.add(mkLine([a.clone().addScaledVector(t,-len),a.clone().addScaledVector(t,len)],color,.95));
+  g.add(mkLine([b.clone().addScaledVector(t,-len),b.clone().addScaledVector(t,len)],color,.95));
+  return g;
+}
+
+/* ============ Figure: orthographic book-style drawing, rotates only when dragged ============ */
+function Figure(cvEl,spec){
+  var self=this, W=1,H=1, dirty=true;
+  var renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2.5));
+  renderer.setClearColor(0x000000,0);
+  cvEl.appendChild(renderer.domElement);
+  var scene=new THREE.Scene(), cam=new THREE.OrthographicCamera(-1,1,1,-1,-80,80);
+  var az=spec.az*Math.PI/180, el=spec.el*Math.PI/180, dist=30, labels=[];
+  var t=spec.target||[0,0,0], tgt=V(t[0],t[1],t[2]);
+  spec.build(scene);
+  (spec.labels||[]).forEach(function(L){
+    var d=document.createElement('div'); d.className='lab'+(L.cls?' '+L.cls:'');
+    if(L.tex) katex.render(L.tex,d,{throwOnError:false}); else d.textContent=L.text;
+    cvEl.appendChild(d); labels.push({el:d,p:V(L.p[0],L.p[1],L.p[2]),dx:L.dx||0,dy:L.dy||0});
+  });
+  function size(){
+    var r=cvEl.getBoundingClientRect(); W=Math.max(60,r.width); H=Math.max(60,r.height);
+    renderer.setSize(W,H,false);
+    var aspect=W/H, halfH=spec.half, halfW=halfH*aspect, minW=spec.minHalfW||halfH;
+    if(halfW<minW){ halfW=minW; halfH=halfW/aspect; }
+    cam.left=-halfW; cam.right=halfW; cam.top=halfH; cam.bottom=-halfH; cam.updateProjectionMatrix(); dirty=true;
+  }
+  function draw(){
+    cam.position.set(tgt.x+dist*Math.cos(el)*Math.sin(az), tgt.y+dist*Math.sin(el), tgt.z+dist*Math.cos(el)*Math.cos(az));
+    cam.lookAt(tgt); cam.updateMatrixWorld();
+    var v=new THREE.Vector3();
+    labels.forEach(function(L){
+      v.copy(L.p).project(cam);
+      L.el.style.transform='translate('+((v.x*.5+.5)*W+L.dx)+'px,'+((-v.y*.5+.5)*H+L.dy)+'px) translate(-50%,-50%)';
+    });
+    renderer.render(scene,cam);
+  }
+  function loop(){ if(dirty){ dirty=false; draw(); } requestAnimationFrame(loop); }
+  var drag=null;
+  cvEl.addEventListener('pointerdown',function(e){ var rr=cvEl.getBoundingClientRect(); drag={x:e.clientX,y:e.clientY,custom:false};
+    if(spec.grab) drag.custom=!!spec.grab(e.clientX-rr.left,e.clientY-rr.top,self);
+    try{cvEl.setPointerCapture(e.pointerId);}catch(_){} });
+  cvEl.addEventListener('pointermove',function(e){
+    if(!drag) return;
+    if(drag.custom){ var r2=cvEl.getBoundingClientRect(); spec.drag(e.clientX-r2.left,e.clientY-r2.top,self); dirty=true; return; }
+    var dx=e.clientX-drag.x, dy=e.clientY-drag.y; drag.x=e.clientX; drag.y=e.clientY;
+    az-=dx*0.010; el=Math.max(.05,Math.min(1.45,el+dy*0.007)); dirty=true;
+  });
+  function up(){ drag=null; }
+  cvEl.addEventListener('pointerup',up); cvEl.addEventListener('pointercancel',up);
+  self.labs=labels; self.touch=function(){ dirty=true; };
+  self.toScreen=function(v){ var p=v.clone().project(cam); return [(p.x*.5+.5)*W,(-p.y*.5+.5)*H]; };
+  self.toPlane=function(px,py){ var rc=new THREE.Raycaster(); rc.setFromCamera(new THREE.Vector2(px/W*2-1,-(py/H)*2+1),cam); var t=new THREE.Vector3(); return rc.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),t)?t:null; };
+  self.setView=function(a,e){ az=a*Math.PI/180; el=e*Math.PI/180; dirty=true; };
+  (window.__figs=window.__figs||[]).push(self);
+  new ResizeObserver(size).observe(cvEl);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){dirty=true;});
+  addEventListener('load',function(){dirty=true;});
+  size(); loop();
+}
+
+
+
+(function(){
+  var A0=[3,0,0], B0=[1,0,-1.7321], A=V(3,0,0), B=V(1,0,-1.7321), lock=false, scene, dyn=null, fig, held=null, len0={};
+  var DEG=180/Math.PI, S=10;
+  function theta(){ return Math.acos(Math.max(-1,Math.min(1,A.dot(B)/(A.length()*B.length())))); }
+  function f1(x){ return (Math.round(x*10)/10).toString(); }
+  function rebuild(){
+    if(dyn) scene.remove(dyn); dyn=new THREE.Group();
+    var R=A.clone().add(B), O=V(0,0,0), th=theta();
+    dyn.add(mkLine([A,R],GREY,.95,true)); dyn.add(mkLine([B,R],GREY,.95,true));
+    dyn.add(arrow(O,B,B.length(),RED,.04)); dyn.add(arrow(O,A,A.length(),BLUE,.04)); dyn.add(arrow(O,R,R.length(),NAVY,.052));
+    var u=A.clone().normalize(), v=B.clone().normalize().sub(u.clone().multiplyScalar(Math.cos(th)));
+    var mid=u.clone();
+    if(v.length()>1e-3){ v.normalize(); dyn.add(arcLine(O,u,v,.85,0,th,INK,1)); mid=u.clone().multiplyScalar(Math.cos(th/2)).add(v.clone().multiplyScalar(Math.sin(th/2))); }
+    else if(th>3){ mid=V(0,0,-1); }
+    [A,B].forEach(function(p,i){ var h=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),faint(i?RED:BLUE,.28)); h.position.copy(p); dyn.add(h); });
+    scene.add(dyn);
+    var L=fig.labs;
+    L[0].p.copy(A); L[1].p.copy(B); L[2].p.copy(R); L[3].p.copy(mid.multiplyScalar(1.25));
+    fig.touch();
+    var F1=A.length()*S, F2=B.length()*S, Rm=R.length()*S, phi=Math.acos(Math.max(-1,Math.min(1,R.dot(A)/(R.length()*A.length()))))*DEG;
+    var T=th*DEG;
+    katex.render('F_1='+f1(F1)+'\\ \\text{N},\\quad F_2='+f1(F2)+'\\ \\text{N},\\quad \\theta='+Math.round(T)+'^\\circ',$('ro1'),{throwOnError:false});
+    katex.render('R=\\sqrt{F_1^{2}+F_2^{2}+2F_1F_2\\cos\\theta}='+f1(Rm)+'\\ \\text{N},\\quad \\varphi='+Math.round(phi)+'^\\circ',$('ro2'),{throwOnError:false});
+  }
+  fig=new Figure($('cv1'),{az:-28, el:46, half:2.6, minHalfW:3.7, target:[1.6,0,-.7],
+    build:function(s){
+      scene=s; var i,k=[];
+      for(i=-4;i<=4;i++){ s.add(mkLine([V(i,0,-4),V(i,0,4)],INK,i?.1:.35)); s.add(mkLine([V(-4,0,i),V(4,0,i)],INK,i?.1:.35)); }
+    },
+    labels:[{tex:'F_1',p:[3,0,0],dx:20,dy:10},{tex:'F_2',p:[1,0,-1.7],dx:-18,dy:-8},{tex:'R',p:[4,0,-1.7],dx:20,dy:-8},{tex:'\\theta',p:[1,0,-.5],dx:0,dy:0}],
+    grab:function(px,py,f){
+      var a=f.toScreen(A), b=f.toScreen(B), da=Math.hypot(px-a[0],py-a[1]), db=Math.hypot(px-b[0],py-b[1]);
+      if(Math.min(da,db)>34) return false;
+      held=da<=db?'A':'B'; len0={A:A.length(),B:B.length()}; return true;
+    },
+    drag:function(px,py,f){
+      var p=f.toPlane(px,py); if(!p) return; p.y=0;
+      var l=p.length(); if(l<1e-3) return;
+      var tgt=held=='A'?A:B, L=lock?len0[held]:Math.max(.4,Math.min(3.9,l));
+      tgt.copy(p.multiplyScalar(L/l)); rebuild();
+    }});
+  rebuild();
+  function setB(deg){ var a=Math.atan2(-A.z,A.x), l=B.length(), t=a+deg/DEG; B.set(l*Math.cos(t),0,-l*Math.sin(t)); rebuild(); }
+  document.querySelectorAll('.chip').forEach(function(c){ c.addEventListener('click',function(){
+    var k=c.getAttribute('data-k');
+    if(k=='reset'){ A.set(A0[0],0,A0[2]); B.set(B0[0],0,B0[2]); rebuild(); }
+    else if(k=='lock'){ lock=!lock; c.classList.toggle('on',lock); }
+    else setB(parseFloat(k));
+  }); });
+})();
+
+</script></body></html>
