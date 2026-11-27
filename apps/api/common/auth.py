@@ -23,13 +23,28 @@ def get_engine() -> Engine:
     return create_app_engine()
 
 
+@lru_cache
+def _jwks_client(url: str) -> jwt.PyJWKClient:
+    return jwt.PyJWKClient(url, cache_keys=True, lifespan=3600)
+
+
 def verify_token(token: str, secret: str | None = None) -> str:
-    """Return the Supabase user id (`sub`) or raise ApiError 401."""
+    """Return the Supabase user id (`sub`) or raise ApiError 401.
+
+    HS256 with SUPABASE_JWT_SECRET when a secret is given or set (legacy projects, tests).
+    Otherwise ES256/RS256 verified against SUPABASE_JWKS_URL (projects with asymmetric keys).
+    """
     secret = secret or os.environ.get("SUPABASE_JWT_SECRET", "")
-    if not secret:
+    jwks_url = os.environ.get("SUPABASE_JWKS_URL", "")
+    if not secret and not jwks_url:
         raise ApiError(500, "auth_not_configured", "Sign-in is not configured on the server.")
     try:
-        claims = jwt.decode(token, secret, algorithms=["HS256"], audience="authenticated",
+        if secret:
+            key, algs = secret, ["HS256"]
+        else:
+            key = _jwks_client(jwks_url).get_signing_key_from_jwt(token).key
+            algs = ["ES256", "RS256"]
+        claims = jwt.decode(token, key, algorithms=algs, audience="authenticated",
                             options={"require": ["exp", "sub"]})
     except jwt.PyJWTError:
         raise ApiError(401, "invalid_token", "Your sign-in is not valid. Please sign in again.") from None
