@@ -7,11 +7,11 @@ query or header can change whose data is touched.
 import uuid
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import Engine
 
-from common.auth import current_student_id, get_engine
-from identity_consent import data_rights, policy, preferences, profile
+from common.auth import _bearer, current_student_id, get_engine, verify_token
+from identity_consent import auth_account, data_rights, policy, preferences, profile
 from identity_consent.deps import require_consent
 from identity_consent.schemas import (
     ConsentIn,
@@ -72,6 +72,8 @@ def export_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: 
 
 
 @router.delete("/me", response_model=DeleteOut)
-def delete_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+def delete_my_data(request: Request, student_id: uuid.UUID = Depends(current_student_id),
+                   engine: Engine = Depends(get_engine)):
     rows = data_rights.delete_student_everywhere(engine, student_id)
+    auth_account.delete_auth_user(verify_token(_bearer(request)))  # the Supabase account too, when configured
     return DeleteOut(deleted=True, deleted_at=datetime.now(UTC), rows_deleted=rows)

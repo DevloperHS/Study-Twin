@@ -263,3 +263,39 @@ def test_export_includes_my_events_audit_rows_and_only_mine(two_students):
     batches = body["tables"]["events_audit.event_batches"]
     assert [b["idempotency_key"] for b in batches] == [f"batch-{me.id}"[:40]]
     assert str(them.id) not in json.dumps(body["tables"]["events_audit.event_batches"])
+
+
+def test_delete_also_deletes_the_supabase_account_when_configured(student, monkeypatch):
+    from identity_consent import auth_account
+
+    calls = []
+
+    def fake_delete(url, headers, timeout):
+        calls.append((url, headers["Authorization"]))
+        return type("R", (), {"status_code": 200})()
+
+    monkeypatch.setattr(auth_account.httpx, "delete", fake_delete)
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-key")
+    assert student.delete("/me").status_code == 200
+    assert calls == [(f"https://example.supabase.co/auth/v1/admin/users/{student.auth_user_id}", "Bearer service-key")]
+
+
+def test_delete_works_without_supabase_admin_settings(student, monkeypatch):
+    from identity_consent import auth_account
+
+    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
+    monkeypatch.setattr(auth_account.httpx, "delete", lambda *a, **k: (_ for _ in ()).throw(AssertionError("called")))
+    assert student.delete("/me").status_code == 200
+
+
+def test_a_failing_supabase_delete_does_not_fail_the_request(student, monkeypatch):
+    from identity_consent import auth_account
+
+    def boom(*a, **k):
+        raise auth_account.httpx.ConnectError("down")
+
+    monkeypatch.setattr(auth_account.httpx, "delete", boom)
+    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-key")
+    assert student.delete("/me").status_code == 200
