@@ -132,5 +132,13 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   await page.waitForTimeout(550);
   await page.mouse.up();
   await expect(lens).toContainText("Formula (1)", { ignoreCase: true });
+  await page.mouse.click(195, 120);
+  await expect(lens).toBeHidden();
+
+  // Mouse: a right-click on a word opens the Lens for that word.
+  await page.locator(".page.show p.sub").scrollIntoViewIfNeeded();
+  await page.mouse.click(x + 40, y, { button: "right" });
+  await expect(lens).toBeVisible();
+  await expect(lens).toContainText("From this chapter only.");
   expect(errors).toEqual([]);
 });
