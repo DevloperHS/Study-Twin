@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "npm run lint && npm run typecheck && npm test",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "predev": "node scripts/ensure-api.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.119.0",
