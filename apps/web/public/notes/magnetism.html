@@ -150,9 +150,11 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 .vbar{display:none}
 #mb{position:absolute;top:max(2px,env(safe-area-inset-top));right:0;z-index:12;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#6b604f;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #mb:active,#mb[aria-expanded="true"]{background:rgba(92,70,30,.08)}
-.page{scrollbar-width:none}
-.page::-webkit-scrollbar{display:none}
-#mb:focus-visible,#menu button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.page,html,body{scrollbar-width:none;-ms-overflow-style:none}
+.page::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+#mb:focus{outline:none}
+#mb:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--acc)}
+#menu button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #menu{position:absolute;top:48px;right:8px;z-index:12;width:min(320px,calc(100% - 20px));background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.18);padding:12px 14px 14px;font-family:var(--sans)}
 #menu[hidden]{display:none}
 #menu .mt{margin:6px 0 8px;font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#8b94a3}
@@ -1252,6 +1254,7 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
  menu.addEventListener('pointerdown',function(e){e.stopPropagation()});menu.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('pointerdown',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))openMenu(false)},true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){openMenu(false);mb.focus()}});
+ mb.addEventListener('pointerup',function(){setTimeout(function(){if(menu.hidden)mb.blur()},0)});
  function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
  function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}

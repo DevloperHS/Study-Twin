@@ -65,9 +65,11 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 .vbar{display:none}
 #mb{position:absolute;top:max(2px,env(safe-area-inset-top));right:0;z-index:12;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:#6b604f;box-shadow:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
 #mb:active,#mb[aria-expanded="true"]{background:rgba(92,70,30,.08)}
-.page{scrollbar-width:none}
-.page::-webkit-scrollbar{display:none}
-#mb:focus-visible,#menu button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.page,html,body{scrollbar-width:none;-ms-overflow-style:none}
+.page::-webkit-scrollbar,html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}
+#mb:focus{outline:none}
+#mb:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--acc)}
+#menu button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #menu{position:absolute;top:48px;right:8px;z-index:12;width:min(320px,calc(100% - 20px));background:#fff;border-radius:16px;box-shadow:0 10px 34px rgba(0,0,0,.18);padding:12px 14px 14px;font-family:var(--sans)}
 #menu[hidden]{display:none}
 #menu .mt{margin:6px 0 8px;font:700 10.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#8b94a3}
