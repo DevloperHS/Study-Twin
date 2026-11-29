@@ -1,0 +1,27 @@
+# Key terms of The Solid State. Names only: the rule engine finds what the book itself says about each one.
+solid
+crystalline
+amorphous
+long-range order
+short-range order
+anisotropic
+isotropic
+polycrystalline
+unit cell
+crystal lattice
+lattice point
+coordination number
+packing efficiency
+void
+tetrahedral void
+octahedral void
+close packing
+hcp
+ccp
+fcc
+bcc
+simple cubic
+density
+defect
+Schottky defect
+Frenkel defect

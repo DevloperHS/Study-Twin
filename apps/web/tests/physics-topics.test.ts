@@ -48,7 +48,7 @@ describe("topic data", () => {
 
   it("keeps page 6 of the Solid State notes about voids", () => {
     const html = readFileSync(join(process.cwd(), "public/notes/solid-state.html"), "utf8");
-    expect(html).toMatch(/<section class="page" id="p6">[^]*?<h1>Voids — Tetrahedral and Octahedral<\/h1>/);
+    expect(html).toMatch(/<section class="page" id="p6">[^]*?<h1[^>]*>Voids — Tetrahedral and Octahedral<\/h1>/);
     expect(html).toContain("/page(\\d+)/.exec(location.hash");
   });
 });

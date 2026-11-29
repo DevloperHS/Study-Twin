@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildRules } from "./book/rules.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
@@ -29,15 +30,15 @@ const NEW_SOUND = "var TURN=null;function loadTurn(a){if(TURN!==null)return;TURN
 const turnStart = template.indexOf(" function clear(pg)"), turnEnd = template.indexOf(" function run(target");
 if (turnStart < 0 || turnEnd < turnStart) throw new Error("template page-turn functions not found");
 const OLD_TURN = template.slice(turnStart, turnEnd);
-const CURL = read("notes-src/book/curl.js");
+const CURL = read("notes-src/book/curl.js") + read("notes-src/book/lens.js");
 const hasTurn = existsSync(join(root, "apps/web/public/notes/page-turn.mp3"));
 // Sound is off until the student turns it on; the button shows a line speaker icon instead of an emoji.
 const OLD_SND = "cur=0,snd=true", OLD_ICON = "$('bm').textContent=snd?'🔊':'🔇'";
 if (!template.includes(OLD_SND) || !template.includes(OLD_ICON)) throw new Error("template sound state or icon not found");
 const SPK = "<svg width=\\'22\\' height=\\'22\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'1.7\\' stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' aria-hidden=\\'true\\'><path d=\\'M4 9.5h3.5L12 5.5v13l-4.5-4H4z\\'/>";
 const NEW_ICON = "$('bm').innerHTML=snd?'" + SPK + "<path d=\\'M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\\'/></svg>':'" + SPK + "<path d=\\'M16 9.5l5 5M21 9.5l-5 5\\'/></svg>';$('bm').setAttribute('aria-pressed',snd);$('bm').setAttribute('aria-label',snd?'Sound on':'Sound off')";
-const bookBase = template.slice(bookStart, bookEnd).replace(OLD_TURN, CURL).replace(OLD_SND, "cur=0,snd=false").replace(OLD_ICON, NEW_ICON);
-const book = hasTurn ? bookBase.replace(OLD_SOUND, NEW_SOUND) : bookBase;
+const bookBase = template.slice(bookStart, bookEnd).replace(OLD_TURN, () => CURL).replace(OLD_SND, () => "cur=0,snd=false").replace(OLD_ICON, () => NEW_ICON);
+const book = hasTurn ? bookBase.replace(OLD_SOUND, () => NEW_SOUND) : bookBase;
 console.log(hasTurn ? "page turn sound: notes/page-turn.mp3" : "page turn sound: template paper sound (no apps/web/public/notes/page-turn.mp3)");
 const coreStart = template.indexOf("/* ============ core ============ */");
 const coreEnd = template.indexOf("/* ============ lattice generators");
@@ -48,6 +49,8 @@ const three = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128
 if (!template.includes(three)) throw new Error("template no longer loads three.js r128 from cdnjs");
 
 const engine = read("notes-src/book/engine.js");
+// Rule data for the Lens, as an inert JSON block (no "</" inside, so it cannot end the script tag).
+const rulesTag = (r) => `<script type="application/json" id="rules">${JSON.stringify(r).replace(/</g, "\\u003c")}</script>`;
 const extra = read("notes-src/book/extra.css");
 
 const BOOKS = [
@@ -57,7 +60,8 @@ const BOOKS = [
 ];
 
 for (const b of BOOKS) {
-  let pages = read(`notes-src/${b.src}/pages.html`);
+  const built = buildRules(read(`notes-src/${b.src}/pages.html`), read(`notes-src/${b.src}/terms.txt`));
+  let pages = built.html;
   const model = read(`notes-src/${b.src}/model.js`);
   const figures = read(`notes-src/${b.src}/figures.js`);
   const n = (pages.match(/<section class="page"/g) || []).length;
@@ -78,6 +82,7 @@ ${extra}</style></head>
 <body><div id="desk"><div id="stack">
 ${pages}
 </div></div>
+${rulesTag(built.rules)}
 ${three}
 <script src="lib/katex.min.js"></script>
 <script>
@@ -88,13 +93,17 @@ ${figures}
 ${book}</script></body></html>
 `;
   writeFileSync(join(root, b.out), html);
-  console.log(`${b.out}: ${n} pages, ${html.length} bytes`);
+  console.log(`${b.out}: ${n} pages, ${html.length} bytes, rules: ${built.rules.terms.length} terms, ${built.rules.formulas.length} formulas, ${built.rules.doubts.length} doubts`);
 }
 
 // The Solid State: the original page, with the shared book look (extra.css) and the shared book script changes.
 {
   const tStyle = template.indexOf("</style>"), tBook = template.indexOf("/* ============ book mode");
-  const html = template.slice(0, tStyle + 8) + "\n<style>\n" + extra + "</style>" + template.slice(tStyle + 8, tBook) + book + template.slice(bookEnd);
+  const sStart = template.indexOf('<div id="stack">'), sEnd = template.indexOf("<script", sStart);
+  if (sStart < 0 || sEnd < 0) throw new Error("template #stack not found");
+  const ss = buildRules(template.slice(sStart, sEnd), read("notes-src/template/terms.txt"));
+  const body = ss.html + rulesTag(ss.rules) + "\n";
+  const html = template.slice(0, tStyle + 8) + "\n<style>\n" + extra + "</style>" + template.slice(tStyle + 8, sStart) + body + template.slice(sEnd, tBook) + book + template.slice(bookEnd);
   writeFileSync(join(root, "apps/web/public/notes/solid-state.html"), html);
-  console.log(`apps/web/public/notes/solid-state.html: ${html.length} bytes`);
+  console.log(`apps/web/public/notes/solid-state.html: ${html.length} bytes, rules: ${ss.rules.terms.length} terms, ${ss.rules.formulas.length} formulas, ${ss.rules.doubts.length} doubts`);
 }

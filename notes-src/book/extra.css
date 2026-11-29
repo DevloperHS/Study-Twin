@@ -86,3 +86,18 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #menu .mv{display:flex;gap:6px}
 #menu .mv button{flex:1;height:40px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font:600 13px var(--sans);color:#374151;cursor:pointer}
 #menu .mv button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ---- Lens: hold a word and slide to select; a shutter explains it from this chapter ---- */
+.page{-webkit-touch-callout:none}
+.page ::selection{background:rgba(11,104,95,.22)}
+#lens{position:absolute;left:0;right:0;bottom:0;z-index:14;max-height:62%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.16);padding:6px 18px max(16px,env(safe-area-inset-bottom));font-family:var(--sans);transform:translateY(100%);transition:transform .22s cubic-bezier(.22,.8,.24,1)}
+#lens.up{transform:none}
+#lens[hidden]{display:none}
+#lens .lh{width:36px;height:4px;border-radius:2px;background:#d0d5dd;margin:4px auto 10px}
+#lens .lq{font:italic 400 15px/1.5 var(--serif);color:#4a4338;margin:0 0 10px}
+#lens .lc{padding:10px 0;border-top:1px solid #f0ece3}
+#lens .lk{margin:0 0 4px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+#lens .lt{margin:0;font:400 15px/1.6 var(--serif);color:#1c1a17}
+#lens .lx{overflow-x:auto;margin:2px 0 6px}
+#lens .lg{margin-top:6px;min-height:40px;border:0;background:none;padding:0;font:600 13px var(--sans);color:var(--acc);cursor:pointer}
+#lens .lf{margin:8px 0 0;font:400 11.5px var(--sans);color:#9a917f}

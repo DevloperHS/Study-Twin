@@ -1,0 +1,10 @@
+# Key terms of this chapter. Names only: the rule engine finds what the book itself says about each one.
+force
+resultant
+parallelogram
+parallelogram law
+vector
+angle
+component
+direction
+magnitude
