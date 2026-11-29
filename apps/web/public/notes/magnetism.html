@@ -212,6 +212,13 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lai .lt p:last-child{margin-bottom:0}
 #lens .lai .lt ol,#lens .lai .lt ul{margin:4px 0 8px;padding-left:22px}
 #lens .lai .lt li{margin:2px 0}
+#lens .lturn{display:flex;flex-direction:column;gap:8px}
+#lens .lme{display:flex;align-items:flex-start;gap:6px}
+#lens .lme span{flex:1;min-width:0;overflow-wrap:anywhere}
+#lens .led{flex:0 0 auto;width:28px;height:28px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lens .lsend.stop{background:#1c1a17}
+#lens .lstop{font:italic 400 13px var(--sans);color:#9a917f;margin:6px 0 0}
+#lens .lai .lt h4{margin:8px 0 4px;font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
 </style></head>
 <body><div id="desk"><div id="stack">
 
@@ -1298,15 +1305,10 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){openMenu(false);mb.focus()}});
  mb.addEventListener('pointerup',function(){setTimeout(function(){if(menu.hidden)mb.blur()},0)});
  /* ============ Lens: hold a word, slide the finger over the text, and a shutter explains it ============
-    Answers come only from this chapter's rule data (<script id="rules">, built from its own pages by
-    notes-src/book/rules.mjs): the term's definition sentence in the book, the formula with its number and the
-    text that introduces it, the book's own notes on common doubts, and where it is in the chapter.
-    Nothing is invented and nothing is sent anywhere. A tap outside the shutter closes it. */
- var RULES=null;try{RULES=JSON.parse(document.getElementById('rules').textContent)}catch(e){}
- var STOP={the:1,a:1,an:1,of:1,to:1,and:1,or:1,is:1,are:1,in:1,on:1,at:1,by:1,for:1,from:1,with:1,it:1,its:1,this:1,that:1,as:1,be:1,so:1,we:1,its:1};
- function norm(s){return(s||'').toLowerCase().replace(/\$[^$]*\$/g,' ').replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim()}
- function words(s){return norm(s).split(' ').filter(function(w){return w.length>2&&!STOP[w]})}
- function sentences(t){return t.split(/(?<=[.!?])\s+(?=[A-Z($])/)}
+    Gemini explains the selection through the app's own server route (/api/lens). The server sends Gemini a
+    concept pack built from this chapter only (its rule data, <script id="rules">, from notes-src/book/rules.mjs):
+    the matching paragraphs, the section's key formulas and the chapter's own common-doubt notes, with pages.
+    The student can ask follow-ups, edit a question they sent, and stop an answer. A tap outside closes it. */
  function richHTML(t){var out='',parts=t.split(/(\$[^$]+\$)/g);parts.forEach(function(p){if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){var tex=p.slice(1,-1);try{out+=window.katex?katex.renderToString(tex,{throwOnError:false}):esc(tex)}catch(e){out+=esc(tex)}}else out+=esc(p)});return out}
  /* AI answers: a little Markdown (paragraphs, numbered or dashed lists, **bold**) plus $maths$; a leading
     filler sentence ("Sure!", "Arre friend, ...") is dropped. */
@@ -1317,74 +1319,56 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
    else{if(list){out+='</'+list+'>';list=null}if(txt)out+='<p>'+html+'</p>'}});if(list)out+='</'+list+'>';return out}
  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
- /* The rule engine: selection + the block it is in -> answer cards. */
- function answer(sel,blockId,inFormula){
-  var R=RULES,cards=[],b=R&&R.blocks[blockId];if(!R)return cards;
-  var sw=words(sel),ns=norm(sel),own=R.doubts.filter(function(d){return d.b===blockId})[0];
-  if(own){cards.push({h:'Common doubt: '+own.q,t:b.t.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:b.p,go:own.b});sw=sw.filter(function(w){return norm(own.q).indexOf(w)<0})}
-  if(inFormula){var f=R.formulas.filter(function(x){return x.b===blockId})[0];
-   if(f){var intro=R.blocks[f.intro];cards.push({h:'Formula'+(f.no?' ('+f.no+')':''),tex:f.tex,t:intro&&intro.t?lastSentence(intro.t):'',page:R.blocks[f.b].p})}}
-  // Terms: phrase match first, then word overlap.
-  var scored=R.terms.map(function(t){var nt=norm(t.n),s=0;if(!nt)return[t,0];
-   if(ns===nt)s=100;else if((' '+ns+' ').indexOf(' '+nt+' ')>=0)s=60+nt.length;else if(nt.indexOf(ns)>=0&&ns.length>=4)s=40+ns.length;
-   else{var tw=words(t.n),hit=tw.filter(function(w){return sw.indexOf(w)>=0}).length;if(hit)s=hit/tw.length*30}
-   return[t,s]}).filter(function(x){return x[1]>=15}).sort(function(a,b){return b[1]-a[1]}).slice(0,2);
-  scored.forEach(function(x){var t=x[0],bi=t.d[0],bb=R.blocks[bi];var sent=bestSentence(bb.t,t.n);
-   cards.push({h:cap(t.n)+' — in this chapter',t:sent,page:bb.p,sec:bb.s,go:bi})});
-  // The book's own notes on common doubts that mention the selection.
-  R.doubts.forEach(function(d){if(cards.length>=4||!sw.length)return;var bt=R.blocks[d.b].t,nb=norm(bt),hit=sw.filter(function(w){return nb.indexOf(w)>=0}).length;
-   if(sw.length&&hit/sw.length>=.5&&cards.every(function(c){return c.go!==d.b}))cards.push({h:'Common doubt: '+d.q,t:bt.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:R.blocks[d.b].p,go:d.b})});
-  // Always: the sentence you selected, in its place in the chapter.
-  if(b&&b.t&&!inFormula){var s=bestSentence(b.t,sel);if(cards.every(function(c){return c.t!==s}))cards.push({h:'From this page'+(b.s?' · '+b.s:''),t:s,page:b.p})}
-  return cards}
- function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
- function lastSentence(t){var s=sentences(t);return s[s.length-1]}
- function bestSentence(t,q){var ss=sentences(t.replace(/^(Problem|Task|How to use|Step \d+)\s*:?\s*/,'')),qn=norm(q),qw=words(q),best=ss[0],bs=-1;
-  ss.forEach(function(s){var n=norm(s),sc=(n.indexOf(qn)>=0?10:0)+qw.filter(function(w){return n.indexOf(w)>=0}).length+(/\b(is|are|means|called)\b/.test(s)?.5:0);if(sc>bs){bs=sc;best=s}});return best}
-
  /* Shutter UI */
  var lens=document.createElement('div');lens.id='lens';lens.setAttribute('role','dialog');lens.setAttribute('aria-label','Explain');lens.hidden=true;stack.appendChild(lens);
- var ctx=null,BOOK=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
- function cardsHTML(cards){var cur=window.__book?window.__book.cur()+1:0,h='';
-  cards.forEach(function(c){h+='<div class="lc"><p class="lk">'+esc(c.h)+'</p>'+(c.tex?'<div class="lx">'+(window.katex?katex.renderToString(c.tex,{displayMode:true,throwOnError:false}):esc(c.tex))+'</div>':'')+(c.t?'<p class="lt">'+richHTML(c.t)+'</p>':'')+
-   (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});return h}
- function wirePages(root){root.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}})}
- /* The Lens opens with just the selection and Gemini's explanation of it; the chapter's own text goes to Gemini
-    as context (server side). The book's lines (rule engine) are shown only as a backup when the AI cannot answer. */
- function openLens(sel,blockId,inFormula){
-  ctx={sel:sel,blockId:blockId,history:[],backup:answer(sel,blockId,inFormula)};
-  var h='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>'+
+ var ctx=null,BOOK=(location.pathname.split('/').pop()||'').replace(/\.html$/,''),AUTO='Explain the selected text simply, in this chapter\'s context.';
+ var SEND='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+     STOPI='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+     EDITI='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/></svg>';
+ function openLens(sel,blockId){
+  if(ctx&&ctx.abort)ctx.abort.abort();
+  ctx={sel:sel,blockId:blockId,turns:[],abort:null};
+  lens.innerHTML='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>'+
    '<div class="lthread" aria-live="polite"></div>'+
-   '<form class="lask"><input type="text" maxlength="500" enterkeyhint="send" placeholder="Ask a doubt about this…" aria-label="Ask a doubt about this"><button type="submit" aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
-  lens.innerHTML=h;lens.classList.remove('big');lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
+   '<form class="lask"><input type="text" maxlength="500" enterkeyhint="send" placeholder="Ask a doubt about this…" aria-label="Ask a doubt about this"><button type="submit" class="lsend" aria-label="Ask">'+SEND+'</button></form>';
+  lens.classList.remove('big');lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
   lens.querySelector('.lh').onclick=function(){lens.classList.toggle('big')};
   var form=lens.querySelector('.lask'),inp=form.querySelector('input');
   inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')closeLens()});
-  form.onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value='';askAI(q,false)};
-  askAI('Explain the selected text simply, in this chapter\'s context.',true)}
- /* Live answer from Gemini through the app's own server route (/api/lens): the key never reaches the browser,
-    and the server sends Gemini only this chapter's text. Labelled "AI explanation". */
+  form.onsubmit=function(e){e.preventDefault();if(ctx.abort){ctx.abort.abort();return}var q=inp.value.trim();if(!q)return;inp.value='';ask(q,false)};
+  ask(AUTO,true)}
  function token(){try{var a=JSON.parse(localStorage.getItem('studytwin.auth')||'null');return a&&(a.access_token||(a.currentSession&&a.currentSession.access_token))||''}catch(e){return''}}
- function askAI(q,auto){
-  var th=lens.querySelector('.lthread');if(!th||!ctx)return;if(!auto){lens.classList.add('big');var me=document.createElement('p');me.className='lme';me.textContent=q;th.appendChild(me)}
-  var box=document.createElement('div');box.className='lai';box.innerHTML='<p class="lk">AI explanation</p><div class="lt"><span class="ldots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';th.appendChild(box);
-  var out=box.querySelector('.lt'),full='';lens.scrollTop=lens.scrollHeight;
-  fetch('/api/lens',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
-   body:JSON.stringify({book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:ctx.history})})
+ function setBusy(on){var b=lens.querySelector('.lsend');if(!b)return;b.innerHTML=on?STOPI:SEND;b.setAttribute('aria-label',on?'Stop':'Ask');b.classList.toggle('stop',on)}
+ /* One turn = the student's question (none for the automatic explanation) and Gemini's answer. Editing a question
+    removes it and everything after it, then asks the edited question. */
+ function ask(q,auto){
+  var th=lens.querySelector('.lthread');if(!th||!ctx)return;if(ctx.abort)ctx.abort.abort();
+  var turn={q:q,auto:auto,a:'',el:document.createElement('div')};turn.el.className='lturn';ctx.turns.push(turn);th.appendChild(turn.el);
+  if(!auto){lens.classList.add('big');var me=document.createElement('div');me.className='lme';me.innerHTML='<span></span><button type="button" class="led" aria-label="Edit this question">'+EDITI+'</button>';me.firstChild.textContent=q;turn.el.appendChild(me);
+   me.querySelector('.led').onclick=function(){edit(turn)}}
+  var box=document.createElement('div');box.className='lai';box.innerHTML='<p class="lk">AI explanation</p><div class="lt"><span class="ldots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';turn.el.appendChild(box);
+  var out=box.querySelector('.lt'),full='',ERR='\u0000ERR:',ab=new AbortController();ctx.abort=ab;setBusy(true);lens.scrollTop=lens.scrollHeight;
+  function shown(){var t=full.replace(/^​/,''),i=t.indexOf(ERR);return i<0?t:t.slice(0,i)}
+  var history=ctx.turns.slice(0,-1).filter(function(t){return t.a}).map(function(t){return{q:t.auto?'Explain the selection':t.q,a:t.a}});
+  fetch('/api/lens',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
+   body:JSON.stringify({book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:history})})
   .then(function(r){
    if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||('The server answered HTTP '+r.status+'. Is npm run dev running with the latest code?'))});
    var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
-   var ERR='\u0000ERR:';
-   function shown(){var t=full.replace(/^\u200b/,''),i=t.indexOf(ERR);return i<0?t:t.slice(0,i)}
    return(function read(){return rd.read().then(function(x){if(x.done){var ei=full.indexOf(ERR);
-     if(ei>=0){var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}var pre=shown().trim();throw new Error((pre?'':'')+(e.message||'The AI could not answer right now.'))}
-     out.innerHTML=mdHTML(shown()||'No answer.');
+     if(ei>=0){var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}throw new Error(e.message||'The AI could not answer right now.')}
+     out.innerHTML=mdHTML(shown()||'No answer.');turn.a=shown();
      if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
-     ctx.history.push({q:auto?'Explain the selection':q,a:shown()});lens.scrollTop=lens.scrollHeight;return}
+     return}
     full+=dec.decode(x.value,{stream:true});var t=shown();if(t)out.innerHTML=mdHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
-  .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>';
-   if(auto&&ctx.backup&&ctx.backup.length){var bk=document.createElement('div');bk.className='lbk';bk.innerHTML='<p class="lk">Meanwhile, from the book</p>'+cardsHTML(ctx.backup);box.after(bk);wirePages(bk)}})}
- function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
+  .catch(function(err){var stopped=err&&err.name==='AbortError',m=err&&err.message||'';
+   if(stopped){var t=shown();turn.a=t;out.innerHTML=(t?mdHTML(t):'')+'<p class="lstop">Stopped.</p>';return}
+   if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';
+   out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>'})
+  .then(function(){if(ctx&&ctx.abort===ab){ctx.abort=null;setBusy(false)}})}
+ function edit(turn){if(!ctx)return;var i=ctx.turns.indexOf(turn);if(i<0)return;if(ctx.abort)ctx.abort.abort();
+  ctx.turns.splice(i).forEach(function(t){t.el.remove()});var inp=lens.querySelector('.lask input');inp.value=turn.q;inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
+ function closeLens(){if(lens.hidden)return;if(ctx&&ctx.abort)ctx.abort.abort();lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
  lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
 

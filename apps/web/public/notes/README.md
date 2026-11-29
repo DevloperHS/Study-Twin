@@ -23,8 +23,13 @@ Every book gets the same reading experience from `notes-src/book/`:
 - `engine.js` (Physics books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
 - `lens.js` + `rules.mjs`: **Lens**. Phone: hold a word for about half a second, slide over the text, lift the finger.
   Mouse: right-click a word or a selection, select text and let go, or double-click a word. A shutter slides up and
-  explains the selection; a tap outside closes it. **Ask a doubt** (box at the bottom of the Lens): Gemini answers
-  live through the app's server route `/api/lens`, using only this chapter's text (see `src/lib/lens-server.ts`). Answers come only from that chapter's
+  explains the selection; a tap outside closes it. The Lens opens straight into Gemini's explanation; follow-up doubts go in the box
+  at the bottom; a sent question can be edited, and an answer can be stopped. Answers come through the app's server
+  route `/api/lens` (`src/lib/lens-server.ts`), which sends Gemini a **concept pack** from this chapter only: the
+  matching paragraphs (section titles and two-word phrases weigh most), the section's key formulas with their
+  numbers, and the book's own common-doubt notes, each with its page. Gemini frames the answer the way JEE/NEET test
+  the idea and ends with a short "Try this" question solvable from the chapter. There is no past-year-question data
+  in the repo yet; these are exam-style questions written from the chapter, never labelled as past-year papers. Answers come only from that chapter's
   **rule data**, built from its own pages at build time and embedded as `<script id="rules">`: the term's
   definition sentence in the book, a formula with its number and the sentence that introduces it, the book's own
   notes on common doubts (Check., Direction., Remember. …), and where it is in the chapter ("Read it on page N").

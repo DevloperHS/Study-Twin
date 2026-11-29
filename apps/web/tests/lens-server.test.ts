@@ -16,15 +16,17 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     const r = (await loadRules("newton-laws"))!;
     const c = context(r, "what is the resultant", "resultant", null);
     expect(c.text.toLowerCase()).toContain("resultant");
-    expect(c.text.length).toBeLessThanOrEqual(3500);
+    expect(c.text.length).toBeLessThanOrEqual(5000);
     expect(c.pages.length).toBeGreaterThan(0);
   });
 
   it("the prompt holds only the chapter text, the selection, the question and recent turns", () => {
     const p = prompt("[page 1] Two forces…", "resultant", "why is it a diagonal?", [{ q: "a", a: "b" }]);
-    expect(p).toContain("ONLY the chapter text");
+    expect(p).toContain("use ONLY the chapter material");
     expect(p).toContain("This chapter does not cover that.");
     expect(p).toContain("[page 1] Two forces…");
+    expect(p).toContain("**Try this:**");
+    expect(p).toContain("Never call it a past-year question.");
     expect(p).toContain('THE STUDENT SELECTED: "resultant"');
     expect(p).toContain("STUDENT'S QUESTION: why is it a diagonal?");
   });
@@ -135,5 +137,23 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     const own = prompt("[page 1] text", "sel", "thoda asan karke samjhao", []);
     expect(own).toContain("Match the student's own language and tone");
     expect(own).toContain("STUDENT'S QUESTION: thoda asan karke samjhao");
+  });
+
+  it("the concept pack adds the part's key formulas and the book's own common-doubt notes, with pages", async () => {
+    const r = (await loadRules("magnetism"))!;
+    const c = context(r, "why is the torque zero at 0 degrees", "torque on a magnetic dipole", null);
+    expect(c.text).toContain("KEY FORMULAS OF THIS PART:");
+    expect(c.text).toMatch(/\[page \d+\]/);
+  });
+
+  it("an answer that stalls in the middle ends with a note instead of hanging", async () => {
+    const stall = vi.fn(async () => new Response(new ReadableStream({
+      start(c) { c.enqueue(new TextEncoder().encode('data: {"candidates":[{"content":{"parts":[{"text":"first part"}]}}]}\n')); },
+    }), { status: 200 }));
+    const t0 = Date.now();
+    const text = await new Response(await streamGemini("p", "K", "m", stall as unknown as typeof fetch, 1000, 300)).text();
+    expect(text).toContain("first part");
+    expect(text).toContain("Gemini went quiet");
+    expect(Date.now() - t0).toBeLessThan(2000);
   });
 });
