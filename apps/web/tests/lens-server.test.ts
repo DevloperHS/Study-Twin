@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { allow, context, explainGeminiError, GeminiError, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, streamGeminiWithFallback, verifyUser } from "@/src/lib/lens-server";
+import { allow, AUTO_EXPLAIN, context, explainGeminiError, GeminiError, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, streamGeminiWithFallback, verifyUser } from "@/src/lib/lens-server";
 
 describe("Lens server (Gemini answers grounded in the chapter)", () => {
   it("loads a book's rule data from public/notes and refuses unknown or odd names", async () => {
@@ -125,5 +125,15 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     await expect(streamGeminiWithFallback("p", "K", ["a", "b", "c"], hang as unknown as typeof fetch, { startTimeoutMs: 200, deadlineMs: 2500 })).rejects.toMatchObject({ status: 504 });
     expect(Date.now() - t1).toBeLessThan(3000);
     expect(explainGeminiError(new GeminiError(504, "TIMEOUT", "x")).code).toBe("ai_timeout");
+  });
+
+  it("no greeting or filler; plain English for the automatic explanation, the student's own style for their questions", () => {
+    const auto = prompt("[page 1] text", "sel", AUTO_EXPLAIN, []);
+    expect(auto).toContain("No greeting, no filler");
+    expect(auto).toContain("Write in plain, neutral English.");
+    expect(auto).toContain("TASK: Explain the selected text simply");
+    const own = prompt("[page 1] text", "sel", "thoda asan karke samjhao", []);
+    expect(own).toContain("Match the student's own language and tone");
+    expect(own).toContain("STUDENT'S QUESTION: thoda asan karke samjhao");
   });
 });
