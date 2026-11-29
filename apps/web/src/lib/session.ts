@@ -73,3 +73,14 @@ export async function resetSession(): Promise<void> {
     // Not configured or already gone.
   }
 }
+
+/** Sign the student out everywhere: Supabase revokes every refresh token of this account, so an old token
+ * stops working within its short lifetime. Then the local session is dropped. */
+export async function signOutEverywhere(): Promise<void> {
+  try {
+    await supabase().auth.signOut({ scope: "global" });
+  } catch {
+    // Offline or not configured: still drop the local session.
+  }
+  await resetSession();
+}

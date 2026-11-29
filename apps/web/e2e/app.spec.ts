@@ -294,7 +294,8 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   await page.clock.install();
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
-  await expect(page.getByRole("link")).toHaveCount(3); // the three Physics chapters, nothing else
+  await expect(page.getByRole("main").getByRole("link")).toHaveCount(3); // the three Physics chapters, nothing else
+  await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
   await expect(page.getByText(/Revision|Progress|Study timer|Settings/)).toHaveCount(0);
   await page.getByRole("link", { name: /Electrostatics/ }).click();
   await expect(page).toHaveURL(/\/study\/electrostatics$/);
@@ -363,5 +364,24 @@ test("bottom sheet: handle, Cancel, Escape, tap outside and drag down close it; 
   await page.mouse.move(195, top.y + 200, { steps: 6 });
   await page.mouse.up();
   await expect(sheet).toHaveCount(0);
+  await s.check();
+});
+
+test("sign out of this phone: Supabase signs out everywhere and nothing of the student stays on the device", async ({ page }) => {
+  const s = await setup(page);
+  await page.goto("/notes");
+  await expect(page.getByText("“Imagine”").first()).toBeVisible(); // an offline copy of the notes is now kept
+  await page.evaluate(async () => { await (await caches.open("studytwin-test")).put("/x", new Response("x")); });
+  expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("studytwin.offline.")))).toBe(true);
+
+  await page.goto("/home");
+  await page.getByRole("link", { name: "Settings" }).click();
+  const logout = page.waitForRequest((r) => r.url().includes("/auth/v1/logout"));
+  await page.getByRole("button", { name: "Sign out of this phone" }).click();
+  await page.getByRole("alertdialog", { name: "Sign out of this phone?" }).getByRole("button", { name: "Sign out" }).click();
+  expect(new URL((await logout).url()).searchParams.get("scope")).toBe("global");
+  await expect(page).toHaveURL(/\/$/);
+  expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("studytwin")))).toEqual([]);
+  expect(await page.evaluate(async () => (await caches.keys()).length)).toBe(0);
   await s.check();
 });
