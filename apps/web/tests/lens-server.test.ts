@@ -37,8 +37,8 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
 
   it("limits questions per student per hour", () => {
     const t = 1_000_000;
-    for (let i = 0; i < 30; i++) expect(allow("u-limit", t + i)).toBe(true);
-    expect(allow("u-limit", t + 31)).toBe(false);
+    for (let i = 0; i < 60; i++) expect(allow("u-limit", t + i)).toBe(true);
+    expect(allow("u-limit", t + 61)).toBe(false);
     expect(allow("someone-else", t)).toBe(true);
   });
 
@@ -101,5 +101,17 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     expect(await new Response(await streamGemini("p", "K", "m", blocked as unknown as typeof fetch)).text()).toMatch(/did not answer/);
     const noNewline = vi.fn(async () => new Response('data: {"candidates":[{"content":{"parts":[{"text":"last words"}]}}]}', { status: 200 }));
     expect(await new Response(await streamGemini("p", "K", "m", noNewline as unknown as typeof fetch)).text()).toBe("last words");
+  });
+
+  it("a busy model (5xx) gets one retry, then the next model is tried", async () => {
+    const calls: string[] = [];
+    const sse = 'data: {"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}';
+    const fake = vi.fn(async (url: string) => {
+      const m = decodeURIComponent(url.match(/models\/([^:]+):/)![1]);
+      calls.push(m);
+      return m === "steady" ? new Response(sse, { status: 200 }) : new Response('{"error":{"status":"UNAVAILABLE"}}', { status: 503 });
+    });
+    expect(await new Response(await streamGeminiWithFallback("p", "K", ["busy-a", "steady"], fake as unknown as typeof fetch)).text()).toBe("ok");
+    expect(calls).toEqual(["busy-a", "busy-a", "steady"]);
   });
 });
