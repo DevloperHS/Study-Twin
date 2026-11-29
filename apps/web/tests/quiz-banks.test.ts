@@ -26,9 +26,9 @@ describe("quiz banks", () => {
       it("has a balanced answer key", () => {
         const counts = [0, 0, 0, 0];
         for (const q of bank) counts[q.answer]++;
-        // No position holds more than 40% of the answers, and every position is used.
+        // No position holds more than about a third of the answers (guessing one letter cannot pay), and every position is used.
         for (const [i, c] of counts.entries()) {
-          expect(c, `answer ${"ABCD"[i]} count ${counts}`).toBeLessThanOrEqual(Math.ceil(bank.length * 0.4));
+          expect(c, `answer ${"ABCD"[i]} count ${counts}`).toBeLessThanOrEqual(Math.ceil(bank.length * 0.32));
           expect(c, `answer ${"ABCD"[i]} count ${counts}`).toBeGreaterThan(0);
         }
       });

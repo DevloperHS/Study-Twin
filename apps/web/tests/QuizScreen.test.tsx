@@ -42,11 +42,11 @@ describe("QuizScreen", () => {
     const { container } = render(<QuizScreen slug="x" title="Test" bank={bank} />);
     expect(screen.getByText(/Question 1 of 2/)).toBeInTheDocument();
     expect(container.querySelector("svg line")).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Option A" }));
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("A"))!);
     expect(screen.getByText("Correct")).toBeInTheDocument();
     expect(screen.getByText(/Add them to get 2/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next question" }));
-    fireEvent.click(screen.getByRole("button", { name: "Option A" }));
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("A"))!);
     expect(screen.getByText(/Not correct. The answer is B./)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "See score" }));
     expect(screen.getByRole("status")).toHaveTextContent("1 / 2");
@@ -55,7 +55,7 @@ describe("QuizScreen", () => {
 
   it("locks the answer after the first pick", () => {
     render(<QuizScreen slug="x" title="Test" bank={bank} />);
-    fireEvent.click(screen.getByRole("button", { name: "Option B" }));
-    expect(screen.getByRole("button", { name: "Option A" })).toBeDisabled();
+    fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("B"))!);
+    expect(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("A"))!).toBeDisabled();
   });
 });

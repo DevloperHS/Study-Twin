@@ -121,7 +121,6 @@ export function QuizScreen({ slug, title, bank }: { slug: string; title: string;
               type="button"
               onClick={() => choose(i)}
               disabled={checked}
-              aria-label={`Option ${"ABCD"[i]}`}
               className={`flex min-h-12 w-full cursor-pointer items-center gap-3 rounded-2xl border-2 border-solid px-4 py-2 text-left font-body text-[15px] text-title outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand ${state || "border-chip bg-white"}`}
             >
               <span className="font-display font-semibold text-brand">{"ABCD"[i]}</span>
