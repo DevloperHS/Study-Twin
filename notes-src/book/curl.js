@@ -45,4 +45,9 @@
  function finish(ok){var f=fl;fl=null;curl.style.display='none';cast.style.display='none';shade.style.display='none';
   [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
   if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
-  ui();window.dispatchEvent(new Event('resize'))}
+  bar.classList.remove('hid');ui();window.dispatchEvent(new Event('resize'))}
+ /* The bar hides while the student scrolls down to read and comes back on scroll up, a tap, or a page turn. */
+ var lastTop=new WeakMap();
+ stack.addEventListener('scroll',function(e){var pg=e.target;if(!pg.classList||!pg.classList.contains('page'))return;var t=pg.scrollTop,l=lastTop.get(pg)||0;lastTop.set(pg,t);
+  if(t>l+6&&t>40)bar.classList.add('hid');else if(t<l-6||t<40)bar.classList.remove('hid')},true);
+ stack.addEventListener('pointerup',function(e){if(!e.target.closest||!e.target.closest('#bar'))bar.classList.remove('hid')},true);

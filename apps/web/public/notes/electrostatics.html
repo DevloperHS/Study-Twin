@@ -143,6 +143,14 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 .vbar button.on{background:transparent;color:var(--acc);font-weight:700}
 #bar{background:var(--paper);border-top:0;box-shadow:0 -6px 14px -10px rgba(92,70,30,.25)}
 #bar button,#bar .ic{background:#f3eee3}
+
+/* ---- bottom bar: white, no sound button (sound always on), hides while reading down ---- */
+#bm{display:none}
+#bar{background:#fff;transition:transform .25s ease}
+#bar.hid{transform:translateY(100%)}
+#bar button,#bar .ic{background:#f1f3f5}
+.page{bottom:0}
+.page .ft{margin-bottom:calc(var(--bar) + 8px)}
 </style></head>
 <body><div id="desk"><div id="stack">
 
@@ -801,7 +809,12 @@ function A3(a){ return V(a[0],a[1],a[2]); }
  function finish(ok){var f=fl;fl=null;curl.style.display='none';cast.style.display='none';shade.style.display='none';
   [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
   if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
-  ui();window.dispatchEvent(new Event('resize'))}
+  bar.classList.remove('hid');ui();window.dispatchEvent(new Event('resize'))}
+ /* The bar hides while the student scrolls down to read and comes back on scroll up, a tap, or a page turn. */
+ var lastTop=new WeakMap();
+ stack.addEventListener('scroll',function(e){var pg=e.target;if(!pg.classList||!pg.classList.contains('page'))return;var t=pg.scrollTop,l=lastTop.get(pg)||0;lastTop.set(pg,t);
+  if(t>l+6&&t>40)bar.classList.add('hid');else if(t<l-6||t<40)bar.classList.remove('hid')},true);
+ stack.addEventListener('pointerup',function(e){if(!e.target.closest||!e.target.closest('#bar'))bar.classList.remove('hid')},true);
  function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
  function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}
