@@ -23,8 +23,14 @@ if (!template.includes(OLD_SOUND)) throw new Error("template page-turn sound() n
 const NEW_SOUND = "var TURN=null;function loadTurn(a){if(TURN!==null)return;TURN=false;fetch('page-turn.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return a.decodeAudioData(b)}).then(function(buf){TURN=buf}).catch(function(){TURN=false})}" +
   "function sound(){if(!snd)return;var a=actx();if(!a)return;loadTurn(a);try{if(TURN){var s=a.createBufferSource(),g=a.createGain(),t=a.currentTime,d=Math.min(.8,TURN.duration);s.buffer=TURN;g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(a.destination);s.start(t);s.stop(t+d+.02)}else paper(a,a.currentTime)}catch(e){}}" +
   "addEventListener('pointerdown',function once(){var a=actx();if(a)loadTurn(a);removeEventListener('pointerdown',once)});";
+// Page turn: the template's rotateY turn (clear/begin/render/finish) is replaced by a corner curl (notes-src/book/curl.js).
+const turnStart = template.indexOf(" function clear(pg)"), turnEnd = template.indexOf(" function run(target");
+if (turnStart < 0 || turnEnd < turnStart) throw new Error("template page-turn functions not found");
+const OLD_TURN = template.slice(turnStart, turnEnd);
+const CURL = read("notes-src/book/curl.js");
 const hasTurn = existsSync(join(root, "apps/web/public/notes/page-turn.mp3"));
-const book = hasTurn ? template.slice(bookStart, bookEnd).replace(OLD_SOUND, NEW_SOUND) : template.slice(bookStart, bookEnd);
+const bookBase = template.slice(bookStart, bookEnd).replace(OLD_TURN, CURL);
+const book = hasTurn ? bookBase.replace(OLD_SOUND, NEW_SOUND) : bookBase;
 console.log(hasTurn ? "page turn sound: notes/page-turn.mp3" : "page turn sound: template paper sound (no apps/web/public/notes/page-turn.mp3)");
 const coreStart = template.indexOf("/* ============ core ============ */");
 const coreEnd = template.indexOf("/* ============ lattice generators");
