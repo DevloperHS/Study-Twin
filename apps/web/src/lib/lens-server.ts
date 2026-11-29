@@ -190,6 +190,7 @@ export function explainGeminiError(e: GeminiError): { status: number; code: stri
   if (e.status === 403) return { status: 502, code: "ai_key_forbidden", message: "This Gemini key is not allowed to use the Gemini API. Check the key's project in Google AI Studio." };
   if (e.status === 404) return { status: 502, code: "ai_model_not_found", message: "The Gemini model was not found for this key. Set GEMINI_MODEL_MAIN to a model your key can use." };
   if (e.status === 429) return { status: 429, code: "ai_quota", message: "Gemini's free limit is used up for now. Please try again in a minute." };
+  if (e.status === 504) return { status: 504, code: "ai_timeout", message: "Gemini is taking too long to answer right now. Please try again in a moment." };
   if (e.status >= 500) return { status: 502, code: "ai_unavailable", message: `Gemini is busy right now (HTTP ${e.status}${e.reason ? `, ${e.reason}` : ""}). Please try again in a moment.` };
   return { status: 502, code: "ai_unavailable", message: `Gemini could not answer (HTTP ${e.status}). Please try again.` };
 }
@@ -205,15 +206,27 @@ type GeminiChunk = {
  * Streams Gemini's answer as plain text chunks. Throws GeminiError before the first byte when Gemini refuses.
  * When Gemini returns nothing (blocked or empty), the stream says so instead of ending silently.
  */
-export async function streamGemini(text: string, apiKey: string, model: string, fetchFn: typeof fetch = fetch): Promise<ReadableStream<Uint8Array>> {
-  const r = await fetchFn(`${GEMINI_BASE()}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-    body: JSON.stringify({
-      contents: [{ role: "user", parts: [{ text }] }],
-      generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
-    }),
-  });
+export async function streamGemini(text: string, apiKey: string, model: string, fetchFn: typeof fetch = fetch, startTimeoutMs = 20_000): Promise<ReadableStream<Uint8Array>> {
+  // Gemini must start answering within startTimeoutMs; after that the attempt counts as busy (504).
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), startTimeoutMs);
+  let r: Response;
+  try {
+    r = await fetchFn(`${GEMINI_BASE()}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+      body: JSON.stringify({
+        contents: [{ role: "user", parts: [{ text }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
+      }),
+      signal: abort.signal,
+    });
+  } catch (e) {
+    if (abort.signal.aborted) throw new GeminiError(504, "TIMEOUT", `Gemini did not start answering within ${Math.round(startTimeoutMs / 1000)} s`);
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
   if (!r.ok || !r.body) {
     let reason = "", message = "";
     try {
@@ -268,20 +281,30 @@ export async function streamGemini(text: string, apiKey: string, model: string, 
 
 /** Tries the configured model first, then fallbacks when Gemini says a model does not exist for this key. */
 let workingModel = "";
-export async function streamGeminiWithFallback(text: string, apiKey: string, models: string[], fetchFn: typeof fetch = fetch): Promise<ReadableStream<Uint8Array>> {
+export async function streamGeminiWithFallback(
+  text: string,
+  apiKey: string,
+  models: string[],
+  fetchFn: typeof fetch = fetch,
+  opts: { startTimeoutMs?: number; deadlineMs?: number } = {},
+): Promise<ReadableStream<Uint8Array>> {
+  const startTimeoutMs = opts.startTimeoutMs ?? 20_000, deadline = Date.now() + (opts.deadlineMs ?? 40_000);
+  const left = () => Math.min(startTimeoutMs, deadline - Date.now());
   // The model that worked last time goes first, so a missing model costs one extra call once, not every time.
   // A busy model gets one quick second try before the next model.
   const list = [...new Set([workingModel, ...models].filter((m) => m && models.includes(m)))];
   let last: unknown;
   for (const m of list) {
     try {
+      if (left() < 1500) break; // out of time: report the last failure
       let s: ReadableStream<Uint8Array>;
       try {
-        s = await streamGemini(text, apiKey, m, fetchFn);
+        s = await streamGemini(text, apiKey, m, fetchFn, left());
       } catch (e) {
-        if (!(e instanceof GeminiError) || e.status < 500 || m !== list[0]) throw e; // only the first model is retried
+        // Only the first model gets a quick second try, and only when it answered busy (not after a timeout).
+        if (!(e instanceof GeminiError) || e.status < 500 || e.status === 504 || m !== list[0] || deadline - Date.now() < 3000) throw e;
         await new Promise((r) => setTimeout(r, 700));
-        s = await streamGemini(text, apiKey, m, fetchFn);
+        s = await streamGemini(text, apiKey, m, fetchFn, left());
       }
       workingModel = m;
       return s;
@@ -291,5 +314,5 @@ export async function streamGeminiWithFallback(text: string, apiKey: string, mod
       if (!(e instanceof GeminiError) || !(e.status === 404 || e.status >= 500)) throw e;
     }
   }
-  throw last;
+  throw last ?? new GeminiError(504, "TIMEOUT", "No time left to try another model");
 }
