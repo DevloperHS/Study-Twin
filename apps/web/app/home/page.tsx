@@ -1,27 +1,46 @@
 "use client";
 
-import { HomeTour } from "@/components/app/HomeTour";
-import { CardLink, MainButton, Screen, Section } from "@/components/app/ui";
+import Link from "next/link";
+import { Empty, Screen } from "@/components/app/ui";
+import { topicsFor } from "@/lib/topics";
 import { useCurrentSubject } from "@/src/lib/current";
 
-/** Home for the one open subject. Every feature of the API is one tap away. */
+/** Home: only the chapters of the open subject. A chapter opens: pick a study time → notes with a timer → quiz. */
 export default function HomePage() {
   const s = useCurrentSubject();
+  const chapters = s ? topicsFor(s.id) : [];
   return (
-    <Screen title={s ? s.label : "Study Twin"} back="none" right={<HomeTour />} footer={<MainButton href="/learn">Continue learning</MainButton>}>
-      <Section title="Learn">
-        <CardLink href="/learn" title="Chapters" sub="Overview, prerequisite map and lessons" />
-        {s && <CardLink href={`/subjects/${s.slug}`} title="3D notes" sub="Book-style notes with 3D figures" />}
-      </Section>
-      <Section title="Practise and revise">
-        <CardLink href="/revision" title="Revision" sub="Due today, quick refreshers, chapter revision" />
-        <CardLink href="/progress" title="Progress" sub="What you know, and wrong beliefs to fix" />
-      </Section>
-      <Section title="Your tools">
-        <CardLink href="/notes" title="Notes and search" sub="Saved notes and one search box" />
-        <CardLink href="/timer" title="Study timer" sub="Up to 60 minutes with a goal" />
-        <CardLink href="/settings" title="Settings" sub="Subject, questions, your data" />
-      </Section>
+    <Screen title={s ? s.label : "Study Twin"} back="none">
+      <h2 className="mb-3 font-display text-xs font-bold tracking-[0.08em] text-brand uppercase">Chapters</h2>
+      {s && chapters.length === 0 && <Empty title="Chapters coming soon">Notes for {s.label} are being written.</Empty>}
+      <ul className="flex flex-col gap-3">
+        {chapters.map((t) =>
+          t.notes.status === "reader" ? (
+            <li key={t.id}>
+              <Link
+                href={`/study/${t.id}`}
+                className="flex min-h-16 items-center justify-between gap-3 rounded-3xl border-2 border-chip bg-white p-4 outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
+              >
+                <span className="min-w-0">
+                  <span className="block font-display text-[15px] leading-[22px] font-semibold text-title">{t.title}</span>
+                  <span className="mt-0.5 block font-body text-xs leading-4 text-muted">{t.chapter ? `${t.source} · ${t.chapter}` : t.source}</span>
+                </span>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B685F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
+                  <path d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            </li>
+          ) : (
+            <li key={t.id} className="flex min-h-16 items-center justify-between gap-3 rounded-3xl border-2 border-chip bg-chip/50 p-4">
+              <span className="min-w-0">
+                <span className="block font-display text-[15px] leading-[22px] font-semibold text-chip-label">{t.title}</span>
+                <span className="mt-0.5 block font-body text-xs leading-4 text-muted">{t.source}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-chip px-3 py-1 font-display text-xs font-semibold text-chip-label">Coming soon</span>
+            </li>
+          ),
+        )}
+      </ul>
     </Screen>
   );
 }

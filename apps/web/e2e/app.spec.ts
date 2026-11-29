@@ -11,6 +11,7 @@ type Fx = Record<string, { status: number; body: unknown }>;
 const FX = fixtures as Fx;
 const CONCEPT = "bbdf6e84-d113-5f30-8d5d-fb72275df52c";
 const CHAPTER = "e10ce8e5-d2d7-5dd2-9a96-c19bfedaad44";
+const THREE = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 
 function fakeJwt(): string {
   const b = (o: object) => Buffer.from(JSON.stringify(o)).toString("base64url");
@@ -75,8 +76,7 @@ test("consent: shows what is kept, I agree saves the subject and opens Home", as
     expect(body(await put)).toEqual({ subjects: ["Maths"] });
   }
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.getByRole("link", { name: /Chapters/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Continue learning" })).toBeVisible();
+  await expect(page.getByText("Chapters coming soon")).toBeVisible(); // Maths has no notes chapters yet
   await s.check();
 });
 
@@ -285,4 +285,45 @@ test("consent errors name the failing part: API not running, anonymous sign-in o
   await page.reload();
   await expect(page.getByText("Anonymous sign-in is off")).toBeVisible();
   await expect(page.getByText(/Allow anonymous sign-ins/)).toBeVisible();
+});
+
+test("home shows only chapters; a chapter → pick a time → notes with a timer → quiz when time is up", async ({ page }) => {
+  const s = await setup(page);
+  await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
+  await page.route(THREE, (r) => r.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.clock.install();
+  await page.goto("/home");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
+  await expect(page.getByRole("link")).toHaveCount(3); // the three Physics chapters, nothing else
+  await expect(page.getByText(/Revision|Progress|Study timer|Settings/)).toHaveCount(0);
+  await page.getByRole("link", { name: /Electrostatics/ }).click();
+  await expect(page).toHaveURL(/\/study\/electrostatics$/);
+
+  const radios = page.getByRole("radio");
+  await expect(radios).toHaveText(["15minutes", "25minutes", "45minutes"]);
+  await page.getByRole("radio", { name: /15/ }).click();
+  const start = page.waitForRequest((r) => r.url().endsWith("/api/v1/sessions") && r.method() === "POST");
+  await page.getByRole("button", { name: "Start 15 minutes" }).click();
+  expect(body(await start)).toEqual({ planned_minutes: 15, goal: "Study Electrostatics" });
+  await expect(page.locator('iframe[title="Electrostatics notes"]')).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^2[45]:\d\d$/); // the server's remaining time (fixture: 25 min)
+
+  const end = page.waitForRequest((r) => /\/api\/v1\/sessions\/[^/]+\/end$/.test(r.url()));
+  await page.clock.fastForward("25:05");
+  expect(body(await end)).toEqual({ outcome: "completed" });
+  await expect(page).toHaveURL(/\/study\/electrostatics\/quiz$/);
+  await expect(page.getByText("Quiz not ready yet")).toBeVisible();
+  await s.check();
+});
+
+test("study: Finish now ends the session and opens the quiz", async ({ page }) => {
+  await setup(page);
+  await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
+  await page.route(THREE, (r) => r.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.goto("/study/magnetism");
+  await page.getByRole("button", { name: "Start 25 minutes" }).click();
+  await page.getByRole("button", { name: "Finish now" }).click();
+  await expect(page).toHaveURL(/\/study\/magnetism\/quiz$/);
+  await page.getByRole("link", { name: "Back to chapters" }).click();
+  await expect(page).toHaveURL(/\/home$/);
 });
