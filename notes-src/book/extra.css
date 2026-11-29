@@ -101,3 +101,23 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lx{overflow-x:auto;margin:2px 0 6px}
 #lens .lg{margin-top:6px;min-height:40px;border:0;background:none;padding:0;font:600 13px var(--sans);color:var(--acc);cursor:pointer}
 #lens .lf{margin:8px 0 0;font:400 11.5px var(--sans);color:#9a917f}
+/* Lens: ask box, conversation, bigger mode */
+#lens{transition:transform .22s cubic-bezier(.22,.8,.24,1),max-height .25s ease}
+#lens.big{max-height:88%}
+#lens .lh{display:block;border:0;padding:0;cursor:pointer}
+#lens .lthread{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+#lens .lme{align-self:flex-end;max-width:85%;margin:0;background:var(--acc);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 12px;font:500 14px/1.45 var(--sans)}
+#lens .lai{background:#f6f3ec;border-radius:16px 16px 16px 4px;padding:10px 12px}
+#lens .lai .lt{font-size:15px}
+#lens .lsrc{margin:6px 0 0;font:400 11.5px var(--sans);color:#9a917f}
+#lens .lerr{font:400 14px var(--sans);color:#b42318}
+#lens .ldots{display:inline-flex;gap:4px}
+#lens .ldots i{width:6px;height:6px;border-radius:50%;background:#9a917f;animation:ld 1s infinite ease-in-out}
+#lens .ldots i:nth-child(2){animation-delay:.15s}#lens .ldots i:nth-child(3){animation-delay:.3s}
+@keyframes ld{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#lens .lask{position:sticky;bottom:0;display:flex;gap:8px;margin:12px -18px 0;padding:10px 18px 0;background:#fff}
+#lens .lask input{flex:1;min-width:0;height:44px;border:1.5px solid #e5e0d4;border-radius:22px;padding:0 16px;font:400 15px var(--sans);color:#1c1a17;background:#fff;outline:none}
+#lens .lask input:focus{border-color:var(--acc)}
+#lens .lask button{flex:0 0 44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lens .lh{position:relative;width:64px;height:22px;margin:0 auto 4px;background:none}
+#lens .lh::after{content:'';position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:2px;background:#d0d5dd}
