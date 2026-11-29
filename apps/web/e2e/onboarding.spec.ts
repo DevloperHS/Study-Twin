@@ -66,7 +66,7 @@ test("Welcome -> Subjects -> Physics topics", async ({ page }) => {
   const notes = page.frameLocator('iframe[title="Magnetism notes"]');
   await expect(notes.getByRole("heading", { name: "Magnetism and Matter" })).toBeVisible();
   await expect(notes.locator(".page.show h1")).toHaveText("Magnetism and Matter");
-  await expect(notes.getByRole("button", { name: "Next page" })).toBeVisible();
+  await expect(notes.getByRole("button", { name: "Menu" })).toBeVisible(); // page controls live in the ⋮ menu
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page).toHaveURL(/\/subjects\/physics$/);
 
