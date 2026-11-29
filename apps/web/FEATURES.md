@@ -35,7 +35,7 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/consent` | What is kept and why, "I agree" | `GET/POST /consent`, `PUT /subjects` | done |
 | `/home` | Home: only the chapters of the open subject (the notes books) | — | done |
 | `/study/[slug]` | Pick 15 / 25 / 45 minutes → the chapter's notes with a timer (server-kept) → when time is up or "Finish now", the session ends and the quiz opens | `POST /sessions`, `POST /sessions/{id}/end` | done |
-| `/study/[slug]/quiz` | Quiz for the chapter just studied | **none** | blocked |
+| `/study/[slug]/quiz` | Chapter quiz, one NEET-style question at a time with a flat 2D figure, answer check, explanation, final score and tier-wise result. Questions are static data in `src/data/quiz/` (nothing is sent to the API) | **none** | done (engine; question banks are being filled) |
 | `/settings` | Subject, question frequency, download my data, delete my data (with confirm) | `GET/PUT /subjects`, `GET/PUT /preferences`, `GET /me/export`, `DELETE /me` | done |
 | `/learn` | Chapters of the subject | `GET /subjects/{slug}/chapters` | done |
 | `/learn/chapter/[id]` | Chapter overview, topics, prerequisite map | `GET /chapters/{id}`, `GET /graph/{chapter_id}` | done |
