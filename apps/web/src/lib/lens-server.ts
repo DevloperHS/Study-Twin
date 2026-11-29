@@ -50,7 +50,7 @@ const stem = (w: string) => w.slice(0, 6);
  * The chapter text Gemini may use: the selected block, its neighbours, and the blocks that best match the
  * question and selection (keyword overlap, weighted by rarity), with formulas near them. Capped in size.
  */
-export function context(rules: Rules, question: string, selection: string, blockId: number | null, maxChars = 3500): { text: string; pages: number[] } {
+export function context(rules: Rules, question: string, selection: string, blockId: number | null, maxChars = 3200): { text: string; pages: number[] } {
   const B = rules.blocks;
   const q = new Set(words(question).map(stem));
   const sel = new Set(words(selection).map(stem));
@@ -58,26 +58,53 @@ export function context(rules: Rules, question: string, selection: string, block
   B.forEach((b) => new Set(words(b.t).map(stem)).forEach((w) => df.set(w, (df.get(w) || 0) + 1)));
   const idf = (w: string) => Math.log(1 + B.length / (1 + (df.get(w) || 0)));
   const sel0 = blockId != null ? B[blockId] : undefined;
+  // Two-word phrases ("uniform field", "magnetic dipole") and section titles count much more than single words.
+  const pairs = (t: string) => {
+    const w = words(t).map(stem);
+    return new Set(w.slice(1).map((x, i) => `${w[i]} ${x}`));
+  };
+  const askPairs = new Set([...pairs(question), ...pairs(selection)]);
+  const all = new Set([...q, ...sel]);
+  const titleScore = new Map<string, number>();
+  const titleOf = (title: string) => {
+    if (!titleScore.has(title)) {
+      const tw = new Set(words(title).map(stem));
+      let s = 0;
+      all.forEach((w) => tw.has(w) && (s += idf(w)));
+      pairs(title).forEach((p) => askPairs.has(p) && (s += 3));
+      titleScore.set(title, s);
+    }
+    return titleScore.get(title)!;
+  };
   const scored = B.map((b, i) => {
     if (!b.t) return [i, 0] as const;
     const bw = new Set(words(b.t).map(stem));
     let s = 0;
     q.forEach((w) => bw.has(w) && (s += idf(w) * 2));
     sel.forEach((w) => bw.has(w) && (s += idf(w)));
+    pairs(b.t).forEach((p) => askPairs.has(p) && (s += 2.5));
+    if (b.s) s += titleOf(b.s) * 1.5;
     if (sel0 && b.p === sel0.p) s += 0.6;
     if (b.k === "note" || b.k === "how") s += 0.3;
     return [i, s] as const;
   });
   const pick = new Set<number>();
   if (blockId != null && B[blockId]) [blockId - 1, blockId, blockId + 1].forEach((i) => B[i]?.t && pick.add(i));
-  scored
-    .filter(([, s]) => s > 0)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 8)
+  // Only paragraphs that match about as well as the best one: common words ("field", "magnetic") alone do not pull
+  // in unrelated sections.
+  const ranked = scored.filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]);
+  const best = ranked[0]?.[1] || 0;
+  ranked
+    .filter(([, s]) => s >= best * 0.4)
+    .slice(0, 6)
     .forEach(([i]) => pick.add(i));
+  // The sections the question is really about: the two best matches and the selected paragraph's own section.
+  const topPage = ranked[0] ? B[ranked[0][0]].p : 0;
+  const focus = new Set<string>([...ranked.slice(0, 2).map(([i]) => B[i].s), sel0?.s].filter((x): x is string => !!x));
+  // 1. The matching paragraphs, in book order.
   const lines: string[] = [];
   let size = 0;
-  const pages = new Set<number>();
+  const pages = new Set<number>(), sections = new Set<string>();
   for (const i of [...pick].sort((a, b) => a - b)) {
     const b = B[i];
     const f = rules.formulas.filter((x) => x.intro === i || x.b === i + 1).map((x) => `$$${x.tex}$$${x.no ? ` (${x.no})` : ""}`);
@@ -86,8 +113,31 @@ export function context(rules: Rules, question: string, selection: string, block
     lines.push(line);
     size += line.length;
     pages.add(b.p);
+    if (b.s) sections.add(b.s);
   }
-  return { text: lines.join("\n\n"), pages: [...pages] };
+  // 2. Key formulas of those sections (the exam's raw material), with their numbers.
+  const formulas = rules.formulas
+    .filter((f) => B[f.b] && focus.has(B[f.b].s))
+    .slice(0, 6)
+    .map((f) => `- $${f.tex.replace(/\s+/g, " ").slice(0, 300)}$${f.no ? ` (eq. ${f.no})` : ""} [page ${B[f.b].p}]`);
+  // 3. The chapter's own notes on common doubts that touch the question or the selection.
+  const doubts = rules.doubts
+    .map((d) => [d, B[d.b]] as const)
+    .filter(([, b]) => {
+      if (!b || !b.t) return false;
+      if (focus.has(b.s)) return true;
+      const bw = new Set(words(b.t).map(stem));
+      return [...all].filter((w) => bw.has(w)).length >= 2;
+    })
+    .map(([d, b]) => [d, b, [...all].filter((w) => new Set(words(b.t).map(stem)).has(w)).reduce((n, w) => n + idf(w), 0) + (focus.has(b.s) ? 2 : 0) + (topPage && b.p === topPage ? 3 : 0)] as const)
+    .sort((x, y) => y[2] - x[2])
+    .map(([d, b]) => [d, b] as const)
+    .slice(0, 4)
+    .map(([d, b]) => `- ${d.q}: ${b.t.slice(0, 400)} [page ${b.p}]`);
+  const parts = [lines.join("\n\n")];
+  if (formulas.length) parts.push(`KEY FORMULAS OF THIS PART:\n${formulas.join("\n")}`);
+  if (doubts.length) parts.push(`COMMON DOUBTS THE BOOK ANSWERS:\n${doubts.join("\n")}`);
+  return { text: parts.join("\n\n"), pages: [...pages] };
 }
 
 /** The question the Lens sends by itself when it opens: explain the selection. */
@@ -100,17 +150,18 @@ export function prompt(chapterText: string, selection: string, question: string,
     .map((h) => `Student: ${h.q}\nTutor: ${h.a}`)
     .join("\n\n");
   return [
-    "You are a clear, patient tutor for Indian Class 11/12 students preparing for JEE and NEET.",
-    "Answer using ONLY the chapter text below. Do not use outside facts.",
-    "If the chapter text does not contain the answer, say exactly: \"This chapter does not cover that.\" and then, at most, point to the closest idea it does cover.",
-    "Start directly with the explanation. No greeting, no filler, no opening like \"Sure\", \"Okay\", \"Arre\", \"Dekho\", \"friend\" or \"let's break it down\". Do not address the student by any name or nickname.",
+    "You are an expert JEE/NEET tutor for Indian Class 11/12 students. You explain one idea from their textbook chapter.",
+    "FACTS: use ONLY the chapter material below (paragraphs, key formulas, the book's own notes). Every fact, formula and number must come from it. If it does not contain the answer, say exactly: \"This chapter does not cover that.\" and point to the closest idea it does cover.",
+    "FRAMING: solve the student's doubt the way JEE/NEET questions test this idea. Use your knowledge of how these exams ask about it to choose what to stress: the condition that matters, the usual trap or special case, the formula and when it applies. Do not say \"JEE asks\" or \"past year\"; just explain it that way.",
+    "END with one short line starting \"**Try this:**\" giving a quick exam-style question on the same idea that can be solved from this chapter, then \"**Answer:**\" with a one-line answer. Never call it a past-year question.",
+    "REFERENCES: point to this chapter's pages, like \"(page 5)\" or \"(eq. 5.4, page 3)\".",
+    "STYLE: start directly with the explanation. No greeting, no filler, no opening like \"Sure\", \"Okay\", \"Arre\", \"Dekho\", \"friend\" or \"let's break it down\". Do not address the student by any name or nickname.",
     auto
       ? "Write in plain, neutral English."
       : "Match the student's own language and tone: if their question is in English, answer in plain English; only if they write in Hinglish or casually, answer the same way.",
-    "Keep it short: two or three short paragraphs, or a numbered list of steps (\"1. ...\" on separate lines), at most about 150 words. Use **bold** only for a key term.",
-    "Write maths in LaTeX between $...$. Mention the page when it helps (\"see page 3\").",
+    "LENGTH: short paragraphs or a numbered list (\"1. ...\" on separate lines), about 180 words at most before Try this. Use **bold** only for key terms. Maths in LaTeX between $...$.",
     "",
-    "CHAPTER TEXT:",
+    "CHAPTER MATERIAL:",
     chapterText || "(nothing relevant found)",
     "",
     `THE STUDENT SELECTED: "${selection.slice(0, 400)}"`,
@@ -210,7 +261,7 @@ type GeminiChunk = {
  * Streams Gemini's answer as plain text chunks. Throws GeminiError before the first byte when Gemini refuses.
  * When Gemini returns nothing (blocked or empty), the stream says so instead of ending silently.
  */
-export async function streamGemini(text: string, apiKey: string, model: string, fetchFn: typeof fetch = fetch, startTimeoutMs = 20_000): Promise<ReadableStream<Uint8Array>> {
+export async function streamGemini(text: string, apiKey: string, model: string, fetchFn: typeof fetch = fetch, startTimeoutMs = 20_000, idleMs = 25_000): Promise<ReadableStream<Uint8Array>> {
   // Gemini must start answering within startTimeoutMs; after that the attempt counts as busy (504).
   const abort = new AbortController();
   const timer = setTimeout(() => abort.abort(), startTimeoutMs);
@@ -258,10 +309,25 @@ export async function streamGemini(text: string, apiKey: string, model: string, 
       }
     } catch {}
   };
+  // If Gemini goes quiet in the middle of an answer, stop waiting after idleMs and say so.
+  const read = () =>
+    new Promise<ReadableStreamReadResult<Uint8Array> | "idle">((resolve, reject) => {
+      const t = setTimeout(() => resolve("idle"), idleMs);
+      reader.read().then(
+        (x) => (clearTimeout(t), resolve(x)),
+        (e) => (clearTimeout(t), reject(e)),
+      );
+    });
   return new ReadableStream<Uint8Array>({
     async pull(ctrl) {
       for (;;) {
-        const { done, value } = await reader.read();
+        const got = await read();
+        if (got === "idle") {
+          reader.cancel().catch(() => {});
+          ctrl.enqueue(enc.encode(sent ? "\n\n(The answer stopped here because Gemini went quiet. Ask again to continue.)" : "Gemini went quiet before answering. Please ask again."));
+          return ctrl.close();
+        }
+        const { done, value } = got;
         if (done) {
           if (buf) handle(buf, ctrl); // the last event may come without a trailing newline
           if (!sent)

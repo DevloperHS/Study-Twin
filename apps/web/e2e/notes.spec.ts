@@ -118,8 +118,8 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   const lens = page.getByRole("dialog", { name: "Explain" });
   await expect(lens).toBeVisible();
   await expect(lens).toContainText("Its dipole");
-  await expect(lens).toContainText("Dipole — in this chapter", { ignoreCase: true }); // the backup, from the book
-  await expect(lens).toContainText("not set up"); // no Gemini key on the test server
+  await expect(lens).toContainText("not set up"); // no Gemini key on the test server: the reason, nothing else
+  await expect(lens.getByText(/meanwhile/i)).toHaveCount(0);
   await expect(page.locator("#bt")).toHaveText("3 / 6"); // selecting did not turn the page
   await page.mouse.click(195, 120);
   await expect(lens).toBeHidden();
@@ -131,7 +131,7 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   await page.mouse.down();
   await page.waitForTimeout(550);
   await page.mouse.up();
-  await expect(lens).toContainText("Formula (1)", { ignoreCase: true });
+  await expect(lens).toContainText("“this formula”"); // a held formula opens the Lens for that formula
   await page.mouse.click(195, 120);
   await expect(lens).toBeHidden();
 
@@ -139,7 +139,7 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   await page.locator(".page.show p.sub").scrollIntoViewIfNeeded();
   await page.mouse.click(x + 40, y, { button: "right" });
   await expect(lens).toBeVisible();
-  await expect(lens).toContainText("Meanwhile, from the book", { ignoreCase: true });
+  await expect(lens).toContainText("not set up");
   expect(errors).toEqual([]);
 });
 
@@ -174,6 +174,11 @@ test("Lens Ask: a doubt goes to the app's own AI route with the chapter, selecti
   expect(sent!.body).toMatchObject({ book: "newton-laws", question: "why is it the diagonal?" });
   expect(String(sent!.body.selection).length).toBeGreaterThan(0);
   await expect(page.locator("#bt")).toHaveText("1 / 4"); // typing did not turn the page
+
+  // Edit a sent question: it and its answer go away, and the question is back in the box to change and resend.
+  await lens.getByRole("button", { name: "Edit this question" }).click();
+  await expect(lens.locator(".lme")).toHaveCount(0);
+  await expect(lens.getByRole("textbox", { name: "Ask a doubt about this" })).toHaveValue("why is it the diagonal?");
 });
 
 test("the AI route says it is not set up when the server has no Gemini key", async ({ request }) => {
