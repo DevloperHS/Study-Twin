@@ -4,7 +4,7 @@
 //   its <style>, its core script (renderer, Viz class with orbit camera and drag-to-rotate, chips, ro)
 //   and its "book mode" script (3D page curl, sound, page slider, contents menu, #pageN).
 // Each book = notes-src/<name>/model.js (pure formulas, also run by check.mjs) + figures.js + pages.html.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -17,7 +17,15 @@ const style = template.match(/<style>([\s\S]*?)<\/style>/)[1];
 const bookStart = template.indexOf("/* ============ book mode");
 const bookEnd = template.lastIndexOf("</script>");
 if (bookStart < 0 || bookEnd < bookStart) throw new Error("book mode script not found in the template");
-const book = template.slice(bookStart, bookEnd);
+const OLD_SOUND = "function sound(){if(!snd)return;var a=actx();if(!a)return;try{paper(a,a.currentTime)}catch(e){}}";
+if (!template.includes(OLD_SOUND)) throw new Error("template page-turn sound() not found");
+// Page-turn sound: notes/page-turn.mp3 when it is there (first 0.8 s, faded out), else the template's own paper sound.
+const NEW_SOUND = "var TURN=null;function loadTurn(a){if(TURN!==null)return;TURN=false;fetch('page-turn.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return a.decodeAudioData(b)}).then(function(buf){TURN=buf}).catch(function(){TURN=false})}" +
+  "function sound(){if(!snd)return;var a=actx();if(!a)return;loadTurn(a);try{if(TURN){var s=a.createBufferSource(),g=a.createGain(),t=a.currentTime,d=Math.min(.8,TURN.duration);s.buffer=TURN;g.gain.setValueAtTime(.9,t);g.gain.setValueAtTime(.9,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(a.destination);s.start(t);s.stop(t+d+.02)}else paper(a,a.currentTime)}catch(e){}}" +
+  "addEventListener('pointerdown',function once(){var a=actx();if(a)loadTurn(a);removeEventListener('pointerdown',once)});";
+const hasTurn = existsSync(join(root, "apps/web/public/notes/page-turn.mp3"));
+const book = hasTurn ? template.slice(bookStart, bookEnd).replace(OLD_SOUND, NEW_SOUND) : template.slice(bookStart, bookEnd);
+console.log(hasTurn ? "page turn sound: notes/page-turn.mp3" : "page turn sound: template paper sound (no apps/web/public/notes/page-turn.mp3)");
 const coreStart = template.indexOf("/* ============ core ============ */");
 const coreEnd = template.indexOf("/* ============ lattice generators");
 if (coreStart < 0 || coreEnd < coreStart || !template.slice(coreStart, coreEnd).includes("function Viz(")) throw new Error("template core (Viz) not found");
