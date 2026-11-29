@@ -51,7 +51,7 @@ async function parseError(res: Response): Promise<ApiError> {
     return new ApiError(
       res.status,
       "api_unreachable",
-      "The Study Twin API is not answering. Start it (apps/api: uv run --env-file ../../.env uvicorn app:app --port 8000), or set NEXT_PUBLIC_API_URL in apps/web/.env.local to where it runs, then restart npm run dev.",
+      "The Study Twin API is not answering, or it failed on this request. Check that it is running (curl localhost:8000/api/v1/health should say ok; start it in apps/api with: uv run --env-file ../../.env uvicorn app:app --port 8000). If it is running, its terminal or log shows the error.",
     );
   try {
     const body = await res.json();

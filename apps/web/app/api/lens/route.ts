@@ -19,6 +19,10 @@ import {
   type Turn,
 } from "@/src/lib/lens-server";
 
+/** First character of every answer (sent at once) and the marker of a failure line inside the answer. */
+const LENS_START = "\u200b";
+const LENS_ERR = "\u0000ERR:";
+
 /** Models tried after the configured ones when Gemini says a model does not exist for this key. */
 const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"];
 
@@ -65,18 +69,37 @@ async function answer(req: Request): Promise<Response> {
     .map((h) => ({ q: String(h?.q || "").slice(0, 500), a: String(h?.a || "").slice(0, 1200) }));
   const blockId = Number.isInteger(body.blockId) ? (body.blockId as number) : null;
   const ctx = context(rules, question, selection, blockId);
-  try {
-    const stream = await streamGeminiWithFallback(prompt(ctx.text, selection, question, history), key, [model, small, ...FALLBACK_MODELS]);
-    return new Response(stream, {
-      headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Lens-Pages": ctx.pages.join(",") },
-    });
-  } catch (e) {
-    if (e instanceof GeminiError) {
-      const x = explainGeminiError(e);
-      console.error(`lens: Gemini ${e.status} ${e.reason}`);
-      return json(x.status, x.code, x.message);
-    }
-    console.error("lens: Gemini request failed:", e instanceof Error ? e.message : e);
-    return json(502, "ai_unreachable", "The server could not reach Gemini. Check its internet connection.");
-  }
+  // The reply starts at once (one invisible character), so gateways such as the Codespaces port forward never
+  // time out while Gemini is slow. Gemini's text follows; a failure is sent as one ERR line the Lens shows.
+  const enc = new TextEncoder();
+  const text = prompt(ctx.text, selection, question, history);
+  const out = new ReadableStream<Uint8Array>({
+    async start(ctrl) {
+      ctrl.enqueue(enc.encode(LENS_START));
+      try {
+        const stream = await streamGeminiWithFallback(text, key, [model, small, ...FALLBACK_MODELS], fetch, {
+          startTimeoutMs: Number(process.env.LENS_GEMINI_START_MS) || 20_000,
+          deadlineMs: Number(process.env.LENS_GEMINI_DEADLINE_MS) || 40_000,
+        });
+        const reader = stream.getReader();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          ctrl.enqueue(value);
+        }
+      } catch (e) {
+        let err = { code: "ai_unreachable", message: "The server could not reach Gemini. Check its internet connection." };
+        if (e instanceof GeminiError) {
+          const x = explainGeminiError(e);
+          err = { code: x.code, message: x.message };
+          console.error(`lens: Gemini ${e.status} ${e.reason}`);
+        } else console.error("lens: Gemini request failed:", e instanceof Error ? e.message : e);
+        ctrl.enqueue(enc.encode(LENS_ERR + JSON.stringify(err)));
+      }
+      ctrl.close();
+    },
+  });
+  return new Response(out, {
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store, no-transform", "X-Accel-Buffering": "no", "X-Lens-Pages": ctx.pages.join(",") },
+  });
 }
