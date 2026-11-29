@@ -77,3 +77,14 @@ def test_answer_key_is_reachable_only_through_grading(migrated, seeded):
         assert key.correct_option_ids == frozenset({"a"})
         assert key.option_beliefs == {"b": "wrong-belief"}
         assert grading.get_answer_key(s, uuid.uuid4()) is None
+
+
+def test_app_role_cannot_read_answer_keys_but_grading_still_works(app_engine, seeded):
+    """App-role credentials alone must not leak every answer: no grant on the table, one key at a time."""
+    from sqlalchemy.exc import ProgrammingError
+
+    with app_engine.connect() as c, pytest.raises(ProgrammingError, match="permission denied"):
+        c.execute(text("SELECT * FROM answer_keys"))
+    with Session(app_engine) as s:
+        key = grading.get_answer_key(s, seeded["approved"])
+        assert key is not None and key.correct_option_ids == frozenset({"a"})
