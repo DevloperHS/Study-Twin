@@ -41,24 +41,33 @@
   if(!auto){lens.classList.add('big');var me=document.createElement('div');me.className='lme';me.innerHTML='<span></span><button type="button" class="led" aria-label="Edit this question">'+EDITI+'</button>';me.firstChild.textContent=q;turn.el.appendChild(me);
    me.querySelector('.led').onclick=function(){edit(turn)}}
   var box=document.createElement('div');box.className='lai';box.innerHTML='<p class="lk">AI explanation</p><div class="lt"><span class="ldots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';turn.el.appendChild(box);
-  var out=box.querySelector('.lt'),full='',ERR='\u0000ERR:',ab=new AbortController();ctx.abort=ab;setBusy(true);lens.scrollTop=lens.scrollHeight;
-  function shown(){var t=full.replace(/^​/,''),i=t.indexOf(ERR);return i<0?t:t.slice(0,i)}
+  var out=box.querySelector('.lt'),full='',ERR='\u0000ERR:',END='\u0000END',ab=new AbortController();ctx.abort=ab;setBusy(true);lens.scrollTop=lens.scrollHeight;
+  function shown(){var t=full.replace(/^​/,''),i=t.indexOf('\u0000');return i<0?t:t.slice(0,i)}
   var history=ctx.turns.slice(0,-1).filter(function(t){return t.a}).map(function(t){return{q:t.auto?'Explain the selection':t.q,a:t.a}});
-  fetch('/api/lens',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
-   body:JSON.stringify({book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:history})})
-  .then(function(r){
-   if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||('The server answered HTTP '+r.status+'. Is npm run dev running with the latest code?'))});
-   var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
-   return(function read(){return rd.read().then(function(x){if(x.done){var ei=full.indexOf(ERR);
-     if(ei>=0){var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}throw new Error(e.message||'The AI could not answer right now.')}
-     out.innerHTML=mdHTML(shown()||'No answer.');turn.a=shown();
-     if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
-     return}
-    full+=dec.decode(x.value,{stream:true});var t=shown();if(t)out.innerHTML=mdHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
-  .catch(function(err){var stopped=err&&err.name==='AbortError',m=err&&err.message||'';
-   if(stopped){var t=shown();turn.a=t;out.innerHTML=(t?mdHTML(t):'')+'<p class="lstop">Stopped.</p>';return}
-   if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';
-   out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>'})
+  var payload={book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:history};
+  function post(extra){return fetch('/api/lens',{method:'POST',signal:ab.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},body:JSON.stringify(Object.assign({},payload,extra||{}))})}
+  function apiError(r){return r.json().catch(function(){return{}}).then(function(j){var e=new Error((j.error&&j.error.message)||('The server answered HTTP '+r.status+'. Is npm run dev running with the latest code?'));e.api=true;throw e})}
+  function finish(text,pages){turn.a=text;out.innerHTML=mdHTML(text||'No answer.');
+   if(pages&&pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
+   lens.scrollTop=lens.scrollHeight}
+  var pagesHdr=[];
+  post().then(function(r){
+   if(!r.ok)return apiError(r);
+   pagesHdr=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean);var rd=r.body.getReader(),dec=new TextDecoder();
+   return(function read(){return rd.read().then(function(x){
+     if(!x.done)full+=dec.decode(x.value,{stream:true});
+     var ei=full.indexOf(ERR);if(ei>=0){rd.cancel().catch(function(){});var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}var er=new Error(e.message||'The AI could not answer right now.');er.api=true;throw er}
+     if(full.indexOf(END)>=0||x.done){rd.cancel().catch(function(){});finish(shown(),pagesHdr);return}
+     var t=shown();if(t)out.innerHTML=mdHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
+  .catch(function(err){
+   if(err&&err.name==='AbortError'){var t=shown();turn.a=t;out.innerHTML=(t?mdHTML(t):'')+'<p class="lstop">Stopped.</p>';return}
+   if(err&&err.api){out.innerHTML='<span class="lerr">'+esc(err.message)+'</span>';return}
+   // The connection broke (a proxy cut the stream). Keep what arrived; with nothing yet, ask once more in one piece.
+   var got=shown().trim();
+   if(got){finish(got,pagesHdr);var n=document.createElement('p');n.className='lstop';n.textContent='The connection dropped, so the answer may be cut short. Ask again for the rest.';box.appendChild(n);return}
+   return post({full:true}).then(function(r){if(!r.ok)return apiError(r);return r.json()}).then(function(j){finish(String(j.text||'').replace(/\u0000[\s\S]*$/,''),(j.pages||[]).map(String))})
+    .catch(function(e2){if(e2&&e2.name==='AbortError'){out.innerHTML='<p class="lstop">Stopped.</p>';return}
+     out.innerHTML='<span class="lerr">'+esc(e2&&e2.api?e2.message:'Could not reach the Study Twin server. Check your internet and try again.')+'</span>'})})
   .then(function(){if(ctx&&ctx.abort===ab){ctx.abort=null;setBusy(false)}})}
  function edit(turn){if(!ctx)return;var i=ctx.turns.indexOf(turn);if(i<0)return;if(ctx.abort)ctx.abort.abort();
   ctx.turns.splice(i).forEach(function(t){t.el.remove()});var inp=lens.querySelector('.lask input');inp.value=turn.q;inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}
