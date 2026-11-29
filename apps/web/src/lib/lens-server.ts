@@ -113,6 +113,27 @@ export function prompt(chapterText: string, selection: string, question: string,
   ].join("\n");
 }
 
+/**
+ * Gemini settings: apps/web/.env.local first; otherwise the repo's own .env (where the API's GEMINI_API_KEY
+ * already lives), reading only the GEMINI_ lines from it. Server only.
+ */
+export async function geminiConfig(env: Record<string, string | undefined> = process.env, root = process.cwd()): Promise<{ key: string; model: string }> {
+  let key = env.GEMINI_API_KEY || "", model = env.GEMINI_MODEL_MAIN || "";
+  if (!key) {
+    try {
+      const text = await readFile(join(root, "..", "..", ".env"), "utf8");
+      for (const line of text.split(/\r?\n/)) {
+        const m = /^\s*(GEMINI_API_KEY|GEMINI_MODEL_MAIN)\s*=\s*(.*?)\s*$/.exec(line);
+        if (!m) continue;
+        const v = m[2].replace(/^["']|["']$/g, "");
+        if (m[1] === "GEMINI_API_KEY") key = v;
+        else if (!model) model = v;
+      }
+    } catch {}
+  }
+  return { key, model: model || "gemini-3.8-flash" };
+}
+
 /** Very small personal-data guard: an email or a phone number in the question is refused before any AI call. */
 export function hasPersonalData(s: string): boolean {
   return /[\w.+-]+@[\w-]+\.[\w.]+/.test(s) || /(?:\+?\d[\s-]?){10,}/.test(s);

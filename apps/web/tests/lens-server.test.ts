@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { allow, context, hasPersonalData, loadRules, prompt, streamGemini, verifyUser } from "@/src/lib/lens-server";
+import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { allow, context, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, verifyUser } from "@/src/lib/lens-server";
 
 describe("Lens server (Gemini answers grounded in the chapter)", () => {
   it("loads a book's rule data from public/notes and refuses unknown or odd names", async () => {
@@ -60,5 +63,14 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     expect(seen!.url).toContain("gemini-3.8-flash:streamGenerateContent?alt=sse");
     expect(seen!.url).not.toContain("KEY");
     expect((seen!.init.headers as Record<string, string>)["x-goog-api-key"]).toBe("KEY");
+  });
+
+  it("takes the Gemini key from apps/web env first, else only the GEMINI_ lines of the repo's .env", async () => {
+    expect(await geminiConfig({ GEMINI_API_KEY: "web-key" }, "/nowhere")).toEqual({ key: "web-key", model: "gemini-3.8-flash" });
+    const repo = mkdtempSync(join(tmpdir(), "repo-"));
+    mkdirSync(join(repo, "apps", "web"), { recursive: true });
+    writeFileSync(join(repo, ".env"), "DATABASE_URL=postgres://secret\nGEMINI_API_KEY=\"root-key\"\r\nGEMINI_MODEL_MAIN=gemini-x\n");
+    expect(await geminiConfig({}, join(repo, "apps", "web"))).toEqual({ key: "root-key", model: "gemini-x" });
+    expect(await geminiConfig({}, "/nowhere/a/b")).toEqual({ key: "", model: "gemini-3.8-flash" });
   });
 });
