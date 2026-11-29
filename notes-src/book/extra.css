@@ -127,3 +127,10 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lai .lt p:last-child{margin-bottom:0}
 #lens .lai .lt ol,#lens .lai .lt ul{margin:4px 0 8px;padding-left:22px}
 #lens .lai .lt li{margin:2px 0}
+#lens .lturn{display:flex;flex-direction:column;gap:8px}
+#lens .lme{display:flex;align-items:flex-start;gap:6px}
+#lens .lme span{flex:1;min-width:0;overflow-wrap:anywhere}
+#lens .led{flex:0 0 auto;width:28px;height:28px;margin:-4px -6px -4px 0;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#lens .lsend.stop{background:#1c1a17}
+#lens .lstop{font:italic 400 13px var(--sans);color:#9a917f;margin:6px 0 0}
+#lens .lai .lt h4{margin:8px 0 4px;font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
