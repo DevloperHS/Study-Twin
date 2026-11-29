@@ -53,7 +53,7 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/timer` | Study timer: goal, 15–60 minutes, pause, resume, end. "In-app focus aid only." | `POST /sessions`, `GET /sessions/current`, `POST /sessions/{id}/pause|resume|end` | done |
 | `/subjects/[slug]`, `/reader/[slug]` | 3D notes books (printed-book look, corner page curl, ⋮ menu) | — | done |
 | ↳ Lens in the notes | Hold a word and slide over text → a shutter explains it from that chapter's rule data only (definitions, formulas, common doubts, page links). No AI. | — (built into each book) | done |
-| ↳ AI answer in the Lens | Gemini answer grounded only on the chapter's rule data | **none** | blocked |
+| ↳ Ask a doubt in the Lens | The student types a question about the selection; Gemini answers live (streamed), grounded only in that chapter's text, labelled "AI explanation", with the page it came from. The key stays on the server. | `POST /api/lens` (Next.js server route in apps/web) | done |
 | Diagnostic quiz | First quiz that places the student | **none** | blocked |
 | Answer a question | Questions inside lessons (the "question frequency" setting) | **none** | blocked |
 | Topic test | 3 questions per topic; the next topic waits for it (PRD §4) | **none** | blocked |
@@ -73,7 +73,10 @@ The `attempts` table and the question content exist, but no route serves questio
 
 Once these exist, "Report a problem" also goes on every question (`target_type: "question"` is already in `POST /reports`).
 
-For the AI answer in the notes Lens: `POST /api/v1/notes/explain` with `{book, block_id, selection, mode}`. The server
+The notes Lens "Ask" box uses a Next.js server route (`apps/web/app/api/lens/route.ts`) for now: it checks the
+Supabase sign-in, limits questions per student (in that server's memory), refuses email/phone, and sends Gemini
+only the matching chapter text. Moving it into the API later (to reuse its consent, AI limits and logging):
+`POST /api/v1/notes/explain` with `{book, block_id, selection, mode}`. The server
 should load that book's rule data (the `<script id="rules">` block of `apps/web/public/notes/<book>.html`, or the same
 JSON exported by `notes-src/build.mjs`), send Gemini only the selected block, its definition and formula entries as
 context, and return `{text, label, source_block_ids}` like `/explain`. Until then the Lens answers from the rules alone.
