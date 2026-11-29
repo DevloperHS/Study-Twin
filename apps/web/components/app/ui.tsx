@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiError, onConsentRequired } from "@/src/lib/api";
+import { BottomSheet } from "./BottomSheet";
 
 /** Phone frame: full screen on a phone; on wider screens a 390 x 844 (Android-size) card, centred. */
 export const PHONE =
@@ -239,19 +240,19 @@ export function Confirm({
 }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 min-[476px]:items-center" onClick={onClose}>
-      <div role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" className="w-full max-w-[390px] rounded-t-3xl bg-white p-5 min-[476px]:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <h2 id="confirm-title" className="font-display text-lg font-bold text-title">{title}</h2>
-        <div className="mt-2 font-body text-sm leading-5 text-muted">{body}</div>
-        <div className="mt-5 flex flex-col gap-2">
-          <button type="button" disabled={busy} onClick={onConfirm} className={`${BTN} bg-[#b42318] text-white`}>
-            {confirm}
-          </button>
-          <SecondaryButton onClick={onClose} disabled={busy}>
-            Cancel
-          </SecondaryButton>
-        </div>
-      </div>
-    </div>
+    <BottomSheet
+      role="alertdialog"
+      title={title}
+      onClose={onClose}
+      busy={busy}
+      actions={
+        <button type="button" disabled={busy} onClick={onConfirm} className={`${BTN} bg-[#b42318] text-white`}>
+          {confirm}
+        </button>
+      }
+    >
+      <div className="font-body text-sm leading-5 text-muted">{body}</div>
+    </BottomSheet>
   );
 }
+

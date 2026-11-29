@@ -327,3 +327,41 @@ test("study: Finish now ends the session and opens the quiz", async ({ page }) =
   await page.getByRole("link", { name: "Back to chapters" }).click();
   await expect(page).toHaveURL(/\/home$/);
 });
+
+test("bottom sheet: handle, Cancel, Escape, tap outside and drag down close it; focus stays inside", async ({ page }) => {
+  const s = await setup(page);
+  await page.goto(`/learn/concept/${CONCEPT}`);
+  const open = async () => {
+    await page.locator("[data-w]", { hasText: /^Imagine$/ }).first().click();
+    await page.getByRole("button", { name: "Explain", exact: true }).click();
+    const sheet = page.getByRole("dialog", { name: "Explain" });
+    await expect(sheet.getByText(/AI explanation|Reviewed by a person/)).toBeVisible();
+    return sheet;
+  };
+  let sheet = await open();
+  await page.waitForTimeout(350); // slide-up finished
+  const box = (await sheet.boundingBox())!;
+  expect(box.width).toBeLessThanOrEqual(390);
+  expect(Math.round(box.y + box.height)).toBe(780); // sits on the bottom edge
+  for (const name of ["Simpler", "Show steps", "Give an example", "Save as note", "Report a problem", "Close"])
+    expect((await sheet.getByRole("button", { name, exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  // Tab keeps focus inside the sheet.
+  for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
+  expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+
+  sheet = await open();
+  await page.mouse.click(195, 40); // the dimmed area above the sheet
+  await expect(sheet).toHaveCount(0);
+
+  sheet = await open();
+  await page.waitForTimeout(350);
+  const top = (await sheet.boundingBox())!;
+  await page.mouse.move(195, top.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(195, top.y + 200, { steps: 6 });
+  await page.mouse.up();
+  await expect(sheet).toHaveCount(0);
+  await s.check();
+});
