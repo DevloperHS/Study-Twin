@@ -117,21 +117,22 @@ export function prompt(chapterText: string, selection: string, question: string,
  * Gemini settings: apps/web/.env.local first; otherwise the repo's own .env (where the API's GEMINI_API_KEY
  * already lives), reading only the GEMINI_ lines from it. Server only.
  */
-export async function geminiConfig(env: Record<string, string | undefined> = process.env, root = process.cwd()): Promise<{ key: string; model: string }> {
-  let key = env.GEMINI_API_KEY || "", model = env.GEMINI_MODEL_MAIN || "";
+export async function geminiConfig(env: Record<string, string | undefined> = process.env, root = process.cwd()): Promise<{ key: string; model: string; small: string }> {
+  let key = env.GEMINI_API_KEY || "", model = env.GEMINI_MODEL_MAIN || "", small = env.GEMINI_MODEL_SMALL || "";
   if (!key) {
     try {
       const text = await readFile(join(root, "..", "..", ".env"), "utf8");
       for (const line of text.split(/\r?\n/)) {
-        const m = /^\s*(GEMINI_API_KEY|GEMINI_MODEL_MAIN)\s*=\s*(.*?)\s*$/.exec(line);
+        const m = /^\s*(GEMINI_API_KEY|GEMINI_MODEL_MAIN|GEMINI_MODEL_SMALL)\s*=\s*(.*?)\s*$/.exec(line);
         if (!m) continue;
         const v = m[2].replace(/^["']|["']$/g, "");
         if (m[1] === "GEMINI_API_KEY") key = v;
-        else if (!model) model = v;
+        else if (m[1] === "GEMINI_MODEL_MAIN") model ||= v;
+        else small ||= v;
       }
     } catch {}
   }
-  return { key, model: model || "gemini-3.8-flash" };
+  return { key, model: model || "gemini-3.8-flash", small };
 }
 
 /** Very small personal-data guard: an email or a phone number in the question is refused before any AI call. */
@@ -171,39 +172,112 @@ export async function verifyUser(token: string, supabaseUrl: string, anonKey: st
   }
 }
 
-/** Streams Gemini's answer as plain text chunks. */
+/** A failed Gemini call, with Google's own status and reason (never the key). */
+export class GeminiError extends Error {
+  constructor(public status: number, public reason: string, message: string) {
+    super(message);
+  }
+}
+
+/** What to tell the student (and the person running the server) for each Gemini failure. */
+export function explainGeminiError(e: GeminiError): { status: number; code: string; message: string } {
+  const r = `${e.reason} ${e.message}`.toLowerCase();
+  if (e.status === 400 && /api.?key|api_key_invalid|key not valid/.test(r))
+    return { status: 502, code: "ai_key_invalid", message: "The Gemini key on the server was not accepted. Check GEMINI_API_KEY." };
+  if (e.status === 403) return { status: 502, code: "ai_key_forbidden", message: "This Gemini key is not allowed to use the Gemini API. Check the key's project in Google AI Studio." };
+  if (e.status === 404) return { status: 502, code: "ai_model_not_found", message: "The Gemini model was not found for this key. Set GEMINI_MODEL_MAIN to a model your key can use." };
+  if (e.status === 429) return { status: 429, code: "ai_quota", message: "Gemini's free limit is used up for now. Please try again in a minute." };
+  if (e.status >= 500) return { status: 502, code: "ai_unavailable", message: "Gemini is busy right now. Please try again in a moment." };
+  return { status: 502, code: "ai_unavailable", message: `Gemini could not answer (HTTP ${e.status}). Please try again.` };
+}
+
+const GEMINI_BASE = () => (process.env.GEMINI_API_BASE || "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+
+type GeminiChunk = {
+  candidates?: { content?: { parts?: { text?: string }[] }; finishReason?: string }[];
+  promptFeedback?: { blockReason?: string };
+};
+
+/**
+ * Streams Gemini's answer as plain text chunks. Throws GeminiError before the first byte when Gemini refuses.
+ * When Gemini returns nothing (blocked or empty), the stream says so instead of ending silently.
+ */
 export async function streamGemini(text: string, apiKey: string, model: string, fetchFn: typeof fetch = fetch): Promise<ReadableStream<Uint8Array>> {
-  const r = await fetchFn(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+  const r = await fetchFn(`${GEMINI_BASE()}/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
     body: JSON.stringify({
       contents: [{ role: "user", parts: [{ text }] }],
-      generationConfig: { temperature: 0.3, maxOutputTokens: 600 },
+      generationConfig: { temperature: 0.3, maxOutputTokens: 800 },
     }),
   });
-  if (!r.ok || !r.body) throw new Error(`gemini ${r.status}`);
+  if (!r.ok || !r.body) {
+    let reason = "", message = "";
+    try {
+      const j = (await r.json()) as { error?: { status?: string; message?: string; details?: { reason?: string }[] } };
+      reason = j.error?.details?.find((d) => d.reason)?.reason || j.error?.status || "";
+      message = j.error?.message || "";
+    } catch {}
+    throw new GeminiError(r.status, reason, message || `HTTP ${r.status}`);
+  }
   const enc = new TextEncoder(), dec = new TextDecoder();
   const reader = r.body.getReader();
-  let buf = "";
+  let buf = "", sent = false, finish = "", blocked = "";
+  const handle = (line: string, ctrl: ReadableStreamDefaultController<Uint8Array>) => {
+    line = line.trim();
+    if (!line.startsWith("data:")) return;
+    try {
+      const j = JSON.parse(line.slice(5)) as GeminiChunk;
+      const c = j.candidates?.[0];
+      const piece = (c?.content?.parts || []).map((p) => p.text || "").join("");
+      if (c?.finishReason) finish = c.finishReason;
+      if (j.promptFeedback?.blockReason) blocked = j.promptFeedback.blockReason;
+      if (piece) {
+        ctrl.enqueue(enc.encode(piece));
+        sent = true;
+      }
+    } catch {}
+  };
   return new ReadableStream<Uint8Array>({
     async pull(ctrl) {
-      const { done, value } = await reader.read();
-      if (done) return ctrl.close();
-      buf += dec.decode(value, { stream: true });
-      let nl: number;
-      while ((nl = buf.indexOf("\n")) >= 0) {
-        const line = buf.slice(0, nl).trim();
-        buf = buf.slice(nl + 1);
-        if (!line.startsWith("data:")) continue;
-        try {
-          const j = JSON.parse(line.slice(5)) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
-          const piece = (j.candidates?.[0]?.content?.parts || []).map((p) => p.text || "").join("");
-          if (piece) ctrl.enqueue(enc.encode(piece));
-        } catch {}
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) {
+          if (buf) handle(buf, ctrl); // the last event may come without a trailing newline
+          if (!sent)
+            ctrl.enqueue(enc.encode(blocked || finish === "SAFETY" ? "Gemini did not answer this question. Try asking it in other words." : "Gemini gave an empty answer. Please ask again."));
+          return ctrl.close();
+        }
+        buf += dec.decode(value, { stream: true });
+        let nl: number;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          handle(buf.slice(0, nl), ctrl);
+          buf = buf.slice(nl + 1);
+        }
+        if (sent) return; // text is waiting: let the reader take it
       }
     },
     cancel() {
       reader.cancel().catch(() => {});
     },
   });
+}
+
+/** Tries the configured model first, then fallbacks when Gemini says a model does not exist for this key. */
+let workingModel = "";
+export async function streamGeminiWithFallback(text: string, apiKey: string, models: string[], fetchFn: typeof fetch = fetch): Promise<ReadableStream<Uint8Array>> {
+  // The model that worked last time goes first, so a missing model costs one extra call once, not every time.
+  const list = [...new Set([workingModel, ...models].filter((m) => m && (m === workingModel || models.includes(m))))];
+  let last: unknown;
+  for (const m of list) {
+    try {
+      const s = await streamGemini(text, apiKey, m, fetchFn);
+      workingModel = m;
+      return s;
+    } catch (e) {
+      last = e;
+      if (!(e instanceof GeminiError) || e.status !== 404) throw e;
+    }
+  }
+  throw last;
 }
