@@ -57,7 +57,7 @@ def _audit(session: Session, action: str, rows: dict[str, int]) -> None:
 def other_schema_tables() -> list[Table]:
     """Student tables kept outside the ORM models (own schemas), exported as "<schema>.<table>".
     Erasure already reaches them: their student_id references students(id) ON DELETE CASCADE."""
-    from events_audit import tables as events_audit_tables  # noqa: PLC0415  (avoid an import cycle)
+    from events_audit import tables as events_audit_tables  # imported here to avoid an import cycle
 
     return [t for t in events_audit_tables.metadata.sorted_tables if "student_id" in t.c]
 
