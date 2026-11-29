@@ -1,6 +1,7 @@
 """Sign-in check. The student id comes ONLY from the verified token, never from the request body.
 
-Supabase Auth issues the JWT. We verify it with SUPABASE_JWT_SECRET (HS256). There is no bypass flag.
+Supabase Auth issues the JWT. We verify it with SUPABASE_JWT_SECRET (HS256, legacy projects) or, when that is
+empty, against SUPABASE_JWKS_URL (ES256/RS256, projects with asymmetric signing keys). There is no bypass flag.
 The token's `sub` is the Supabase user id; `db.session.ensure_student` maps it to our student id.
 """
 
