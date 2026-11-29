@@ -29,7 +29,12 @@ if (turnStart < 0 || turnEnd < turnStart) throw new Error("template page-turn fu
 const OLD_TURN = template.slice(turnStart, turnEnd);
 const CURL = read("notes-src/book/curl.js");
 const hasTurn = existsSync(join(root, "apps/web/public/notes/page-turn.mp3"));
-const bookBase = template.slice(bookStart, bookEnd).replace(OLD_TURN, CURL);
+// Sound is off until the student turns it on; the button shows a line speaker icon instead of an emoji.
+const OLD_SND = "cur=0,snd=true", OLD_ICON = "$('bm').textContent=snd?'🔊':'🔇'";
+if (!template.includes(OLD_SND) || !template.includes(OLD_ICON)) throw new Error("template sound state or icon not found");
+const SPK = "<svg width=\\'22\\' height=\\'22\\' viewBox=\\'0 0 24 24\\' fill=\\'none\\' stroke=\\'currentColor\\' stroke-width=\\'1.7\\' stroke-linecap=\\'round\\' stroke-linejoin=\\'round\\' aria-hidden=\\'true\\'><path d=\\'M4 9.5h3.5L12 5.5v13l-4.5-4H4z\\'/>";
+const NEW_ICON = "$('bm').innerHTML=snd?'" + SPK + "<path d=\\'M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11\\'/></svg>':'" + SPK + "<path d=\\'M16 9.5l5 5M21 9.5l-5 5\\'/></svg>';$('bm').setAttribute('aria-pressed',snd);$('bm').setAttribute('aria-label',snd?'Sound on':'Sound off')";
+const bookBase = template.slice(bookStart, bookEnd).replace(OLD_TURN, CURL).replace(OLD_SND, "cur=0,snd=false").replace(OLD_ICON, NEW_ICON);
 const book = hasTurn ? bookBase.replace(OLD_SOUND, NEW_SOUND) : bookBase;
 console.log(hasTurn ? "page turn sound: notes/page-turn.mp3" : "page turn sound: template paper sound (no apps/web/public/notes/page-turn.mp3)");
 const coreStart = template.indexOf("/* ============ core ============ */");

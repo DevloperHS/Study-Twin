@@ -53,8 +53,15 @@ for (const b of BOOKS) {
       }
     }
 
-    // Page turns: next button, slider, drag (page curl follows the finger), tap on the page edge.
+    // The bar is hidden while reading; a tap near the bottom shows it. Sound starts off.
     await page.goto(`/notes/${b.file}.html#page1`);
+    const bar = page.locator("#bar");
+    await expect(bar).toHaveClass(/hid/);
+    await page.mouse.click(195, 740);
+    await expect(bar).not.toHaveClass(/hid/);
+    await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
+
+    // Page turns: next button, slider, drag (page curl follows the finger), tap on the page edge.
     await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.locator("#bt")).toHaveText(`2 / ${b.pages}`);
     await page.locator("#bg").fill(String(b.pages));
