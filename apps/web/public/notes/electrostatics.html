@@ -948,13 +948,13 @@ function A3(a){ return V(a[0],a[1],a[2]); }
   fetch('/api/lens',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
    body:JSON.stringify({book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:ctx.history})})
   .then(function(r){
-   if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||'The AI could not answer right now.')});
+   if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||('The server answered HTTP '+r.status+'. Is npm run dev running with the latest code?'))});
    var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
    return(function read(){return rd.read().then(function(x){if(x.done){out.innerHTML=richHTML(full||'No answer.');
      if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
      ctx.history.push({q:q,a:full});lens.scrollTop=lens.scrollHeight;return}
     full+=dec.decode(x.value,{stream:true});out.innerHTML=richHTML(full);lens.scrollTop=lens.scrollHeight;return read()})})()})
-  .catch(function(err){out.innerHTML='<span class="lerr">'+esc(err.message||'The AI could not answer right now.')+'</span>'})}
+  .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>'})}
  function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
  lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
