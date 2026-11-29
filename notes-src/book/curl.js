@@ -61,3 +61,4 @@
  menu.addEventListener('pointerdown',function(e){e.stopPropagation()});menu.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('pointerdown',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))openMenu(false)},true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){openMenu(false);mb.focus()}});
+ mb.addEventListener('pointerup',function(){setTimeout(function(){if(menu.hidden)mb.blur()},0)});
