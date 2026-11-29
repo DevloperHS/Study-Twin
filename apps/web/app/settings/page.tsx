@@ -6,7 +6,8 @@ import { Card, Chip, Confirm, ErrorBox, Loading, Muted, OfflineNote, Screen, Sec
 import { SUBJECTS, type SubjectId } from "@/lib/subjects";
 import { ApiError, api, type S } from "@/src/lib/api";
 import { setCurrentSubject } from "@/src/lib/current";
-import { resetSession } from "@/src/lib/session";
+import { signOutEverywhere } from "@/src/lib/session";
+import { wipeDevice } from "@/src/lib/wipe";
 import { useLoad } from "@/src/lib/useLoad";
 
 type Freq = S["PreferencesIn"]["question_frequency"];
@@ -25,6 +26,13 @@ export default function SettingsPage() {
   const [err, setErr] = useState<ApiError>();
   const [saved, setSaved] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [leave, setLeave] = useState(false);
+  async function signOut() {
+    setBusy(true);
+    await signOutEverywhere();
+    await wipeDevice();
+    router.replace("/");
+  }
   const [busy, setBusy] = useState(false);
 
   async function run(f: () => Promise<void>, ok: string) {
@@ -57,11 +65,8 @@ export default function SettingsPage() {
     setBusy(true);
     try {
       await api.deleteMe();
-      await resetSession();
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch {}
+      await signOutEverywhere();
+      await wipeDevice();
       router.replace("/");
     } catch (e) {
       setErr(e as ApiError);
@@ -112,6 +117,10 @@ export default function SettingsPage() {
           <SecondaryButton className="mt-3" onClick={exportData}>Download my data</SecondaryButton>
         </Card>
         <Card>
+          <Muted>Using a shared phone or computer? Sign out to remove your notes, lessons and settings from this device. Your data stays safe on Study Twin.</Muted>
+          <SecondaryButton className="mt-3" onClick={() => setLeave(true)}>Sign out of this phone</SecondaryButton>
+        </Card>
+        <Card>
           <Muted>Delete your account and everything linked to it. This cannot be undone.</Muted>
           <SecondaryButton className="mt-3 !border-[#b42318] !text-[#b42318]" onClick={() => setConfirm(true)}>Delete my data</SecondaryButton>
         </Card>
@@ -124,6 +133,15 @@ export default function SettingsPage() {
         busy={busy}
         onConfirm={deleteAll}
         onClose={() => setConfirm(false)}
+      />
+      <Confirm
+        open={leave}
+        title="Sign out of this phone?"
+        body="Everything Study Twin saved on this device is removed. Note: Study Twin has no password sign-in yet, so you cannot come back to this account from another phone."
+        confirm={busy ? "Signing out…" : "Sign out"}
+        busy={busy}
+        onConfirm={signOut}
+        onClose={() => setLeave(false)}
       />
     </Screen>
   );
