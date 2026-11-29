@@ -5,6 +5,7 @@ unknown nodes). This module keeps the walk's state so it resumes after a restart
 prerequisite graph from the database. The assessment component serves the short questions for the
 `pending` concepts and reports each result with `submit_walk_result`.
 
+A finished walk is replaced by a fresh one after two new wrong attempts on the concept.
 State lives in `students.preferences["root_cause_walks"][concept_id]`:
     {"walk_id", "concept_id", "results": {prerequisite_id: failed}, "choice", "started_at"}
 `results` is the only input; everything else is recomputed from it and the graph on every call.
@@ -42,6 +43,13 @@ def failed_twice(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID)
     stmt = (select(func.count()).select_from(Attempt).join(Question, Question.id == Attempt.question_id)
             .where(Question.concept_id == concept_id, Attempt.is_correct.is_(False)))
     return (session.scalar(scoped(stmt, Attempt, student_id)) or 0) >= FAILS_NEEDED
+
+
+def wrong_since(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID, since: datetime) -> int:
+    """Wrong attempts on questions of this concept made after `since`."""
+    stmt = (select(func.count()).select_from(Attempt).join(Question, Question.id == Attempt.question_id)
+            .where(Question.concept_id == concept_id, Attempt.is_correct.is_(False), Attempt.created_at > since))
+    return session.scalar(scoped(stmt, Attempt, student_id)) or 0
 
 
 def _graph(session: Session, concept_id: uuid.UUID) -> dict[str, list[str]]:
@@ -113,9 +121,17 @@ def get_walk(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID) -> 
 
 def start_root_cause_walk(session: Session, student_id: uuid.UUID, concept_id: uuid.UUID, *,
                           now: datetime | None = None) -> WalkView:
-    """Start the walk for a concept the student failed twice, or resume the one already stored."""
+    """Start the walk for a concept the student failed twice, or resume the one already stored.
+
+    A finished walk is a diagnosis of the evidence at that time. When the student fails the concept twice
+    again after it started, the old result is stale, so a fresh walk replaces it. An unfinished walk is
+    always resumed, so no check result is thrown away."""
     student = _student(session, student_id, lock=True)
     walks = _walks(student)
+    old = walks.get(str(concept_id))
+    if old is not None and _result(session, old).complete and wrong_since(
+            session, student_id, concept_id, datetime.fromisoformat(old["started_at"])) >= FAILS_NEEDED:
+        del walks[str(concept_id)]
     if str(concept_id) not in walks:
         if not concept_exists(session, concept_id):
             raise ApiError(404, "concept_not_found", "That concept does not exist.")
