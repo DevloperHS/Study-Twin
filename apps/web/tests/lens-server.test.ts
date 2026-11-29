@@ -114,4 +114,16 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
     expect(await new Response(await streamGeminiWithFallback("p", "K", ["busy-a", "steady"], fake as unknown as typeof fetch)).text()).toBe("ok");
     expect(calls).toEqual(["busy-a", "busy-a", "steady"]);
   });
+
+  it("a Gemini that never starts answering times out (504) instead of hanging", async () => {
+    const hang = vi.fn((_url: string, init: RequestInit) => new Promise<Response>((_, reject) => init.signal!.addEventListener("abort", () => reject(new Error("aborted")))));
+    const t0 = Date.now();
+    await expect(streamGemini("p", "K", "m", hang as unknown as typeof fetch, 150)).rejects.toMatchObject({ status: 504 });
+    expect(Date.now() - t0).toBeLessThan(1000);
+    // With fallbacks, the whole question stops at the deadline.
+    const t1 = Date.now();
+    await expect(streamGeminiWithFallback("p", "K", ["a", "b", "c"], hang as unknown as typeof fetch, { startTimeoutMs: 200, deadlineMs: 2500 })).rejects.toMatchObject({ status: 504 });
+    expect(Date.now() - t1).toBeLessThan(3000);
+    expect(explainGeminiError(new GeminiError(504, "TIMEOUT", "x")).code).toBe("ai_timeout");
+  });
 });

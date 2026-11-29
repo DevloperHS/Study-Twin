@@ -1363,10 +1363,14 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
   .then(function(r){
    if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||('The server answered HTTP '+r.status+'. Is npm run dev running with the latest code?'))});
    var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
-   return(function read(){return rd.read().then(function(x){if(x.done){out.innerHTML=richHTML(full||'No answer.');
+   var ERR='\u0000ERR:';
+   function shown(){var t=full.replace(/^\u200b/,''),i=t.indexOf(ERR);return i<0?t:t.slice(0,i)}
+   return(function read(){return rd.read().then(function(x){if(x.done){var ei=full.indexOf(ERR);
+     if(ei>=0){var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}var pre=shown().trim();throw new Error((pre?'':'')+(e.message||'The AI could not answer right now.'))}
+     out.innerHTML=richHTML(shown()||'No answer.');
      if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
-     ctx.history.push({q:auto?'Explain the selection':q,a:full});lens.scrollTop=lens.scrollHeight;return}
-    full+=dec.decode(x.value,{stream:true});out.innerHTML=richHTML(full);lens.scrollTop=lens.scrollHeight;return read()})})()})
+     ctx.history.push({q:auto?'Explain the selection':q,a:shown()});lens.scrollTop=lens.scrollHeight;return}
+    full+=dec.decode(x.value,{stream:true});var t=shown();if(t)out.innerHTML=richHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
   .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>';
    if(auto&&ctx.backup&&ctx.backup.length){var bk=document.createElement('div');bk.className='lbk';bk.innerHTML='<p class="lk">Meanwhile, from the book</p>'+cardsHTML(ctx.backup);box.after(bk);wirePages(bk)}})}
  function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
