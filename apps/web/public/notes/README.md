@@ -21,8 +21,10 @@ Every book gets the same reading experience from `notes-src/book/`:
 - `curl.js`: FlippingBook-style corner page curl that follows the finger, and the ⋮ menu (pages, contents, sound,
   3D / Front / Top / Side for the figures on the page).
 - `engine.js` (Physics books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
-- `lens.js` + `rules.mjs`: **Lens**. Hold a word for about half a second, slide over the text, lift the finger: a
-  shutter slides up and explains the selection; a tap outside closes it. Answers come only from that chapter's
+- `lens.js` + `rules.mjs`: **Lens**. Phone: hold a word for about half a second, slide over the text, lift the finger.
+  Mouse: right-click a word or a selection, select text and let go, or double-click a word. A shutter slides up and
+  explains the selection; a tap outside closes it. **Ask a doubt** (box at the bottom of the Lens): Gemini answers
+  live through the app's server route `/api/lens`, using only this chapter's text (see `src/lib/lens-server.ts`). Answers come only from that chapter's
   **rule data**, built from its own pages at build time and embedded as `<script id="rules">`: the term's
   definition sentence in the book, a formula with its number and the sentence that introduces it, the book's own
   notes on common doubts (Check., Direction., Remember. …), and where it is in the chapter ("Read it on page N").

@@ -132,5 +132,46 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   await page.waitForTimeout(550);
   await page.mouse.up();
   await expect(lens).toContainText("Formula (1)", { ignoreCase: true });
+  await page.mouse.click(195, 120);
+  await expect(lens).toBeHidden();
+
+  // Mouse: a right-click on a word opens the Lens for that word.
+  await page.locator(".page.show p.sub").scrollIntoViewIfNeeded();
+  await page.mouse.click(x + 40, y, { button: "right" });
+  await expect(lens).toBeVisible();
+  await expect(lens).toContainText("From this chapter only.");
   expect(errors).toEqual([]);
+});
+
+test("Lens Ask: a doubt goes to the app's own AI route with the chapter, selection and sign-in; the answer streams in, labelled", async ({ page }) => {
+  await page.route("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
+  await page.addInitScript(() => localStorage.setItem("studytwin.auth", JSON.stringify({ access_token: "tok-123" })));
+  let sent: { body: Record<string, unknown>; auth: string | null } | undefined;
+  await page.route("**/api/lens", async (r) => {
+    sent = { body: r.request().postDataJSON(), auth: r.request().headers()["authorization"] };
+    await r.fulfill({ status: 200, headers: { "Content-Type": "text/plain", "X-Lens-Pages": "1" }, body: "The resultant $\\vec R$ is the diagonal of the parallelogram." });
+  });
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/notes/newton-laws.html#page1");
+  const word = page.locator(".page.show p[data-r]").filter({ hasText: "resultant" }).first();
+  await word.scrollIntoViewIfNeeded();
+  const b = (await word.boundingBox())!;
+  await page.mouse.click(b.x + 30, b.y + 10, { button: "right" });
+  const lens = page.getByRole("dialog", { name: "Explain" });
+  await expect(lens).toBeVisible();
+  await lens.getByRole("textbox", { name: "Ask a doubt about this" }).fill("why is it the diagonal?");
+  await lens.getByRole("button", { name: "Ask" }).click();
+  await expect(lens.getByText("AI explanation")).toBeVisible();
+  await expect(lens).toContainText("is the diagonal of the parallelogram.");
+  await expect(lens).toContainText("From this chapter · page 1");
+  expect(sent!.auth).toBe("Bearer tok-123");
+  expect(sent!.body).toMatchObject({ book: "newton-laws", question: "why is it the diagonal?" });
+  expect(String(sent!.body.selection).length).toBeGreaterThan(0);
+  await expect(page.locator("#bt")).toHaveText("1 / 4"); // typing did not turn the page
+});
+
+test("the AI route says it is not set up when the server has no Gemini key", async ({ request }) => {
+  const r = await request.post("/api/lens", { data: { book: "newton-laws", question: "what is a force?" } });
+  expect([401, 503]).toContain(r.status());
+  expect((await r.json()).error.code).toMatch(/ai_not_configured|not_signed_in/);
 });

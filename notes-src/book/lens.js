@@ -38,15 +38,39 @@
 
  /* Shutter UI */
  var lens=document.createElement('div');lens.id='lens';lens.setAttribute('role','dialog');lens.setAttribute('aria-label','Explain');lens.hidden=true;stack.appendChild(lens);
+ var ctx=null,BOOK=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
  function openLens(sel,blockId,inFormula){
-  var cards=answer(sel,blockId,inFormula),cur=window.__book?window.__book.cur()+1:0;
-  var h='<div class="lh" aria-hidden="true"></div><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>';
-  if(!cards.length)h+='<p class="lt">This chapter has nothing more on this yet.</p>';
+  var cards=answer(sel,blockId,inFormula),cur=window.__book?window.__book.cur()+1:0;ctx={sel:sel,blockId:blockId,history:[]};
+  var h='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>';
+  if(!cards.length)h+='<p class="lt">This chapter has nothing more on this yet. Ask below.</p>';
   cards.forEach(function(c){h+='<div class="lc"><p class="lk">'+esc(c.h)+'</p>'+(c.tex?'<div class="lx">'+(window.katex?katex.renderToString(c.tex,{displayMode:true,throwOnError:false}):esc(c.tex))+'</div>':'')+(c.t?'<p class="lt">'+richHTML(c.t)+'</p>':'')+
    (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});
-  h+='<p class="lf">From this chapter only.</p>';
-  lens.innerHTML=h;lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
-  lens.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}})}
+  h+='<p class="lf">From this chapter only.</p><div class="lthread" aria-live="polite"></div>'+
+   '<form class="lask"><input type="text" maxlength="500" enterkeyhint="send" placeholder="Ask a doubt about this…" aria-label="Ask a doubt about this"><button type="submit" aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
+  lens.innerHTML=h;lens.classList.remove('big');lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
+  lens.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}});
+  lens.querySelector('.lh').onclick=function(){lens.classList.toggle('big')};
+  var form=lens.querySelector('.lask'),inp=form.querySelector('input');
+  inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')closeLens()});
+  form.onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value='';askAI(q)}}
+ /* Live answer from Gemini through the app's own server route (/api/lens): the key never reaches the browser,
+    and the server sends Gemini only this chapter's text. Labelled "AI explanation". */
+ function token(){try{var a=JSON.parse(localStorage.getItem('studytwin.auth')||'null');return a&&(a.access_token||(a.currentSession&&a.currentSession.access_token))||''}catch(e){return''}}
+ function askAI(q){
+  var th=lens.querySelector('.lthread');if(!th||!ctx)return;lens.classList.add('big');
+  var me=document.createElement('p');me.className='lme';me.textContent=q;th.appendChild(me);
+  var box=document.createElement('div');box.className='lai';box.innerHTML='<p class="lk">AI explanation</p><div class="lt"><span class="ldots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';th.appendChild(box);
+  var out=box.querySelector('.lt'),full='';lens.scrollTop=lens.scrollHeight;
+  fetch('/api/lens',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
+   body:JSON.stringify({book:BOOK,blockId:ctx.blockId,selection:ctx.sel,question:q,history:ctx.history})})
+  .then(function(r){
+   if(!r.ok)return r.json().catch(function(){return{}}).then(function(j){throw new Error((j.error&&j.error.message)||'The AI could not answer right now.')});
+   var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
+   return(function read(){return rd.read().then(function(x){if(x.done){out.innerHTML=richHTML(full||'No answer.');
+     if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
+     ctx.history.push({q:q,a:full});lens.scrollTop=lens.scrollHeight;return}
+    full+=dec.decode(x.value,{stream:true});out.innerHTML=richHTML(full);lens.scrollTop=lens.scrollHeight;return read()})})()})
+  .catch(function(err){out.innerHTML='<span class="lerr">'+esc(err.message||'The AI could not answer right now.')+'</span>'})}
  function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
  lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
@@ -76,7 +100,16 @@
  stack.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()},true);
  document.addEventListener('mouseup',function(){if(selecting)endSelect(null)},true);
  stack.addEventListener('touchmove',function(e){if(!selecting){if(hold&&e.touches[0]&&Math.hypot(e.touches[0].clientX-hold.x,e.touches[0].clientY-hold.y)>8){clearTimeout(hold.t);hold=null}return}e.preventDefault();var t=e.touches[0];if(t)extendTo(t.clientX,t.clientY)},{passive:false,capture:true});
- stack.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()});
+  /* Mouse: right-click on a word (or on selected text) opens the Lens; so does letting go after selecting text. */
+ function selectionIn(){var s=window.getSelection();if(!s||s.isCollapsed||!s.rangeCount)return null;var r=s.getRangeAt(0),n=r.commonAncestorContainer,el=n.nodeType===1?n:n.parentElement;
+  var blk=el&&el.closest&&(el.closest('[data-r]')||(r.startContainer.parentElement&&r.startContainer.parentElement.closest('[data-r]')));if(!blk||!el.closest('.page'))return null;
+  var t=blk.classList.contains('eq')?'this formula':selText(r).slice(0,600);return t?{t:t,blk:blk}:null}
+ stack.addEventListener('contextmenu',function(e){if(!e.target.closest||!e.target.closest('.page')||e.target.closest('.cv,.fig,#menu,#lens'))return;e.preventDefault();
+  var cur=selectionIn();if(cur){openLens(cur.t,+cur.blk.dataset.r,cur.blk.classList.contains('eq'));return}
+  var blk=e.target.closest('[data-r]');if(!blk)return;if(blk.classList.contains('eq')){openLens('this formula',+blk.dataset.r,true);return}
+  var r=wordAt(caret(e.clientX,e.clientY));if(!r)return;var s=window.getSelection();s.removeAllRanges();s.addRange(r);var t=selText(r);if(t)openLens(t,+blk.dataset.r,false)});
+ document.addEventListener('mouseup',function(e){if(e.button!==0||selecting||!lens.hidden||(e.target.closest&&e.target.closest('#lens,#menu,#mb,.cv,.fig')))return;
+  setTimeout(function(){var cur=selectionIn();if(cur&&cur.t.length>1)openLens(cur.t,+cur.blk.dataset.r,cur.blk.classList.contains('eq'))},10)});
  /* A double-click (mouse) on a word or formula opens it too. */
  stack.addEventListener('dblclick',function(e){if(e.target.closest('.cv,.fig,#menu,#lens'))return;var blk=e.target.closest('[data-r]');if(!blk)return;var eq=blk.classList.contains('eq');
   var t=eq?'':String(window.getSelection()).trim();if(eq||t)openLens(eq?'this formula':t.slice(0,600),+blk.dataset.r,eq)});
