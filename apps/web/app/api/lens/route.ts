@@ -22,6 +22,9 @@ import {
 /** First character of every answer (sent at once) and the marker of a failure line inside the answer. */
 const LENS_START = "\u200b";
 const LENS_ERR = "\u0000ERR:";
+/** Sent after the last piece of a complete answer: the Lens knows it is finished even if a proxy keeps the
+ * connection open. */
+const LENS_END = "\u0000END";
 
 /** Models tried after the configured ones when Gemini says a model does not exist for this key. */
 const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"];
@@ -50,7 +53,7 @@ async function answer(req: Request): Promise<Response> {
   );
   if (!user) return json(401, "not_signed_in", "Open Study Twin first so you are signed in, then ask again.");
 
-  let body: { book?: string; blockId?: number | null; selection?: string; question?: string; history?: Turn[] };
+  let body: { book?: string; blockId?: number | null; selection?: string; question?: string; history?: Turn[]; full?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -73,28 +76,47 @@ async function answer(req: Request): Promise<Response> {
   // time out while Gemini is slow. Gemini's text follows; a failure is sent as one ERR line the Lens shows.
   const enc = new TextEncoder();
   const text = prompt(ctx.text, selection, question, history);
+  const opts = {
+    startTimeoutMs: Number(process.env.LENS_GEMINI_START_MS) || 20_000,
+    deadlineMs: Number(process.env.LENS_GEMINI_DEADLINE_MS) || 40_000,
+  };
+  const failure = (e: unknown) => {
+    if (e instanceof GeminiError) {
+      console.error(`lens: Gemini ${e.status} ${e.reason}`);
+      const x = explainGeminiError(e);
+      return { status: x.status, code: x.code, message: x.message };
+    }
+    console.error("lens: Gemini request failed:", e instanceof Error ? e.message : e);
+    return { status: 502, code: "ai_unreachable", message: "The server could not reach Gemini. Check its internet connection." };
+  };
+
+  // Full mode (the Lens's retry when a proxy broke the stream): wait for the whole answer, send it as JSON.
+  if (body.full === true) {
+    try {
+      const stream = await streamGeminiWithFallback(text, key, [model, small, ...FALLBACK_MODELS], fetch, opts);
+      const answer = await new Response(stream).text();
+      return Response.json({ text: answer, pages: ctx.pages }, { headers: { "Cache-Control": "no-store" } });
+    } catch (e) {
+      const f = failure(e);
+      return json(f.status, f.code, f.message);
+    }
+  }
+
   const out = new ReadableStream<Uint8Array>({
     async start(ctrl) {
       ctrl.enqueue(enc.encode(LENS_START));
       try {
-        const stream = await streamGeminiWithFallback(text, key, [model, small, ...FALLBACK_MODELS], fetch, {
-          startTimeoutMs: Number(process.env.LENS_GEMINI_START_MS) || 20_000,
-          deadlineMs: Number(process.env.LENS_GEMINI_DEADLINE_MS) || 40_000,
-        });
+        const stream = await streamGeminiWithFallback(text, key, [model, small, ...FALLBACK_MODELS], fetch, opts);
         const reader = stream.getReader();
         for (;;) {
           const { done, value } = await reader.read();
           if (done) break;
           ctrl.enqueue(value);
         }
+        ctrl.enqueue(enc.encode(LENS_END));
       } catch (e) {
-        let err = { code: "ai_unreachable", message: "The server could not reach Gemini. Check its internet connection." };
-        if (e instanceof GeminiError) {
-          const x = explainGeminiError(e);
-          err = { code: x.code, message: x.message };
-          console.error(`lens: Gemini ${e.status} ${e.reason}`);
-        } else console.error("lens: Gemini request failed:", e instanceof Error ? e.message : e);
-        ctrl.enqueue(enc.encode(LENS_ERR + JSON.stringify(err)));
+        const f = failure(e);
+        ctrl.enqueue(enc.encode(LENS_ERR + JSON.stringify({ code: f.code, message: f.message })));
       }
       ctrl.close();
     },
