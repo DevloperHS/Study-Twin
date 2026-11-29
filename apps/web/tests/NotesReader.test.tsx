@@ -6,7 +6,7 @@ import { routerBack, routerPush } from "./setup";
 const props = {
   title: "Magnetism",
   meta: "NCERT Class 12 · Magnetism and Matter",
-  src: "/notes/magnetism/index.html",
+  src: "/notes/magnetism.html",
   backHref: "/subjects/physics",
 };
 
@@ -44,7 +44,7 @@ describe("NotesReader", () => {
     expect(screen.getByRole("banner")).toHaveClass("h-12");
     const frame = screen.getByTitle("Magnetism notes");
     expect(frame.tagName).toBe("IFRAME");
-    expect(frame).toHaveAttribute("src", "/notes/magnetism/index.html");
+    expect(frame).toHaveAttribute("src", "/notes/magnetism.html");
     expect(frame).toHaveAttribute("allow", "autoplay");
     expect(backButton()).toBeInTheDocument();
     expect(focusSwitch()).toHaveAttribute("aria-checked", "false");

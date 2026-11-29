@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 const THREE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 /** solid-state.html loads three.js r128 from cdnjs; serve the identical local copy so tests work offline. */
 async function serveThreeLocally(page: Page) {
-  await page.route(THREE_CDN, (route) => route.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.route(THREE_CDN, (route) => route.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
 }
 // Every notes book loads three.js r128 from cdnjs (as the template does); the test machine has no internet.
 test.beforeEach(async ({ page }) => serveThreeLocally(page));
@@ -96,9 +96,11 @@ test("Chemistry: The Solid State opens in the Reader; Voids opens page 6", async
   await expect(book.getByRole("heading", { name: "Voids — Tetrahedral and Octahedral" })).toBeVisible();
 
   // The book's own controls work inside the app: next page...
+  await book.getByRole("button", { name: "Menu" }).click(); // page controls live in the ⋮ menu
   await book.getByRole("button", { name: "Next page" }).click();
   await expect(book.getByRole("heading", { name: "Size of a Void and Formula from Voids" })).toBeVisible();
   await expect(book.locator("#bt")).toHaveText("7 / 13"); // turn animation finished
+  await book.locator("body").press("Escape"); // close the menu
   // ...and the page curl follows a finger swipe (right-to-left = next page) on the page text.
   const box = (await frame.boundingBox())!;
   const y = box.y + 140;
@@ -134,7 +136,8 @@ test("Reader at 390 px: mobile layout, header on top, notes fill the rest", asyn
   // Slim header (48 px) and no extra scroll: the page is exactly one screen.
   expect(header!.height).toBe(48);
   expect(await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.scrollHeight])).toEqual([390, 844]);
-  // The book's own bar sits at the bottom of the screen, inside the notes.
+  // The book's controls are in its ⋮ menu.
+  await book.getByRole("button", { name: "Menu" }).click();
   await expect(book.getByRole("slider", { name: "Page" })).toBeVisible();
 });
 
@@ -182,7 +185,7 @@ test("Focus mode: full screen notes, bar hides after 2 s and comes back on a top
 });
 
 test("notes pages cannot be framed by other sites", async ({ request }) => {
-  for (const path of ["/notes/magnetism/index.html", "/notes/solid-state.html"]) {
+  for (const path of ["/notes/magnetism.html", "/notes/solid-state.html"]) {
     const res = await request.get(path);
     expect(res.ok()).toBe(true);
     expect(res.headers()["x-frame-options"]).toBe("SAMEORIGIN");

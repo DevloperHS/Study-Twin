@@ -1,6 +1,6 @@
 // Builds the book-style notes in apps/web/public/notes from the sources in this folder.
 //   node notes-src/build.mjs
-// Copied byte for byte from the template apps/web/public/notes/solid-state.html:
+// Copied byte for byte from the template notes-src/template/solid-state.html:
 //   its <style>, its core script (renderer, Viz class with orbit camera and drag-to-rotate, chips, ro)
 //   and its "book mode" script (3D page curl, sound, page slider, contents menu, #pageN).
 // Each book = notes-src/<name>/model.js (pure formulas, also run by check.mjs) + figures.js + pages.html.
@@ -12,7 +12,9 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..");
 const read = (p) => readFileSync(join(root, p), "utf8");
 
-const template = read("apps/web/public/notes/solid-state.html");
+// The owner's original book (unchanged). It is the template for every book and is itself rebuilt into
+// apps/web/public/notes/solid-state.html with the same reading look, ⋮ menu, corner curl and sound.
+const template = read("notes-src/template/solid-state.html");
 const style = template.match(/<style>([\s\S]*?)<\/style>/)[1];
 const bookStart = template.indexOf("/* ============ book mode");
 const bookEnd = template.lastIndexOf("</script>");
@@ -87,4 +89,12 @@ ${book}</script></body></html>
 `;
   writeFileSync(join(root, b.out), html);
   console.log(`${b.out}: ${n} pages, ${html.length} bytes`);
+}
+
+// The Solid State: the original page, with the shared book look (extra.css) and the shared book script changes.
+{
+  const tStyle = template.indexOf("</style>"), tBook = template.indexOf("/* ============ book mode");
+  const html = template.slice(0, tStyle + 8) + "\n<style>\n" + extra + "</style>" + template.slice(tStyle + 8, tBook) + book + template.slice(bookEnd);
+  writeFileSync(join(root, "apps/web/public/notes/solid-state.html"), html);
+  console.log(`apps/web/public/notes/solid-state.html: ${html.length} bytes`);
 }

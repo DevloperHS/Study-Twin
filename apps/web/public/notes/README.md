@@ -1,31 +1,30 @@
 # Notes shown inside the app
 
-Every file here is a self-contained notes page that the Reader (`/reader/<topic>`) shows in an iframe.
-Pages may be framed by this site only (`next.config.ts`).
+Every book here is a self-contained page that the Reader (`/reader/<topic>`) and the study screen (`/study/<topic>`)
+show in an iframe. Pages may be framed by this site only (`next.config.ts`).
 
-| Path | Source | Changes | Libraries |
-|---|---|---|---|
-| `magnetism/` | Claude artifact `XjbJqpKKGgSUZyvQiFk75W` (Magnetism and Matter, NCERT Class 12 Ch. 5) | one added `<link>` to `../in-app.css` before `</head>` (white pages) | local `three.min.js` = three r128 (npm `three@0.128.0` `build/three.min.js`, byte-identical); `katex.min.js` = KaTeX 0.16.11 (npm `katex@0.16.11` `dist/katex.min.js`, byte-identical); `katex.css` = KaTeX CSS with fonts inlined |
-| `newtons-laws/` | Claude artifact `XwQmJNvR9zd3zc79toqaAg` (Resultant of Two Forces) | same one `<link>` | same three files as `magnetism/` (identical hashes) |
-| `solid-state.html` | supplied by the owner (The Solid State, NCERT Class 12 Chemistry Unit 1, 13 pages, Play-Books-style page curl that follows the finger, page-turn sound, page slider, contents menu; `#pageN` opens page N, page 6 = Voids) | **none** (do not edit) | three.js r128 from **cdnjs** — needs internet; without it the pages do not appear |
-
-All three load Inter and Source Serif 4 from Google Fonts. The Solid State page-turn sound starts only after the first
-tap (browser autoplay rule); the iframe has `allow="autoplay"`.
-
-To add notes: put the page here, then add a topic with `notes: { status: "reader", buttonLabel, src: "/notes/..." }`
-to `src/data/<subject>-topics.ts`.
-
-## Book-style notes built from `notes-src/`
-
-`electrostatics.html`, `magnetism.html` and `newton-laws.html` are generated — do not edit them by hand:
+**All four books are generated. Do not edit them by hand:**
 
 ```bash
-node notes-src/build.mjs   # rebuild the three books
+node notes-src/build.mjs   # rebuild every book
 node notes-src/check.mjs   # numeric cross-check of every formula and figure direction
 ```
 
-Each book copies the template's `<style>`, core script (renderer, `Viz` class, chips) and book-mode script
-byte for byte from `solid-state.html`, then adds `notes-src/book/engine.js` (KaTeX, sliders, 3D / Front / Top / Side
-view buttons with orthographic flat views and double-tap) and the book's `model.js`, `figures.js` and `pages.html`.
-KaTeX comes from `lib/` (npm `katex@0.16.11`, fonts inlined); three.js r128 from cdnjs, as in the template.
-The originals are kept unchanged in `notes-src/*-old.html` and the older copies in `magnetism/` and `newtons-laws/`.
+| Book | Source |
+|---|---|
+| `electrostatics.html`, `magnetism.html`, `newton-laws.html` | `notes-src/<book>/` (`model.js`, `figures.js`, `pages.html`) on top of the template |
+| `solid-state.html` | the owner's original, kept unchanged in `notes-src/template/solid-state.html` (also the template for the others) |
+
+Every book gets the same reading experience from `notes-src/book/`:
+
+- `extra.css`: printed-book look (warm paper, serif headings, no boxes or side bars), full-screen page, ⋮ menu styles.
+- `curl.js`: FlippingBook-style corner page curl that follows the finger, and the ⋮ menu (pages, contents, sound,
+  3D / Front / Top / Side for the figures on the page).
+- `engine.js` (Physics books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
+- Sound: `page-turn.mp3` (first 0.8 s) when present, else the template's paper sound. Off until the student turns it on.
+
+Libraries: KaTeX from `lib/` (npm `katex@0.16.11`, fonts inlined); three.js r128 from cdnjs, as in the template
+(the e2e tests serve the identical copy in `e2e/fixtures/three.min.js`).
+
+To add a book: build it here, then add a topic with `notes: { status: "reader", buttonLabel, src: "/notes/..." }`
+to `src/data/<subject>-topics.ts`. It then shows on Home for that subject.
