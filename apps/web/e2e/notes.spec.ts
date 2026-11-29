@@ -82,3 +82,55 @@ for (const b of BOOKS) {
     expect(errors, errors.join("\n")).toEqual([]);
   });
 }
+
+test("Lens: hold a word and slide; the shutter explains it from this chapter only, and a tap outside closes it", async ({ page }) => {
+  await page.route("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js", (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/notes/electrostatics.html#page3");
+  const p = page.locator(".page.show p.sub");
+  await expect(p).toBeVisible();
+  // "Its dipole": hold on "Its", slide to "dipole".
+  const words = await p.evaluate((el) => {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n: Node | null;
+    while ((n = w.nextNode())) {
+      const i = (n as Text).data.indexOf("Its dipole");
+      if (i >= 0) {
+        const r = document.createRange();
+        r.setStart(n, i); r.setEnd(n, i + 3); const a = r.getBoundingClientRect();
+        r.setStart(n, i + 4); r.setEnd(n, i + 10); const b = r.getBoundingClientRect();
+        return [a.left + 3, (a.top + a.bottom) / 2, b.right - 3];
+      }
+    }
+    return null;
+  });
+  expect(words).not.toBeNull();
+  const [x, y, x2] = words!;
+  // A real finger: touch, hold, slide (sent as touch events, as a phone does).
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", px = 0, py = 0) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: px, y: py }] });
+  await touch("touchStart", x, y);
+  await page.waitForTimeout(550);
+  for (let k = 1; k <= 4; k++) { await touch("touchMove", x + ((x2 - x) * k) / 4, y); await page.waitForTimeout(30); }
+  await touch("touchEnd");
+  const lens = page.getByRole("dialog", { name: "Explain" });
+  await expect(lens).toBeVisible();
+  await expect(lens).toContainText("Its dipole");
+  await expect(lens).toContainText("Dipole — in this chapter", { ignoreCase: true });
+  await expect(lens).toContainText("From this chapter only.");
+  await expect(page.locator("#bt")).toHaveText("3 / 6"); // selecting did not turn the page
+  await page.mouse.click(195, 120);
+  await expect(lens).toBeHidden();
+
+  // A formula: its number and the sentence that introduces it.
+  await page.locator(".page.show .eq[data-r]").first().scrollIntoViewIfNeeded();
+  const eq = (await page.locator(".page.show .eq[data-r]").first().boundingBox())!;
+  await page.mouse.move(eq.x + 30, eq.y + 14);
+  await page.mouse.down();
+  await page.waitForTimeout(550);
+  await page.mouse.up();
+  await expect(lens).toContainText("Formula (1)", { ignoreCase: true });
+  expect(errors).toEqual([]);
+});

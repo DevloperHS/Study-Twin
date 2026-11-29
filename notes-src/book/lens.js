@@ -1,0 +1,82 @@
+ /* ============ Lens: hold a word, slide the finger over the text, and a shutter explains it ============
+    Answers come only from this chapter's rule data (<script id="rules">, built from its own pages by
+    notes-src/book/rules.mjs): the term's definition sentence in the book, the formula with its number and the
+    text that introduces it, the book's own notes on common doubts, and where it is in the chapter.
+    Nothing is invented and nothing is sent anywhere. A tap outside the shutter closes it. */
+ var RULES=null;try{RULES=JSON.parse(document.getElementById('rules').textContent)}catch(e){}
+ var STOP={the:1,a:1,an:1,of:1,to:1,and:1,or:1,is:1,are:1,in:1,on:1,at:1,by:1,for:1,from:1,with:1,it:1,its:1,this:1,that:1,as:1,be:1,so:1,we:1,its:1};
+ function norm(s){return(s||'').toLowerCase().replace(/\$[^$]*\$/g,' ').replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim()}
+ function words(s){return norm(s).split(' ').filter(function(w){return w.length>2&&!STOP[w]})}
+ function sentences(t){return t.split(/(?<=[.!?])\s+(?=[A-Z($])/)}
+ function richHTML(t){var out='',parts=t.split(/(\$[^$]+\$)/g);parts.forEach(function(p){if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){var tex=p.slice(1,-1);try{out+=window.katex?katex.renderToString(tex,{throwOnError:false}):esc(tex)}catch(e){out+=esc(tex)}}else out+=esc(p)});return out}
+ function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+ /* The rule engine: selection + the block it is in -> answer cards. */
+ function answer(sel,blockId,inFormula){
+  var R=RULES,cards=[],b=R&&R.blocks[blockId];if(!R)return cards;
+  var sw=words(sel),ns=norm(sel),own=R.doubts.filter(function(d){return d.b===blockId})[0];
+  if(own){cards.push({h:'Common doubt: '+own.q,t:b.t.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:b.p,go:own.b});sw=sw.filter(function(w){return norm(own.q).indexOf(w)<0})}
+  if(inFormula){var f=R.formulas.filter(function(x){return x.b===blockId})[0];
+   if(f){var intro=R.blocks[f.intro];cards.push({h:'Formula'+(f.no?' ('+f.no+')':''),tex:f.tex,t:intro&&intro.t?lastSentence(intro.t):'',page:R.blocks[f.b].p})}}
+  // Terms: phrase match first, then word overlap.
+  var scored=R.terms.map(function(t){var nt=norm(t.n),s=0;if(!nt)return[t,0];
+   if(ns===nt)s=100;else if((' '+ns+' ').indexOf(' '+nt+' ')>=0)s=60+nt.length;else if(nt.indexOf(ns)>=0&&ns.length>=4)s=40+ns.length;
+   else{var tw=words(t.n),hit=tw.filter(function(w){return sw.indexOf(w)>=0}).length;if(hit)s=hit/tw.length*30}
+   return[t,s]}).filter(function(x){return x[1]>=15}).sort(function(a,b){return b[1]-a[1]}).slice(0,2);
+  scored.forEach(function(x){var t=x[0],bi=t.d[0],bb=R.blocks[bi];var sent=bestSentence(bb.t,t.n);
+   cards.push({h:cap(t.n)+' — in this chapter',t:sent,page:bb.p,sec:bb.s,go:bi})});
+  // The book's own notes on common doubts that mention the selection.
+  R.doubts.forEach(function(d){if(cards.length>=4||!sw.length)return;var bt=R.blocks[d.b].t,nb=norm(bt),hit=sw.filter(function(w){return nb.indexOf(w)>=0}).length;
+   if(sw.length&&hit/sw.length>=.5&&cards.every(function(c){return c.go!==d.b}))cards.push({h:'Common doubt: '+d.q,t:bt.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:R.blocks[d.b].p,go:d.b})});
+  // Always: the sentence you selected, in its place in the chapter.
+  if(b&&b.t&&!inFormula){var s=bestSentence(b.t,sel);if(cards.every(function(c){return c.t!==s}))cards.push({h:'From this page'+(b.s?' · '+b.s:''),t:s,page:b.p})}
+  return cards}
+ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+ function lastSentence(t){var s=sentences(t);return s[s.length-1]}
+ function bestSentence(t,q){var ss=sentences(t.replace(/^(Problem|Task|How to use|Step \d+)\s*:?\s*/,'')),qn=norm(q),qw=words(q),best=ss[0],bs=-1;
+  ss.forEach(function(s){var n=norm(s),sc=(n.indexOf(qn)>=0?10:0)+qw.filter(function(w){return n.indexOf(w)>=0}).length+(/\b(is|are|means|called)\b/.test(s)?.5:0);if(sc>bs){bs=sc;best=s}});return best}
+
+ /* Shutter UI */
+ var lens=document.createElement('div');lens.id='lens';lens.setAttribute('role','dialog');lens.setAttribute('aria-label','Explain');lens.hidden=true;stack.appendChild(lens);
+ function openLens(sel,blockId,inFormula){
+  var cards=answer(sel,blockId,inFormula),cur=window.__book?window.__book.cur()+1:0;
+  var h='<div class="lh" aria-hidden="true"></div><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>';
+  if(!cards.length)h+='<p class="lt">This chapter has nothing more on this yet.</p>';
+  cards.forEach(function(c){h+='<div class="lc"><p class="lk">'+esc(c.h)+'</p>'+(c.tex?'<div class="lx">'+(window.katex?katex.renderToString(c.tex,{displayMode:true,throwOnError:false}):esc(c.tex))+'</div>':'')+(c.t?'<p class="lt">'+richHTML(c.t)+'</p>':'')+
+   (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});
+  h+='<p class="lf">From this chapter only.</p>';
+  lens.innerHTML=h;lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
+  lens.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}})}
+ function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
+ lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
+
+ /* Selection: hold ~0.4 s on a word, then slide. Page turning and scrolling pause while selecting. */
+ function caret(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);var p=document.caretPositionFromPoint&&document.caretPositionFromPoint(x,y);if(!p)return null;var r=document.createRange();r.setStart(p.offsetNode,p.offset);return r}
+ function wordAt(r){if(!r||r.startContainer.nodeType!==3)return r;var t=r.startContainer.data,i=r.startOffset,a=i,z=i;while(a>0&&/\w/.test(t[a-1]))a--;while(z<t.length&&/\w/.test(t[z]))z++;var w=document.createRange();w.setStart(r.startContainer,a);w.setEnd(r.startContainer,z);return w}
+ function selText(rng){var f=rng.cloneContents();f.querySelectorAll&&f.querySelectorAll('.katex-mathml').forEach(function(n){n.remove()});var d=document.createElement('div');d.appendChild(f);return d.textContent.replace(/\s+/g,' ').trim()}
+ var hold=null,selecting=null;
+ stack.addEventListener('pointerdown',function(e){
+  if(!lens.hidden&&!lens.contains(e.target)){closeLens()}
+  if(fl||e.button>0||!e.target.closest||!e.target.closest('.page')||e.target.closest('.cv,.fig,input,select,button,label,#menu,#mb'))return;
+  var x=e.clientX,y=e.clientY,el=e.target;clearTimeout(hold&&hold.t);
+  hold={x:x,y:y,t:setTimeout(function(){var r=wordAt(caret(x,y));var blk=el.closest('[data-r]');if(!r||!blk)return;
+   selecting={a:r,blk:blk,id:e.pointerId};var s=window.getSelection();s.removeAllRanges();s.addRange(r);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},420)}},true);
+ function extendTo(x,y){var r=wordAt(caret(x,y));if(!r||!selecting)return;var a=selecting.a,s=window.getSelection(),rng=document.createRange();
+  if(a.compareBoundaryPoints(Range.START_TO_START,r)<=0){rng.setStart(a.startContainer,a.startOffset);rng.setEnd(r.endContainer,r.endOffset)}else{rng.setStart(r.startContainer,r.startOffset);rng.setEnd(a.endContainer,a.endOffset)}
+  s.removeAllRanges();s.addRange(rng)}
+ stack.addEventListener('pointermove',function(e){
+  if(hold&&!selecting&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.t);hold=null}
+  if(!selecting)return;e.stopPropagation();e.preventDefault();extendTo(e.clientX,e.clientY)},true);
+ function endSelect(e){if(hold){clearTimeout(hold.t);hold=null}if(!selecting)return;var S=selecting;selecting=null;if(e){e.stopPropagation();e.preventDefault()}
+  var s=window.getSelection();if(!s.rangeCount)return;var eq=S.blk.classList.contains('eq'),t=eq?'this formula':selText(s.getRangeAt(0)).slice(0,600);if(t)openLens(t,+S.blk.dataset.r,eq)}
+ stack.addEventListener('pointerup',endSelect,true);// When the browser starts a scroll it cancels the pointer; touch events keep coming, so selection follows them.
+ stack.addEventListener('pointercancel',function(){if(!selecting&&hold){clearTimeout(hold.t);hold=null}},true);
+ stack.addEventListener('touchend',function(e){if(selecting)endSelect(e)},true);
+ stack.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()},true);
+ document.addEventListener('mouseup',function(){if(selecting)endSelect(null)},true);
+ stack.addEventListener('touchmove',function(e){if(!selecting){if(hold&&e.touches[0]&&Math.hypot(e.touches[0].clientX-hold.x,e.touches[0].clientY-hold.y)>8){clearTimeout(hold.t);hold=null}return}e.preventDefault();var t=e.touches[0];if(t)extendTo(t.clientX,t.clientY)},{passive:false,capture:true});
+ stack.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()});
+ /* A double-click (mouse) on a word or formula opens it too. */
+ stack.addEventListener('dblclick',function(e){if(e.target.closest('.cv,.fig,#menu,#lens'))return;var blk=e.target.closest('[data-r]');if(!blk)return;var eq=blk.classList.contains('eq');
+  var t=eq?'':String(window.getSelection()).trim();if(eq||t)openLens(eq?'this formula':t.slice(0,600),+blk.dataset.r,eq)});

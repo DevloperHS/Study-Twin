@@ -51,7 +51,9 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/progress` | Where each topic stands: Not seen / Shaky / Understood / Solid. Diagnosis, "That's not what I think". No points, streaks or badges. | `GET /learner/map`, `GET /diagnosis`, `POST /diagnosis/beliefs/{id}/challenge` | done |
 | `/progress/concept/[id]` | One topic's evidence, possible wrong ideas, prerequisite check (fix the earlier topic now or carry on) | `GET /learner/concepts/{id}`, `GET /diagnosis/root-cause/{id}`, `POST …/choose` | done |
 | `/timer` | Study timer: goal, 15–60 minutes, pause, resume, end. "In-app focus aid only." | `POST /sessions`, `GET /sessions/current`, `POST /sessions/{id}/pause|resume|end` | done |
-| `/subjects/[slug]`, `/reader/[slug]` | 3D notes books (unchanged; no explain or pencil inside them) | — | done |
+| `/subjects/[slug]`, `/reader/[slug]` | 3D notes books (printed-book look, corner page curl, ⋮ menu) | — | done |
+| ↳ Lens in the notes | Hold a word and slide over text → a shutter explains it from that chapter's rule data only (definitions, formulas, common doubts, page links). No AI. | — (built into each book) | done |
+| ↳ AI answer in the Lens | Gemini answer grounded only on the chapter's rule data | **none** | blocked |
 | Diagnostic quiz | First quiz that places the student | **none** | blocked |
 | Answer a question | Questions inside lessons (the "question frequency" setting) | **none** | blocked |
 | Topic test | 3 questions per topic; the next topic waits for it (PRD §4) | **none** | blocked |
@@ -70,6 +72,11 @@ The `attempts` table and the question content exist, but no route serves questio
 - For the chapter quiz after a study session (`/study/[slug]/quiz`): `GET /api/v1/chapters/{chapter}/quiz` (questions without answer keys) and grading through `POST /api/v1/attempts`. The Physics and Chemistry notes chapters also need questions in `content/` (only Maths → Differentiation has 3 draft questions).
 
 Once these exist, "Report a problem" also goes on every question (`target_type: "question"` is already in `POST /reports`).
+
+For the AI answer in the notes Lens: `POST /api/v1/notes/explain` with `{book, block_id, selection, mode}`. The server
+should load that book's rule data (the `<script id="rules">` block of `apps/web/public/notes/<book>.html`, or the same
+JSON exported by `notes-src/build.mjs`), send Gemini only the selected block, its definition and formula entries as
+context, and return `{text, label, source_block_ids}` like `/explain`. Until then the Lens answers from the rules alone.
 
 ## Notes on the API
 

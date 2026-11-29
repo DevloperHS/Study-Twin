@@ -171,46 +171,62 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #menu .mv{display:flex;gap:6px}
 #menu .mv button{flex:1;height:40px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font:600 13px var(--sans);color:#374151;cursor:pointer}
 #menu .mv button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+
+/* ---- Lens: hold a word and slide to select; a shutter explains it from this chapter ---- */
+.page{-webkit-touch-callout:none}
+.page ::selection{background:rgba(11,104,95,.22)}
+#lens{position:absolute;left:0;right:0;bottom:0;z-index:14;max-height:62%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.16);padding:6px 18px max(16px,env(safe-area-inset-bottom));font-family:var(--sans);transform:translateY(100%);transition:transform .22s cubic-bezier(.22,.8,.24,1)}
+#lens.up{transform:none}
+#lens[hidden]{display:none}
+#lens .lh{width:36px;height:4px;border-radius:2px;background:#d0d5dd;margin:4px auto 10px}
+#lens .lq{font:italic 400 15px/1.5 var(--serif);color:#4a4338;margin:0 0 10px}
+#lens .lc{padding:10px 0;border-top:1px solid #f0ece3}
+#lens .lk{margin:0 0 4px;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+#lens .lt{margin:0;font:400 15px/1.6 var(--serif);color:#1c1a17}
+#lens .lx{overflow-x:auto;margin:2px 0 6px}
+#lens .lg{margin-top:6px;min-height:40px;border:0;background:none;padding:0;font:600 13px var(--sans);color:var(--acc);cursor:pointer}
+#lens .lf{margin:8px 0 0;font:400 11.5px var(--sans);color:#9a917f}
 </style></head>
 <body><div id="desk"><div id="stack">
 
 <section class="page" id="p1"><div class="hd"><span>Physics · Vectors</span><span>Resultant of two forces</span></div>
-<h1>Resultant of Two Forces</h1>
-<p class="sub"><b>Task:</b> Two forces <span class="m" data-tex="\vec F_1"></span> and <span class="m" data-tex="\vec F_2"></span> act at a point with angle <span class="m" data-tex="\theta"></span> between them. Change either force or the angle with the sliders. Drag empty space to rotate the view.</p>
-<div class="how"><b>How to use:</b> drag empty space in the figure to rotate it. Every figure has <b>3D / Front / Top / Side</b> buttons; the flat views are true orthographic drawings, and a double-tap on the figure switches between 3D and the last flat view. Swipe the page sideways (or tap the page edge) to turn the page; swipe up/down to scroll.</div>
+<h1 data-r="0">Resultant of Two Forces</h1>
+<p data-r="1" class="sub"><b>Task:</b> Two forces <span class="m" data-tex="\vec F_1"></span> and <span class="m" data-tex="\vec F_2"></span> act at a point with angle <span class="m" data-tex="\theta"></span> between them. Change either force or the angle with the sliders. Drag empty space to rotate the view.</p>
+<div class="how" data-r="2"><b>How to use:</b> drag empty space in the figure to rotate it. Every figure has <b>3D / Front / Top / Side</b> buttons; the flat views are true orthographic drawings, and a double-tap on the figure switches between 3D and the last flat view. Swipe the page sideways (or tap the page edge) to turn the page; swipe up/down to scroll.</div>
 <div class="sec">The idea</div>
-<p>Two forces acting at the same point have the same effect as one force, the <b>resultant</b> <span class="m" data-tex="\vec R"></span>. It is the diagonal of the parallelogram whose sides are <span class="m" data-tex="\vec F_1"></span> and <span class="m" data-tex="\vec F_2"></span>.</p>
-<div class="res"><div class="eq" data-tex="\vec R=\vec F_1+\vec F_2"></div></div>
-<div class="note"><b>Pages.</b> The figure and the size of <span class="m" data-tex="R"></span> · its direction · the special cases <span class="m" data-tex="\theta=0^\circ,90^\circ,180^\circ"></span>.</div>
+<p data-r="3">Two forces acting at the same point have the same effect as one force, the <b>resultant</b> <span class="m" data-tex="\vec R"></span>. It is the diagonal of the parallelogram whose sides are <span class="m" data-tex="\vec F_1"></span> and <span class="m" data-tex="\vec F_2"></span>.</p>
+<div class="res"><div class="eq" data-r="4" data-tex="\vec R=\vec F_1+\vec F_2"></div></div>
+<div class="note" data-r="5"><b>Pages.</b> The figure and the size of <span class="m" data-tex="R"></span> · its direction · the special cases <span class="m" data-tex="\theta=0^\circ,90^\circ,180^\circ"></span>.</div>
 <div class="ft">Page 1 / 4</div></section>
 
 <section class="page" id="p2"><div class="hd"><span>Physics · Vectors</span><span>Resultant of two forces</span></div>
-<h1>The Size of the Resultant</h1>
+<h1 data-r="6">The Size of the Resultant</h1>
 <div class="fig"><div class="cv" id="cv1"></div></div>
 <div class="sl" id="sl1"></div><div class="chips" id="ch1"></div>
 <div class="ro" id="ro"><div id="ro1"></div><div id="ro2"></div></div>
-<div class="cap"><b>Figure 1.</b> Blue: <span class="m" data-tex="\vec F_1"></span>. Red: <span class="m" data-tex="\vec F_2"></span>. Dark blue: the resultant <span class="m" data-tex="\vec R"></span>, the diagonal of the parallelogram. 1 grid square = 10 N. With "Lock lengths" on, the sliders change only the angle.</div>
-<div class="step"><b>Step 1</b><p><b>Resultant.</b> Use the cosine rule on the parallelogram:</p></div>
-<div class="res"><div class="eq" data-tex="R=\sqrt{F_1^{2}+F_2^{2}+2F_1F_2\cos\theta} \tag{1}"></div></div>
-<div class="note"><b>Check.</b> <span class="m" data-tex="R"></span> is largest at <span class="m" data-tex="\theta=0^\circ"></span> and smallest at <span class="m" data-tex="180^\circ"></span>. It always lies between <span class="m" data-tex="|F_1-F_2|"></span> and <span class="m" data-tex="F_1+F_2"></span>.</div>
+<div class="cap" data-r="7"><b>Figure 1.</b> Blue: <span class="m" data-tex="\vec F_1"></span>. Red: <span class="m" data-tex="\vec F_2"></span>. Dark blue: the resultant <span class="m" data-tex="\vec R"></span>, the diagonal of the parallelogram. 1 grid square = 10 N. With "Lock lengths" on, the sliders change only the angle.</div>
+<div class="step"><b>Step 1</b><p data-r="8"><b>Resultant.</b> Use the cosine rule on the parallelogram:</p></div>
+<div class="res"><div class="eq" data-r="9" data-tex="R=\sqrt{F_1^{2}+F_2^{2}+2F_1F_2\cos\theta} \tag{1}"></div></div>
+<div class="note" data-r="10"><b>Check.</b> <span class="m" data-tex="R"></span> is largest at <span class="m" data-tex="\theta=0^\circ"></span> and smallest at <span class="m" data-tex="180^\circ"></span>. It always lies between <span class="m" data-tex="|F_1-F_2|"></span> and <span class="m" data-tex="F_1+F_2"></span>.</div>
 <div class="ft">Page 2 / 4</div></section>
 
 <section class="page" id="p3"><div class="hd"><span>Physics · Vectors</span><span>Resultant of two forces</span></div>
-<h1>The Direction of the Resultant</h1>
-<div class="step"><b>Step 2</b><p><b>Direction.</b> The angle <span class="m" data-tex="\varphi"></span> of <span class="m" data-tex="\vec R"></span> from <span class="m" data-tex="\vec F_1"></span>:</p></div>
-<div class="res"><div class="eq" data-tex="\tan\varphi=\frac{F_2\sin\theta}{F_1+F_2\cos\theta} \tag{2}"></div></div>
-<p>The readout under Figure 1 shows <span class="m" data-tex="\varphi"></span> for the forces you set; it is measured from <span class="m" data-tex="\vec F_1"></span> towards <span class="m" data-tex="\vec F_2"></span>.</p>
-<div class="note"><b>Where it comes from.</b> Put <span class="m" data-tex="\vec F_1"></span> along the x-axis. Then <span class="m" data-tex="R_x=F_1+F_2\cos\theta"></span> and <span class="m" data-tex="R_y=F_2\sin\theta"></span>, and <span class="m" data-tex="\tan\varphi=R_y/R_x"></span>.</div>
+<h1 data-r="11">The Direction of the Resultant</h1>
+<div class="step"><b>Step 2</b><p data-r="12"><b>Direction.</b> The angle <span class="m" data-tex="\varphi"></span> of <span class="m" data-tex="\vec R"></span> from <span class="m" data-tex="\vec F_1"></span>:</p></div>
+<div class="res"><div class="eq" data-r="13" data-tex="\tan\varphi=\frac{F_2\sin\theta}{F_1+F_2\cos\theta} \tag{2}"></div></div>
+<p data-r="14">The readout under Figure 1 shows <span class="m" data-tex="\varphi"></span> for the forces you set; it is measured from <span class="m" data-tex="\vec F_1"></span> towards <span class="m" data-tex="\vec F_2"></span>.</p>
+<div class="note" data-r="15"><b>Where it comes from.</b> Put <span class="m" data-tex="\vec F_1"></span> along the x-axis. Then <span class="m" data-tex="R_x=F_1+F_2\cos\theta"></span> and <span class="m" data-tex="R_y=F_2\sin\theta"></span>, and <span class="m" data-tex="\tan\varphi=R_y/R_x"></span>.</div>
 <div class="ft">Page 3 / 4</div></section>
 
 <section class="page" id="p4"><div class="hd"><span>Physics · Vectors</span><span>Resultant of two forces</span></div>
-<h1>Special Cases</h1>
-<div class="step"><b>Step 3</b><p><b>Special cases.</b> Try them with the buttons under Figure 1:</p></div>
-<div class="res"><div class="eq" data-tex="\begin{aligned}\theta=0^\circ&amp;:\ R=F_1+F_2\\\theta=90^\circ&amp;:\ R=\sqrt{F_1^{2}+F_2^{2}}\\\theta=180^\circ&amp;:\ R=|F_1-F_2|\end{aligned} \tag{3}"></div></div>
-<div class="note"><b>Check.</b> <span class="m" data-tex="R"></span> is largest at <span class="m" data-tex="\theta=0^\circ"></span> and smallest at <span class="m" data-tex="180^\circ"></span>. It always lies between <span class="m" data-tex="|F_1-F_2|"></span> and <span class="m" data-tex="F_1+F_2"></span>.</div>
+<h1 data-r="16">Special Cases</h1>
+<div class="step"><b>Step 3</b><p data-r="17"><b>Special cases.</b> Try them with the buttons under Figure 1:</p></div>
+<div class="res"><div class="eq" data-r="18" data-tex="\begin{aligned}\theta=0^\circ&amp;:\ R=F_1+F_2\\\theta=90^\circ&amp;:\ R=\sqrt{F_1^{2}+F_2^{2}}\\\theta=180^\circ&amp;:\ R=|F_1-F_2|\end{aligned} \tag{3}"></div></div>
+<div class="note" data-r="19"><b>Check.</b> <span class="m" data-tex="R"></span> is largest at <span class="m" data-tex="\theta=0^\circ"></span> and smallest at <span class="m" data-tex="180^\circ"></span>. It always lies between <span class="m" data-tex="|F_1-F_2|"></span> and <span class="m" data-tex="F_1+F_2"></span>.</div>
 <div class="ft">Page 4 / 4</div></section>
 
 </div></div>
+<script type="application/json" id="rules">{"blocks":[{"p":1,"s":"Resultant of Two Forces","t":"Resultant of Two Forces","k":"h"},{"p":1,"s":"Resultant of Two Forces","t":"Task: Two forces $\\vec F_1$ and $\\vec F_2$ act at a point with angle $\\theta$ between them. Change either force or the angle with the sliders. Drag empty space to rotate the view.","k":"p"},{"p":1,"s":"Resultant of Two Forces","t":"How to use: drag empty space in the figure to rotate it. Every figure has 3D / Front / Top / Side buttons; the flat views are true orthographic drawings, and a double-tap on the figure switches between 3D and the last flat view. Swipe the page sideways (or tap the page edge) to turn the page; swipe up/down to scroll.","k":"how"},{"p":1,"s":"The idea","t":"Two forces acting at the same point have the same effect as one force, the resultant $\\vec R$. It is the diagonal of the parallelogram whose sides are $\\vec F_1$ and $\\vec F_2$.","k":"p"},{"p":1,"s":"The idea","t":"","k":"eq"},{"p":1,"s":"The idea","t":"Pages. The figure and the size of $R$ · its direction · the special cases $\\theta=0^\\circ,90^\\circ,180^\\circ$.","k":"note"},{"p":2,"s":"The Size of the Resultant","t":"The Size of the Resultant","k":"h"},{"p":2,"s":"The Size of the Resultant","t":"Figure 1. Blue: $\\vec F_1$. Red: $\\vec F_2$. Dark blue: the resultant $\\vec R$, the diagonal of the parallelogram. 1 grid square = 10 N. With \"Lock lengths\" on, the sliders change only the angle.","k":"cap"},{"p":2,"s":"The Size of the Resultant","t":"Resultant. Use the cosine rule on the parallelogram:","k":"p"},{"p":2,"s":"The Size of the Resultant","t":"","k":"eq"},{"p":2,"s":"The Size of the Resultant","t":"Check. $R$ is largest at $\\theta=0^\\circ$ and smallest at $180^\\circ$. It always lies between $|F_1-F_2|$ and $F_1+F_2$.","k":"note"},{"p":3,"s":"The Direction of the Resultant","t":"The Direction of the Resultant","k":"h"},{"p":3,"s":"The Direction of the Resultant","t":"Direction. The angle $\\varphi$ of $\\vec R$ from $\\vec F_1$:","k":"p"},{"p":3,"s":"The Direction of the Resultant","t":"","k":"eq"},{"p":3,"s":"The Direction of the Resultant","t":"The readout under Figure 1 shows $\\varphi$ for the forces you set; it is measured from $\\vec F_1$ towards $\\vec F_2$.","k":"p"},{"p":3,"s":"The Direction of the Resultant","t":"Where it comes from. Put $\\vec F_1$ along the x-axis. Then $R_x=F_1+F_2\\cos\\theta$ and $R_y=F_2\\sin\\theta$, and $\\tan\\varphi=R_y/R_x$.","k":"note"},{"p":4,"s":"Special Cases","t":"Special Cases","k":"h"},{"p":4,"s":"Special Cases","t":"Special cases. Try them with the buttons under Figure 1:","k":"p"},{"p":4,"s":"Special Cases","t":"","k":"eq"},{"p":4,"s":"Special Cases","t":"Check. $R$ is largest at $\\theta=0^\\circ$ and smallest at $180^\\circ$. It always lies between $|F_1-F_2|$ and $F_1+F_2$.","k":"note"}],"terms":[{"n":"force","d":[3,14,1]},{"n":"resultant","d":[3,8,0]},{"n":"parallelogram","d":[3,8,7]},{"n":"angle","d":[1,12,7]},{"n":"direction","d":[12,5,11]},{"n":"3D / Front / Top / Side","d":[2]}],"formulas":[{"b":4,"tex":"\\vec R=\\vec F_1+\\vec F_2","no":null,"intro":3},{"b":9,"tex":"R=\\sqrt{F_1^{2}+F_2^{2}+2F_1F_2\\cos\\theta} ","no":"1","intro":8},{"b":13,"tex":"\\tan\\varphi=\\frac{F_2\\sin\\theta}{F_1+F_2\\cos\\theta} ","no":"2","intro":12},{"b":18,"tex":"\\begin{aligned}\\theta=0^\\circ&:\\ R=F_1+F_2\\\\\\theta=90^\\circ&:\\ R=\\sqrt{F_1^{2}+F_2^{2}}\\\\\\theta=180^\\circ&:\\ R=|F_1-F_2|\\end{aligned} ","no":"3","intro":17}],"doubts":[{"b":10,"q":"Check"},{"b":15,"q":"Where it comes from"},{"b":19,"q":"Check"}]}</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="lib/katex.min.js"></script>
 <script>
@@ -621,6 +637,88 @@ var NW={
  document.addEventListener('pointerdown',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))openMenu(false)},true);
  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){openMenu(false);mb.focus()}});
  mb.addEventListener('pointerup',function(){setTimeout(function(){if(menu.hidden)mb.blur()},0)});
+ /* ============ Lens: hold a word, slide the finger over the text, and a shutter explains it ============
+    Answers come only from this chapter's rule data (<script id="rules">, built from its own pages by
+    notes-src/book/rules.mjs): the term's definition sentence in the book, the formula with its number and the
+    text that introduces it, the book's own notes on common doubts, and where it is in the chapter.
+    Nothing is invented and nothing is sent anywhere. A tap outside the shutter closes it. */
+ var RULES=null;try{RULES=JSON.parse(document.getElementById('rules').textContent)}catch(e){}
+ var STOP={the:1,a:1,an:1,of:1,to:1,and:1,or:1,is:1,are:1,in:1,on:1,at:1,by:1,for:1,from:1,with:1,it:1,its:1,this:1,that:1,as:1,be:1,so:1,we:1,its:1};
+ function norm(s){return(s||'').toLowerCase().replace(/\$[^$]*\$/g,' ').replace(/[^a-z0-9' -]+/g,' ').replace(/\s+/g,' ').trim()}
+ function words(s){return norm(s).split(' ').filter(function(w){return w.length>2&&!STOP[w]})}
+ function sentences(t){return t.split(/(?<=[.!?])\s+(?=[A-Z($])/)}
+ function richHTML(t){var out='',parts=t.split(/(\$[^$]+\$)/g);parts.forEach(function(p){if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){var tex=p.slice(1,-1);try{out+=window.katex?katex.renderToString(tex,{throwOnError:false}):esc(tex)}catch(e){out+=esc(tex)}}else out+=esc(p)});return out}
+ function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+ /* The rule engine: selection + the block it is in -> answer cards. */
+ function answer(sel,blockId,inFormula){
+  var R=RULES,cards=[],b=R&&R.blocks[blockId];if(!R)return cards;
+  var sw=words(sel),ns=norm(sel),own=R.doubts.filter(function(d){return d.b===blockId})[0];
+  if(own){cards.push({h:'Common doubt: '+own.q,t:b.t.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:b.p,go:own.b});sw=sw.filter(function(w){return norm(own.q).indexOf(w)<0})}
+  if(inFormula){var f=R.formulas.filter(function(x){return x.b===blockId})[0];
+   if(f){var intro=R.blocks[f.intro];cards.push({h:'Formula'+(f.no?' ('+f.no+')':''),tex:f.tex,t:intro&&intro.t?lastSentence(intro.t):'',page:R.blocks[f.b].p})}}
+  // Terms: phrase match first, then word overlap.
+  var scored=R.terms.map(function(t){var nt=norm(t.n),s=0;if(!nt)return[t,0];
+   if(ns===nt)s=100;else if((' '+ns+' ').indexOf(' '+nt+' ')>=0)s=60+nt.length;else if(nt.indexOf(ns)>=0&&ns.length>=4)s=40+ns.length;
+   else{var tw=words(t.n),hit=tw.filter(function(w){return sw.indexOf(w)>=0}).length;if(hit)s=hit/tw.length*30}
+   return[t,s]}).filter(function(x){return x[1]>=15}).sort(function(a,b){return b[1]-a[1]}).slice(0,2);
+  scored.forEach(function(x){var t=x[0],bi=t.d[0],bb=R.blocks[bi];var sent=bestSentence(bb.t,t.n);
+   cards.push({h:cap(t.n)+' — in this chapter',t:sent,page:bb.p,sec:bb.s,go:bi})});
+  // The book's own notes on common doubts that mention the selection.
+  R.doubts.forEach(function(d){if(cards.length>=4||!sw.length)return;var bt=R.blocks[d.b].t,nb=norm(bt),hit=sw.filter(function(w){return nb.indexOf(w)>=0}).length;
+   if(sw.length&&hit/sw.length>=.5&&cards.every(function(c){return c.go!==d.b}))cards.push({h:'Common doubt: '+d.q,t:bt.replace(/^[^.:?]{1,40}[.:?]\s*/,''),page:R.blocks[d.b].p,go:d.b})});
+  // Always: the sentence you selected, in its place in the chapter.
+  if(b&&b.t&&!inFormula){var s=bestSentence(b.t,sel);if(cards.every(function(c){return c.t!==s}))cards.push({h:'From this page'+(b.s?' · '+b.s:''),t:s,page:b.p})}
+  return cards}
+ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+ function lastSentence(t){var s=sentences(t);return s[s.length-1]}
+ function bestSentence(t,q){var ss=sentences(t.replace(/^(Problem|Task|How to use|Step \d+)\s*:?\s*/,'')),qn=norm(q),qw=words(q),best=ss[0],bs=-1;
+  ss.forEach(function(s){var n=norm(s),sc=(n.indexOf(qn)>=0?10:0)+qw.filter(function(w){return n.indexOf(w)>=0}).length+(/\b(is|are|means|called)\b/.test(s)?.5:0);if(sc>bs){bs=sc;best=s}});return best}
+
+ /* Shutter UI */
+ var lens=document.createElement('div');lens.id='lens';lens.setAttribute('role','dialog');lens.setAttribute('aria-label','Explain');lens.hidden=true;stack.appendChild(lens);
+ function openLens(sel,blockId,inFormula){
+  var cards=answer(sel,blockId,inFormula),cur=window.__book?window.__book.cur()+1:0;
+  var h='<div class="lh" aria-hidden="true"></div><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>';
+  if(!cards.length)h+='<p class="lt">This chapter has nothing more on this yet.</p>';
+  cards.forEach(function(c){h+='<div class="lc"><p class="lk">'+esc(c.h)+'</p>'+(c.tex?'<div class="lx">'+(window.katex?katex.renderToString(c.tex,{displayMode:true,throwOnError:false}):esc(c.tex))+'</div>':'')+(c.t?'<p class="lt">'+richHTML(c.t)+'</p>':'')+
+   (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});
+  h+='<p class="lf">From this chapter only.</p>';
+  lens.innerHTML=h;lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
+  lens.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}})}
+ function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
+ lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
+
+ /* Selection: hold ~0.4 s on a word, then slide. Page turning and scrolling pause while selecting. */
+ function caret(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);var p=document.caretPositionFromPoint&&document.caretPositionFromPoint(x,y);if(!p)return null;var r=document.createRange();r.setStart(p.offsetNode,p.offset);return r}
+ function wordAt(r){if(!r||r.startContainer.nodeType!==3)return r;var t=r.startContainer.data,i=r.startOffset,a=i,z=i;while(a>0&&/\w/.test(t[a-1]))a--;while(z<t.length&&/\w/.test(t[z]))z++;var w=document.createRange();w.setStart(r.startContainer,a);w.setEnd(r.startContainer,z);return w}
+ function selText(rng){var f=rng.cloneContents();f.querySelectorAll&&f.querySelectorAll('.katex-mathml').forEach(function(n){n.remove()});var d=document.createElement('div');d.appendChild(f);return d.textContent.replace(/\s+/g,' ').trim()}
+ var hold=null,selecting=null;
+ stack.addEventListener('pointerdown',function(e){
+  if(!lens.hidden&&!lens.contains(e.target)){closeLens()}
+  if(fl||e.button>0||!e.target.closest||!e.target.closest('.page')||e.target.closest('.cv,.fig,input,select,button,label,#menu,#mb'))return;
+  var x=e.clientX,y=e.clientY,el=e.target;clearTimeout(hold&&hold.t);
+  hold={x:x,y:y,t:setTimeout(function(){var r=wordAt(caret(x,y));var blk=el.closest('[data-r]');if(!r||!blk)return;
+   selecting={a:r,blk:blk,id:e.pointerId};var s=window.getSelection();s.removeAllRanges();s.addRange(r);if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},420)}},true);
+ function extendTo(x,y){var r=wordAt(caret(x,y));if(!r||!selecting)return;var a=selecting.a,s=window.getSelection(),rng=document.createRange();
+  if(a.compareBoundaryPoints(Range.START_TO_START,r)<=0){rng.setStart(a.startContainer,a.startOffset);rng.setEnd(r.endContainer,r.endOffset)}else{rng.setStart(r.startContainer,r.startOffset);rng.setEnd(a.endContainer,a.endOffset)}
+  s.removeAllRanges();s.addRange(rng)}
+ stack.addEventListener('pointermove',function(e){
+  if(hold&&!selecting&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>8){clearTimeout(hold.t);hold=null}
+  if(!selecting)return;e.stopPropagation();e.preventDefault();extendTo(e.clientX,e.clientY)},true);
+ function endSelect(e){if(hold){clearTimeout(hold.t);hold=null}if(!selecting)return;var S=selecting;selecting=null;if(e){e.stopPropagation();e.preventDefault()}
+  var s=window.getSelection();if(!s.rangeCount)return;var eq=S.blk.classList.contains('eq'),t=eq?'this formula':selText(s.getRangeAt(0)).slice(0,600);if(t)openLens(t,+S.blk.dataset.r,eq)}
+ stack.addEventListener('pointerup',endSelect,true);// When the browser starts a scroll it cancels the pointer; touch events keep coming, so selection follows them.
+ stack.addEventListener('pointercancel',function(){if(!selecting&&hold){clearTimeout(hold.t);hold=null}},true);
+ stack.addEventListener('touchend',function(e){if(selecting)endSelect(e)},true);
+ stack.addEventListener('dragstart',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()},true);
+ document.addEventListener('mouseup',function(){if(selecting)endSelect(null)},true);
+ stack.addEventListener('touchmove',function(e){if(!selecting){if(hold&&e.touches[0]&&Math.hypot(e.touches[0].clientX-hold.x,e.touches[0].clientY-hold.y)>8){clearTimeout(hold.t);hold=null}return}e.preventDefault();var t=e.touches[0];if(t)extendTo(t.clientX,t.clientY)},{passive:false,capture:true});
+ stack.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.page'))e.preventDefault()});
+ /* A double-click (mouse) on a word or formula opens it too. */
+ stack.addEventListener('dblclick',function(e){if(e.target.closest('.cv,.fig,#menu,#lens'))return;var blk=e.target.closest('[data-r]');if(!blk)return;var eq=blk.classList.contains('eq');
+  var t=eq?'':String(window.getSelection()).trim();if(eq||t)openLens(eq?'this formula':t.slice(0,600),+blk.dataset.r,eq)});
  function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
  function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}

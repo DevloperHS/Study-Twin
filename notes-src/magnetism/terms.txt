@@ -1,0 +1,26 @@
+# Key terms of this chapter. Names only: the rule engine finds what the book itself says about each one.
+magnet
+bar magnet
+magnetic field
+field lines
+magnetic dipole
+magnetic moment
+solenoid
+torque
+potential energy
+pole
+north pole
+south pole
+axial
+equatorial
+magnetisation
+magnetic intensity
+susceptibility
+permeability
+relative permeability
+diamagnetic
+paramagnetic
+ferromagnetic
+superconductor
+Gauss's law
+hysteresis

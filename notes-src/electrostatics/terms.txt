@@ -1,0 +1,21 @@
+# Key terms of this chapter. Names only: the rule engine finds what the book itself says about each one.
+electric field
+charge
+ring
+axis
+dipole
+dipole moment
+axial line
+equatorial line
+torque
+couple
+potential energy
+uniform field
+capacitor
+capacitance
+dielectric
+dielectric constant
+parallel plate
+permittivity
+superposition
+Coulomb

@@ -21,6 +21,13 @@ Every book gets the same reading experience from `notes-src/book/`:
 - `curl.js`: FlippingBook-style corner page curl that follows the finger, and the ⋮ menu (pages, contents, sound,
   3D / Front / Top / Side for the figures on the page).
 - `engine.js` (Physics books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
+- `lens.js` + `rules.mjs`: **Lens**. Hold a word for about half a second, slide over the text, lift the finger: a
+  shutter slides up and explains the selection; a tap outside closes it. Answers come only from that chapter's
+  **rule data**, built from its own pages at build time and embedded as `<script id="rules">`: the term's
+  definition sentence in the book, a formula with its number and the sentence that introduces it, the book's own
+  notes on common doubts (Check., Direction., Remember. …), and where it is in the chapter ("Read it on page N").
+  The key term names of each chapter are listed in `notes-src/<book>/terms.txt` (names only; the text comes from
+  the book). No AI and nothing sent anywhere, so nothing can be made up.
 - Sound: `page-turn.mp3` (first 0.8 s) when present, else the template's paper sound. Off until the student turns it on.
 
 Libraries: KaTeX from `lib/` (npm `katex@0.16.11`, fonts inlined); three.js r128 from cdnjs, as in the template
