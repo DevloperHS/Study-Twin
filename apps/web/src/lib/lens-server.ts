@@ -90,6 +90,9 @@ export function context(rules: Rules, question: string, selection: string, block
   return { text: lines.join("\n\n"), pages: [...pages] };
 }
 
+/** The question the Lens sends by itself when it opens: explain the selection. */
+export const AUTO_EXPLAIN = "Explain the selected text simply, in this chapter's context.";
+
 export function prompt(chapterText: string, selection: string, question: string, history: Turn[]): string {
   const past = history
     .slice(-3)
@@ -142,7 +145,7 @@ export function hasPersonalData(s: string): boolean {
 
 /** Questions per student: at most `perHour` in any hour and `perDay` per day (kept in this server's memory). */
 const usage = new Map<string, number[]>();
-export function allow(user: string, now = Date.now(), perHour = 30, perDay = 120): boolean {
+export function allow(user: string, now = Date.now(), perHour = 60, perDay = 240): boolean {
   const day = 24 * 3600e3;
   const t = (usage.get(user) || []).filter((x) => now - x < day);
   if (t.length >= perDay || t.filter((x) => now - x < 3600e3).length >= perHour) {
@@ -187,7 +190,7 @@ export function explainGeminiError(e: GeminiError): { status: number; code: stri
   if (e.status === 403) return { status: 502, code: "ai_key_forbidden", message: "This Gemini key is not allowed to use the Gemini API. Check the key's project in Google AI Studio." };
   if (e.status === 404) return { status: 502, code: "ai_model_not_found", message: "The Gemini model was not found for this key. Set GEMINI_MODEL_MAIN to a model your key can use." };
   if (e.status === 429) return { status: 429, code: "ai_quota", message: "Gemini's free limit is used up for now. Please try again in a minute." };
-  if (e.status >= 500) return { status: 502, code: "ai_unavailable", message: "Gemini is busy right now. Please try again in a moment." };
+  if (e.status >= 500) return { status: 502, code: "ai_unavailable", message: `Gemini is busy right now (HTTP ${e.status}${e.reason ? `, ${e.reason}` : ""}). Please try again in a moment.` };
   return { status: 502, code: "ai_unavailable", message: `Gemini could not answer (HTTP ${e.status}). Please try again.` };
 }
 
@@ -267,16 +270,25 @@ export async function streamGemini(text: string, apiKey: string, model: string, 
 let workingModel = "";
 export async function streamGeminiWithFallback(text: string, apiKey: string, models: string[], fetchFn: typeof fetch = fetch): Promise<ReadableStream<Uint8Array>> {
   // The model that worked last time goes first, so a missing model costs one extra call once, not every time.
-  const list = [...new Set([workingModel, ...models].filter((m) => m && (m === workingModel || models.includes(m))))];
+  // A busy model gets one quick second try before the next model.
+  const list = [...new Set([workingModel, ...models].filter((m) => m && models.includes(m)))];
   let last: unknown;
   for (const m of list) {
     try {
-      const s = await streamGemini(text, apiKey, m, fetchFn);
+      let s: ReadableStream<Uint8Array>;
+      try {
+        s = await streamGemini(text, apiKey, m, fetchFn);
+      } catch (e) {
+        if (!(e instanceof GeminiError) || e.status < 500 || m !== list[0]) throw e; // only the first model is retried
+        await new Promise((r) => setTimeout(r, 700));
+        s = await streamGemini(text, apiKey, m, fetchFn);
+      }
       workingModel = m;
       return s;
     } catch (e) {
       last = e;
-      if (!(e instanceof GeminiError) || e.status !== 404) throw e;
+      // A missing model, or a busy/overloaded one (5xx): try the next model. Anything else is final.
+      if (!(e instanceof GeminiError) || !(e.status === 404 || e.status >= 500)) throw e;
     }
   }
   throw last;
