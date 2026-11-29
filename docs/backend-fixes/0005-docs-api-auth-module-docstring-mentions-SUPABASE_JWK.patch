@@ -1,6 +1,6 @@
-From a5b99893c5f36c8642b780ac40e91cf727e249c3 Mon Sep 17 00:00:00 2001
-From: fix <fix@local>
-Date: Sun, 29 Nov 2026 14:18:10 +0000
+From 6933206b447ef1bc80b54f91d8bce69092e06c3f Mon Sep 17 00:00:00 2001
+From: Study Twin fixes <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 14:21:48 +0000
 Subject: [PATCH 5/6] docs(api): auth module docstring mentions
  SUPABASE_JWKS_URL
 
