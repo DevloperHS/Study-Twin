@@ -45,9 +45,13 @@
  function finish(ok){var f=fl;fl=null;curl.style.display='none';cast.style.display='none';shade.style.display='none';
   [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
   if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
-  bar.classList.remove('hid');ui();window.dispatchEvent(new Event('resize'))}
- /* The bar hides while the student scrolls down to read and comes back on scroll up, a tap, or a page turn. */
+  ui();window.dispatchEvent(new Event('resize'))}
+ /* The bar is hidden while reading. A tap near the bottom of the page shows it; it hides again after 4 s
+    without use, on a tap higher up, or when the student scrolls down. */
+ var hideT=0;function showBar(){bar.classList.remove('hid');clearTimeout(hideT);hideT=setTimeout(function(){bar.classList.add('hid')},4000)}
+ function hideBar(){clearTimeout(hideT);bar.classList.add('hid')}
+ bar.classList.add('hid');
+ bar.addEventListener('pointerdown',showBar);bar.addEventListener('input',showBar);bar.addEventListener('change',showBar);
+ stack.addEventListener('pointerup',function(e){if(fl||(e.target.closest&&e.target.closest('#bar,.cv,input,select,button,label')))return;var r=stack.getBoundingClientRect();if(e.clientY>r.bottom-Math.max(110,r.height*.18))showBar();else if(!bar.classList.contains('hid'))hideBar()},true);
  var lastTop=new WeakMap();
- stack.addEventListener('scroll',function(e){var pg=e.target;if(!pg.classList||!pg.classList.contains('page'))return;var t=pg.scrollTop,l=lastTop.get(pg)||0;lastTop.set(pg,t);
-  if(t>l+6&&t>40)bar.classList.add('hid');else if(t<l-6||t<40)bar.classList.remove('hid')},true);
- stack.addEventListener('pointerup',function(e){if(!e.target.closest||!e.target.closest('#bar'))bar.classList.remove('hid')},true);
+ stack.addEventListener('scroll',function(e){var pg=e.target;if(!pg.classList||!pg.classList.contains('page'))return;var t=pg.scrollTop,l=lastTop.get(pg)||0;lastTop.set(pg,t);if(t>l+6)hideBar()},true);
