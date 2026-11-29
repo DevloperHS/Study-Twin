@@ -156,7 +156,7 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
 const ERROR_TITLES: Record<string, string> = {
   offline: "Needs internet",
   not_configured: "Not connected yet",
-  api_unreachable: "The API is not running",
+  api_unreachable: "The API is not answering",
   anon_disabled: "Anonymous sign-in is off",
   bad_anon_key: "Wrong Supabase key",
   supabase_unreachable: "Cannot reach Supabase",
