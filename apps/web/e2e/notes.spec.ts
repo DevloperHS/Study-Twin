@@ -118,8 +118,8 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   const lens = page.getByRole("dialog", { name: "Explain" });
   await expect(lens).toBeVisible();
   await expect(lens).toContainText("Its dipole");
-  await expect(lens).toContainText("Dipole — in this chapter", { ignoreCase: true });
-  await expect(lens).toContainText("From this chapter only.");
+  await expect(lens).toContainText("Dipole — in this chapter", { ignoreCase: true }); // the backup, from the book
+  await expect(lens).toContainText("not set up"); // no Gemini key on the test server
   await expect(page.locator("#bt")).toHaveText("3 / 6"); // selecting did not turn the page
   await page.mouse.click(195, 120);
   await expect(lens).toBeHidden();
@@ -139,7 +139,7 @@ test("Lens: hold a word and slide; the shutter explains it from this chapter onl
   await page.locator(".page.show p.sub").scrollIntoViewIfNeeded();
   await page.mouse.click(x + 40, y, { button: "right" });
   await expect(lens).toBeVisible();
-  await expect(lens).toContainText("From this chapter only.");
+  await expect(lens).toContainText("Meanwhile, from the book", { ignoreCase: true });
   expect(errors).toEqual([]);
 });
 
@@ -159,11 +159,17 @@ test("Lens Ask: a doubt goes to the app's own AI route with the chapter, selecti
   await page.mouse.click(b.x + 30, b.y + 10, { button: "right" });
   const lens = page.getByRole("dialog", { name: "Explain" });
   await expect(lens).toBeVisible();
+  // It explains the selection by itself first, from Gemini; no rule cards on open.
+  await expect(lens.locator(".lai")).toHaveCount(1);
+  await expect(lens.locator(".lai")).toContainText("is the diagonal of the parallelogram.");
+  await expect(lens.locator(".lc")).toHaveCount(0);
+  expect(sent!.body.question).toMatch(/Explain the selected text/);
   await lens.getByRole("textbox", { name: "Ask a doubt about this" }).fill("why is it the diagonal?");
   await lens.getByRole("button", { name: "Ask" }).click();
-  await expect(lens.getByText("AI explanation")).toBeVisible();
-  await expect(lens).toContainText("is the diagonal of the parallelogram.");
-  await expect(lens).toContainText("From this chapter · page 1");
+  await expect(lens.locator(".lai")).toHaveCount(2);
+  await expect(lens.locator(".lai").last()).toContainText("AI explanation");
+  await expect(lens.locator(".lai").last()).toContainText("is the diagonal of the parallelogram.");
+  await expect(lens.locator(".lai").last()).toContainText("From this chapter · page 1");
   expect(sent!.auth).toBe("Bearer tok-123");
   expect(sent!.body).toMatchObject({ book: "newton-laws", question: "why is it the diagonal?" });
   expect(String(sent!.body.selection).length).toBeGreaterThan(0);

@@ -206,6 +206,8 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lask button{flex:0 0 44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #lens .lh{position:relative;width:64px;height:22px;margin:0 auto 4px;background:none}
 #lens .lh::after{content:'';position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:2px;background:#d0d5dd}
+#lens .lbk{margin-top:4px}
+#lens .lbk>.lk{margin:4px 0 0}
 </style></head>
 <body><div id="desk"><div id="stack">
 
@@ -1332,26 +1334,28 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
  /* Shutter UI */
  var lens=document.createElement('div');lens.id='lens';lens.setAttribute('role','dialog');lens.setAttribute('aria-label','Explain');lens.hidden=true;stack.appendChild(lens);
  var ctx=null,BOOK=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
- function openLens(sel,blockId,inFormula){
-  var cards=answer(sel,blockId,inFormula),cur=window.__book?window.__book.cur()+1:0;ctx={sel:sel,blockId:blockId,history:[]};
-  var h='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>';
-  if(!cards.length)h+='<p class="lt">This chapter has nothing more on this yet. Ask below.</p>';
+ function cardsHTML(cards){var cur=window.__book?window.__book.cur()+1:0,h='';
   cards.forEach(function(c){h+='<div class="lc"><p class="lk">'+esc(c.h)+'</p>'+(c.tex?'<div class="lx">'+(window.katex?katex.renderToString(c.tex,{displayMode:true,throwOnError:false}):esc(c.tex))+'</div>':'')+(c.t?'<p class="lt">'+richHTML(c.t)+'</p>':'')+
-   (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});
-  h+='<p class="lf">From this chapter only.</p><div class="lthread" aria-live="polite"></div>'+
+   (c.page&&c.page!==cur?'<button type="button" class="lg" data-p="'+c.page+'">Read it on page '+c.page+' →</button>':'')+'</div>'});return h}
+ function wirePages(root){root.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}})}
+ /* The Lens opens with just the selection and Gemini's explanation of it; the chapter's own text goes to Gemini
+    as context (server side). The book's lines (rule engine) are shown only as a backup when the AI cannot answer. */
+ function openLens(sel,blockId,inFormula){
+  ctx={sel:sel,blockId:blockId,history:[],backup:answer(sel,blockId,inFormula)};
+  var h='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>'+
+   '<div class="lthread" aria-live="polite"></div>'+
    '<form class="lask"><input type="text" maxlength="500" enterkeyhint="send" placeholder="Ask a doubt about this…" aria-label="Ask a doubt about this"><button type="submit" aria-label="Ask"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>';
   lens.innerHTML=h;lens.classList.remove('big');lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
-  lens.querySelectorAll('.lg').forEach(function(btn){btn.onclick=function(){var p=+btn.dataset.p;closeLens();if(window.__book)window.__book.go(p-1)}});
   lens.querySelector('.lh').onclick=function(){lens.classList.toggle('big')};
   var form=lens.querySelector('.lask'),inp=form.querySelector('input');
   inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')closeLens()});
-  form.onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value='';askAI(q)}}
+  form.onsubmit=function(e){e.preventDefault();var q=inp.value.trim();if(!q)return;inp.value='';askAI(q,false)};
+  askAI('Explain the selected text simply, in this chapter\'s context.',true)}
  /* Live answer from Gemini through the app's own server route (/api/lens): the key never reaches the browser,
     and the server sends Gemini only this chapter's text. Labelled "AI explanation". */
  function token(){try{var a=JSON.parse(localStorage.getItem('studytwin.auth')||'null');return a&&(a.access_token||(a.currentSession&&a.currentSession.access_token))||''}catch(e){return''}}
- function askAI(q){
-  var th=lens.querySelector('.lthread');if(!th||!ctx)return;lens.classList.add('big');
-  var me=document.createElement('p');me.className='lme';me.textContent=q;th.appendChild(me);
+ function askAI(q,auto){
+  var th=lens.querySelector('.lthread');if(!th||!ctx)return;if(!auto){lens.classList.add('big');var me=document.createElement('p');me.className='lme';me.textContent=q;th.appendChild(me)}
   var box=document.createElement('div');box.className='lai';box.innerHTML='<p class="lk">AI explanation</p><div class="lt"><span class="ldots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';th.appendChild(box);
   var out=box.querySelector('.lt'),full='';lens.scrollTop=lens.scrollHeight;
   fetch('/api/lens',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token()},
@@ -1361,9 +1365,10 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
    var pages=(r.headers.get('X-Lens-Pages')||'').split(',').filter(Boolean),rd=r.body.getReader(),dec=new TextDecoder();
    return(function read(){return rd.read().then(function(x){if(x.done){out.innerHTML=richHTML(full||'No answer.');
      if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
-     ctx.history.push({q:q,a:full});lens.scrollTop=lens.scrollHeight;return}
+     ctx.history.push({q:auto?'Explain the selection':q,a:full});lens.scrollTop=lens.scrollHeight;return}
     full+=dec.decode(x.value,{stream:true});out.innerHTML=richHTML(full);lens.scrollTop=lens.scrollHeight;return read()})})()})
-  .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>'})}
+  .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>';
+   if(auto&&ctx.backup&&ctx.backup.length){var bk=document.createElement('div');bk.className='lbk';bk.innerHTML='<p class="lk">Meanwhile, from the book</p>'+cardsHTML(ctx.backup);box.after(bk);wirePages(bk)}})}
  function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
  lens.addEventListener('pointerdown',function(e){e.stopPropagation()});lens.addEventListener('pointerup',function(e){e.stopPropagation()});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeLens()});
