@@ -46,12 +46,18 @@
   [f.from,f.dest].forEach(clear);f.from.className='page';f.dest.className='page';
   if(ok){f.dest.className='page show';cur=f.to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}}else{f.from.className='page show'}
   ui();window.dispatchEvent(new Event('resize'))}
- /* The bar is hidden while reading. A tap near the bottom of the page shows it; it hides again after 4 s
-    without use, on a tap higher up, or when the student scrolls down. */
- var hideT=0;function showBar(){bar.classList.remove('hid');clearTimeout(hideT);hideT=setTimeout(function(){bar.classList.add('hid')},4000)}
- function hideBar(){clearTimeout(hideT);bar.classList.add('hid')}
- bar.classList.add('hid');
- bar.addEventListener('pointerdown',showBar);bar.addEventListener('input',showBar);bar.addEventListener('change',showBar);
- stack.addEventListener('pointerup',function(e){if(fl||(e.target.closest&&e.target.closest('#bar,.cv,input,select,button,label')))return;var r=stack.getBoundingClientRect();if(e.clientY>r.bottom-Math.max(110,r.height*.18))showBar();else if(!bar.classList.contains('hid'))hideBar()},true);
- var lastTop=new WeakMap();
- stack.addEventListener('scroll',function(e){var pg=e.target;if(!pg.classList||!pg.classList.contains('page'))return;var t=pg.scrollTop,l=lastTop.get(pg)||0;lastTop.set(pg,t);if(t>l+6)hideBar()},true);
+ /* No bottom bar: the book fills the screen. One ⋮ button (top right) opens a menu with every control:
+    page turning, contents, page slider, sound and the figure views. The bar's own elements move into it. */
+ var mb=document.createElement('button');mb.id='mb';mb.type='button';mb.setAttribute('aria-label','Menu');mb.setAttribute('aria-expanded','false');mb.setAttribute('aria-controls','menu');
+ mb.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="19" r="1.9" fill="currentColor"/></svg>';
+ var menu=document.createElement('div');menu.id='menu';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','Book menu');menu.hidden=true;
+ menu.innerHTML='<p class="mt">Pages</p>';menu.appendChild(bar);
+ var vw=document.createElement('div');vw.innerHTML='<p class="mt">Figures on this page</p><div class="mv" role="group" aria-label="Figure view"></div>';menu.appendChild(vw);
+ [['3d','3D'],['front','Front'],['top','Top'],['side','Side']].forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o[1];b.dataset.v=o[0];
+  b.onclick=function(){document.querySelectorAll('.page.show .vbar button[data-v="'+o[0]+'"]').forEach(function(x){x.click()});menu.querySelectorAll('.mv button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})};vw.lastChild.appendChild(b)});
+ stack.appendChild(mb);stack.appendChild(menu);
+ function openMenu(on){menu.hidden=!on;mb.setAttribute('aria-expanded',on);if(on){var any=document.querySelector('.page.show .vbar button.on');menu.querySelectorAll('.mv button').forEach(function(x){x.setAttribute('aria-pressed',!!any&&x.dataset.v===any.dataset.v)});vw.hidden=!document.querySelector('.page.show .vbar')}}
+ mb.addEventListener('click',function(e){e.stopPropagation();openMenu(menu.hidden)});
+ menu.addEventListener('pointerdown',function(e){e.stopPropagation()});menu.addEventListener('pointerup',function(e){e.stopPropagation()});
+ document.addEventListener('pointerdown',function(e){if(!menu.hidden&&!menu.contains(e.target)&&e.target!==mb&&!mb.contains(e.target))openMenu(false)},true);
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){openMenu(false);mb.focus()}});

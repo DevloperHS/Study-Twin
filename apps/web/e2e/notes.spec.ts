@@ -32,6 +32,16 @@ for (const b of BOOKS) {
       expect(sw, `page ${i} scrolls sideways`).toBeLessThanOrEqual(cw);
       // Each figure lies inside the page width and has a drawn canvas.
       const figs = pg.locator(".fig");
+      // The ⋮ menu switches every figure on the page (flat views are labelled; 3D shows the rotate hint).
+      if (await figs.count()) {
+        for (const [name, hint] of [["Front", /^Front view/], ["Top", /^Top view/], ["Side", /^Side view/], ["3D", /drag to rotate/]] as const) {
+          await page.getByRole("button", { name: "Menu" }).click();
+          await page.getByRole("group", { name: "Figure view" }).getByRole("button", { name, exact: true }).click();
+          await expect(page.getByRole("group", { name: "Figure view" }).getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
+          for (let k = 0; k < (await figs.count()); k++) await expect(figs.nth(k).locator(".vb")).toHaveText(hint);
+          await page.keyboard.press("Escape");
+        }
+      }
       for (let k = 0; k < (await figs.count()); k++) {
         const fig = figs.nth(k);
         await fig.scrollIntoViewIfNeeded();
@@ -39,12 +49,6 @@ for (const b of BOOKS) {
         expect(box.x).toBeGreaterThanOrEqual(0);
         expect(box.x + box.width).toBeLessThanOrEqual(390);
         await expect(fig.locator(".cv canvas")).toBeVisible();
-        // All four view buttons switch the view (flat views are labelled; 3D shows the rotate hint).
-        for (const [name, hint] of [["Front", /^Front view/], ["Top", /^Top view/], ["Side", /^Side view/], ["3D", /drag to rotate/]] as const) {
-          await fig.getByRole("button", { name, exact: true }).click();
-          await expect(fig.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
-          await expect(fig.locator(".vb")).toHaveText(hint);
-        }
         // Double-tap switches 3D -> last flat view (Side) -> 3D.
         await fig.locator(".cv").dblclick({ position: { x: 60, y: 120 } });
         await expect(fig.locator(".vb")).toHaveText(/^Side view/);
@@ -53,12 +57,10 @@ for (const b of BOOKS) {
       }
     }
 
-    // The bar is hidden while reading; a tap near the bottom shows it. Sound starts off.
+    // No bottom bar: the book fills the screen; the ⋮ menu holds page turning, contents and sound (off at first).
     await page.goto(`/notes/${b.file}.html#page1`);
-    const bar = page.locator("#bar");
-    await expect(bar).toHaveClass(/hid/);
-    await page.mouse.click(195, 740);
-    await expect(bar).not.toHaveClass(/hid/);
+    expect(await page.locator(".page.show").evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBe(page.viewportSize()!.height);
+    await page.getByRole("button", { name: "Menu" }).click();
     await expect(page.getByRole("button", { name: "Sound off" })).toBeVisible();
 
     // Page turns: next button, slider, drag (page curl follows the finger), tap on the page edge.
@@ -67,13 +69,14 @@ for (const b of BOOKS) {
     await page.locator("#bg").fill(String(b.pages));
     await page.locator("#bg").dispatchEvent("change");
     await expect(page.locator("#bt")).toHaveText(`${b.pages} / ${b.pages}`);
+    await page.keyboard.press("Escape");
     await page.goto(`/notes/${b.file}.html#page1`);
     await expect(page.locator("#bt")).toHaveText(`1 / ${b.pages}`);
     await page.mouse.move(360, 200); await page.mouse.down();
     await page.mouse.move(40, 200, { steps: 12 }); await page.mouse.up();
     await expect(page.locator("#bt")).toHaveText(`2 / ${b.pages}`);
     await page.waitForTimeout(700); // let the curl finish before the next gesture
-    await page.mouse.click(378, 40); // tap on the right page edge, in the header strip (no figure there)
+    await page.mouse.click(382, 150); // tap on the right page edge, beside the title (the ⋮ button is above, figures are lower)
     await expect(page.locator("#bt")).toHaveText(`3 / ${b.pages}`);
 
     expect(errors, errors.join("\n")).toEqual([]);
