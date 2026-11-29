@@ -94,17 +94,21 @@ export function context(rules: Rules, question: string, selection: string, block
 export const AUTO_EXPLAIN = "Explain the selected text simply, in this chapter's context.";
 
 export function prompt(chapterText: string, selection: string, question: string, history: Turn[]): string {
+  const auto = question === AUTO_EXPLAIN;
   const past = history
     .slice(-3)
     .map((h) => `Student: ${h.q}\nTutor: ${h.a}`)
     .join("\n\n");
   return [
-    "You are a patient tutor for Indian Class 11/12 students preparing for JEE and NEET.",
-    "Answer the student's question using ONLY the chapter text below. Do not use outside facts.",
+    "You are a clear, patient tutor for Indian Class 11/12 students preparing for JEE and NEET.",
+    "Answer using ONLY the chapter text below. Do not use outside facts.",
     "If the chapter text does not contain the answer, say exactly: \"This chapter does not cover that.\" and then, at most, point to the closest idea it does cover.",
-    "Write simply and clearly, like explaining to a friend: short paragraphs or a few steps, at most about 150 words.",
+    "Start directly with the explanation. No greeting, no filler, no opening like \"Sure\", \"Okay\", \"Arre\", \"Dekho\", \"friend\" or \"let's break it down\". Do not address the student by any name or nickname.",
+    auto
+      ? "Write in plain, neutral English."
+      : "Match the student's own language and tone: if their question is in English, answer in plain English; only if they write in Hinglish or casually, answer the same way.",
+    "Keep it short: two or three short paragraphs, or a numbered list of steps (\"1. ...\" on separate lines), at most about 150 words. Use **bold** only for a key term.",
     "Write maths in LaTeX between $...$. Mention the page when it helps (\"see page 3\").",
-    "The student may write in English or Hinglish; answer in the same style.",
     "",
     "CHAPTER TEXT:",
     chapterText || "(nothing relevant found)",
@@ -112,7 +116,7 @@ export function prompt(chapterText: string, selection: string, question: string,
     `THE STUDENT SELECTED: "${selection.slice(0, 400)}"`,
     past ? `\nEARLIER IN THIS CONVERSATION:\n${past}` : "",
     "",
-    `STUDENT'S QUESTION: ${question}`,
+    auto ? "TASK: Explain the selected text simply, in this chapter's context." : `STUDENT'S QUESTION: ${question}`,
   ].join("\n");
 }
 

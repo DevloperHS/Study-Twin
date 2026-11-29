@@ -208,6 +208,10 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lh::after{content:'';position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:2px;background:#d0d5dd}
 #lens .lbk{margin-top:4px}
 #lens .lbk>.lk{margin:4px 0 0}
+#lens .lai .lt p{margin:0 0 8px}
+#lens .lai .lt p:last-child{margin-bottom:0}
+#lens .lai .lt ol,#lens .lai .lt ul{margin:4px 0 8px;padding-left:22px}
+#lens .lai .lt li{margin:2px 0}
 </style></head>
 <body><div id="desk"><div id="stack">
 
@@ -1304,6 +1308,13 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
  function words(s){return norm(s).split(' ').filter(function(w){return w.length>2&&!STOP[w]})}
  function sentences(t){return t.split(/(?<=[.!?])\s+(?=[A-Z($])/)}
  function richHTML(t){var out='',parts=t.split(/(\$[^$]+\$)/g);parts.forEach(function(p){if(p.length>2&&p[0]==='$'&&p[p.length-1]==='$'){var tex=p.slice(1,-1);try{out+=window.katex?katex.renderToString(tex,{throwOnError:false}):esc(tex)}catch(e){out+=esc(tex)}}else out+=esc(p)});return out}
+ /* AI answers: a little Markdown (paragraphs, numbered or dashed lists, **bold**) plus $maths$; a leading
+    filler sentence ("Sure!", "Arre friend, ...") is dropped. */
+ function mdHTML(t){t=t.replace(/^\s*(sure|okay|ok|of course|great question|arre|hey|hi|hello|dekho)\b[^.!?\n]*[.!?]\s*/i,'');
+  var out='',list=null;t.split(/\n/).forEach(function(line){var m=line.match(/^\s*(\d+[.)]|[-*•])\s+(.*)$/),txt=m?m[2]:line.trim();
+   var html=richHTML(txt).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<i>$2</i>');
+   if(m){var tag=/\d/.test(m[1])?'ol':'ul';if(list!==tag){if(list)out+='</'+list+'>';out+='<'+tag+'>';list=tag}out+='<li>'+html+'</li>'}
+   else{if(list){out+='</'+list+'>';list=null}if(txt)out+='<p>'+html+'</p>'}});if(list)out+='</'+list+'>';return out}
  function esc(s){return s.replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
  /* The rule engine: selection + the block it is in -> answer cards. */
@@ -1367,10 +1378,10 @@ chipRow('chY2',[['(a) axis α = 0°',0],['(b) equator α = 90°',90]].map(functi
    function shown(){var t=full.replace(/^\u200b/,''),i=t.indexOf(ERR);return i<0?t:t.slice(0,i)}
    return(function read(){return rd.read().then(function(x){if(x.done){var ei=full.indexOf(ERR);
      if(ei>=0){var e={};try{e=JSON.parse(full.slice(ei+ERR.length))}catch(_){}var pre=shown().trim();throw new Error((pre?'':'')+(e.message||'The AI could not answer right now.'))}
-     out.innerHTML=richHTML(shown()||'No answer.');
+     out.innerHTML=mdHTML(shown()||'No answer.');
      if(pages.length){var f=document.createElement('p');f.className='lsrc';f.textContent='From this chapter · page'+(pages.length>1?'s ':' ')+pages.join(', ');box.appendChild(f)}
      ctx.history.push({q:auto?'Explain the selection':q,a:shown()});lens.scrollTop=lens.scrollHeight;return}
-    full+=dec.decode(x.value,{stream:true});var t=shown();if(t)out.innerHTML=richHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
+    full+=dec.decode(x.value,{stream:true});var t=shown();if(t)out.innerHTML=mdHTML(t);lens.scrollTop=lens.scrollHeight;return read()})})()})
   .catch(function(err){var m=err&&err.message||'';if(/failed to fetch|networkerror|load failed/i.test(m))m='Could not reach the Study Twin server. Check your internet.';out.innerHTML='<span class="lerr">'+esc(m||'The AI could not answer right now.')+'</span>';
    if(auto&&ctx.backup&&ctx.backup.length){var bk=document.createElement('div');bk.className='lbk';bk.innerHTML='<p class="lk">Meanwhile, from the book</p>'+cardsHTML(ctx.backup);box.after(bk);wirePages(bk)}})}
  function closeLens(){if(lens.hidden)return;lens.classList.remove('up');setTimeout(function(){lens.hidden=true},180);try{window.getSelection().removeAllRanges()}catch(e){}}
