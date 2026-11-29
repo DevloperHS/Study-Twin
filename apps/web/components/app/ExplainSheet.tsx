@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ApiError, api, type S } from "@/src/lib/api";
 import { tex } from "@/src/lib/math";
 import { ReportSheet } from "./ReportSheet";
+import { BottomSheet, ICONS, SheetItem } from "./BottomSheet";
 import { ErrorBox, SourceLabel } from "./ui";
 
 export type Pick =
@@ -11,7 +12,7 @@ export type Pick =
   | { blockId: string; kind: "term"; termId: string; text: string };
 
 type Mode = S["ExplainRequest"]["mode"];
-const MODES: { mode: Mode; label: string }[] = [
+const MODES: { mode: "simpler" | "steps" | "example"; label: string }[] = [
   { mode: "simpler", label: "Simpler" },
   { mode: "steps", label: "Show steps" },
   { mode: "example", label: "Give an example" },
@@ -80,26 +81,11 @@ export function ExplainSheet({
 
   const d = !loading ? res.data : undefined;
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/30" onClick={onClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="ex-title"
-        className="flex max-h-[78dvh] w-full max-w-[390px] flex-col rounded-t-3xl bg-white shadow-card"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start gap-2 border-b border-chip px-5 pt-4 pb-3">
-          <div className="min-w-0 flex-1">
-            <h2 id="ex-title" className="font-display text-base font-bold text-title">Explain</h2>
-            <p className="mt-0.5 line-clamp-2 font-serif text-sm text-muted">“{pick.text}”</p>
-          </div>
-          <button type="button" aria-label="Close" onClick={onClose} className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-brand">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-          </button>
-        </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4" aria-live="polite">
+    <>
+      <BottomSheet title="Explain" subtitle={<span className="line-clamp-2 font-serif">“{pick.text}”</span>} onClose={onClose} cancelLabel="Close">
+        <div aria-live="polite">
           {loading && (
-            <div role="status" className="flex flex-col gap-2">
+            <div role="status" className="flex flex-col gap-2 py-1">
               <span className="sr-only">Getting an explanation…</span>
               {[0, 1, 2].map((i) => <div key={i} className="h-4 rounded-full bg-chip motion-safe:animate-pulse" style={{ width: `${90 - i * 18}%` }} />)}
             </div>
@@ -112,7 +98,7 @@ export function ExplainSheet({
               <div className="mt-3 font-body text-[15px] leading-6 whitespace-pre-line text-title"><Rich text={d.text} /></div>
               {d.has_numbers && d.label === "AI explanation" && <p className="mt-2 font-body text-xs text-muted">AI can make mistakes with numbers. Check them against the lesson.</p>}
               {d.source_block_ids.length > 0 && (
-                <div className="mt-4">
+                <div className="mt-3">
                   <p className="font-display text-xs font-bold tracking-[0.08em] text-brand uppercase">From the lesson</p>
                   <ul className="mt-1 flex flex-col gap-1">
                     {d.source_block_ids.map((id) => (
@@ -127,28 +113,15 @@ export function ExplainSheet({
             </>
           )}
         </div>
-        <div className="flex flex-wrap gap-2 border-t border-chip px-5 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
+        <div className="mt-3 flex flex-col">
           {MODES.map((m) => (
-            <button
-              key={m.mode}
-              type="button"
-              disabled={loading}
-              aria-pressed={mode === m.mode}
-              onClick={() => { setSaved(undefined); setMode(m.mode); }}
-              className={`min-h-11 cursor-pointer rounded-full border-2 px-4 font-display text-sm font-medium disabled:opacity-45 ${mode === m.mode ? "border-brand bg-brand text-white" : "border-chip bg-white text-title"}`}
-            >
-              {m.label}
-            </button>
+            <SheetItem key={m.mode} icon={ICONS[m.mode]} label={m.label} disabled={loading} pressed={mode === m.mode} onClick={() => { setSaved(undefined); setMode(m.mode); }} />
           ))}
-          <button type="button" disabled={!d || !!saved} onClick={save} className="min-h-11 cursor-pointer rounded-full border-2 border-brand bg-white px-4 font-display text-sm font-medium text-brand disabled:opacity-45">
-            Save as note
-          </button>
-          <button type="button" disabled={!d} onClick={() => setReport(true)} className="min-h-11 cursor-pointer rounded-full border-0 bg-transparent px-2 font-display text-sm text-muted underline disabled:opacity-45">
-            Report a problem
-          </button>
+          <SheetItem icon={ICONS.save} label="Save as note" disabled={!d || !!saved} onClick={save} />
+          <SheetItem icon={ICONS.report} label="Report a problem" disabled={!d} onClick={() => setReport(true)} />
         </div>
-      </div>
+      </BottomSheet>
       {report && <ReportSheet target={{ type: "explanation", id: pick.blockId, label: `the explanation of “${pick.text.slice(0, 40)}”` }} onClose={() => setReport(false)} />}
-    </div>
+    </>
   );
 }

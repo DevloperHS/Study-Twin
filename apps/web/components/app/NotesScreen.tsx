@@ -6,7 +6,8 @@ import { ApiError, api, type S } from "@/src/lib/api";
 import { useCurrentSubject } from "@/src/lib/current";
 import { withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
-import { Card, Chip, Confirm, Empty, ErrorBox, Loading, Muted, OfflineNote, Screen, Section, SecondaryButton } from "./ui";
+import { BottomSheet } from "./BottomSheet";
+import { Card, Chip, Confirm, Empty, ErrorBox, Loading, MainButton, Muted, OfflineNote, Screen, Section } from "./ui";
 
 type Notes = S["NoteList"] & { offlineCopyAt?: number };
 const TYPES: { v?: S["SearchResult"]["type"]; label: string }[] = [
@@ -162,35 +163,33 @@ function EditNote({ note, onClose, onSaved }: { note: S["NoteOut"]; onClose: () 
   const [err, setErr] = useState<ApiError>();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40" onClick={onClose}>
-      <div role="dialog" aria-modal="true" aria-labelledby="edit-title" className="w-full max-w-[390px] rounded-t-3xl bg-white p-5 pb-[max(20px,env(safe-area-inset-bottom))]" onClick={(e) => e.stopPropagation()}>
-        <h2 id="edit-title" className="font-display text-lg font-bold text-title">Edit note</h2>
-        <label className="mt-3 block font-body text-sm text-title">
-          Your note
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={4000} className="mt-1 block w-full rounded-xl border-2 border-chip p-3 font-body text-[15px]" />
-        </label>
-        {err && <div className="mt-3"><ErrorBox error={err} /></div>}
-        <div className="mt-4 flex flex-col gap-2">
-          <button
-            type="button"
-            disabled={busy || !text.trim()}
-            onClick={async () => {
-              setBusy(true);
-              try {
-                onSaved(await api.editNote(note.id, { note: text }));
-              } catch (e) {
-                setErr(e as ApiError);
-              }
-              setBusy(false);
-            }}
-            className="min-h-12 w-full cursor-pointer rounded-[24px] border-0 bg-brand font-display text-base font-medium text-white disabled:opacity-45"
-          >
-            {busy ? "Saving…" : "Save"}
-          </button>
-          <SecondaryButton onClick={onClose}>Cancel</SecondaryButton>
-        </div>
-      </div>
-    </div>
+    <BottomSheet
+      title="Edit note"
+      onClose={onClose}
+      busy={busy}
+      actions={
+        <MainButton
+          disabled={busy || !text.trim()}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              onSaved(await api.editNote(note.id, { note: text }));
+            } catch (e) {
+              setErr(e as ApiError);
+            }
+            setBusy(false);
+          }}
+        >
+          {busy ? "Saving…" : "Save"}
+        </MainButton>
+      }
+    >
+      <label className="block font-body text-sm text-title">
+        Your note
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={6} maxLength={4000} className="mt-1 block w-full rounded-xl border-2 border-chip p-3 font-body text-[15px]" />
+      </label>
+      {err && <div className="mt-3"><ErrorBox error={err} /></div>}
+    </BottomSheet>
   );
 }
 

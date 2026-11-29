@@ -21,3 +21,11 @@ body {
   }
 }
 
+
+/* Bottom sheet: slides up, scrim fades in. */
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+}
+@keyframes sheet-fade {
+  from { opacity: 0; }
+}
