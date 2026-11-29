@@ -121,3 +121,5 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lask button{flex:0 0 44px;height:44px;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 #lens .lh{position:relative;width:64px;height:22px;margin:0 auto 4px;background:none}
 #lens .lh::after{content:'';position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:2px;background:#d0d5dd}
+#lens .lbk{margin-top:4px}
+#lens .lbk>.lk{margin:4px 0 0}
