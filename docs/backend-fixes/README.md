@@ -1,12 +1,12 @@
 # Backend fixes for review (apps/api)
 
 Ready-to-apply patches for bugs found in a review. `apps/api` itself is not changed on this branch: the backend
-owner reviews and applies them. Each patch has its own tests. With them applied, the full API suite gives
+owner reviews and applies them. Each patch has its own tests; together they change 10 files (+200 / -18 lines). With them applied, the full API suite gives
 944 passed and 2 failed; those 2 (`tests/integration/common/test_auth.py`) fail the same way without the patches.
 `ruff` reports the same 89 findings as before (none new).
 
 ```bash
-git am docs/backend-fixes/*.patch          # apply all, as separate commits
+git am --keep-cr docs/backend-fixes/*.patch   # apply all, as separate commits (--keep-cr: some API files use CRLF)
 cd apps/api && uv run --env-file ../../.env alembic upgrade head   # patch 0003 adds migration 0009
 uv run --env-file ../../.env pytest -q
 ```

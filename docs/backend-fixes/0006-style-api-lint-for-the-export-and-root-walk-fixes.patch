@@ -1,6 +1,6 @@
-From 9c9e6219c1442c132f30f06c6723b418aeb2bc90 Mon Sep 17 00:00:00 2001
-From: fix <fix@local>
-Date: Sun, 29 Nov 2026 14:20:35 +0000
+From 66050eb870e5da53b7c74053a48fa97d2d82a597 Mon Sep 17 00:00:00 2001
+From: Study Twin fixes <noreply@anthropic.com>
+Date: Sun, 29 Nov 2026 14:22:07 +0000
 Subject: [PATCH 6/6] style(api): lint for the export and root-walk fixes
 
 ---
