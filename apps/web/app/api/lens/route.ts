@@ -1,16 +1,16 @@
 /**
  * POST /api/lens: the notes Lens "Ask" box. Gemini answers a question about the text the student selected,
  * grounded only in that chapter's own text (src/lib/lens-server.ts). The Gemini key stays on this server
- * (GEMINI_API_KEY in apps/web/.env.local, never NEXT_PUBLIC_). The student must be signed in (their anonymous
+ * (GEMINI_API_KEY in apps/web/.env.local or the repo's .env, never NEXT_PUBLIC_). The student must be signed in (their anonymous
  * Supabase session); questions are limited per student; personal data is refused before any AI call.
  * The answer streams back as plain text and is labelled "AI explanation" in the Lens.
  */
-import { allow, context, hasPersonalData, loadRules, prompt, streamGemini, verifyUser, type Turn } from "@/src/lib/lens-server";
+import { allow, context, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, verifyUser, type Turn } from "@/src/lib/lens-server";
 
 const json = (status: number, code: string, message: string) => Response.json({ error: { code, message } }, { status });
 
 export async function POST(req: Request): Promise<Response> {
-  const key = process.env.GEMINI_API_KEY || "";
+  const { key, model } = await geminiConfig();
   if (!key) return json(503, "ai_not_configured", "AI answers are not set up on this server yet (GEMINI_API_KEY).");
 
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -41,7 +41,7 @@ export async function POST(req: Request): Promise<Response> {
   const blockId = Number.isInteger(body.blockId) ? (body.blockId as number) : null;
   const ctx = context(rules, question, selection, blockId);
   try {
-    const stream = await streamGemini(prompt(ctx.text, selection, question, history), key, process.env.GEMINI_MODEL_MAIN || "gemini-3.8-flash");
+    const stream = await streamGemini(prompt(ctx.text, selection, question, history), key, model);
     return new Response(stream, {
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Lens-Pages": ctx.pages.join(",") },
     });
