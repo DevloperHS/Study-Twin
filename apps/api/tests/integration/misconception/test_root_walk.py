@@ -217,7 +217,7 @@ def test_a_finished_walk_is_redone_after_two_new_failures_but_not_before(student
 
 
 def test_an_unfinished_walk_is_resumed_even_after_new_failures(student, content):
-    a, b = chain(content, ["Ua", "Ub"])
+    a, _ = chain(content, ["Ua", "Ub"])
     w = start(student, a)
     assert not w.complete
     for _ in range(3):
