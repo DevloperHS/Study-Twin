@@ -33,7 +33,9 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 |---|---|---|---|
 | `/subjects` | Pick one subject | — (kept on the phone, sent after consent) | done |
 | `/consent` | What is kept and why, "I agree" | `GET/POST /consent`, `PUT /subjects` | done |
-| `/home` | Home: links to every feature | — | done |
+| `/home` | Home: only the chapters of the open subject (the notes books) | — | done |
+| `/study/[slug]` | Pick 15 / 25 / 45 minutes → the chapter's notes with a timer (server-kept) → when time is up or "Finish now", the session ends and the quiz opens | `POST /sessions`, `POST /sessions/{id}/end` | done |
+| `/study/[slug]/quiz` | Quiz for the chapter just studied | **none** | blocked |
 | `/settings` | Subject, question frequency, download my data, delete my data (with confirm) | `GET/PUT /subjects`, `GET/PUT /preferences`, `GET /me/export`, `DELETE /me` | done |
 | `/learn` | Chapters of the subject | `GET /subjects/{slug}/chapters` | done |
 | `/learn/chapter/[id]` | Chapter overview, topics, prerequisite map | `GET /chapters/{id}`, `GET /graph/{chapter_id}` | done |
@@ -54,6 +56,8 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | Answer a question | Questions inside lessons (the "question frequency" setting) | **none** | blocked |
 | Topic test | 3 questions per topic; the next topic waits for it (PRD §4) | **none** | blocked |
 
+Home no longer links Revision, Progress, Notes and search, Study timer or Settings (by request); those screens still exist at their routes.
+
 ## Blocked: routes the API needs (for Harsh)
 
 The `attempts` table and the question content exist, but no route serves questions or grades answers. Suggested routes:
@@ -63,6 +67,7 @@ The `attempts` table and the question content exist, but no route serves questio
 - `POST /api/v1/attempts` — `{question_id, response, confidence, response_ms, hints_used, session_id}` → graded on the server: `{is_correct, score, feedback, learner state change}`.
 - `GET /api/v1/concepts/{id}/topic-test` and `POST /api/v1/concepts/{id}/topic-test/resume` — the test state, so it resumes after the app closes.
 - A way to tell whether the next topic is open (topic test done).
+- For the chapter quiz after a study session (`/study/[slug]/quiz`): `GET /api/v1/chapters/{chapter}/quiz` (questions without answer keys) and grading through `POST /api/v1/attempts`. The Physics and Chemistry notes chapters also need questions in `content/` (only Maths → Differentiation has 3 draft questions).
 
 Once these exist, "Report a problem" also goes on every question (`target_type: "question"` is already in `POST /reports`).
 
