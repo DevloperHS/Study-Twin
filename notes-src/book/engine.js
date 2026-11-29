@@ -41,8 +41,17 @@ function mkLine(pts,color,op,dashed){
 function arcLine(c,u,v,r,a0,a1,color,op){
   var pts=[],i,n=28;
   for(i=0;i<=n;i++){ var a=a0+(a1-a0)*i/n; pts.push(c.clone().addScaledVector(u,r*Math.cos(a)).addScaledVector(v,r*Math.sin(a))); }
-  return mkLine(pts,color,op);
+  var l=mkLine(pts,color,op);
+  // An angle mark is never hidden behind arrows or bodies, in any view.
+  l.material.depthTest=false; l.renderOrder=10;
+  var am=(a0+a1)/2;
+  l.userData.arc={c:c.clone(),n:u.clone().cross(v).normalize(),r:r,mid:u.clone().multiplyScalar(Math.cos(am)).addScaledVector(v,Math.sin(am)).normalize()};
+  return l;
 }
+/* Angle marks in the flat views: an arc whose plane is edge-on to the view would collapse into a line,
+   so it and its angle label are hidden; otherwise the label sits just outside the middle of the arc. */
+var ANGLE_TEX=/^\\(theta|alpha|beta|varphi|phi|gamma)$/;
+function arcsOf(root){ var a=[]; root.traverse(function(o){ if(o.userData&&o.userData.arc&&o.visible!==false) a.push(o); }); return a; }
 function ring(r,tube,color){ return new THREE.Mesh(new THREE.TorusGeometry(r,tube,6,96),new THREE.MeshBasicMaterial({color:color})); }
 function tube(a,b,r,color){
   var d=b.clone().sub(a), L=d.length();
@@ -106,11 +115,28 @@ Viz.prototype.draw=function(t){
   if(!oc){ oc=this.ocam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500); var dl=new THREE.DirectionalLight(0xffffff,.75); dl.position.set(.5,.9,.7); oc.add(dl); this.scene.add(oc); }
   oc.left=-hw; oc.right=hw; oc.top=hv; oc.bottom=-hv;
   oc.position.set(c.x+D.d[0]*100,c.y+D.d[1]*100,c.z+D.d[2]*100); oc.up.set(D.up[0],D.up[1],D.up[2]); oc.lookAt(c); oc.updateProjectionMatrix(); oc.updateMatrixWorld();
+  var vd=new THREE.Vector3(D.d[0],D.d[1],D.d[2]), arcs=arcsOf(this.root), shown=[];
+  arcs.forEach(function(o){ var a=o.userData.arc, ok=Math.abs(a.n.dot(vd))>0.3; o.userData.flatHidden=!ok; if(!ok){ o.visible=false; } else shown.push(o); });
   R.setSize(w,hh,false); R.render(this.scene,oc); this.ctx.clearRect(0,0,this.cv.width,this.cv.height); this.ctx.drawImage(R.domElement,0,0,this.cv.width,this.cv.height);
-  for(var i=0;i<this.labels.length;i++){ var l=this.labels[i],p=l.p.clone().applyMatrix4(this.root.matrixWorld).project(oc); l.el.style.display=''; l.el.style.transform='translate('+((p.x*.5+.5)*w).toFixed(1)+'px,'+((-p.y*.5+.5)*hh).toFixed(1)+'px) translate(-50%,-50%)'; }
+  arcs.forEach(function(o){ if(o.userData.flatHidden){ o.visible=true; o.userData.flatHidden=false; } });
+  var mw=this.root.matrixWorld, placed=[];
+  for(var i=0;i<this.labels.length;i++){ var l=this.labels[i],pos=l.p;
+    if(l.angle){
+      var best=null,bd=1e9; arcs.forEach(function(o){ var a=o.userData.arc, d=a.c.clone().addScaledVector(a.mid,a.r).distanceTo(l.p); if(d<bd){ bd=d; best=o; } });
+      if(!best||shown.indexOf(best)<0){ l.el.style.display='none'; continue; }
+      var A=best.userData.arc; pos=A.c.clone().addScaledVector(A.mid,A.r*1.45);
+      if(l.span) l.span.style.left=l.span.style.top='0px';
+    }
+    var p=pos.clone().applyMatrix4(mw).project(oc), sx=(p.x*.5+.5)*w, sy=(-p.y*.5+.5)*hh;
+    l.el.style.display=''; l.el.style.transform='translate('+sx.toFixed(1)+'px,'+sy.toFixed(1)+'px) translate(-50%,-50%)';
+    // In a flat view many points can land on top of each other: keep the first label, hide the ones that overlap it.
+    var bw=l.el.offsetWidth||20, bh=l.el.offsetHeight||14, ox=l.span?parseFloat(l.span.style.left)||0:0, oy=l.span?parseFloat(l.span.style.top)||0:0;
+    var box={x0:sx+ox-bw/2,x1:sx+ox+bw/2,y0:sy+oy-bh/2,y1:sy+oy+bh/2};
+    if(placed.some(function(q){ return box.x0<q.x1-2&&box.x1>q.x0+2&&box.y0<q.y1-2&&box.y1>q.y0+2; })) l.el.style.display='none'; else placed.push(box); }
 };
 Viz.prototype.setView=function(name){
-  this.flat=name==='3d'?null:name; if(this.flat){ this.lastFlat=this.flat; this.auto=false; this.boxDirty=true; }
+  this.flat=name==='3d'?null:name;
+  if(!this.flat) this.labels.forEach(function(l){ if(l.span){ l.span.style.left=(l.dx||0)+'px'; l.span.style.top=(l.dy||0)+'px'; } l.el.style.display=''; }); if(this.flat){ this.lastFlat=this.flat; this.auto=false; this.boxDirty=true; }
   var tag=this.host.querySelector('.vb'); if(tag) tag.textContent=this.flat?VIEWDEF[this.flat].name+' view · double-tap for 3D':'↻ drag to rotate';
   if(this.bar) this.bar.querySelectorAll('button').forEach(function(b){ b.classList.toggle('on',b.dataset.v===(name||'3d')); b.setAttribute('aria-pressed',b.dataset.v===(name||'3d')); });
 };
@@ -137,7 +163,7 @@ function Fig(cvEl,spec){
     var span=document.createElement('span'); span.style.cssText='position:relative;left:'+(L.dx||0)+'px;top:'+(L.dy||0)+'px';
     if(L.tex) katex.render(L.tex,span,{throwOnError:false}); else span.textContent=L.text;
     outer.appendChild(span); v.host.appendChild(outer);
-    var p=V(L.p[0],L.p[1],L.p[2]); v.labels.push({el:outer,p:p});
+    var p=V(L.p[0],L.p[1],L.p[2]); v.labels.push({el:outer,p:p,span:span,dx:L.dx,dy:L.dy,angle:!!(L.tex&&ANGLE_TEX.test(L.tex))});
     return {el:span,p:p};
   });
   var half=spec.half, minW=spec.minHalfW||spec.half, TAN=Math.tan(16*Math.PI/180);
