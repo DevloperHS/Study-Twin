@@ -1,0 +1,261 @@
+From e09d5019a762b247b5e80de69547ab1d7c0ae18f Mon Sep 17 00:00:00 2001
+From: fix <fix@local>
+Date: Sun, 29 Nov 2026 14:18:09 +0000
+Subject: [PATCH 4/6] fix(api): deleting my data also deletes the Supabase Auth
+ account
+
+DELETE /me erased the student's rows but left their Supabase account, whose tokens kept
+working. With SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY set (server only) it now also calls the
+Supabase Admin API to delete the account. Best effort after the erase commits: failures are
+logged without personal data and never fail the request; without the settings nothing is called.
+---
+ apps/api/identity_consent/auth_account.py     |  30 ++++
+ apps/api/identity_consent/router.py           | 156 +++++++++---------
+ .../identity_consent/test_data_rights.py      |  36 ++++
+ 3 files changed, 145 insertions(+), 77 deletions(-)
+ create mode 100644 apps/api/identity_consent/auth_account.py
+
+diff --git a/apps/api/identity_consent/auth_account.py b/apps/api/identity_consent/auth_account.py
+new file mode 100644
+index 0000000..aca0d4c
+--- /dev/null
++++ b/apps/api/identity_consent/auth_account.py
+@@ -0,0 +1,30 @@
++"""Delete the student's Supabase Auth account when they delete their data (US-18, "erase everything").
++
++Needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY (server only, never in the browser). Without them,
++nothing is called and the student's rows are still erased. Best effort: the data erase has already
++committed; a failure here is logged without any personal data and does not fail the request.
++After this, the account's refresh tokens no longer work; an access token that has not expired yet
++(at most about an hour) can still sign in once and gets a fresh, empty student.
++"""
++
++import logging
++import os
++
++import httpx
++
++log = logging.getLogger(__name__)
++
++
++def delete_auth_user(auth_user_id: str) -> bool:
++    url, key = os.environ.get("SUPABASE_URL", "").rstrip("/"), os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
++    if not url or not key:
++        return False
++    try:
++        r = httpx.delete(f"{url}/auth/v1/admin/users/{auth_user_id}",
++                         headers={"apikey": key, "Authorization": f"Bearer {key}"}, timeout=10)
++        if r.status_code in (200, 204, 404):  # 404: already gone
++            return True
++        log.warning("auth account delete failed: HTTP %s", r.status_code)
++    except httpx.HTTPError as e:
++        log.warning("auth account delete failed: %s", type(e).__name__)
++    return False
+diff --git a/apps/api/identity_consent/router.py b/apps/api/identity_consent/router.py
+index 48bc576..8e76d39 100644
+--- a/apps/api/identity_consent/router.py
++++ b/apps/api/identity_consent/router.py
+@@ -1,77 +1,79 @@
+-"""Routes of the identity_consent component. Mounted by app.py.
+-
+-Every route takes the student id from the token only (`current_student_id`); nothing in a body,
+-query or header can change whose data is touched.
+-"""
+-
+-import uuid
+-from datetime import UTC, datetime
+-
+-from fastapi import APIRouter, Depends
+-from sqlalchemy import Engine
+-
+-from common.auth import current_student_id, get_engine
+-from identity_consent import data_rights, policy, preferences, profile
+-from identity_consent.deps import require_consent
+-from identity_consent.schemas import (
+-    ConsentIn,
+-    ConsentOut,
+-    ConsentStatusOut,
+-    DeleteOut,
+-    PolicyOut,
+-    PreferencesIn,
+-    PreferencesOut,
+-    SubjectsBody,
+-)
+-
+-router = APIRouter(prefix="/api/v1", tags=["identity_consent"])
+-
+-
+-def _policy() -> PolicyOut:
+-    return PolicyOut(version=policy.POLICY_VERSION, data_kept=policy.DATA_KEPT,
+-                     ai_notice=policy.AI_NOTICE, rights_notice=policy.RIGHTS_NOTICE)
+-
+-
+-@router.get("/consent", response_model=ConsentStatusOut)
+-def get_consent(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+-    record = profile.get_consent(engine, student_id)
+-    return ConsentStatusOut(policy=_policy(), consented=record is not None, consent=record)
+-
+-
+-@router.post("/consent", response_model=ConsentOut)
+-def post_consent(body: ConsentIn, student_id: uuid.UUID = Depends(current_student_id),
+-                 engine: Engine = Depends(get_engine)):
+-    return profile.record_consent(engine, student_id, body.policy_version, body.ai_processing_acknowledged)
+-
+-
+-@router.get("/subjects", response_model=SubjectsBody)
+-def get_subjects(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
+-    return SubjectsBody(subjects=profile.get_subjects(engine, student_id))
+-
+-
+-@router.put("/subjects", response_model=SubjectsBody)
+-def put_subjects(body: SubjectsBody, student_id: uuid.UUID = Depends(require_consent),
+-                 engine: Engine = Depends(get_engine)):
+-    return SubjectsBody(subjects=profile.set_subjects(engine, student_id, body.subjects))
+-
+-
+-@router.get("/preferences", response_model=PreferencesOut)
+-def get_preferences(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
+-    return preferences.get_preferences(engine, student_id)
+-
+-
+-@router.put("/preferences", response_model=PreferencesOut)
+-def put_preferences(body: PreferencesIn, student_id: uuid.UUID = Depends(require_consent),
+-                    engine: Engine = Depends(get_engine)):
+-    return preferences.set_question_frequency(engine, student_id, body.question_frequency)
+-
+-
+-@router.get("/me/export")
+-def export_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+-    return data_rights.export_student(engine, student_id)
+-
+-
+-@router.delete("/me", response_model=DeleteOut)
+-def delete_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
+-    rows = data_rights.delete_student_everywhere(engine, student_id)
+-    return DeleteOut(deleted=True, deleted_at=datetime.now(UTC), rows_deleted=rows)
++"""Routes of the identity_consent component. Mounted by app.py.
++
++Every route takes the student id from the token only (`current_student_id`); nothing in a body,
++query or header can change whose data is touched.
++"""
++
++import uuid
++from datetime import UTC, datetime
++
++from fastapi import APIRouter, Depends, Request
++from sqlalchemy import Engine
++
++from common.auth import _bearer, current_student_id, get_engine, verify_token
++from identity_consent import auth_account, data_rights, policy, preferences, profile
++from identity_consent.deps import require_consent
++from identity_consent.schemas import (
++    ConsentIn,
++    ConsentOut,
++    ConsentStatusOut,
++    DeleteOut,
++    PolicyOut,
++    PreferencesIn,
++    PreferencesOut,
++    SubjectsBody,
++)
++
++router = APIRouter(prefix="/api/v1", tags=["identity_consent"])
++
++
++def _policy() -> PolicyOut:
++    return PolicyOut(version=policy.POLICY_VERSION, data_kept=policy.DATA_KEPT,
++                     ai_notice=policy.AI_NOTICE, rights_notice=policy.RIGHTS_NOTICE)
++
++
++@router.get("/consent", response_model=ConsentStatusOut)
++def get_consent(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
++    record = profile.get_consent(engine, student_id)
++    return ConsentStatusOut(policy=_policy(), consented=record is not None, consent=record)
++
++
++@router.post("/consent", response_model=ConsentOut)
++def post_consent(body: ConsentIn, student_id: uuid.UUID = Depends(current_student_id),
++                 engine: Engine = Depends(get_engine)):
++    return profile.record_consent(engine, student_id, body.policy_version, body.ai_processing_acknowledged)
++
++
++@router.get("/subjects", response_model=SubjectsBody)
++def get_subjects(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
++    return SubjectsBody(subjects=profile.get_subjects(engine, student_id))
++
++
++@router.put("/subjects", response_model=SubjectsBody)
++def put_subjects(body: SubjectsBody, student_id: uuid.UUID = Depends(require_consent),
++                 engine: Engine = Depends(get_engine)):
++    return SubjectsBody(subjects=profile.set_subjects(engine, student_id, body.subjects))
++
++
++@router.get("/preferences", response_model=PreferencesOut)
++def get_preferences(student_id: uuid.UUID = Depends(require_consent), engine: Engine = Depends(get_engine)):
++    return preferences.get_preferences(engine, student_id)
++
++
++@router.put("/preferences", response_model=PreferencesOut)
++def put_preferences(body: PreferencesIn, student_id: uuid.UUID = Depends(require_consent),
++                    engine: Engine = Depends(get_engine)):
++    return preferences.set_question_frequency(engine, student_id, body.question_frequency)
++
++
++@router.get("/me/export")
++def export_my_data(student_id: uuid.UUID = Depends(current_student_id), engine: Engine = Depends(get_engine)):
++    return data_rights.export_student(engine, student_id)
++
++
++@router.delete("/me", response_model=DeleteOut)
++def delete_my_data(request: Request, student_id: uuid.UUID = Depends(current_student_id),
++                   engine: Engine = Depends(get_engine)):
++    rows = data_rights.delete_student_everywhere(engine, student_id)
++    auth_account.delete_auth_user(verify_token(_bearer(request)))  # the Supabase account too, when configured
++    return DeleteOut(deleted=True, deleted_at=datetime.now(UTC), rows_deleted=rows)
+diff --git a/apps/api/tests/integration/identity_consent/test_data_rights.py b/apps/api/tests/integration/identity_consent/test_data_rights.py
+index 97d53fe..30b0854 100644
+--- a/apps/api/tests/integration/identity_consent/test_data_rights.py
++++ b/apps/api/tests/integration/identity_consent/test_data_rights.py
+@@ -263,3 +263,39 @@ def test_export_includes_my_events_audit_rows_and_only_mine(two_students):
+     batches = body["tables"]["events_audit.event_batches"]
+     assert [b["idempotency_key"] for b in batches] == [f"batch-{me.id}"[:40]]
+     assert str(them.id) not in json.dumps(body["tables"]["events_audit.event_batches"])
++
++
++def test_delete_also_deletes_the_supabase_account_when_configured(student, monkeypatch):
++    from identity_consent import auth_account
++
++    calls = []
++
++    def fake_delete(url, headers, timeout):
++        calls.append((url, headers["Authorization"]))
++        return type("R", (), {"status_code": 200})()
++
++    monkeypatch.setattr(auth_account.httpx, "delete", fake_delete)
++    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
++    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-key")
++    assert student.delete("/me").status_code == 200
++    assert calls == [(f"https://example.supabase.co/auth/v1/admin/users/{student.auth_user_id}", "Bearer service-key")]
++
++
++def test_delete_works_without_supabase_admin_settings(student, monkeypatch):
++    from identity_consent import auth_account
++
++    monkeypatch.delenv("SUPABASE_SERVICE_ROLE_KEY", raising=False)
++    monkeypatch.setattr(auth_account.httpx, "delete", lambda *a, **k: (_ for _ in ()).throw(AssertionError("called")))
++    assert student.delete("/me").status_code == 200
++
++
++def test_a_failing_supabase_delete_does_not_fail_the_request(student, monkeypatch):
++    from identity_consent import auth_account
++
++    def boom(*a, **k):
++        raise auth_account.httpx.ConnectError("down")
++
++    monkeypatch.setattr(auth_account.httpx, "delete", boom)
++    monkeypatch.setenv("SUPABASE_URL", "https://example.supabase.co")
++    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-key")
++    assert student.delete("/me").status_code == 200
+-- 
+2.43.0
+

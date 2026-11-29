@@ -1,0 +1,28 @@
+From a5b99893c5f36c8642b780ac40e91cf727e249c3 Mon Sep 17 00:00:00 2001
+From: fix <fix@local>
+Date: Sun, 29 Nov 2026 14:18:10 +0000
+Subject: [PATCH 5/6] docs(api): auth module docstring mentions
+ SUPABASE_JWKS_URL
+
+The module header still said only HS256 with SUPABASE_JWT_SECRET, although verify_token also
+checks ES256/RS256 against SUPABASE_JWKS_URL when the secret is empty.
+---
+ apps/api/common/auth.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/apps/api/common/auth.py b/apps/api/common/auth.py
+index 16649df..a98391b 100644
+--- a/apps/api/common/auth.py
++++ b/apps/api/common/auth.py
+@@ -1,6 +1,7 @@
+ """Sign-in check. The student id comes ONLY from the verified token, never from the request body.
+ 
+-Supabase Auth issues the JWT. We verify it with SUPABASE_JWT_SECRET (HS256). There is no bypass flag.
++Supabase Auth issues the JWT. We verify it with SUPABASE_JWT_SECRET (HS256, legacy projects) or, when that is
++empty, against SUPABASE_JWKS_URL (ES256/RS256, projects with asymmetric signing keys). There is no bypass flag.
+ The token's `sub` is the Supabase user id; `db.session.ensure_student` maps it to our student id.
+ """
+ 
+-- 
+2.43.0
+
