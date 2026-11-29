@@ -1,0 +1,39 @@
+From 9c9e6219c1442c132f30f06c6723b418aeb2bc90 Mon Sep 17 00:00:00 2001
+From: fix <fix@local>
+Date: Sun, 29 Nov 2026 14:20:35 +0000
+Subject: [PATCH 6/6] style(api): lint for the export and root-walk fixes
+
+---
+ apps/api/identity_consent/data_rights.py                   | 2 +-
+ apps/api/tests/integration/misconception/test_root_walk.py | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/apps/api/identity_consent/data_rights.py b/apps/api/identity_consent/data_rights.py
+index 2a6c7d3..4194f65 100644
+--- a/apps/api/identity_consent/data_rights.py
++++ b/apps/api/identity_consent/data_rights.py
+@@ -57,7 +57,7 @@ def _audit(session: Session, action: str, rows: dict[str, int]) -> None:
+ def other_schema_tables() -> list[Table]:
+     """Student tables kept outside the ORM models (own schemas), exported as "<schema>.<table>".
+     Erasure already reaches them: their student_id references students(id) ON DELETE CASCADE."""
+-    from events_audit import tables as events_audit_tables  # noqa: PLC0415  (avoid an import cycle)
++    from events_audit import tables as events_audit_tables  # imported here to avoid an import cycle
+ 
+     return [t for t in events_audit_tables.metadata.sorted_tables if "student_id" in t.c]
+ 
+diff --git a/apps/api/tests/integration/misconception/test_root_walk.py b/apps/api/tests/integration/misconception/test_root_walk.py
+index c360a1e..e1fe269 100644
+--- a/apps/api/tests/integration/misconception/test_root_walk.py
++++ b/apps/api/tests/integration/misconception/test_root_walk.py
+@@ -217,7 +217,7 @@ def test_a_finished_walk_is_redone_after_two_new_failures_but_not_before(student
+ 
+ 
+ def test_an_unfinished_walk_is_resumed_even_after_new_failures(student, content):
+-    a, b = chain(content, ["Ua", "Ub"])
++    a, _ = chain(content, ["Ua", "Ub"])
+     w = start(student, a)
+     assert not w.complete
+     for _ in range(3):
+-- 
+2.43.0
+
