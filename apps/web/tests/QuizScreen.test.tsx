@@ -33,6 +33,11 @@ describe("QuizScreen", () => {
     expect(screen.getByText("Quiz not ready yet")).toBeInTheDocument();
   });
 
+  it("confirms the study time was saved on the first question", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} />);
+    expect(screen.getByText("Time is up. Your study time was saved.")).toBeInTheDocument();
+  });
+
   it("marks a right answer, shows the explanation and the score at the end", () => {
     const { container } = render(<QuizScreen slug="x" title="Test" bank={bank} />);
     expect(screen.getByText(/Question 1 of 2/)).toBeInTheDocument();

@@ -99,6 +99,9 @@ export function QuizScreen({ slug, title, bank }: { slug: string; title: string;
         )
       }
     >
+      {index === 0 && !checked && (
+        <p className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">Time is up. Your study time was saved.</p>
+      )}
       <p className="mb-2 font-body text-xs text-muted">
         Question {index + 1} of {questions.length} · {TIER_LABEL[q.tier]}
       </p>
