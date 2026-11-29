@@ -98,10 +98,11 @@ def test_export_has_every_student_table_and_only_my_rows(two_students, student_t
     r = me.get("/me/export")
     assert r.status_code == 200
     body = r.json()
-    assert set(body["tables"]) == set(student_tables)
+    assert set(body["tables"]) == set(student_tables) | {"events_audit.event_batches", "events_audit.session_clock"}
     assert body["exported_at"]
     for table, rows in body["tables"].items():
-        assert len(rows) == 1, table
+        if not table.startswith("events_audit."):
+            assert len(rows) == 1, table
     text_out = json.dumps(body)
     assert mine in text_out
     for leak in (theirs, str(them.id), them.auth_user_id, "Biology"):
@@ -119,7 +120,8 @@ def test_export_leaves_out_derived_search_and_vector_columns(two_students):
 
 def test_export_of_a_new_student_is_just_their_own_empty_account(student, student_tables):
     body = student.get("/me/export").json()
-    assert {t: len(rows) for t, rows in body["tables"].items()} == {t: int(t == "students") for t in student_tables}
+    expected = {t: int(t == "students") for t in student_tables} | {"events_audit.event_batches": 0, "events_audit.session_clock": 0}
+    assert {t: len(rows) for t, rows in body["tables"].items()} == expected
 
 
 def test_export_needs_no_consent(student):
@@ -195,7 +197,8 @@ def test_the_old_token_after_delete_makes_a_fresh_empty_student(two_students, st
     body = me.get("/me/export").json()
     assert body["tables"]["students"][0]["id"] != str(old_id)
     assert mine not in json.dumps(body)
-    assert {t: len(rows) for t, rows in body["tables"].items()} == {t: int(t == "students") for t in student_tables}
+    expected = {t: int(t == "students") for t in student_tables} | {"events_audit.event_batches": 0, "events_audit.session_clock": 0}
+    assert {t: len(rows) for t, rows in body["tables"].items()} == expected
 
 
 def test_delete_needs_no_consent(student):
@@ -248,3 +251,15 @@ def test_a_failing_hook_stops_the_delete_and_keeps_everything(two_students, clie
     assert all(count(owner_engine, t, my_id) == 1 for t in student_tables)
     assert me.delete("/me").status_code == 200  # works once the hook is gone
     assert all(count(owner_engine, t, my_id) == 0 for t in student_tables)
+
+
+def test_export_includes_my_events_audit_rows_and_only_mine(two_students):
+    """The events_audit schema (event batches, study-timer clock) is personal data too."""
+    me, them, _, _ = two_students
+    for who in (me, them):
+        assert who.post("/events", {"idempotency_key": f"batch-{who.id}"[:40], "events": [
+            {"type": "lesson_block_opened", "details": {}}]}).status_code in (200, 201)
+    body = me.get("/me/export").json()
+    batches = body["tables"]["events_audit.event_batches"]
+    assert [b["idempotency_key"] for b in batches] == [f"batch-{me.id}"[:40]]
+    assert str(them.id) not in json.dumps(body["tables"]["events_audit.event_batches"])
