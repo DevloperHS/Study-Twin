@@ -5,18 +5,43 @@
  * Supabase session); questions are limited per student; personal data is refused before any AI call.
  * The answer streams back as plain text and is labelled "AI explanation" in the Lens.
  */
-import { allow, context, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, verifyUser, type Turn } from "@/src/lib/lens-server";
+import {
+  allow,
+  context,
+  explainGeminiError,
+  GeminiError,
+  geminiConfig,
+  hasPersonalData,
+  loadRules,
+  prompt,
+  streamGeminiWithFallback,
+  verifyUser,
+  type Turn,
+} from "@/src/lib/lens-server";
+
+/** Models tried after the configured ones when Gemini says a model does not exist for this key. */
+const FALLBACK_MODELS = ["gemini-flash-latest", "gemini-2.5-flash"];
 
 const json = (status: number, code: string, message: string) => Response.json({ error: { code, message } }, { status });
 
 export async function POST(req: Request): Promise<Response> {
-  const { key, model } = await geminiConfig();
+  try {
+    return await answer(req);
+  } catch (e) {
+    // Never an HTML error page: the Lens always gets a reason it can show.
+    console.error("lens route failed:", e instanceof Error ? e.message : e);
+    return json(500, "server_error", "Something went wrong on the server. Please try again.");
+  }
+}
+
+async function answer(req: Request): Promise<Response> {
+  const { key, model, small } = await geminiConfig();
   if (!key) return json(503, "ai_not_configured", "AI answers are not set up on this server yet (GEMINI_API_KEY).");
 
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   const user = await verifyUser(
     token,
-    (process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ewxqfduojkefwbxperjo.supabase.co").replace(/\/$/, ""),
+    (process.env.LENS_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ewxqfduojkefwbxperjo.supabase.co").replace(/\/$/, ""),
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
   );
   if (!user) return json(401, "not_signed_in", "Open Study Twin first so you are signed in, then ask again.");
@@ -41,11 +66,17 @@ export async function POST(req: Request): Promise<Response> {
   const blockId = Number.isInteger(body.blockId) ? (body.blockId as number) : null;
   const ctx = context(rules, question, selection, blockId);
   try {
-    const stream = await streamGemini(prompt(ctx.text, selection, question, history), key, model);
+    const stream = await streamGeminiWithFallback(prompt(ctx.text, selection, question, history), key, [model, small, ...FALLBACK_MODELS]);
     return new Response(stream, {
       headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Lens-Pages": ctx.pages.join(",") },
     });
-  } catch {
-    return json(502, "ai_unavailable", "The AI could not answer right now. Please try again.");
+  } catch (e) {
+    if (e instanceof GeminiError) {
+      const x = explainGeminiError(e);
+      console.error(`lens: Gemini ${e.status} ${e.reason}`);
+      return json(x.status, x.code, x.message);
+    }
+    console.error("lens: Gemini request failed:", e instanceof Error ? e.message : e);
+    return json(502, "ai_unreachable", "The server could not reach Gemini. Check its internet connection.");
   }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { allow, context, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, verifyUser } from "@/src/lib/lens-server";
+import { allow, context, explainGeminiError, GeminiError, geminiConfig, hasPersonalData, loadRules, prompt, streamGemini, streamGeminiWithFallback, verifyUser } from "@/src/lib/lens-server";
 
 describe("Lens server (Gemini answers grounded in the chapter)", () => {
   it("loads a book's rule data from public/notes and refuses unknown or odd names", async () => {
@@ -66,11 +66,40 @@ describe("Lens server (Gemini answers grounded in the chapter)", () => {
   });
 
   it("takes the Gemini key from apps/web env first, else only the GEMINI_ lines of the repo's .env", async () => {
-    expect(await geminiConfig({ GEMINI_API_KEY: "web-key" }, "/nowhere")).toEqual({ key: "web-key", model: "gemini-3.8-flash" });
+    expect(await geminiConfig({ GEMINI_API_KEY: "web-key" }, "/nowhere")).toEqual({ key: "web-key", model: "gemini-3.8-flash", small: "" });
     const repo = mkdtempSync(join(tmpdir(), "repo-"));
     mkdirSync(join(repo, "apps", "web"), { recursive: true });
     writeFileSync(join(repo, ".env"), "DATABASE_URL=postgres://secret\nGEMINI_API_KEY=\"root-key\"\r\nGEMINI_MODEL_MAIN=gemini-x\n");
-    expect(await geminiConfig({}, join(repo, "apps", "web"))).toEqual({ key: "root-key", model: "gemini-x" });
-    expect(await geminiConfig({}, "/nowhere/a/b")).toEqual({ key: "", model: "gemini-3.8-flash" });
+    expect(await geminiConfig({}, join(repo, "apps", "web"))).toEqual({ key: "root-key", model: "gemini-x", small: "" });
+    expect(await geminiConfig({}, "/nowhere/a/b")).toEqual({ key: "", model: "gemini-3.8-flash", small: "" });
+  });
+
+  it("turns each Gemini refusal into a clear reason (wrong key, missing model, quota)", () => {
+    expect(explainGeminiError(new GeminiError(400, "API_KEY_INVALID", "API key not valid")).code).toBe("ai_key_invalid");
+    expect(explainGeminiError(new GeminiError(404, "NOT_FOUND", "model not found")).code).toBe("ai_model_not_found");
+    expect(explainGeminiError(new GeminiError(429, "RESOURCE_EXHAUSTED", "quota")).status).toBe(429);
+  });
+
+  it("falls back to the next model when one does not exist, then remembers the one that worked", async () => {
+    const calls: string[] = [];
+    const sse = 'data: {"candidates":[{"content":{"parts":[{"text":"ok"}]}}]}';
+    const fake = vi.fn(async (url: string) => {
+      const m = decodeURIComponent(url.match(/models\/([^:]+):/)![1]);
+      calls.push(m);
+      return m === "good-model" ? new Response(sse, { status: 200 }) : new Response('{"error":{"status":"NOT_FOUND"}}', { status: 404 });
+    });
+    const f = fake as unknown as typeof fetch;
+    expect(await new Response(await streamGeminiWithFallback("p", "K", ["missing", "good-model"], f)).text()).toBe("ok");
+    expect(calls).toEqual(["missing", "good-model"]);
+    calls.length = 0;
+    await new Response(await streamGeminiWithFallback("p", "K", ["missing", "good-model"], f)).text();
+    expect(calls).toEqual(["good-model"]);
+  });
+
+  it("an answer that Gemini blocks or leaves empty still says something, and the last chunk is never lost", async () => {
+    const blocked = vi.fn(async () => new Response('data: {"promptFeedback":{"blockReason":"SAFETY"}}', { status: 200 }));
+    expect(await new Response(await streamGemini("p", "K", "m", blocked as unknown as typeof fetch)).text()).toMatch(/did not answer/);
+    const noNewline = vi.fn(async () => new Response('data: {"candidates":[{"content":{"parts":[{"text":"last words"}]}}]}', { status: 200 }));
+    expect(await new Response(await streamGemini("p", "K", "m", noNewline as unknown as typeof fetch)).text()).toBe("last words");
   });
 });
