@@ -123,3 +123,7 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lh::after{content:'';position:absolute;left:14px;right:14px;top:9px;height:4px;border-radius:2px;background:#d0d5dd}
 #lens .lbk{margin-top:4px}
 #lens .lbk>.lk{margin:4px 0 0}
+#lens .lai .lt p{margin:0 0 8px}
+#lens .lai .lt p:last-child{margin-bottom:0}
+#lens .lai .lt ol,#lens .lai .lt ul{margin:4px 0 8px;padding-left:22px}
+#lens .lai .lt li{margin:2px 0}
