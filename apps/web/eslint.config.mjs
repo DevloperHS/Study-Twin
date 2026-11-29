@@ -7,6 +7,8 @@ const eslintConfig = defineConfig([
   ...nextTs,
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Vendored library used only by the e2e tests.
+    "e2e/fixtures/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

@@ -290,7 +290,7 @@ test("consent errors name the failing part: API not running, anonymous sign-in o
 test("home shows only chapters; a chapter → pick a time → notes with a timer → quiz when time is up", async ({ page }) => {
   const s = await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
-  await page.route(THREE, (r) => r.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.route(THREE, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
   await page.clock.install();
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
@@ -319,7 +319,7 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
 test("study: Finish now ends the session and opens the quiz", async ({ page }) => {
   await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
-  await page.route(THREE, (r) => r.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.route(THREE, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
   await page.goto("/study/magnetism");
   await page.getByRole("button", { name: "Start 25 minutes" }).click();
   await page.getByRole("button", { name: "Finish now" }).click();

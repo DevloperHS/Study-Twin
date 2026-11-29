@@ -10,7 +10,7 @@ const THREE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.mi
 
 test.use({ viewport: { width: 390, height: 780 } });
 test.beforeEach(async ({ page }) => {
-  await page.route(THREE_CDN, (r) => r.fulfill({ path: "public/notes/magnetism/three.min.js", contentType: "text/javascript" }));
+  await page.route(THREE_CDN, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
 });
 
 for (const b of BOOKS) {
