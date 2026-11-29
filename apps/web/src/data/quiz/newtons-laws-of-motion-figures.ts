@@ -46,9 +46,11 @@ export function parallelogramFigure(o: ParallelogramOptions): string {
   const mid = (u: number[], v: number[]) => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2];
   const ma = mid(O, A);
   const mb = mid(O, B);
-  const ang = (th / 2) * (-1);
-  const lx = O[0] + 34 * Math.cos(ang);
-  const ly = O[1] + 34 * Math.sin(ang);
+  // The angle label goes in the wider of the two gaps beside the resultant, so the resultant never crosses it.
+  const phi = Math.atan2(r[1], r[0]);
+  const labelAt = o.resultant ? (phi > th - phi ? phi / 2 : (phi + th) / 2) : th / 2;
+  const lx = O[0] + 40 * Math.cos(-labelAt);
+  const ly = O[1] + 40 * Math.sin(-labelAt);
   let out = OPEN(340, 190, "Two forces acting at a point with the parallelogram completed");
   out += dashed(A[0], A[1], R[0], R[1]) + dashed(B[0], B[1], R[0], R[1]);
   out += arrow(O[0], O[1], A[0], A[1], 2.5) + text(ma[0], ma[1] + 18, o.f1);
@@ -57,9 +59,15 @@ export function parallelogramFigure(o: ParallelogramOptions): string {
     out += arrow(O[0], O[1], R[0], R[1], 3) + text(R[0] + 8, R[1] - 6, o.resultant, "start");
   }
   const r0 = 22;
-  const ex = O[0] + r0 * Math.cos(-th);
-  const ey = O[1] + r0 * Math.sin(-th);
-  out += `<path d="M ${O[0] + r0} ${O[1]} A ${r0} ${r0} 0 0 0 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke-width="1"/>`;
-  out += text(lx + 8, ly + 4, o.angle);
+  if (Math.abs(o.theta - 90) < 0.01) {
+    // A right angle is marked with a small square, as in textbooks.
+    const q = 12;
+    out += `<path d="M ${O[0] + q} ${O[1]} L ${O[0] + q} ${O[1] - q} L ${O[0]} ${O[1] - q}" fill="none" stroke-width="1"/>`;
+  } else {
+    const ex = O[0] + r0 * Math.cos(-th);
+    const ey = O[1] + r0 * Math.sin(-th);
+    out += `<path d="M ${O[0] + r0} ${O[1]} A ${r0} ${r0} 0 0 0 ${ex.toFixed(1)} ${ey.toFixed(1)}" fill="none" stroke-width="1"/>`;
+  }
+  out += text(lx, ly + 4, o.angle);
   return out + CLOSE;
 }
