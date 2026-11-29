@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 for (const b of BOOKS) {
   test(`${b.file}: every page fits 390 px, figures not cropped, views and page turns work`, async ({ page }) => {
+    test.setTimeout(90_000); // every page × every figure × four views
     const errors: string[] = [];
     page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
     page.on("pageerror", (e) => errors.push(e.message));

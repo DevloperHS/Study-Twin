@@ -28,3 +28,33 @@ table.tb .katex{font-size:1em}
 .vbar button{font:600 11px/1 var(--sans);padding:7px 9px;min-width:38px;border-radius:8px;border:1px solid #d6dbe1;background:rgba(255,255,255,.94);color:#374151;cursor:pointer}
 .vbar button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .vbar button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* ---- printed-book look: warm paper, serif headings, no boxes, side bars or underlines; figures printed on the page ---- */
+:root{--paper:#fffdf7;--rule:#ece6d8;--accb:transparent}
+html,body,#stack{background:#ebe5d8}
+.page{background:var(--paper);box-shadow:inset 18px 0 22px -20px rgba(92,70,30,.28)}
+.hd{color:#a39a88;font-weight:500;letter-spacing:.06em;margin-bottom:16px}
+h1{font:700 clamp(23px,6.2vw,30px)/1.22 var(--serif);letter-spacing:-.01em;color:#1c1a17;padding-bottom:0;margin-bottom:12px}
+h1::after{display:none}
+.sec,.part{font:600 13px var(--serif);letter-spacing:.04em;text-transform:none;font-variant:small-caps;color:#5a4a2f;margin-top:22px}
+.sub{font:400 16px/1.7 var(--serif);color:#2b2722}
+p,li{line-height:1.75}
+.res{background:none;border:0;border-radius:0;padding:2px 0;margin:10px 0}
+.note,.how{font:italic 400 14.5px/1.7 var(--serif);color:#4a4338;background:none;border-radius:0;padding:0;margin:12px 0}
+.note b,.how b{font-style:normal;color:#1c1a17}
+.ro{border-left:0;padding-left:0;font-family:var(--serif)}
+.tc{border:0;border-radius:0;padding:4px 0}
+.fn{border-top:0;font-family:var(--serif);font-style:italic}
+.step>b{background:none;padding:0;color:#5a4a2f;font:600 12px var(--serif);letter-spacing:.03em;text-transform:none;font-variant:small-caps}
+.fig{border:0;border-radius:0;background:none;margin:4px -6px 0}
+.vb{display:none}
+.lab{text-shadow:0 0 3px var(--paper),0 0 3px var(--paper),0 0 5px var(--paper)}
+.cap{color:#6b604f;text-align:center;margin:4px 6px 18px}
+.chip{border-color:#ddd5c4;background:var(--paper);color:#4a4338}
+table.tb th{border-bottom:1px solid #cfc6b3;color:#5a4a2f}
+table.tb th,table.tb td{border-bottom-color:#efe9dc}
+.vbar{gap:2px;right:6px;bottom:4px}
+.vbar button{border:0;background:transparent;color:#8a7f6c;font:500 11.5px/1 var(--sans);padding:8px 7px;min-width:0}
+.vbar button.on{background:transparent;color:var(--acc);font-weight:700}
+#bar{background:var(--paper);border-top:0;box-shadow:0 -6px 14px -10px rgba(92,70,30,.25)}
+#bar button,#bar .ic{background:#f3eee3}
