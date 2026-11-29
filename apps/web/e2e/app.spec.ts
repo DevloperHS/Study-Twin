@@ -272,7 +272,7 @@ test("consent errors name the failing part: API not running, anonymous sign-in o
   // The Next.js proxy answers a plain-text 500 when nothing listens at NEXT_PUBLIC_API_URL.
   await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 500, contentType: "text/plain", body: "Internal Server Error" }));
   await page.goto("/consent");
-  await expect(page.getByText("The API is not running")).toBeVisible();
+  await expect(page.getByText("The API is not answering")).toBeVisible();
   await expect(page.getByText("GET /api/v1/consent → 500")).toBeVisible();
 
   await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 401, json: { error: { code: "invalid_token", message: "Invalid token." } } }));
