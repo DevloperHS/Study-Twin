@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Card, CardLink, ErrorBox, Loading, MainButton, Muted, OfflineNote, Screen, Section, SourceLabel } from "./ui";
 import { PrerequisiteGraph } from "./PrerequisiteGraph";
 import { api } from "@/src/lib/api";
+import { diagnosticHref } from "@/src/lib/assess";
 import { useLoad } from "@/src/lib/useLoad";
 
 /** Chapter overview (GET /chapters/{id}) and its prerequisite graph (GET /graph/{chapter_id}). */
@@ -23,6 +24,9 @@ export function ChapterScreen({ id }: { id: string }) {
       {ch.data && (
         <>
           {ch.data.reviewed_by_person && <div className="mb-3"><SourceLabel label="Reviewed by a person" /></div>}
+          <Section title="Before you start">
+            <CardLink href={diagnosticHref(id)} title="Check what you know" sub="3 quick questions. A first guess, not a grade. You can skip." />
+          </Section>
           <Section title="What it covers">
             <p className="font-body text-[15px] leading-6 text-title">{ch.data.covers}</p>
           </Section>

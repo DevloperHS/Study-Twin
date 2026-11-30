@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { HomeLearn } from "@/components/app/HomeLearn";
 import { Empty, Screen } from "@/components/app/ui";
 import { topicsFor } from "@/lib/topics";
 import { useCurrentSubject } from "@/src/lib/current";
 
-/** Home: only the chapters of the open subject. A chapter opens: pick a study time → notes with a timer → quiz. */
+/**
+ * Home: the chapters of the open subject. A notes chapter opens: pick a study time → notes with a timer → quiz.
+ * Below them, chapters with API lessons (quick check, lessons, topic tests), when the subject has any.
+ */
 export default function HomePage() {
   const s = useCurrentSubject();
   const chapters = s ? topicsFor(s.id) : [];
@@ -52,6 +56,7 @@ export default function HomePage() {
           ),
         )}
       </ul>
+      {s && <HomeLearn subjectSlug={s.slug} />}
     </Screen>
   );
 }
