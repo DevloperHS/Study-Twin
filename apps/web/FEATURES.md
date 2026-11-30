@@ -17,7 +17,7 @@ There is no sign-in screen. On first use the app starts an anonymous Supabase se
 (`signInAnonymously`, project `ewxqfduojkefwbxperjo`), and every call sends that session's token.
 This needs three things:
 
-1. `NEXT_PUBLIC_SUPABASE_ANON_KEY` set in `apps/web/.env.local` (see `.env.example`). Without it, screens show "Not connected yet".
+1. `NEXT_PUBLIC_SUPABASE_ANON_KEY` set in the root `.env` (see `.env.example`; `apps/web/next.config.ts` loads it). Without it, screens show "Not connected yet".
 2. Anonymous sign-ins turned on in Supabase (Authentication → Providers).
 3. The API's `SUPABASE_JWT_SECRET` set to the project's JWT secret.
 4. The API running at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). The app reaches it through its own `/api/v1` proxy, so there is no CORS step.
@@ -35,7 +35,7 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/consent` | What is kept and why, "I agree" | `GET/POST /consent`, `PUT /subjects` | done |
 | `/home` | Home: only the chapters of the open subject (the notes books) | — | done |
 | `/study/[slug]` | Pick 15 / 25 / 45 minutes → the chapter's notes with a timer (server-kept) → when time is up or "Finish now", the session ends and the quiz opens | `POST /sessions`, `POST /sessions/{id}/end` | done |
-| `/study/[slug]/quiz` | Quiz for the chapter just studied | **none** | blocked |
+| `/study/[slug]/quiz` | Chapter quiz, one NEET-style question at a time with a flat 2D figure, answer check, explanation, final score and tier-wise result. Questions are static data in `src/data/quiz/` (nothing is sent to the API) | **none** | done (engine; question banks are being filled) |
 | `/settings` | Subject, question frequency, download my data, delete my data (with confirm) | `GET/PUT /subjects`, `GET/PUT /preferences`, `GET /me/export`, `DELETE /me` | done |
 | `/learn` | Chapters of the subject | `GET /subjects/{slug}/chapters` | done |
 | `/learn/chapter/[id]` | Chapter overview, topics, prerequisite map | `GET /chapters/{id}`, `GET /graph/{chapter_id}` | done |

@@ -13,7 +13,7 @@ export default function Page({ params }: PageProps<"/study/[slug]/quiz">) {
       {params.then((p) => {
         const e = readerEntry(p.slug);
         if (!e) notFound();
-        return <QuizScreen title={e.topic.title} />;
+        return <QuizScreen slug={p.slug} title={e.topic.title} />;
       })}
     </Suspense>
   );

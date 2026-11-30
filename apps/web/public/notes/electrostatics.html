@@ -168,6 +168,21 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #menu #bm{order:6;flex:1 1 100%;width:auto;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:flex-start;gap:10px;white-space:nowrap;background:#f5f6f7;box-shadow:none;line-height:1}
 #menu #bm::after{content:attr(aria-label);font:500 14px var(--sans)}
 #menu #bm svg{margin:0;flex:0 0 auto;width:22px;height:22px}
+/* Contents: the page list inside the menu (book/contents.js). The row keeps its look; the browser's own dropdown is not used. */
+#menu #bar .ic{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b94a3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px}
+#menu #bar .ic[aria-expanded="true"]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238b94a3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 15l6-6 6 6'/%3E%3C/svg%3E")}
+#menu #bar .ic select{pointer-events:none}
+#menu #bar .ic:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#toc{order:5;flex:1 1 100%;max-height:min(46vh,300px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:4px;border:1px solid #ece6d8;border-radius:12px;background:#fff;scrollbar-width:thin;scrollbar-color:#d9d2c3 transparent}
+#toc[hidden]{display:none}
+#menu #toc button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 10px;border-radius:9px;cursor:pointer;font:500 14px/1.3 var(--sans);color:#374151;-webkit-tap-highlight-color:transparent}
+#menu #toc button:hover{background:#f5f6f7}
+#menu #toc button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#toc .tn{flex:0 0 24px;text-align:right;font:700 11px var(--sans);font-variant-numeric:tabular-nums;color:#8b94a3}
+#toc .tt{flex:1 1 auto;min-width:0}
+#menu #toc button[aria-selected="true"]{background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc);font-weight:600}
+#toc [aria-selected="true"] .tn{color:var(--acc)}
+#toc [aria-selected="true"]::after{content:'';flex:0 0 14px;height:14px;background:var(--acc);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/contain no-repeat}
 #menu .mv{display:flex;gap:6px}
 #menu .mv button{flex:1;height:40px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;font:600 13px var(--sans);color:#374151;cursor:pointer}
 #menu .mv button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -1010,6 +1025,23 @@ function A3(a){ return V(a[0],a[1],a[2]); }
  /* A double-click (mouse) on a word or formula opens it too. */
  stack.addEventListener('dblclick',function(e){if(e.target.closest('.cv,.fig,#menu,#lens'))return;var blk=e.target.closest('[data-r]');if(!blk)return;var eq=blk.classList.contains('eq');
   var t=eq?'':String(window.getSelection()).trim();if(eq||t)openLens(eq?'this formula':t.slice(0,600),+blk.dataset.r,eq)});
+ /* ============ Contents: the page list, drawn in the book's own look inside the ⋮ menu ============
+    The template's Contents control is a hidden <select> over a label, so the browser draws its own grey list.
+    The select stays (it keeps the template's page sync and is the no-script fallback), but taps on the row
+    open this list instead. Picking a page turns to it and closes the menu. */
+ var tocRow=bar.querySelector('.ic'),toc=document.createElement('div');
+ toc.id='toc';toc.setAttribute('role','listbox');toc.setAttribute('aria-label','Contents');toc.hidden=true;bar.insertBefore(toc,tocRow.nextSibling);
+ tocRow.tabIndex=0;tocRow.setAttribute('role','button');tocRow.setAttribute('aria-haspopup','listbox');tocRow.setAttribute('aria-expanded','false');sel.tabIndex=-1;
+ function tocBuild(){toc.innerHTML='';pages.forEach(function(p,i){var b=document.createElement('button');b.type='button';b.setAttribute('role','option');b.setAttribute('aria-selected',i===cur);
+  b.innerHTML='<span class="tn"></span><span class="tt"></span>';b.firstChild.textContent=i+1;b.lastChild.textContent=p.querySelector('h1').textContent;
+  b.onclick=function(){tocOpen(false);openMenu(false);go(i)};toc.appendChild(b)})}
+ function tocOpen(on){if(on)tocBuild();toc.hidden=!on;tocRow.setAttribute('aria-expanded',on);if(on){var c=toc.querySelector('[aria-selected="true"]');if(c){toc.scrollTop=Math.max(0,c.offsetTop-toc.offsetTop-toc.clientHeight/2+c.offsetHeight/2)}}}
+ tocRow.addEventListener('click',function(e){e.preventDefault();tocOpen(toc.hidden)});
+ tocRow.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){e.preventDefault();tocOpen(true);var c=toc.querySelector('[aria-selected="true"]');if(c)c.focus()}});
+ toc.addEventListener('keydown',function(e){var o=[].slice.call(toc.children),i=o.indexOf(document.activeElement);
+  if(e.key==='ArrowDown'&&i<o.length-1){e.preventDefault();o[i+1].focus()}else if(e.key==='ArrowUp'&&i>0){e.preventDefault();o[i-1].focus()}
+  else if(e.key==='Escape'){e.stopPropagation();tocOpen(false);tocRow.focus()}});
+ mb.addEventListener('click',function(){tocOpen(false)});
  function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
  function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}

@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // The proxy to the API waits up to a minute (the default is 30 s), so a slow database call is not turned into an error.
+  experimental: { proxyTimeout: 60_000 },
   turbopack: {
     rules: {
       "*.css": {
