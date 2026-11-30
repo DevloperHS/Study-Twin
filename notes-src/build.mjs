@@ -30,7 +30,7 @@ const NEW_SOUND = "var TURN=null;function loadTurn(a){if(TURN!==null)return;TURN
 const turnStart = template.indexOf(" function clear(pg)"), turnEnd = template.indexOf(" function run(target");
 if (turnStart < 0 || turnEnd < turnStart) throw new Error("template page-turn functions not found");
 const OLD_TURN = template.slice(turnStart, turnEnd);
-const CURL = read("notes-src/book/curl.js") + read("notes-src/book/lens.js");
+const CURL = read("notes-src/book/curl.js") + read("notes-src/book/lens.js") + read("notes-src/book/contents.js");
 const hasTurn = existsSync(join(root, "apps/web/public/notes/page-turn.mp3"));
 // Sound is off until the student turns it on; the button shows a line speaker icon instead of an emoji.
 const OLD_SND = "cur=0,snd=true", OLD_ICON = "$('bm').textContent=snd?'🔊':'🔇'";

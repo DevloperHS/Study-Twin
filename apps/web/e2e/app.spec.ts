@@ -313,7 +313,8 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   await page.clock.fastForward("25:05");
   expect(body(await end)).toEqual({ outcome: "completed" });
   await expect(page).toHaveURL(/\/study\/electrostatics\/quiz$/);
-  await expect(page.getByText("Quiz not ready yet")).toBeVisible();
+  await expect(page.getByText("Time is up. Your study time was saved.")).toBeVisible();
+  await expect(page.getByText(/^Question 1 of \d+/)).toBeVisible();
   await s.check();
 });
 
@@ -325,8 +326,10 @@ test("study: Finish now ends the session and opens the quiz", async ({ page }) =
   await page.getByRole("button", { name: "Start 25 minutes" }).click();
   await page.getByRole("button", { name: "Finish now" }).click();
   await expect(page).toHaveURL(/\/study\/magnetism\/quiz$/);
-  await page.getByRole("link", { name: "Back to chapters" }).click();
-  await expect(page).toHaveURL(/\/home$/);
+  // One question at a time: pick an option, see whether it was right and why, then go on.
+  await page.getByRole("group", { name: "Options" }).getByRole("button").first().click();
+  await expect(page.getByRole("status").filter({ hasText: /Correct|Not correct/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Next question|See score/ })).toBeVisible();
 });
 
 test("bottom sheet: handle, Cancel, Escape, tap outside and drag down close it; focus stays inside", async ({ page }) => {
@@ -382,6 +385,8 @@ test("sign out of this phone: Supabase signs out everywhere and nothing of the s
   expect(new URL((await logout).url()).searchParams.get("scope")).toBe("global");
   await expect(page).toHaveURL(/\/$/);
   expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("studytwin")))).toEqual([]);
-  expect(await page.evaluate(async () => (await caches.keys()).length)).toBe(0);
+  // The service worker may rebuild its app-shell cache as soon as the welcome page loads; what matters is
+  // that nothing from before sign-out is left.
+  expect(await page.evaluate(async () => (await caches.keys()).includes("studytwin-test"))).toBe(false);
   await s.check();
 });
