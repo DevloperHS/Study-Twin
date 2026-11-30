@@ -1,7 +1,12 @@
 """App factory. Routers are mounted here as components land."""
 
-from fastapi import Depends, FastAPI
+import threading
+from contextlib import asynccontextmanager
 
+from fastapi import Depends, FastAPI
+from sqlalchemy import text
+
+from common.auth import get_engine
 from common.errors import install_error_handlers
 from content_topic.router import router as content_router
 from events_audit.router import router as events_router
@@ -14,8 +19,23 @@ from revision.router import router as revision_router
 from search.router import router as search_router
 
 
+def _warm_database() -> None:
+    """Open one database connection in the background at startup, so the first student does not wait for it."""
+    try:
+        with get_engine().connect() as conn:
+            conn.execute(text("SELECT 1"))
+    except Exception:  # the API still starts; the first request retries and reports the real error
+        pass
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    threading.Thread(target=_warm_database, daemon=True).start()
+    yield
+
+
 def create_app() -> FastAPI:
-    app = FastAPI(title="Study Twin API", version="0.1.0")
+    app = FastAPI(title="Study Twin API", version="0.1.0", lifespan=_lifespan)
     install_error_handlers(app)
 
     app.include_router(identity_consent_router)
