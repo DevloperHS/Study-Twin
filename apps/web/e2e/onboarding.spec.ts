@@ -147,9 +147,10 @@ test("Reader is a 390 px phone card, centred, on wide screens; unknown notes sho
   const box = await page.locator('iframe[title="Magnetism notes"]').boundingBox();
   expect(box!.width).toBe(390);
   expect(box!.x).toBe(305);
-  // The shell streams first (status 200), then Next.js shows its not-found page.
+  // The shell streams first (status 200), then the app's not-found page (app/not-found.tsx) shows.
   await page.goto("/reader/not-a-topic");
-  await expect(page.getByText("This page could not be found.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Go to Home" })).toHaveAttribute("href", "/home");
   await expect(page.locator("iframe")).toHaveCount(0);
 });
 

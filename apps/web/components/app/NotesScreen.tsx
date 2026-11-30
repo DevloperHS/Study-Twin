@@ -1,15 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, api, type S } from "@/src/lib/api";
 import { useCurrentSubject } from "@/src/lib/current";
-import { withOffline } from "@/src/lib/offline";
+import { updateKept, withOffline } from "@/src/lib/offline";
 import { useLoad } from "@/src/lib/useLoad";
 import { BottomSheet } from "./BottomSheet";
 import { Card, Chip, Confirm, Empty, ErrorBox, Loading, MainButton, Muted, OfflineNote, Screen, Section } from "./ui";
 
 type Notes = S["NoteList"] & { offlineCopyAt?: number };
+type Filters = { type?: S["SearchResult"]["type"]; onlySubject: boolean; chapterId?: string };
+
+/** Keeps the offline copies of the notes lists (offline.ts keys `notes.*`) in step with an edit or a delete. */
+function updateOfflineNotes(fn: (notes: S["NoteOut"][]) => S["NoteOut"][]) {
+  updateKept<S["NoteList"]>("notes.", (v) => ({ ...v, notes: fn(v.notes ?? []) }));
+}
 const TYPES: { v?: S["SearchResult"]["type"]; label: string }[] = [
   { label: "All" },
   { v: "note", label: "My notes" },
@@ -34,16 +40,30 @@ export function NotesScreen() {
   const [edit, setEdit] = useState<S["NoteOut"] | null>(null);
   const [del, setDel] = useState<S["NoteOut"] | null>(null);
   const [busy, setBusy] = useState(false);
+  const [delErr, setDelErr] = useState<ApiError>();
+  // Only the latest search may show its answer: an older, slower one is ignored.
+  const seq = useRef(0);
 
-  async function search(e?: React.FormEvent) {
+  async function search(e?: React.FormEvent | null, f: Filters = { type, onlySubject, chapterId }) {
     e?.preventDefault();
+    const n = ++seq.current;
     if (!q.trim()) return setFound({});
     setFound({ busy: true });
     try {
-      setFound({ data: await api.search({ q: q.trim(), type, subject: onlySubject ? slug : undefined, chapter_id: chapterId }) });
+      const data = await api.search({ q: q.trim(), type: f.type, subject: f.onlySubject ? slug : undefined, chapter_id: f.chapterId });
+      if (n === seq.current) setFound({ data });
     } catch (error) {
-      setFound({ error: error as ApiError });
+      if (n === seq.current) setFound({ error: error instanceof ApiError ? error : new ApiError(0, "unknown", "Search did not work. Please try again.") });
     }
+  }
+  /** A filter changed: if results are showing, search again with the new filters. */
+  const searching = !!(found.busy || found.data || found.error);
+  function filter(next: Partial<Filters>) {
+    const f = { type, onlySubject, chapterId, ...next };
+    setType(f.type);
+    setOnlySubject(f.onlySubject);
+    setChapterId(f.chapterId);
+    if (searching) void search(null, f);
   }
 
   return (
@@ -51,19 +71,19 @@ export function NotesScreen() {
       <form onSubmit={search} role="search" className="mb-3 flex gap-2">
         <label className="sr-only" htmlFor="q">Search</label>
         <input id="q" type="search" value={q} onChange={(e) => setQ(e.target.value)} maxLength={200} placeholder="Search notes and lessons" className="min-h-12 min-w-0 flex-1 rounded-[24px] border-2 border-chip px-4 font-body text-[15px]" />
-        <button type="submit" className="min-h-12 shrink-0 cursor-pointer rounded-[24px] border-0 bg-brand px-5 font-display text-base font-medium text-white">Search</button>
+        <button type="submit" className="press min-h-12 shrink-0 cursor-pointer rounded-[24px] border-0 bg-brand px-5 font-display text-base font-medium text-white">Search</button>
       </form>
       <div role="group" aria-label="Type" className="mb-2 flex gap-2 overflow-x-auto pb-1">
         {TYPES.map((t) => (
-          <Chip key={t.label} className="shrink-0" on={type === t.v} onClick={() => setType(t.v)}>{t.label}</Chip>
+          <Chip key={t.label} className="shrink-0" on={type === t.v} onClick={() => filter({ type: t.v })}>{t.label}</Chip>
         ))}
       </div>
       <div className="mb-4 flex flex-wrap gap-2">
-        {slug && <Chip on={onlySubject} onClick={() => setOnlySubject((v) => !v)}>Only {subject?.label}</Chip>}
+        {slug && <Chip on={onlySubject} onClick={() => filter({ onlySubject: !onlySubject })}>Only {subject?.label}</Chip>}
         {chapters.data && chapters.data.chapters.length > 0 && (
           <label className="flex min-h-11 items-center gap-2 font-body text-sm text-title">
             <span className="sr-only">Chapter</span>
-            <select value={chapterId || ""} onChange={(e) => setChapterId(e.target.value || undefined)} className="min-h-11 max-w-[220px] rounded-full border-2 border-chip bg-white px-3 font-body text-sm">
+            <select value={chapterId || ""} onChange={(e) => filter({ chapterId: e.target.value || undefined })} className="min-h-11 max-w-[220px] rounded-full border-2 border-chip bg-white px-3 font-body text-sm">
               <option value="">All chapters</option>
               {chapters.data.chapters.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
@@ -71,11 +91,25 @@ export function NotesScreen() {
         )}
       </div>
 
-      {(found.busy || found.data || found.error) && (
-        <Section title="Search results" action={<button type="button" onClick={() => setFound({})} className="min-h-11 cursor-pointer border-0 bg-transparent font-display text-sm text-brand">Clear</button>}>
+      {searching && (
+        <Section
+          title="Search results"
+          action={
+            <button
+              type="button"
+              onClick={() => {
+                seq.current++;
+                setFound({});
+              }}
+              className="press min-h-11 cursor-pointer border-0 bg-transparent font-display text-sm text-brand"
+            >
+              Clear
+            </button>
+          }
+        >
           <OfflineNote what="Search" />
           {found.busy && <Loading label="Searching…" />}
-          {found.error && <ErrorBox error={found.error} retry={search} />}
+          {found.error && <ErrorBox error={found.error} retry={() => void search()} />}
           {found.data?.notice && <Muted>{found.data.notice}</Muted>}
           {found.data && !found.data.results?.length && <Empty title="Nothing found">Try other words.</Empty>}
           {found.data?.results?.map((r) => <Result key={`${r.type}-${r.id}`} r={r} />)}
@@ -99,7 +133,14 @@ export function NotesScreen() {
             )}
             <div className="mt-2 flex gap-2">
               <Chip onClick={() => setEdit(n)}>Edit</Chip>
-              <Chip onClick={() => setDel(n)}>Delete</Chip>
+              <Chip
+                onClick={() => {
+                  setDelErr(undefined);
+                  setDel(n);
+                }}
+              >
+                Delete
+              </Chip>
             </div>
           </Card>
         ))}
@@ -111,6 +152,7 @@ export function NotesScreen() {
           onClose={() => setEdit(null)}
           onSaved={(n) => {
             if (notes.data) notes.setData({ ...notes.data, notes: notes.data.notes.map((x) => (x.id === n.id ? n : x)) });
+            updateOfflineNotes((list) => list.map((x) => (x.id === n.id ? n : x)));
             setEdit(null);
           }}
         />
@@ -118,19 +160,30 @@ export function NotesScreen() {
       <Confirm
         open={!!del}
         title="Delete this note?"
-        body="It is removed from your notes for good."
+        body={
+          <>
+            It is removed from your notes for good.
+            {delErr && (
+              <div className="mt-3">
+                <ErrorBox error={delErr} />
+              </div>
+            )}
+          </>
+        }
         confirm="Delete note"
         busy={busy}
         onClose={() => setDel(null)}
         onConfirm={async () => {
           if (!del) return;
           setBusy(true);
+          setDelErr(undefined);
           try {
             await api.deleteNote(del.id);
             if (notes.data) notes.setData({ ...notes.data, notes: notes.data.notes.filter((x) => x.id !== del.id) });
+            updateOfflineNotes((list) => list.filter((x) => x.id !== del.id));
             setDel(null);
           } catch (e) {
-            alert((e as ApiError).message);
+            setDelErr(e instanceof ApiError ? e : new ApiError(0, "unknown", "The note could not be deleted. Please try again."));
           }
           setBusy(false);
         }}
@@ -155,7 +208,8 @@ function Result({ r }: { r: S["SearchResult"] }) {
       <span className="mt-1 block font-body text-xs text-muted">Source: {r.source}</span>
     </>
   );
-  return href === "#" ? <Card>{body}</Card> : <Link href={href} className="block rounded-3xl border-2 border-chip bg-white p-4">{body}</Link>;
+  // A note result has no page of its own (the note is in "My notes" below), so it is shown as a plain card.
+  return href === "#" ? <Card>{body}</Card> : <Link href={href} className="press block rounded-3xl border-2 border-chip bg-white p-4 outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand">{body}</Link>;
 }
 
 function EditNote({ note, onClose, onSaved }: { note: S["NoteOut"]; onClose: () => void; onSaved: (n: S["NoteOut"]) => void }) {
@@ -175,7 +229,7 @@ function EditNote({ note, onClose, onSaved }: { note: S["NoteOut"]; onClose: () 
             try {
               onSaved(await api.editNote(note.id, { note: text }));
             } catch (e) {
-              setErr(e as ApiError);
+              setErr(e instanceof ApiError ? e : new ApiError(0, "unknown", "The note could not be saved. Please try again."));
             }
             setBusy(false);
           }}

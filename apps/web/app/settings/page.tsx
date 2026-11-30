@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Card, Chip, Confirm, ErrorBox, Loading, Muted, OfflineNote, Screen, SecondaryButton, Section } from "@/components/app/ui";
 import { SUBJECTS, type SubjectId } from "@/lib/subjects";
 import { ApiError, api, type S } from "@/src/lib/api";
@@ -27,14 +27,23 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState("");
   const [confirm, setConfirm] = useState(false);
   const [leave, setLeave] = useState(false);
+  const [busy, setBusy] = useState(false);
   async function signOut() {
     setBusy(true);
     await signOutEverywhere();
     await wipeDevice();
     router.replace("/");
   }
-  const [busy, setBusy] = useState(false);
 
+  // Quick taps on a setting are sent one after another (never in parallel), so the server ends on the last
+  // choice; and only the last tap's answer is shown, so the screen ends on it too.
+  const seq = useRef({ subject: 0, freq: 0 });
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const inOrder = <T,>(f: () => Promise<T>): Promise<T> => {
+    const p = queue.current.catch(() => {}).then(f);
+    queue.current = p;
+    return p;
+  };
   async function run(f: () => Promise<void>, ok: string) {
     setErr(undefined);
     setSaved("");
@@ -42,15 +51,25 @@ export default function SettingsPage() {
       await f();
       setSaved(ok);
     } catch (e) {
-      setErr(e as ApiError);
+      setErr(e instanceof ApiError ? e : new ApiError(0, "unknown", "That did not work. Please try again."));
     }
   }
-  const chooseSubject = (id: SubjectId) =>
-    run(async () => {
-      subjects.setData(await api.setSubjects([id]));
+  const chooseSubject = (id: SubjectId) => {
+    const n = ++seq.current.subject;
+    return run(async () => {
+      const res = await inOrder(() => api.setSubjects([id]));
+      if (n !== seq.current.subject) return;
+      subjects.setData(res);
       setCurrentSubject(id);
     }, "Subject saved.");
-  const chooseFreq = (v: Freq) => run(async () => prefs.setData(await api.setPreferences(v)), "Question setting saved.");
+  };
+  const chooseFreq = (v: Freq) => {
+    const n = ++seq.current.freq;
+    return run(async () => {
+      const res = await inOrder(() => api.setPreferences(v));
+      if (n === seq.current.freq) prefs.setData(res);
+    }, "Question setting saved.");
+  };
   const exportData = () =>
     run(async () => {
       const data = await api.exportData();
@@ -58,8 +77,12 @@ export default function SettingsPage() {
       const a = document.createElement("a");
       a.href = url;
       a.download = "study-twin-my-data.json";
+      a.rel = "noopener";
+      document.body.appendChild(a);
       a.click();
-      URL.revokeObjectURL(url);
+      a.remove();
+      // Safari and Firefox start the download after click() returns; revoking at once can cancel it.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
     }, "Your data was downloaded.");
   async function deleteAll() {
     setBusy(true);
@@ -80,7 +103,7 @@ export default function SettingsPage() {
     <Screen title="Settings" back="/home">
       <OfflineNote what="Changing settings" />
       <p aria-live="polite" className="sr-only">{saved}</p>
-      {saved && <p className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-brand">{saved}</p>}
+      {saved && <p className="motion-enter mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-brand">{saved}</p>}
       {err && <div className="mb-3"><ErrorBox error={err} /></div>}
       <Section title="Subject (one at a time)">
         {subjects.loading && <Loading />}

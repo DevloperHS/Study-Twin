@@ -45,7 +45,42 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
 
   /** Tap only (never long-press): a tap on a word or formula selects it; a tap elsewhere clears. */
   function onTap(e: React.MouseEvent) {
-    const el = (e.target as HTMLElement).closest<HTMLElement>("[data-piece],[data-fblock]");
+    select((e.target as HTMLElement).closest<HTMLElement>(PIECE));
+  }
+
+  /**
+   * Keyboard: each block is one Tab stop (its first word). Arrow keys move word by word through the lesson,
+   * Home / End jump to the first / last word of the block, Enter or Space selects like a tap, Escape clears.
+   */
+  function onKey(e: React.KeyboardEvent) {
+    const el = (e.target as HTMLElement).closest<HTMLElement>(PIECE);
+    if (!el) return;
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      select(el);
+      return;
+    }
+    if (e.key === "Escape" && tapped) {
+      e.preventDefault();
+      setTapped(null);
+      return;
+    }
+    const article = e.currentTarget as HTMLElement;
+    const all = Array.from(article.querySelectorAll<HTMLElement>(PIECE));
+    const inBlock = Array.from(el.closest("[data-block]")?.querySelectorAll<HTMLElement>(PIECE) ?? []);
+    const i = all.indexOf(el);
+    const to =
+      e.key === "ArrowRight" || e.key === "ArrowDown" ? all[i + 1]
+      : e.key === "ArrowLeft" || e.key === "ArrowUp" ? all[i - 1]
+      : e.key === "Home" ? inBlock[0]
+      : e.key === "End" ? inBlock[inBlock.length - 1]
+      : undefined;
+    if (!to) return;
+    e.preventDefault();
+    to.focus();
+  }
+
+  function select(el: HTMLElement | null) {
     const blockEl = el?.closest<HTMLElement>("[data-block]");
     if (!el || !blockEl) return setTapped(null);
     const blockId = blockEl.dataset.block!;
@@ -70,7 +105,7 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
             aria-pressed={pen}
             aria-label="Pen"
             onClick={() => { setPen((v) => !v); setTapped(null); setHint(undefined); setInkClear((n) => n + 1); }}
-            className={`relative z-40 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 ${pen ? "border-brand bg-brand text-white" : "border-chip bg-white text-brand"}`}
+            className={`press relative z-40 flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 ${pen ? "border-brand bg-brand text-white" : "border-chip bg-white text-brand"}`}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4zM14 7l3 3" /></svg>
           </button>
@@ -116,7 +151,16 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
         <p className="mb-3 font-body text-xs text-muted">Builds on: {concept.data.prerequisites.map((p) => p.name).join(", ")}</p>
       )}
       {lesson.data && (
-        <article onClick={onTap} onContextMenu={(e) => e.preventDefault()} className="flex flex-col gap-4 select-none [-webkit-touch-callout:none]">
+        <article
+          onClick={onTap}
+          onKeyDown={onKey}
+          onContextMenu={(e) => e.preventDefault()}
+          aria-describedby="lesson-keys"
+          className="motion-stagger flex flex-col gap-4 select-none [-webkit-touch-callout:none]"
+        >
+          <p id="lesson-keys" className="sr-only">
+            Use the arrow keys to move between words and formulas, and Enter to choose one to explain.
+          </p>
           {lesson.data.reviewed_by_person && <div><SourceLabel label="Reviewed by a person" /></div>}
           {blocks.length === 0 && <Muted>This lesson has no approved blocks yet.</Muted>}
           {blocks.map((b) => (
@@ -149,6 +193,9 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
 
 type Hl = { start: number; end: number } | { f: number };
 const HL = "rounded bg-[#cfeee9] outline outline-2 outline-[#0B685F]/40";
+/** A word or formula that can be chosen (by tap, or by keyboard). */
+const PIECE = "[data-piece],[data-fblock]";
+const FOCUS = "rounded-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand";
 
 /** After the last block: the topic test (graded by the API) and where this topic stands. */
 function EndOfLesson({ conceptId }: { conceptId: string }) {
@@ -171,7 +218,7 @@ export function Block({ block, hl, children, conceptId }: { block: S["BlockOut"]
   if (block.kind === "formula")
     return (
       <div id={`b-${block.id}`} data-block={block.id} data-kind="formula" className="overflow-x-auto rounded-2xl bg-page px-3 py-2 text-center">
-        <span data-fblock className={`inline-block cursor-pointer ${hl ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(block.body, true) }} />
+        <span data-fblock tabIndex={0} className={`inline-block cursor-pointer ${FOCUS} ${hl ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(block.body, true) }} />
         {children}
       </div>
     );
@@ -182,6 +229,8 @@ export function Block({ block, hl, children, conceptId }: { block: S["BlockOut"]
       </figure>
     );
   const ps = pieces(block.body);
+  // The first word or formula of the block is its Tab stop; the arrow keys reach the rest.
+  const firstPiece = ps.findIndex((p) => p.type !== "space");
   const on = (p: Piece) =>
     !!hl && p.type !== "space" && ("f" in hl ? p.type === "formula" && p.index === hl.f : p.start < hl.end && p.end > hl.start);
   return (
@@ -190,9 +239,9 @@ export function Block({ block, hl, children, conceptId }: { block: S["BlockOut"]
         p.type === "space" ? (
           <span key={i}>{p.text}</span>
         ) : p.type === "formula" ? (
-          <span key={i} data-piece={i} data-f={p.index} data-s={p.start} data-e={p.end} className={`cursor-pointer ${on(p) ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(p.tex) }} />
+          <span key={i} data-piece={i} data-f={p.index} data-s={p.start} data-e={p.end} tabIndex={i === firstPiece ? 0 : -1} className={`cursor-pointer ${FOCUS} ${on(p) ? HL : ""}`} dangerouslySetInnerHTML={{ __html: tex(p.tex) }} />
         ) : (
-          <span key={i} data-piece={i} data-w data-s={p.start} data-e={p.end} className={`cursor-pointer ${on(p) ? HL : ""}`}>{p.text}</span>
+          <span key={i} data-piece={i} data-w data-s={p.start} data-e={p.end} tabIndex={i === firstPiece ? 0 : -1} className={`cursor-pointer ${FOCUS} ${on(p) ? HL : ""}`}>{p.text}</span>
         ),
       )}
       {children}

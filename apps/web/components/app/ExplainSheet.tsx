@@ -12,7 +12,9 @@ export type Pick =
   | { blockId: string; kind: "term"; termId: string; text: string };
 
 type Mode = S["ExplainRequest"]["mode"];
-const MODES: { mode: "simpler" | "steps" | "example"; label: string }[] = [
+/** "Plain explanation" goes back to the first answer after trying another mode. */
+const MODES: { mode: "explain" | "simpler" | "steps" | "example"; label: string }[] = [
+  { mode: "explain", label: "Plain explanation" },
   { mode: "simpler", label: "Simpler" },
   { mode: "steps", label: "Show steps" },
   { mode: "example", label: "Give an example" },
@@ -45,7 +47,9 @@ export function ExplainSheet({
 }) {
   const [mode, setMode] = useState<Mode>("explain");
   const [res, setRes] = useState<{ key: string; data?: S["ExplainResponse"]; error?: ApiError }>({ key: "" });
-  const [saved, setSaved] = useState<string>();
+  /** Outcome of "Save as note". Only a success locks the button; after a failure the student can try again. */
+  const [saved, setSaved] = useState<{ ok: boolean; text: string }>();
+  const [saving, setSaving] = useState(false);
   const [report, setReport] = useState(false);
   const key = JSON.stringify([pick, mode]);
   const loading = res.key !== key;
@@ -64,7 +68,9 @@ export function ExplainSheet({
 
   async function save() {
     const d = res.data;
-    if (!d) return;
+    if (!d || saving) return;
+    setSaving(true);
+    setSaved(undefined);
     try {
       await api.addNote({
         text: pick.text.slice(0, 2000),
@@ -73,10 +79,12 @@ export function ExplainSheet({
         source_block_id: pick.blockId,
         concept_id: conceptId,
       });
-      setSaved("Saved to your notes.");
+      setSaved({ ok: true, text: "Saved to your notes." });
     } catch (e) {
-      setSaved((e as ApiError).code === "offline" ? "Saving needs internet." : (e as ApiError).message);
+      const err = e instanceof ApiError ? e : undefined;
+      setSaved({ ok: false, text: err?.code === "offline" ? "Saving needs internet. Try again when you are online." : `${err?.message || "Could not save the note."} You can try again.` });
     }
+    setSaving(false);
   }
 
   const d = !loading ? res.data : undefined;
@@ -85,14 +93,14 @@ export function ExplainSheet({
       <BottomSheet title="Explain" subtitle={<span className="line-clamp-2 font-serif">“{pick.text}”</span>} onClose={onClose} cancelLabel="Close">
         <div aria-live="polite">
           {loading && (
-            <div role="status" className="flex flex-col gap-2 py-1">
+            <div role="status" className="motion-fade flex flex-col gap-2 py-1">
               <span className="sr-only">Getting an explanation…</span>
-              {[0, 1, 2].map((i) => <div key={i} className="h-4 rounded-full bg-chip motion-safe:animate-pulse" style={{ width: `${90 - i * 18}%` }} />)}
+              {[0, 1, 2].map((i) => <div key={i} aria-hidden="true" className="skeleton h-4 rounded-full" style={{ width: `${90 - i * 18}%` }} />)}
             </div>
           )}
           {!loading && res.error && <ErrorBox error={res.error} />}
           {d && (
-            <>
+            <div className="motion-enter">
               <SourceLabel label={d.label} />
               {d.fallback && d.reason === "limit" && <p className="mt-2 font-body text-xs text-muted">You have asked a lot today, so this is the reviewed text from the lesson.</p>}
               <div className="mt-3 font-body text-[15px] leading-6 whitespace-pre-line text-title"><Rich text={d.text} /></div>
@@ -109,15 +117,15 @@ export function ExplainSheet({
                   </ul>
                 </div>
               )}
-              {saved && <p role="status" className="mt-3 font-body text-sm text-title">{saved}</p>}
-            </>
+              {saved && <p role="status" className={`motion-enter mt-3 font-body text-sm ${saved.ok ? "text-title" : "text-[#b42318]"}`}>{saved.text}</p>}
+            </div>
           )}
         </div>
         <div className="mt-3 flex flex-col">
           {MODES.map((m) => (
             <SheetItem key={m.mode} icon={ICONS[m.mode]} label={m.label} disabled={loading} pressed={mode === m.mode} onClick={() => { setSaved(undefined); setMode(m.mode); }} />
           ))}
-          <SheetItem icon={ICONS.save} label="Save as note" disabled={!d || !!saved} onClick={save} />
+          <SheetItem icon={ICONS.save} label={saving ? "Saving…" : "Save as note"} disabled={!d || saving || !!saved?.ok} onClick={save} />
           <SheetItem icon={ICONS.report} label="Report a problem" disabled={!d} onClick={() => setReport(true)} />
         </div>
       </BottomSheet>
