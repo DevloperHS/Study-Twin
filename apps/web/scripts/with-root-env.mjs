@@ -12,7 +12,11 @@ const { loadEnvConfig } = require("@next/env");
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const args = process.argv.slice(2);
+const before = new Set(Object.keys(process.env));
 loadEnvConfig(root, args[0] === "dev");
+// An empty line in the root .env (for example `NEXT_PUBLIC_SUPABASE_ANON_KEY=`) must not hide a value that
+// apps/web/.env.local provides: Next.js never overrides a variable that is already set, even to "".
+for (const k of Object.keys(process.env)) if (!before.has(k) && process.env[k] === "") delete process.env[k];
 
 const next = require.resolve("next/dist/bin/next");
 spawn(process.execPath, [next, ...args], { stdio: "inherit", env: process.env }).on("exit", (code, signal) => process.exit(code ?? (signal ? 1 : 0)));
