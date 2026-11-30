@@ -222,7 +222,7 @@ function Player({
           <p className="w-full font-body text-sm text-title">
             This question also needs a number{q.numeric.unit ? `, in ${q.numeric.unit} or another unit that fits` : ""}.
           </p>
-          <label className="flex flex-col gap-1 font-body text-sm text-title">
+          <label className="flex min-w-0 flex-1 flex-col gap-1 font-body text-sm text-title">
             Your number
             <input
               inputMode="decimal"
@@ -230,18 +230,18 @@ function Player({
               value={numeric.value}
               maxLength={40}
               onChange={(e) => setNumeric((n) => ({ ...n, value: e.target.value }))}
-              className="min-h-12 w-36 rounded-xl border-2 border-chip px-3 text-base"
+              className="min-h-12 w-full rounded-xl border-2 border-chip px-3 text-base"
             />
           </label>
           {q.numeric.unit !== null && (
-            <label className="flex flex-col gap-1 font-body text-sm text-title">
+            <label className="flex min-w-0 flex-1 flex-col gap-1 font-body text-sm text-title">
               Unit
               <input
                 disabled={!!result}
                 value={numeric.unit}
                 maxLength={30}
                 onChange={(e) => setNumeric((n) => ({ ...n, unit: e.target.value }))}
-                className="min-h-12 w-28 rounded-xl border-2 border-chip px-3 text-base"
+                className="min-h-12 w-full rounded-xl border-2 border-chip px-3 text-base"
               />
             </label>
           )}
