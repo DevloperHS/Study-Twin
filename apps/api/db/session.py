@@ -19,8 +19,17 @@ from db import config
 
 
 def create_app_engine(url: str | URL | None = None, **kw) -> Engine:
-    """Engine for the API: the app role, so row-level security applies."""
-    return create_engine(url or config.app_url(), pool_pre_ping=True, **kw)
+    """Engine for the API: the app role, so row-level security applies.
+
+    The database may be far from the API (Supabase pooler). A fresh connection can take seconds, so connections are
+    kept alive with TCP keepalives and recycled before the pooler drops them, and a hung connect gives up after 10 s.
+    """
+    opts = {
+        "pool_pre_ping": True,
+        "pool_recycle": 240,
+        "connect_args": {"connect_timeout": 10, "keepalives": 1, "keepalives_idle": 30, "keepalives_interval": 10, "keepalives_count": 3},
+    }
+    return create_engine(url or config.app_url(), **{**opts, **kw})
 
 
 def create_owner_engine(url: str | URL | None = None, **kw) -> Engine:
