@@ -127,6 +127,14 @@ const patch = <T>(p: string, b: unknown) => request<T>("PATCH", p, b);
 const del = <T>(p: string) => request<T>("DELETE", p);
 const enc = encodeURIComponent;
 
+/** The three kinds of assessment run. The API keeps one route group per kind. */
+export type RunKind = S["RunOut"]["kind"];
+export const RUN_BASE: Record<RunKind, string> = {
+  diagnostic: "/assessment/diagnostics",
+  topic_test: "/assessment/tests",
+  root_check: "/assessment/root-checks",
+};
+
 /* ---------------- identity & consent ---------------- */
 export const api = {
   consent: () => get<S["ConsentStatusOut"]>("/consent"),
@@ -171,6 +179,23 @@ export const api = {
   challengeBelief: (id: string, reason: string) => post<S["BeliefItem"]>(`/diagnosis/beliefs/${enc(id)}/challenge`, { reason }),
   rootCause: (conceptId: string) => get<S["WalkView"]>(`/diagnosis/root-cause/${enc(conceptId)}`),
   chooseRootCause: (conceptId: string, choice: S["ChoiceIn"]["choice"]) => post<S["WalkView"]>(`/diagnosis/root-cause/${enc(conceptId)}/choose`, { choice }),
+
+  /* ---------------- assessment: diagnostic, topic test, root check ---------------- */
+  /** POST answers 201 for a new run and 200 when the open one is resumed; both return the run. */
+  startDiagnostic: (body: S["DiagnosticStartIn"]) => post<S["RunOut"]>("/assessment/diagnostics", body),
+  startTest: (body: S["TestStartIn"]) => post<S["RunOut"]>("/assessment/tests", body),
+  startRootCheck: (conceptId: string) => post<S["RunOut"]>("/assessment/root-checks", { concept_id: conceptId }),
+  run: (kind: RunKind, id: string) => get<S["RunOut"]>(`${RUN_BASE[kind]}/${enc(id)}`),
+  answer: (kind: RunKind, id: string, body: S["AnswerIn"]) => post<S["AnswerOut"]>(`${RUN_BASE[kind]}/${enc(id)}/answers`, body),
+  /** Only diagnostics can skip a question. */
+  skip: (id: string, questionId: string) => post<S["SkipOut"]>(`/assessment/diagnostics/${enc(id)}/skip`, { question_id: questionId }),
+  finish: (kind: RunKind, id: string) => post<S["RunOut"]>(`${RUN_BASE[kind]}/${enc(id)}/finish`),
+  openRuns: () => get<S["OpenRuns"]>("/assessment/runs/in-progress"),
+
+  /* ---------------- interactive visuals ---------------- */
+  visualBlock: (blockId: string) => get<S["InteractiveBlockOut"]>(`/visuals/blocks/${enc(blockId)}`),
+  visualPlan: (blockId: string) => get<S["PlanOut"]>(`/visuals/blocks/${enc(blockId)}/plan`),
+  conceptMap: (q: { chapter_id?: string; subject?: string }) => get<S["ConceptMapOut"]>("/visuals/concept-map", q),
 
   /* ---------------- study timer, events, reports ---------------- */
   startSession: (body: S["StartBody"]) => post<S["SessionView"]>("/sessions", body),
