@@ -23,7 +23,7 @@ export function SubjectButton({ label, exams, icon, selected, tabIndex, onSelect
       tabIndex={tabIndex}
       onClick={onSelect}
       onKeyDown={onKeyDown}
-      className="group flex cursor-pointer flex-col items-center rounded-3xl border-0 bg-transparent p-0 outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
+      className="press group flex cursor-pointer flex-col items-center rounded-3xl border-0 bg-transparent p-0 outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
     >
       <span
         className={`relative flex size-[116px] items-center justify-center rounded-full border-3 transition-colors duration-200 ${

@@ -73,7 +73,7 @@ export function PrerequisiteGraph({ graph, chapterId }: { graph: S["Graph"]; cha
                 key={c.id}
                 data-node={c.id}
                 href={`/learn/concept/${c.id}`}
-                className={`flex min-h-11 max-w-[200px] items-center rounded-2xl border-2 px-3 py-2 text-center font-display text-[13px] leading-4 font-medium ${
+                className={`press flex min-h-11 max-w-[200px] items-center rounded-2xl border-2 px-3 py-2 text-center font-display text-[13px] leading-4 font-medium ${
                   c.chapter_id === chapterId ? "border-brand bg-white text-title" : "border-chip bg-chip text-chip-label"
                 }`}
               >

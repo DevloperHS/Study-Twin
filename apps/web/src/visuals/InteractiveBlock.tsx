@@ -135,7 +135,7 @@ export function InteractiveBlock({ block, plan: given, data }: Props) {
             type="button"
             aria-expanded={why}
             onClick={() => setWhy((w) => !w)}
-            className="min-h-11 cursor-pointer border-0 bg-transparent p-0 font-body text-sm text-brand underline"
+            className="press min-h-11 cursor-pointer border-0 bg-transparent p-0 font-body text-sm text-brand underline"
             data-testid="why-version"
           >
             Why this version?

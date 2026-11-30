@@ -18,7 +18,7 @@ export default function HomePage() {
       title={s ? s.label : "Study Twin"}
       back="none"
       right={
-        <Link href="/settings" aria-label="Settings" className="flex size-11 shrink-0 items-center justify-center rounded-full text-brand outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand">
+        <Link href="/settings" aria-label="Settings" className="press flex size-11 shrink-0 items-center justify-center rounded-full text-brand outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
@@ -28,13 +28,13 @@ export default function HomePage() {
     >
       <h2 className="mb-3 font-display text-xs font-bold tracking-[0.08em] text-brand uppercase">Chapters</h2>
       {s && chapters.length === 0 && <Empty title="Chapters coming soon">Notes for {s.label} are being written.</Empty>}
-      <ul className="flex flex-col gap-3">
+      <ul className="motion-stagger flex flex-col gap-3">
         {chapters.map((t) =>
           t.notes.status === "reader" ? (
             <li key={t.id}>
               <Link
                 href={`/study/${t.id}`}
-                className="flex min-h-16 items-center justify-between gap-3 rounded-3xl border-2 border-chip bg-white p-4 outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
+                className="press flex min-h-16 items-center justify-between gap-3 rounded-3xl border-2 border-chip bg-white p-4 outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
               >
                 <span className="min-w-0">
                   <span className="block font-display text-[15px] leading-[22px] font-semibold text-title">{t.title}</span>

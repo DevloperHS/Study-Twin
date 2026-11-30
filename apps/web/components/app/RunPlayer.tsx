@@ -166,7 +166,7 @@ function Player({
         {q.concept_name ? ` · ${q.concept_name}` : ""}
       </p>
       <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
-        <div className="h-full bg-brand" style={{ width: `${(run.progress.done / Math.max(1, total)) * 100}%` }} />
+        <div className="progress-fill h-full w-full bg-brand" style={{ transform: `scaleX(${(result ? result.progress.done : run.progress.done) / Math.max(1, total)})` }} />
       </div>
       {kind === "topic_test" && frequencyNote(run.question_frequency) && <p className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">{frequencyNote(run.question_frequency)}</p>}
       {run.notes.map((n) => (
@@ -181,7 +181,7 @@ function Player({
           {q.options.map((o) => {
             const on = selected.includes(o.id);
             return (
-              <label key={o.id} className={`${OPTION} ${on ? "border-brand bg-page" : "border-chip bg-white"}`}>
+              <label key={o.id} className={`${OPTION} ${result ? "" : "press"} ${on ? "border-brand bg-page" : "border-chip bg-white"}`}>
                 <input
                   type={q.kind === "msq" ? "checkbox" : "radio"}
                   name={`q-${q.id}`}
@@ -200,7 +200,7 @@ function Player({
             );
           })}
           {q.kind === "msq" && (
-            <label className={`${OPTION} ${none ? "border-brand bg-page" : "border-chip bg-white"}`}>
+            <label className={`${OPTION} ${result ? "" : "press"} ${none ? "border-brand bg-page" : "border-chip bg-white"}`}>
               <input
                 type="checkbox"
                 name={`q-${q.id}`}
@@ -255,7 +255,7 @@ function Player({
             {confidenceChoices.map((c) => (
               <label
                 key={c.value}
-                className={`relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border-2 border-solid px-2 text-center font-display text-sm font-medium focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand ${
+                className={`press relative flex min-h-11 flex-1 cursor-pointer items-center justify-center rounded-full border-2 border-solid px-2 text-center font-display text-sm font-medium focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-brand ${
                   confidence === c.value ? "border-brand bg-brand text-white" : "border-chip bg-white text-title"
                 }`}
               >
@@ -275,7 +275,7 @@ function Player({
       )}
 
       {result && (
-        <div role="status" className="mt-4 rounded-2xl bg-page px-4 py-3">
+        <div role="status" className={`mt-4 rounded-2xl bg-page px-4 py-3 ${result.band === "passed" ? "motion-pop" : "motion-enter"}`}>
           <p className="font-display text-lg font-semibold text-title" data-testid="answer-result">{bandLabel(result.band)}</p>
           <Muted>{result.finished ? "That was the last question." : "Your answer was saved."}</Muted>
         </div>

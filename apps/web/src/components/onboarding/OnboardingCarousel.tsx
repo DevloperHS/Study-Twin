@@ -201,7 +201,7 @@ export function OnboardingCarousel({ slides = ONBOARDING_SLIDES }: { slides?: On
         <button
           type="button"
           onClick={() => (last ? router.push(NEXT_HREF) : go(index + 1))}
-          className="mt-6 flex h-[60px] w-[204px] cursor-pointer items-center justify-center rounded-[30px] border-0 bg-black font-display text-xl leading-none tracking-[-0.02em] text-white outline-offset-4 transition-transform duration-150 outline-none focus-visible:outline-3 focus-visible:outline-brand active:scale-[0.97]"
+          className="mt-6 flex h-[60px] w-[204px] cursor-pointer items-center justify-center rounded-[30px] border-0 bg-black font-display text-xl leading-none tracking-[-0.02em] text-white press outline-offset-4 outline-none focus-visible:outline-3 focus-visible:outline-brand"
         >
           {last ? "Let's go" : "Next"}
         </button>

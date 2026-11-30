@@ -15,7 +15,7 @@ export function Btn({ children, onClick, pressed, disabled, testId, label }: { c
       aria-label={label}
       disabled={disabled}
       data-testid={testId}
-      className={`${BASE} ${pressed ? "border-brand bg-brand text-white" : "border-chip bg-white text-title"}`}
+      className={`press ${BASE} ${pressed ? "border-brand bg-brand text-white" : "border-chip bg-white text-title"}`}
     >
       {children}
     </button>

@@ -12,20 +12,182 @@ body {
   font-family: var(--font-body);
 }
 
+/*
+ * Motion tokens: the one place for durations, easings and distances. Every animation in the app uses these
+ * (the utilities below, and BottomSheet's close timer through src/lib/motion.ts). Motion only ever touches
+ * transform and opacity, so it never moves layout and stays on the compositor.
+ */
+:root {
+  --motion-press: 120ms; /* press feedback */
+  --motion-fast: 160ms; /* exits: sheet closing, scrim fading out */
+  --motion-base: 220ms; /* enters: screens, cards, sheets, feedback */
+  --motion-slow: 320ms; /* progress bars, answer feedback */
+  --motion-stagger: 35ms; /* gap between list items entering */
+  --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-sheet: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --motion-shift: 8px; /* how far things rise as they enter */
+  --motion-press-scale: 0.97;
+  --motion-pop-scale: 1.015;
+  --motion-nudge: 3px;
+}
+
+/* Reduced motion: nothing moves or scales; changes are instant. */
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-shift: 0px;
+    --motion-press-scale: 1;
+    --motion-pop-scale: 1;
+    --motion-nudge: 0px;
+  }
   *,
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
   }
 }
 
-
-/* Bottom sheet: slides up, scrim fades in. */
-@keyframes sheet-up {
-  from { transform: translateY(100%); }
+@keyframes motion-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-shift), 0);
+  }
 }
-@keyframes sheet-fade {
-  from { opacity: 0; }
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes motion-sheet-up {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+}
+@keyframes motion-pop {
+  50% {
+    transform: scale(var(--motion-pop-scale));
+  }
+}
+@keyframes motion-nudge {
+  25% {
+    transform: translate3d(calc(-1 * var(--motion-nudge)), 0, 0);
+  }
+  75% {
+    transform: translate3d(var(--motion-nudge), 0, 0);
+  }
+}
+@keyframes motion-shimmer {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+/* A screen, card or message entering: short fade and a small rise. "backwards" so no transform is left behind
+   (a leftover transform would make position: fixed children, such as bottom sheets, scroll with the page). */
+@utility motion-enter {
+  animation: motion-enter var(--motion-base) var(--motion-ease-out) backwards;
+}
+@utility motion-fade {
+  animation: motion-fade var(--motion-base) var(--motion-ease-out) backwards;
+}
+/* The children of a list enter one after another; the stagger stops after the sixth item so long lists are not slow. */
+@utility motion-stagger {
+  & > * {
+    animation: motion-enter var(--motion-base) var(--motion-ease-out) backwards;
+  }
+  & > :nth-child(2) {
+    animation-delay: var(--motion-stagger);
+  }
+  & > :nth-child(3) {
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+  & > :nth-child(4) {
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+  & > :nth-child(5) {
+    animation-delay: calc(var(--motion-stagger) * 4);
+  }
+  & > :nth-child(n + 6) {
+    animation-delay: calc(var(--motion-stagger) * 5);
+  }
+}
+
+/* Press feedback for buttons, chips and cards. */
+@utility press {
+  transition:
+    transform var(--motion-press) var(--motion-ease-out),
+    opacity var(--motion-press) var(--motion-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    transform: scale(var(--motion-press-scale));
+  }
+}
+/* Press feedback for full-width rows, where a scale would look odd. */
+@utility press-fade {
+  transition: opacity var(--motion-press) var(--motion-ease-out);
+  -webkit-tap-highlight-color: transparent;
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    opacity: 0.6;
+  }
+}
+
+/* Loading placeholder: a soft light sweeps across. With reduced motion it is a still block. */
+@utility skeleton {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--color-chip);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translate3d(-100%, 0, 0);
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.6), transparent);
+    animation: motion-shimmer 1.4s ease-in-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+
+/* Progress bar fill: set transform: scaleX(0…1) inline; it grows from the left. */
+@utility progress-fill {
+  transform-origin: left center;
+  transition: transform var(--motion-slow) var(--motion-ease-out);
+}
+
+/* Answer feedback: a right answer lifts gently, a wrong one shifts a few pixels once. */
+@utility motion-pop {
+  animation: motion-pop var(--motion-slow) var(--motion-ease-out);
+}
+@utility motion-nudge {
+  animation: motion-nudge var(--motion-slow) var(--motion-ease-out);
+}
+
+/* Bottom sheet (components/app/BottomSheet.tsx): slides up, scrim fades; on close both leave faster. */
+@utility motion-sheet-in {
+  animation: motion-sheet-up var(--motion-base) var(--motion-ease-sheet);
+  transition: transform var(--motion-base) var(--motion-ease-sheet);
+}
+@utility motion-sheet-out {
+  transform: translate3d(0, 100%, 0);
+  transition: transform var(--motion-fast) var(--motion-ease-in);
+}
+@utility motion-scrim-out {
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--motion-ease-in);
+}
+
+/* Headings focused after a route change (components/RouteFocus.tsx) need no ring: they are not controls. */
+h1[tabindex="-1"]:focus {
+  outline: none;
 }
