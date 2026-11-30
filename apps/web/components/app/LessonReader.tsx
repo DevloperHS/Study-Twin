@@ -9,7 +9,9 @@ import { ExplainSheet, type Pick } from "./ExplainSheet";
 import { PencilLayer, type Ink } from "./PencilLayer";
 import { Refreshers } from "./Refreshers";
 import { ReportSheet } from "./ReportSheet";
-import { Chip, ErrorBox, Loading, MainButton, Muted, Screen, SecondaryButton, SourceLabel } from "./ui";
+import { topicTestHref } from "@/src/lib/assess";
+import { LazyInteractiveBlock } from "@/src/visuals/LazyInteractiveBlock";
+import { CardLink, Chip, ErrorBox, Loading, MainButton, Muted, Screen, SecondaryButton, Section, SourceLabel } from "./ui";
 
 type Lesson = S["Lesson"] & { offlineCopyAt?: number };
 type Concept = S["content_topic__router__ConceptDetail"] & { offlineCopyAt?: number };
@@ -118,10 +120,11 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
           {lesson.data.reviewed_by_person && <div><SourceLabel label="Reviewed by a person" /></div>}
           {blocks.length === 0 && <Muted>This lesson has no approved blocks yet.</Muted>}
           {blocks.map((b) => (
-            <Block key={b.id} block={b} hl={pick && pick.blockId === b.id ? highlight(pick, b) : undefined} />
+            <Block key={b.id} block={b} conceptId={conceptId} hl={pick && pick.blockId === b.id ? highlight(pick, b) : undefined} />
           ))}
         </article>
       )}
+      {blocks.length > 0 && <EndOfLesson conceptId={conceptId} />}
       {ask && (
         <ExplainSheet
           pick={ask}
@@ -147,7 +150,24 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
 type Hl = { start: number; end: number } | { f: number };
 const HL = "rounded bg-[#cfeee9] outline outline-2 outline-[#0B685F]/40";
 
-export function Block({ block, hl, children }: { block: S["BlockOut"]; hl?: Hl; children?: React.ReactNode }) {
+/** After the last block: the topic test (graded by the API) and where this topic stands. */
+function EndOfLesson({ conceptId }: { conceptId: string }) {
+  return (
+    <Section title="Done reading?">
+      <CardLink href={topicTestHref(conceptId)} title="Take the topic test" sub="3 questions. Your answers update where this topic stands." />
+      <CardLink href={`/progress/concept/${conceptId}`} title="Where this topic stands" sub="Your answers so far, and a check of earlier topics if you keep missing it." />
+    </Section>
+  );
+}
+
+export function Block({ block, hl, children, conceptId }: { block: S["BlockOut"]; hl?: Hl; children?: React.ReactNode; conceptId?: string }) {
+  if (block.kind === "interactive")
+    return (
+      <div id={`b-${block.id}`} data-block={block.id} data-kind="interactive">
+        <LazyInteractiveBlock block={block} conceptId={conceptId} />
+        {children}
+      </div>
+    );
   if (block.kind === "formula")
     return (
       <div id={`b-${block.id}`} data-block={block.id} data-kind="formula" className="overflow-x-auto rounded-2xl bg-page px-3 py-2 text-center">
