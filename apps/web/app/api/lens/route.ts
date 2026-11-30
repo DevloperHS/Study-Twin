@@ -45,12 +45,15 @@ async function answer(req: Request): Promise<Response> {
   const { key, model, small } = await geminiConfig();
   if (!key) return json(503, "ai_not_configured", "AI answers are not set up on this server yet (GEMINI_API_KEY).");
 
+  // Same rule as src/lib/session.ts: only development falls back to the team's dev project.
+  const supabaseUrl = (
+    process.env.LENS_SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    (process.env.NODE_ENV !== "production" ? "https://ewxqfduojkefwbxperjo.supabase.co" : "")
+  ).replace(/\/$/, "");
+  if (!supabaseUrl) return json(503, "not_configured", "Sign-in is not set up on this server yet.");
   const token = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
-  const user = await verifyUser(
-    token,
-    (process.env.LENS_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ewxqfduojkefwbxperjo.supabase.co").replace(/\/$/, ""),
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",
-  );
+  const user = await verifyUser(token, supabaseUrl, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
   if (!user) return json(401, "not_signed_in", "Open Study Twin first so you are signed in, then ask again.");
 
   let body: { book?: string; blockId?: number | null; selection?: string; question?: string; history?: Turn[]; full?: boolean };

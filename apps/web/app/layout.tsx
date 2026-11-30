@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Roboto } from "next/font/google";
+import { Suspense } from "react";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
+import { RouteFocus } from "@/components/RouteFocus";
 import "katex/dist/katex.min.css";
 import "./globals.css";
 
@@ -39,6 +41,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <RegisterServiceWorker />
+        {/* usePathname suspends on routes whose params are only known at request time (cacheComponents). */}
+        <Suspense fallback={null}>
+          <RouteFocus />
+        </Suspense>
       </body>
     </html>
   );

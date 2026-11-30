@@ -1,6 +1,7 @@
 "use client";
 
 import { PHONE } from "@/components/app/ui";
+import { canGoBackInApp } from "@/src/lib/nav";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { READER_COPY } from "@/lib/copy";
@@ -174,7 +175,7 @@ export function NotesReader({ title, meta, src, external = false, backHref }: Pr
 
   const goBack = () => {
     // A link opened straight into the reader has no in-app page to go back to.
-    if (window.history.length > 1) router.back();
+    if (canGoBackInApp()) router.back();
     else router.push(backHref);
   };
 
@@ -223,7 +224,7 @@ export function NotesReader({ title, meta, src, external = false, backHref }: Pr
               type="button"
               onClick={goBack}
               aria-label={READER_COPY.back}
-              className="flex size-12 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-white outline-offset-[-6px] focus-visible:outline-3 focus-visible:outline-white"
+              className="press flex size-12 shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent text-white outline-offset-[-6px] focus-visible:outline-3 focus-visible:outline-white"
             >
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
                 <path d="M19 12H5M11 5l-7 7 7 7" />

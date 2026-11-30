@@ -23,12 +23,25 @@ export class ApiError extends Error {
     public status: number,
     public code: string,
     message: string,
-    /** The request that failed, e.g. "GET /api/v1/consent → 500", shown under the error. */
+    /** The request that failed, e.g. "GET /api/v1/consent → 500". Shown in development builds only. */
     public request?: string,
+    /** How to fix it, for developers (env names, project ref). Shown in development builds only. */
+    public detail?: string,
   ) {
     super(message);
   }
 }
+
+/** What a student sees when signing in (or the server's check of the sign-in) fails. Developers get `detail`. */
+const SIGN_IN_TROUBLE = "Study Twin could not sign you in just now. Please try again in a few minutes.";
+const STUDENT_MESSAGE: Record<string, string> = {
+  not_configured: SIGN_IN_TROUBLE,
+  no_session: SIGN_IN_TROUBLE,
+  anon_disabled: SIGN_IN_TROUBLE,
+  bad_anon_key: SIGN_IN_TROUBLE,
+  token_rejected: SIGN_IN_TROUBLE,
+  supabase_unreachable: "Study Twin could not reach its sign-in service. Check your internet connection and try again.",
+};
 
 const BASE = "/api/v1";
 const consentListeners = new Set<() => void>();
@@ -86,7 +99,7 @@ export async function request<T>(method: string, path: string, body?: unknown, q
   try {
     token = await accessToken();
   } catch (e) {
-    if (e instanceof SessionError) throw new ApiError(0, e.code, e.message, "Supabase anonymous sign-in");
+    if (e instanceof SessionError) throw new ApiError(0, e.code, STUDENT_MESSAGE[e.code] ?? SIGN_IN_TROUBLE, "Supabase anonymous sign-in", e.message);
     throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
   }
   let res: Response;
@@ -110,8 +123,9 @@ export async function request<T>(method: string, path: string, body?: unknown, q
     if (res.status === 401)
       Object.assign(err, {
         code: "token_rejected",
-        message:
-          "The API did not accept the Supabase sign-in token. In the repo's .env, either set SUPABASE_JWT_SECRET to the JWT secret of project ewxqfduojkefwbxperjo (legacy HS256), or leave it empty and set SUPABASE_JWKS_URL=https://ewxqfduojkefwbxperjo.supabase.co/auth/v1/.well-known/jwks.json (newer signing keys). Then restart the API.",
+        message: STUDENT_MESSAGE.token_rejected,
+        detail:
+          "The API did not accept the Supabase sign-in token. In the repo's .env, either set SUPABASE_JWT_SECRET to the JWT secret of the Supabase project in NEXT_PUBLIC_SUPABASE_URL (legacy HS256), or leave it empty and set SUPABASE_JWKS_URL=<project URL>/auth/v1/.well-known/jwks.json (newer signing keys). Then restart the API.",
       });
     if (res.status === 403 && err.code === "consent_required") consentListeners.forEach((fn) => fn());
     throw err;
@@ -214,6 +228,13 @@ export function sendEvent(ev: S["EventBatch"]["events"][number]): void {
   queue.push({ occurred_at: new Date().toISOString(), ...ev });
   clearTimeout(timer);
   timer = setTimeout(flushEvents, queue.length >= 20 ? 0 : 3000);
+}
+/** Drops every queued signal and the pending send. Called when the student signs out or deletes their data, so
+ * the old account's signals are never sent with the next (new anonymous) session. */
+export function clearEvents(): void {
+  clearTimeout(timer);
+  timer = undefined;
+  queue = [];
 }
 export async function flushEvents(): Promise<void> {
   if (!queue.length || isOffline()) return;

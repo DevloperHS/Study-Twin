@@ -9,12 +9,18 @@
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-/** Project ref ewxqfduojkefwbxperjo (public). Override with NEXT_PUBLIC_SUPABASE_URL. */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ewxqfduojkefwbxperjo.supabase.co";
+/**
+ * The Supabase project, from NEXT_PUBLIC_SUPABASE_URL. Development builds fall back to the team's dev project
+ * (public ref) so `npm run dev` works with only the anon key set. Production builds never guess: without the
+ * URL every call fails with `not_configured`, instead of quietly signing students in to some other project.
+ */
+const DEV_SUPABASE_URL = "https://ewxqfduojkefwbxperjo.supabase.co";
+export const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || (process.env.NODE_ENV !== "production" ? DEV_SUPABASE_URL : "")).replace(/\/$/, "");
 const ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 let client: SupabaseClient | null = null;
 function supabase(): SupabaseClient {
+  if (!SUPABASE_URL) throw new SessionError("not_configured", "This app is not connected to Supabase yet (NEXT_PUBLIC_SUPABASE_URL is missing from this build).");
   if (!ANON_KEY) throw new SessionError("not_configured", "This app is not connected to Supabase yet (NEXT_PUBLIC_SUPABASE_ANON_KEY is missing).");
   client ??= createClient(SUPABASE_URL, ANON_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: "studytwin.auth" },
@@ -35,7 +41,7 @@ function sessionError(message = ""): SessionError {
   if (m.includes("anonymous sign-ins are disabled") || m.includes("anonymous_provider_disabled"))
     return new SessionError("anon_disabled", "Anonymous sign-ins are turned off in Supabase. Turn them on in Authentication → Sign In / Providers → \"Allow anonymous sign-ins\".");
   if (m.includes("invalid api key") || m.includes("no api key") || m.includes("invalid jwt"))
-    return new SessionError("bad_anon_key", "Supabase did not accept NEXT_PUBLIC_SUPABASE_ANON_KEY. Copy the anon (public) key of project ewxqfduojkefwbxperjo again into apps/web/.env.local and restart npm run dev.");
+    return new SessionError("bad_anon_key", "Supabase did not accept NEXT_PUBLIC_SUPABASE_ANON_KEY. Copy the anon (public) key of the project in NEXT_PUBLIC_SUPABASE_URL again into apps/web/.env.local and restart npm run dev.");
   if (m.includes("failed to fetch") || m.includes("network") || m.includes("load failed"))
     return new SessionError("supabase_unreachable", `Could not reach Supabase at ${SUPABASE_URL}. Check your internet and NEXT_PUBLIC_SUPABASE_URL.`);
   return new SessionError("no_session", message || "Could not start a session.");
