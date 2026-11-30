@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import asyncio
 import dataclasses
+import os
 import sys
 from pathlib import Path
 
 from content_build.chain_maths import MATHS_CHAIN
 from content_build.drafts import OverviewDraft
-from content_build.env import load_env
+from content_build.env import load_env, load_settings_env
 from content_build.gateway import Gateway
 from content_build.pipeline import Pipeline
 from content_build.records import ConceptRecord
@@ -43,7 +44,7 @@ def _pipeline(chapters: list[ChapterSpec], gateway: Gateway | None) -> Pipeline:
 async def _build(chapters: list[ChapterSpec], writer: str | None = None) -> int:
     from llm import GeminiClient, LLMSettings
 
-    env = load_env(REPO_ROOT)
+    env = load_settings_env(REPO_ROOT, dict(os.environ))
     if not env.get("GEMINI_API_KEY"):
         print("GEMINI_API_KEY is not set in the repo-root .env")
         return 2

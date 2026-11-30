@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 
 from app import create_app
 from common import auth
+from db import config as dbconfig
 
 SECRET = "test-secret-which-is-long-enough-for-hs256-use"
 
@@ -21,7 +22,7 @@ def token(sub: str, *, secret=SECRET, exp_in=3600, aud="authenticated") -> str:
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setenv("SUPABASE_JWT_SECRET", SECRET)
-    monkeypatch.setenv("APP_DATABASE_URL", "postgresql+psycopg://studytwin_app:studytwin_app@localhost:54329/studytwin_test")
+    monkeypatch.setenv("APP_DATABASE_URL", dbconfig.app_url(dbconfig.test_owner_url()).render_as_string(hide_password=False))
     auth.get_engine.cache_clear()
     app = create_app()
     r = APIRouter()

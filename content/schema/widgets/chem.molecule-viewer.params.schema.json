@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "chem.molecule-viewer.params",
+  "title": "Molecule viewer parameters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "shape"
+  ],
+  "properties": {
+    "shape": {
+      "type": "string",
+      "enum": [
+        "linear",
+        "trigonal_planar",
+        "tetrahedral",
+        "trigonal_bipyramidal",
+        "octahedral",
+        "square_planar"
+      ]
+    },
+    "show_labels": {
+      "type": "boolean"
+    }
+  }
+}

@@ -13,6 +13,14 @@ from pathlib import Path
 
 from content_topic.loader import ChapterBundle, Issue, load_tree, resolve_root
 from content_topic.models import PURPOSE_OPTION_COUNT
+from content_topic.widgets import (
+    CONCEPT_MAP,
+    CONCEPT_MAP_PARAMS,
+    WIDGET_SCHEMA_DIR,
+    check_params,
+    load_widget_schemas,
+    unsafe_strings,
+)
 
 Rule = Callable[[list[ChapterBundle]], Iterable[Issue]]
 
@@ -198,19 +206,45 @@ def _check_key(q, k, beliefs):
             yield Issue("belief_concept_mismatch", f"belief {belief_id!r} belongs to another concept", q.id)
 
 
+def interactive_blocks_valid(bundles, schemas: dict[str, dict]):
+    """Widget exists, params fit its schema (fixed ranges), no markup or script in any string, belief starts valid."""
+    for b in bundles:
+        beliefs = {x.id: x for x in b.keys.beliefs}
+        for blk in (x for x in b.lessons.blocks if x.kind == "interactive"):
+            schema = CONCEPT_MAP_PARAMS if blk.widget == CONCEPT_MAP else schemas.get(blk.widget)
+            if schema is None:
+                yield Issue("unknown_widget", f"widget {blk.widget!r} has no params schema file", blk.id)
+            else:
+                for problem in check_params(schema, blk.params):
+                    yield Issue("bad_params", problem, blk.id)
+            texts = (blk.params, blk.caption, blk.description, blk.fallback.model_dump(), blk.belief_starts)
+            for bad in unsafe_strings(texts):
+                yield Issue("unsafe_text", f"markup or script-like text is not allowed: {bad[:40]!r}", blk.id)
+            for belief_id, start in blk.belief_starts.items():
+                if belief_id not in beliefs:
+                    yield Issue("unknown_belief", f"belief {belief_id!r} is not defined", blk.id)
+                elif beliefs[belief_id].concept != blk.concept:
+                    yield Issue("belief_concept_mismatch", f"belief {belief_id!r} belongs to another concept", blk.id)
+                elif schema is not None:
+                    for problem in check_params(schema, {**blk.params, **start}):
+                        yield Issue("bad_start", f"start for {belief_id!r}: {problem}", blk.id)
+
+
 RULES: tuple[Rule, ...] = (
     paths_match_ids, duplicate_ids, sources_present, questions_complete, option_counts, scenarios_not_reused,
     graph_is_sound, references_exist, approvals_named, keys_match_questions,
 )
 
 
-def validate_bundles(bundles: list[ChapterBundle]) -> list[Issue]:
-    return [issue for rule in RULES for issue in rule(bundles)]
+def validate_bundles(bundles: list[ChapterBundle], widget_dir: Path | None = None) -> list[Issue]:
+    schemas, issues = load_widget_schemas(widget_dir or WIDGET_SCHEMA_DIR)
+    issues += (issue for rule in RULES for issue in rule(bundles))
+    return issues + list(interactive_blocks_valid(bundles, schemas))
 
 
-def validate_tree(root: Path) -> list[Issue]:
+def validate_tree(root: Path, widget_dir: Path | None = None) -> list[Issue]:
     bundles, issues = load_tree(root)
-    return issues + validate_bundles(bundles)
+    return issues + validate_bundles(bundles, widget_dir)
 
 
 def main(argv: list[str] | None = None) -> int:

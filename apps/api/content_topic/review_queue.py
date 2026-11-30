@@ -20,7 +20,7 @@ def _waiting(b: ChapterBundle) -> list[tuple[str, str, str, str]]:
     if b.chapter.status == WAITING:
         items.append(("overview", b.chapter.id, "chapter.json", b.chapter.title))
     items += [("concept", c.id, "chapter.json", c.name) for c in b.chapter.concepts if c.status == WAITING]
-    items += [(f"lesson block ({x.kind})", x.id, "lessons.json", x.body[:80]) for x in b.lessons.blocks
+    items += [(f"lesson block ({x.kind})", x.id, "lessons.json", (x.body or x.caption or "")[:80]) for x in b.lessons.blocks
               if x.status == WAITING]
     items += [(f"question {q.purpose}", q.id, "questions.json", f"{q.concept}: {q.prompt[:80]}")
               for q in b.questions.questions if q.status == WAITING]

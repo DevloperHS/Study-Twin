@@ -33,3 +33,15 @@ def find_env_file(start: Path) -> Path | None:
 def load_env(start: Path) -> dict[str, str]:
     path = find_env_file(start)
     return parse_env(path.read_text(encoding="utf-8")) if path else {}
+
+
+def load_settings_env(start: Path, environ: dict[str, str] | None = None) -> dict[str, str]:
+    """The `.env` values, with any GEMINI_* values set in the process environment taking priority.
+
+    This lets a run set, for example, GEMINI_TIMEOUT_SECONDS without editing the file.
+    """
+    values = load_env(start)
+    for name, value in (environ or {}).items():
+        if name.startswith("GEMINI_") and value:
+            values[name] = value
+    return values
