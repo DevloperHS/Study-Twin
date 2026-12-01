@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "maths.chain-rule-viewer.params",
+  "title": "Chain rule viewer parameters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "outer",
+    "inner"
+  ],
+  "properties": {
+    "outer": {
+      "type": "string",
+      "enum": [
+        "sin",
+        "square",
+        "exp",
+        "cube"
+      ]
+    },
+    "inner": {
+      "type": "string",
+      "enum": [
+        "x2",
+        "two_x_plus_1",
+        "x3"
+      ]
+    },
+    "x": {
+      "type": "number",
+      "minimum": -2,
+      "maximum": 2
+    }
+  }
+}

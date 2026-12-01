@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ApiError, api, type S } from "@/src/lib/api";
+import { api } from "@/src/lib/api";
+import { topicTestHref } from "@/src/lib/assess";
 import { useLoad } from "@/src/lib/useLoad";
 import { stateInfo } from "./ProgressScreen";
 import { ReportSheet } from "./ReportSheet";
-import { Card, ErrorBox, Loading, MainButton, Muted, OfflineNote, Screen, Section, SecondaryButton } from "./ui";
+import { Card, ErrorBox, Loading, MainButton, Muted, OfflineNote, Screen, Section } from "./ui";
+import { WalkCard } from "./WalkCard";
 
 /** One topic in the learner model (GET /learner/concepts/{id}) and its prerequisite check (root cause walk). */
 export function LearnerConceptScreen({ conceptId }: { conceptId: string }) {
@@ -39,6 +41,9 @@ export function LearnerConceptScreen({ conceptId }: { conceptId: string }) {
             </Section>
           )}
           <RootCause conceptId={conceptId} />
+          <Link href={topicTestHref(conceptId)} className="mb-2 flex min-h-11 items-center font-display text-sm font-medium text-brand underline">
+            Take the topic test
+          </Link>
           <button type="button" onClick={() => setReport(true)} className="min-h-11 cursor-pointer border-0 bg-transparent p-0 font-body text-sm text-muted underline">Report a problem with this</button>
           {report && <ReportSheet target={{ type: "diagnosis", id: conceptId, label: c.data.name }} onClose={() => setReport(false)} />}
         </>
@@ -47,12 +52,12 @@ export function LearnerConceptScreen({ conceptId }: { conceptId: string }) {
   );
 }
 
-/** After two wrong tries the API walks back through prerequisites to find where the gap starts. */
+/**
+ * After two wrong tries the API walks back through prerequisites to find where the gap starts.
+ * Earlier topics that still need a check are tested by the root-check run (see WalkCard).
+ */
 function RootCause({ conceptId }: { conceptId: string }) {
   const w = useLoad(() => api.rootCause(conceptId), [conceptId]);
-  const [view, setView] = useState<S["WalkView"]>();
-  const [err, setErr] = useState<ApiError>();
-  const v = view ?? w.data;
   if (w.loading) return null;
   if (w.error) {
     if (w.error.code === "not_failed_twice")
@@ -67,33 +72,10 @@ function RootCause({ conceptId }: { conceptId: string }) {
       </Section>
     );
   }
-  if (!v) return null;
-  const choose = async (choice: S["ChoiceIn"]["choice"]) => {
-    try {
-      setView(await api.chooseRootCause(conceptId, choice));
-    } catch (e) {
-      setErr(e as ApiError);
-    }
-  };
+  if (!w.data) return null;
   return (
     <Section title="Checking earlier topics">
-      <Card>
-        <p className="font-body text-sm leading-5 text-title">{v.message}</p>
-        {v.chain.length > 0 && <p className="mt-2 font-body text-xs text-muted">Path: {v.chain.map((x) => x.name).join(" → ")}</p>}
-        {v.root && (
-          <Link href={`/learn/concept/${v.root.concept_id}`} className="mt-2 inline-flex min-h-11 items-center font-display text-sm font-medium text-brand underline">
-            Where it starts: {v.root.name}
-          </Link>
-        )}
-        {v.complete && v.root && !v.choice && (
-          <div className="mt-3 flex flex-col gap-2">
-            <MainButton onClick={() => choose("fix_root_now")}>Fix {v.root.name} first</MainButton>
-            <SecondaryButton onClick={() => choose("carry_on")}>Carry on with this topic</SecondaryButton>
-          </div>
-        )}
-        {v.choice && <p role="status" className="mt-2 font-body text-sm text-title">{v.choice === "fix_root_now" ? "Okay, start with the earlier topic." : "Okay, carry on."}</p>}
-        {err && <div className="mt-2"><ErrorBox error={err} /></div>}
-      </Card>
+      <WalkCard conceptId={conceptId} walk={w.data} />
     </Section>
   );
 }

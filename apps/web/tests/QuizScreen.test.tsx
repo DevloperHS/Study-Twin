@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { QuizScreen } from "@/components/app/QuizScreen";
+import { QuizRoute, QuizScreen } from "@/components/app/QuizScreen";
 import type { Question } from "@/src/data/quiz/types";
 
 const bank: Question[] = [
@@ -34,8 +34,34 @@ describe("QuizScreen", () => {
   });
 
   it("confirms the study time was saved on the first question", () => {
-    render(<QuizScreen slug="x" title="Test" bank={bank} />);
+    render(<QuizScreen slug="x" title="Test" bank={bank} studied="completed" />);
     expect(screen.getByText("Time is up. Your study time was saved.")).toBeInTheDocument();
+  });
+
+  it("says what really happened to the study time, and nothing when it is unknown", () => {
+    const { rerender } = render(<QuizScreen slug="x" title="Test" bank={bank} studied="unsaved" />);
+    expect(screen.getByText("You studied without saving the time.")).toBeInTheDocument();
+    rerender(<QuizScreen slug="x" title="Test" bank={bank} studied="failed" />);
+    expect(screen.getByText("Your study time could not be saved this time.")).toBeInTheDocument();
+    rerender(<QuizScreen slug="x" title="Test" bank={bank} studied="early" />);
+    expect(screen.getByText("You finished early. Your study time so far was saved.")).toBeInTheDocument();
+    rerender(<QuizScreen slug="x" title="Test" bank={bank} />);
+    expect(screen.queryByText(/study time/)).toBeNull();
+  });
+
+  it("the quiz route reads the outcome from ?time=", () => {
+    window.history.replaceState(null, "", "/study/x/quiz?time=early");
+    render(<QuizRoute slug="newtons-laws-of-motion" title="Test" />);
+    expect(screen.getByText("You finished early. Your study time so far was saved.")).toBeInTheDocument();
+    window.history.replaceState(null, "", "/");
+  });
+
+  it("a right pick lifts, a wrong pick nudges", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} />);
+    const b = screen.getAllByRole("button").find((x) => x.textContent?.trim().startsWith("B"))!;
+    fireEvent.click(b);
+    expect(b.className).toContain("motion-nudge");
+    expect(screen.getAllByRole("button").find((x) => x.textContent?.trim().startsWith("A"))!.className).not.toContain("motion-pop");
   });
 
   it("marks a right answer, shows the explanation and the score at the end", () => {

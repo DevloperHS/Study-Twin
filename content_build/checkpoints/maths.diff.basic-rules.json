@@ -1,0 +1,340 @@
+{
+  "concept": "maths.diff.basic-rules",
+  "chapter": "differentiation",
+  "state": "done",
+  "reason": "",
+  "lesson": {
+    "blocks": [
+      {
+        "kind": "text",
+        "body": "Differentiating functions using first principles can be tedious. Shortcut rules allow us to differentiate algebraic terms directly. The Power Rule helps differentiate powers of $x$, the Constant Multiple Rule handles constants multiplied by functions, and the Sum Rule lets us differentiate terms added or subtracted together term by term.",
+        "formula_terms": [
+          "x"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}(x^n) = n \\cdot x^{n-1}",
+        "formula_terms": [
+          "\\frac{d}{dx}(x^n) = n \\cdot x^{n-1}"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}[a \\cdot f(x) + b \\cdot g(x)] = a \\cdot \\frac{d}{dx}f(x) + b \\cdot \\frac{d}{dx}g(x)",
+        "formula_terms": [
+          "\\frac{d}{dx}[a \\cdot f(x) + b \\cdot g(x)] = a \\cdot \\frac{d}{dx}f(x) + b \\cdot \\frac{d}{dx}g(x)"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "Real-world setting: Trajectory of a cricket ball. A ball hit vertically upwards reaches a height of $h(t) = 20t - 5t^2$ metres after $t$ seconds. To find velocity $v(t) = \\frac{dh}{dt}$, differentiate term by term. We get \\frac{d}{dt}(20t) = 20 and \\frac{d}{dt}(-5t^2) = -10t. Adding these gives $v(t) = 20 - 10t$.",
+        "formula_terms": [
+          "h(t) = 20t - 5t^2",
+          "t",
+          "v(t) = \\frac{dh}{dt}",
+          "v(t) = 20 - 10t"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "To differentiate expressions with roots or reciprocals, first express them as powers of $x$. For instance, rewrite $\\frac{1}{x^4}$ as $x^{-4}$, yielding derivative $-4x^{-5} = -\\frac{4}{x^5}$. Similarly, express $\\sqrt{x}$ as $x^{1/2}$, which differentiates to $\\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}$. Always convert radicals to fractional exponents before applying the power rule.",
+        "formula_terms": [
+          "x",
+          "\\frac{1}{x^4}",
+          "x^{-4}",
+          "-4x^{-5} = -\\frac{4}{x^5}",
+          "\\sqrt{x}",
+          "x^{1/2}",
+          "\\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "A frequent slip is confusing the derivative of a constant with a constant multiple. The derivative of a standalone constant is zero, $\\frac{d}{dx}(c) = 0$, whereas $\\frac{d}{dx}(c \\cdot f(x)) = c \\cdot f'(x)$. Also, remember that the sum rule only applies across terms added or subtracted, not across multiplication or division.",
+        "formula_terms": [
+          "\\frac{d}{dx}(c) = 0",
+          "\\frac{d}{dx}(c \\cdot f(x)) = c \\cdot f'(x)"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "For any polynomial function, apply these rules to each term separately. For example, if $f(x) = 3x^4 - 5x^3 + 2x - 7$, then $f'(x) = 12x^3 - 15x^2 + 2$. Mastering this term-by-term technique allows fast computation of tangents and rate equations in JEE calculus and physics problems.",
+        "formula_terms": [
+          "f(x) = 3x^4 - 5x^3 + 2x - 7",
+          "f'(x) = 12x^3 - 15x^2 + 2"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "purpose": "A",
+      "scenario": "An electric auto-rickshaw moves along a straight road. Its position from the starting point is given by $s(t) = 3t^3 - 4t^2 + 6t + 12$ metres after $t$ seconds.",
+      "prompt": "What is the instantaneous velocity of the auto-rickshaw at $t = 2$ seconds?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$18\\text{ m/s}$"
+        },
+        {
+          "id": "b",
+          "text": "$26\\text{ m/s}$"
+        },
+        {
+          "id": "c",
+          "text": "$34\\text{ m/s}$"
+        },
+        {
+          "id": "d",
+          "text": "$42\\text{ m/s}$"
+        }
+      ],
+      "correct": [
+        "b"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "a",
+          "belief_name": "incorrect application of power rule",
+          "belief_description": "Believing that differentiating $3t^3$ yields $6t^2$ instead of $9t^2$."
+        },
+        {
+          "option": "c",
+          "belief_name": "sign error in derivative sum rule",
+          "belief_description": "Believing that the negative sign in $-4t^2$ becomes positive when applying the sum rule."
+        },
+        {
+          "option": "d",
+          "belief_name": "differentiating without lowering exponents",
+          "belief_description": "Believing that exponents are not reduced by 1 when using the power rule."
+        }
+      ],
+      "explanation": "To find velocity $v(t) = s'(t)$, differentiate term by term using the power rule, constant multiple rule, and sum rule: $v(t) = \\frac{d}{dt}(3t^3) - \\frac{d}{dt}(4t^2) + \\frac{d}{dt}(6t) + \\frac{d}{dt}(12) = 9t^2 - 8t + 6 + 0$. Substituting $t = 2$ gives $v(2) = 9(2)^2 - 8(2) + 6 = 36 - 16 + 6 = 26\\text{ m/s}$.",
+      "claims": [
+        {
+          "option": "",
+          "kind": "value",
+          "expr": "3*t^3 - 4*t^2 + 6*t + 12",
+          "var": "t",
+          "claimed": "26",
+          "at": "t=2",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "meter / second"
+        },
+        {
+          "option": "a",
+          "kind": "value",
+          "expr": "3*t^3 - 4*t^2 + 6*t + 12",
+          "var": "t",
+          "claimed": "18",
+          "at": "t=2",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "meter / second"
+        },
+        {
+          "option": "b",
+          "kind": "value",
+          "expr": "3*t^3 - 4*t^2 + 6*t + 12",
+          "var": "t",
+          "claimed": "26",
+          "at": "t=2",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "meter / second"
+        },
+        {
+          "option": "c",
+          "kind": "value",
+          "expr": "3*t^3 - 4*t^2 + 6*t + 12",
+          "var": "t",
+          "claimed": "34",
+          "at": "t=2",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "meter / second"
+        },
+        {
+          "option": "d",
+          "kind": "value",
+          "expr": "3*t^3 - 4*t^2 + 6*t + 12",
+          "var": "t",
+          "claimed": "42",
+          "at": "t=2",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "meter / second"
+        }
+      ]
+    },
+    {
+      "purpose": "B",
+      "scenario": "During heavy monsoon rains, the volume of water $V(t)$ in thousands of litres stored in a housing society tank after $t$ hours is modeled by $V(t) = 4t^{3/2} + 5t + 8$ for $t \\ge 0$.",
+      "prompt": "Which of the following statements regarding the rate of water flow $V'(t)$ into the tank are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The constant 8 in $V(t)$ contributes zero to the rate of water flow $V'(t)$."
+        },
+        {
+          "id": "b",
+          "text": "At $t = 4$ hours, water is filling the tank at a rate of 17 thousand litres per hour."
+        },
+        {
+          "id": "c",
+          "text": "The rate of water flow $V'(t)$ is given by $6\\sqrt{t} + 5$."
+        },
+        {
+          "id": "d",
+          "text": "At $t = 1$ hour, the rate of water flow is 9 thousand litres per hour."
+        },
+        {
+          "id": "e",
+          "text": "The rate of water flow $V'(t)$ decreases as $t$ increases for all $t > 0$."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "d",
+          "belief_name": "power rule constant term error",
+          "belief_description": "Believing that the constant term 8 is incorrectly added to the derivative value at t=1."
+        },
+        {
+          "option": "e",
+          "belief_name": "misinterpreting derivative growth",
+          "belief_description": "Believing that positive fractional powers result in decreasing derivative values as time progresses."
+        }
+      ],
+      "explanation": "Differentiating term by term gives $V'(t) = 4 \\cdot \\frac{3}{2} t^{1/2} + 5 + 0 = 6\\sqrt{t} + 5$. The standalone constant 8 differentiates to zero. At $t = 4$, $V'(4) = 6(2) + 5 = 17$ thousand litres per hour. At $t = 1$, $V'(1) = 6(1) + 5 = 11$ thousand litres per hour, so option d is incorrect. Since $\\sqrt{t}$ grows as $t$ increases, the rate $V'(t)$ increases over time, making option e incorrect.",
+      "claims": [
+        {
+          "option": "b",
+          "kind": "value",
+          "expr": "4*t**(3/2) + 5*t + 8",
+          "var": "t",
+          "claimed": "17",
+          "at": "t=4",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "derivative",
+          "expr": "4*t**(3/2) + 5*t + 8",
+          "var": "t",
+          "claimed": "6*sqrt(t) + 5",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "value",
+          "expr": "4*t**(3/2) + 5*t + 8",
+          "var": "t",
+          "claimed": "9",
+          "at": "t=1",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "purpose": "C",
+      "scenario": "A farmer tracks the weight $W(x)$ in kilograms of wheat harvested from a test plot, given by $W(x) = (2x^2 + 3)(x + 4)$, where $x$ is the quantity of organic fertilizer applied in kilograms.",
+      "prompt": "A student wants to find the rate of change of crop yield $\\frac{dW}{dx}$. Which of the following statements are mathematically correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "Expanding $(2x^2 + 3)(x + 4)$ into a polynomial allows term-by-term differentiation using power and sum rules."
+        },
+        {
+          "id": "b",
+          "text": "The derivative of $W(x)$ with respect to $x$ is $6x^2 + 16x + 3$."
+        },
+        {
+          "id": "c",
+          "text": "The derivative of $(2x^2 + 3)(x + 4)$ equals the product of their separate derivatives, yielding $4x$."
+        },
+        {
+          "id": "d",
+          "text": "After expanding to $2x^3 + 8x^2 + 3x + 12$, the constant term 12 remains unchanged in the derivative."
+        },
+        {
+          "id": "e",
+          "text": "The sum rule allows differentiating a product of two expressions by differentiating each term inside both factors separately."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "c",
+          "belief_name": "product rule false extension of sum rule",
+          "belief_description": "Believing that the derivative of a product of functions is simply the product of their individual derivatives."
+        },
+        {
+          "option": "d",
+          "belief_name": "constant derivative misconception",
+          "belief_description": "Believing that constant terms remain unchanged after differentiation instead of becoming zero."
+        },
+        {
+          "option": "e",
+          "belief_name": "confusing sum rule with product rule",
+          "belief_description": "Believing that the sum rule can be applied across multiplied terms."
+        }
+      ],
+      "explanation": "The sum rule applies only across added or subtracted terms. To differentiate $W(x) = (2x^2 + 3)(x + 4)$ using basic rules, first multiply out to get $W(x) = 2x^3 + 8x^2 + 3x + 12$. Differentiating term by term gives $\\frac{dW}{dx} = 6x^2 + 16x + 3 + 0 = 6x^2 + 16x + 3$. You cannot differentiate factors in a product individually and multiply the results.",
+      "claims": [
+        {
+          "option": "b",
+          "kind": "derivative",
+          "expr": "(2*x^2 + 3)*(x + 4)",
+          "var": "x",
+          "claimed": "6*x^2 + 16*x + 3",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "derivative",
+          "expr": "(2*x^2 + 3)*(x + 4)",
+          "var": "x",
+          "claimed": "4*x",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "derivative",
+          "expr": "(2*x^2 + 3)*(x + 4)",
+          "var": "x",
+          "claimed": "6*x^2 + 16*x + 15",
+          "at": "",
+          "order": 1,
+          "tolerance": 0.0,
+          "unit": ""
+        }
+      ]
+    }
+  ],
+  "drafted": 3,
+  "dropped": [],
+  "decisions": []
+}

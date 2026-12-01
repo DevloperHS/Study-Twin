@@ -16,3 +16,30 @@
 {"at": "2026-11-25T12:21:57+00:00", "concept": "maths.diff.basic-rules", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
 {"at": "2026-11-25T12:21:57+00:00", "concept": "maths.diff.basic-rules", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
 {"at": "2026-11-25T12:25:27+00:00", "step": "run", "outcome": "stopped", "detail": "quota: check"}
+{"at": "2026-11-26T06:46:48+00:00", "step": "run", "outcome": "stopped", "detail": "quota: main"}
+{"at": "2026-11-26T08:16:54+00:00", "concept": "maths.diff.basic-rules", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-26T08:16:54+00:00", "concept": "maths.diff.basic-rules", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:16:54+00:00", "concept": "maths.diff.basic-rules", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:16:54+00:00", "concept": "maths.diff.basic-rules", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:17:12+00:00", "concept": "maths.diff.basic-rules", "question": "A", "step": "blind_check_1", "outcome": "keep", "detail": "key ['b'], checker ['b']"}
+{"at": "2026-11-26T08:17:12+00:00", "concept": "maths.diff.basic-rules", "question": "B", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b', 'c'], checker ['a', 'b', 'c']"}
+{"at": "2026-11-26T08:17:12+00:00", "concept": "maths.diff.basic-rules", "question": "C", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b'], checker ['a', 'b']"}
+{"at": "2026-11-26T08:17:12+00:00", "concept": "maths.diff.basic-rules", "step": "concept", "outcome": "done", "detail": ""}
+{"at": "2026-11-26T08:18:47+00:00", "concept": "maths.diff.standard-functions", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-26T08:19:41+00:00", "concept": "maths.diff.standard-functions", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:19:41+00:00", "concept": "maths.diff.standard-functions", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:19:41+00:00", "concept": "maths.diff.standard-functions", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:21:02+00:00", "concept": "maths.diff.standard-functions", "question": "A", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a'], checker ['a']"}
+{"at": "2026-11-26T08:21:02+00:00", "concept": "maths.diff.standard-functions", "question": "B", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b', 'c'], checker ['a', 'b', 'c']"}
+{"at": "2026-11-26T08:21:02+00:00", "concept": "maths.diff.standard-functions", "question": "C", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'c'], checker ['a', 'c']"}
+{"at": "2026-11-26T08:21:02+00:00", "concept": "maths.diff.standard-functions", "step": "concept", "outcome": "done", "detail": ""}
+{"at": "2026-11-26T08:21:17+00:00", "concept": "maths.diff.product-quotient-rules", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-26T08:22:05+00:00", "concept": "maths.diff.product-quotient-rules", "question": "A", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:22:05+00:00", "concept": "maths.diff.product-quotient-rules", "question": "B", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:22:05+00:00", "concept": "maths.diff.product-quotient-rules", "question": "C", "step": "code_check", "outcome": "pass", "detail": ""}
+{"at": "2026-11-26T08:22:14+00:00", "concept": "maths.diff.product-quotient-rules", "question": "A", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a'], checker ['a']"}
+{"at": "2026-11-26T08:22:14+00:00", "concept": "maths.diff.product-quotient-rules", "question": "B", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b', 'c'], checker ['a', 'b', 'c']"}
+{"at": "2026-11-26T08:22:14+00:00", "concept": "maths.diff.product-quotient-rules", "question": "C", "step": "blind_check_1", "outcome": "keep", "detail": "key ['a', 'b'], checker ['a', 'b']"}
+{"at": "2026-11-26T08:22:14+00:00", "concept": "maths.diff.product-quotient-rules", "step": "concept", "outcome": "done", "detail": ""}
+{"at": "2026-11-26T08:24:13+00:00", "concept": "maths.diff.chain-rule", "question": "-", "step": "lesson", "outcome": "pass", "detail": "7 blocks"}
+{"at": "2026-11-26T08:28:00+00:00", "step": "run", "outcome": "stopped", "detail": "quota: main"}

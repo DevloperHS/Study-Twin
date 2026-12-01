@@ -4,13 +4,19 @@ import { afterEach, vi } from "vitest";
 
 const push = vi.fn();
 const back = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push, back }) }));
+const replace = vi.fn();
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push, back, replace }),
+  usePathname: () => location.pathname,
+  useSearchParams: () => new URLSearchParams(location.search),
+}));
 
 afterEach(() => {
   cleanup();
   push.mockReset();
   back.mockReset();
+  replace.mockReset();
   sessionStorage.clear();
 });
 
-export { back as routerBack, push as routerPush };
+export { back as routerBack, push as routerPush, replace as routerReplace };

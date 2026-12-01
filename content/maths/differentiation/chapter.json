@@ -43,6 +43,105 @@
         }
       ],
       "prerequisites": []
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.basic-rules",
+      "name": "Power, constant multiple and sum rules",
+      "difficulty": 2,
+      "sources": [
+        {
+          "title": "NCERT Mathematics Class 11, Limits and Derivatives",
+          "url": "https://ncert.nic.in/textbook.php",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Power rule",
+          "url": "https://en.wikipedia.org/wiki/Power_rule",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Differentiation rules",
+          "url": "https://en.wikipedia.org/wiki/Differentiation_rules",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Khan Academy, Differential Calculus",
+          "url": "https://www.khanacademy.org/math/differential-calculus",
+          "note": "reference only; text in this product is original"
+        }
+      ],
+      "prerequisites": [
+        "maths.diff.derivative-definition"
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.standard-functions",
+      "name": "Derivatives of trigonometric, exponential and log functions",
+      "difficulty": 3,
+      "sources": [
+        {
+          "title": "NCERT Mathematics Class 12 (Part I), Continuity and Differentiability",
+          "url": "https://ncert.nic.in/textbook.php",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Differentiation of trigonometric functions",
+          "url": "https://en.wikipedia.org/wiki/Differentiation_of_trigonometric_functions",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Exponential function",
+          "url": "https://en.wikipedia.org/wiki/Exponential_function",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Khan Academy, Differential Calculus",
+          "url": "https://www.khanacademy.org/math/differential-calculus",
+          "note": "reference only; text in this product is original"
+        }
+      ],
+      "prerequisites": [
+        "maths.diff.basic-rules"
+      ]
+    },
+    {
+      "status": "checks_passed",
+      "approved_by": null,
+      "approved_at": null,
+      "id": "maths.diff.product-quotient-rules",
+      "name": "Product and quotient rules",
+      "difficulty": 3,
+      "sources": [
+        {
+          "title": "NCERT Mathematics Class 12 (Part I), Continuity and Differentiability",
+          "url": "https://ncert.nic.in/textbook.php",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Product rule",
+          "url": "https://en.wikipedia.org/wiki/Product_rule",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "Wikipedia, Quotient rule",
+          "url": "https://en.wikipedia.org/wiki/Quotient_rule",
+          "note": "reference only; text in this product is original"
+        },
+        {
+          "title": "MIT OpenCourseWare 18.01SC Single Variable Calculus",
+          "url": "https://ocw.mit.edu/courses/18-01sc-single-variable-calculus-fall-2010/",
+          "note": "reference only; text in this product is original"
+        }
+      ],
+      "prerequisites": [
+        "maths.diff.basic-rules"
+      ]
     }
   ]
 }

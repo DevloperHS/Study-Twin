@@ -87,14 +87,20 @@ export function TimerScreen() {
       {cur.error && view === undefined && <ErrorBox error={cur.error} retry={cur.reload} />}
       {err && <div className="mb-3"><ErrorBox error={err} /></div>}
       {ended && !s && (
-        <p role="status" className="mb-4 font-body text-sm text-title">
+        <p role="status" className="motion-enter mb-4 font-body text-sm text-title">
           Session {ended.status === "completed" ? "finished" : "ended"}: {Math.round(ended.active_seconds / 60)} minutes of study.
         </p>
       )}
       {s ? (
-        <div className="flex flex-col items-center gap-2 py-6">
+        <div className="motion-enter flex flex-col items-center gap-2 py-6">
           <p className="font-body text-sm text-muted">{s.status === "paused" ? "Paused" : "Studying"}</p>
-          <p aria-live="off" role="timer" className="font-display text-6xl font-bold text-title tabular-nums">{fmt(left ?? s.remaining_seconds)}</p>
+          <p
+            aria-live="off"
+            role="timer"
+            className={`font-display text-6xl font-bold text-title tabular-nums transition-opacity duration-(--motion-base) ${s.status === "paused" ? "opacity-55" : ""}`}
+          >
+            {fmt(left ?? s.remaining_seconds)}
+          </p>
           <p className="font-body text-sm text-muted">left of {s.planned_minutes} minutes</p>
           {s.goal && <p className="mt-2 text-center font-body text-[15px] text-title">Goal: {s.goal}</p>}
         </div>
@@ -118,11 +124,22 @@ export function TimerScreen() {
         title="End this session?"
         body="Did you finish what you planned?"
         confirm="Yes, I finished"
+        tone="brand"
         busy={busy}
-        onClose={() => {
-          setEnding(false);
-          if (s) void act(() => api.endSession(s.id, "interrupted"));
-        }}
+        cancelLabel="Keep studying"
+        extra={
+          <SecondaryButton
+            disabled={busy}
+            onClick={() => {
+              setEnding(false);
+              if (s) void act(() => api.endSession(s.id, "interrupted"));
+            }}
+          >
+            No, I stopped early
+          </SecondaryButton>
+        }
+        // Cancel, Escape, a tap outside or dragging the sheet down only close it: the session keeps going.
+        onClose={() => setEnding(false)}
         onConfirm={() => {
           setEnding(false);
           if (s) void act(() => api.endSession(s.id, "completed"));

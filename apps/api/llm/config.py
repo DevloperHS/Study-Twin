@@ -54,7 +54,15 @@ class LLMSettings:
         def get(name: str, default: str) -> str:
             return env.get(name) or default
 
+        def seconds(name: str, default: float) -> float:
+            try:
+                value = float(env.get(name, ""))
+            except ValueError:
+                return default
+            return value if value > 0 else default
+
         return cls(
+            timeout_seconds=seconds("GEMINI_TIMEOUT_SECONDS", cls.timeout_seconds),
             api_key=env.get("GEMINI_API_KEY", ""),
             model_main=get("GEMINI_MODEL_MAIN", DEFAULT_MODEL_MAIN),
             model_small=get("GEMINI_MODEL_SMALL", DEFAULT_MODEL_SMALL),

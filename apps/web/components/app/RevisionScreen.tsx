@@ -66,7 +66,7 @@ function DueCard({ it }: { it: S["DueItem"] }) {
       <p className="mt-0.5 font-body text-xs text-muted">{it.chapter}</p>
       <p className="mt-2 font-body text-sm leading-5 text-title">{it.reason}</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={`/learn/concept/${it.concept_id}`} className="flex min-h-11 items-center rounded-full border-2 border-brand bg-brand px-4 font-display text-sm font-medium text-white">Open lesson</Link>
+        <Link href={`/learn/concept/${it.concept_id}`} className="press flex min-h-11 items-center rounded-full border-2 border-brand bg-brand px-4 font-display text-sm font-medium text-white">Open lesson</Link>
         <Chip on={!!why?.data} onClick={loadWhy}>Why is this here?</Chip>
         <Chip on={check} onClick={() => setCheck((v) => !v)}>Check myself</Chip>
       </div>
@@ -92,7 +92,7 @@ function DueCard({ it }: { it: S["DueItem"] }) {
           <div className="flex flex-wrap gap-2">
             {CONF.map((c) => <Chip key={c.v} on={conf === c.v} onClick={() => setConf(c.v)}>{c.label}</Chip>)}
           </div>
-          <button type="button" disabled={correct === undefined || !conf} onClick={send} className="min-h-12 cursor-pointer rounded-[24px] border-0 bg-brand font-display text-base font-medium text-white disabled:opacity-45">Save</button>
+          <button type="button" disabled={correct === undefined || !conf} onClick={send} className="press min-h-12 cursor-pointer rounded-[24px] border-0 bg-brand font-display text-base font-medium text-white disabled:opacity-45">Save</button>
           {out?.error && <ErrorBox error={out.error} />}
         </div>
       )}
@@ -121,7 +121,7 @@ function ChapterSet({ chapterId }: { chapterId: string }) {
       {d.low_mastery.length > 0 && (
         <Section title="Topics to go over">
           {d.low_mastery.map((c) => (
-            <Link key={c.concept_id} href={`/learn/concept/${c.concept_id}`} className="block rounded-3xl border-2 border-chip p-4">
+            <Link key={c.concept_id} href={`/learn/concept/${c.concept_id}`} className="press block rounded-3xl border-2 border-chip p-4">
               <span className="block font-display text-[15px] font-semibold text-title">{c.name}</span>
               <span className="block font-body text-xs text-muted">{STATE[c.state] || c.state}</span>
             </Link>

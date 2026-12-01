@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { motionMs } from "@/src/lib/motion";
 
 /**
  * Bottom sheet (mobile UI pattern): 1 container with rounded top corners, 2 content (rows of icon + label, or any
@@ -32,13 +33,17 @@ export function BottomSheet({
   const [closing, setClosing] = useState(false);
   const [drag, setDrag] = useState(0);
   const start = useRef<number | null>(null);
+  const closingRef = useRef(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const close = useCallback(() => {
-    if (busy) return;
+    if (busy || closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
-    const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(onClose, reduce ? 0 : 180);
+    // Wait for the slide-down (--motion-fast), then tell the parent.
+    closeTimer.current = setTimeout(onClose, motionMs("fast"));
   }, [busy, onClose]);
+  useEffect(() => () => clearTimeout(closeTimer.current), []);
 
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
@@ -65,7 +70,7 @@ export function BottomSheet({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" onClick={close}>
-      <div aria-hidden="true" className={`absolute inset-0 bg-black/40 ${closing ? "opacity-0 transition-opacity duration-150" : "animate-[sheet-fade_180ms_ease-out]"}`} />
+      <div aria-hidden="true" className={`absolute inset-0 bg-black/40 ${closing ? "motion-scrim-out" : "motion-fade"}`} />
       <div
         ref={panel}
         role={role}
@@ -74,9 +79,10 @@ export function BottomSheet({
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className={`relative flex max-h-[90dvh] w-full max-w-[390px] flex-col rounded-t-[24px] bg-white shadow-[0_-8px_30px_rgba(0,0,0,0.12)] outline-none ${
-          closing ? "translate-y-full transition-transform duration-180 ease-in" : drag ? "" : "animate-[sheet-up_220ms_cubic-bezier(0.22,0.8,0.24,1)] transition-transform duration-200"
+          closing ? "motion-sheet-out" : "motion-sheet-in"
         }`}
-        style={drag ? { transform: `translateY(${drag}px)` } : undefined}
+        // While dragging, the sheet follows the finger with no easing; on release it eases back (or closes).
+        style={drag ? { transform: `translate3d(0, ${drag}px, 0)`, transition: "none" } : undefined}
       >
         {/* 4 · drag handle */}
         <div
@@ -112,7 +118,7 @@ export function BottomSheet({
             type="button"
             onClick={close}
             disabled={busy}
-            className="flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[#ececec] font-display text-[15px] font-medium text-[#4b5563] outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand disabled:opacity-45"
+            className="press flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[#ececec] font-display text-[15px] font-medium text-[#4b5563] outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand disabled:opacity-45"
           >
             {cancelLabel}
           </button>
@@ -130,7 +136,7 @@ export function SheetItem({ icon, label, onClick, disabled, pressed }: { icon: R
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
-      className={`flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-xl border-0 bg-transparent px-1 text-left font-body text-[15px] outline-offset-0 focus-visible:outline-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`press-fade flex min-h-12 w-full cursor-pointer items-center gap-4 rounded-xl border-0 bg-transparent px-1 text-left font-body text-[15px] outline-offset-0 focus-visible:outline-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45 ${
         pressed ? "font-semibold text-brand" : "text-title"
       }`}
     >

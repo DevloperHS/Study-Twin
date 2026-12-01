@@ -10,7 +10,7 @@ Test numbers are test functions in `apps/api/tests` (Hypothesis cases not counte
 | llm | yes | yes | 27 | 4 (real Gemini, marked `gemini`) |
 | identity_consent | yes | yes | 9 | 44 |
 | content_topic | yes | yes | 27 | 40 |
-| assessment | no | partly, not on `main` | - | - |
+| assessment | no | yes (diagnostic, topic test, root check routes; used by the web app) | see apps/api/tests | see apps/api/tests |
 | learner_model | yes | yes | 19 | 38 |
 | misconception | yes | yes | 8 | 43 |
 | revision | yes | yes | 9 | 40 |
@@ -18,8 +18,10 @@ Test numbers are test functions in `apps/api/tests` (Hypothesis cases not counte
 | explain | yes | yes | 17 | 28 |
 | search | yes | yes | 15 | 52 |
 | content_build | yes | yes (1 of 12 Maths concepts generated, 0 approved) | 84 | 12 |
-| web | no (`docs/ui/UI-SPEC.md` for onboarding and topics) | onboarding 1 and 2 (single subject), topics pages (Physics, Chemistry), Reader screen `/reader/<topic>` with Focus mode (Magnetism, Newton's Laws, The Solid State), PWA shell | 45 (Vitest) | 9 (Playwright, phone) |
+| web | no (`docs/ui/UI-SPEC.md` for onboarding and topics) | onboarding 1 and 2 (single subject), topics pages (Physics, Chemistry), Reader screen `/reader/<topic>` with Focus mode (Magnetism, Newton's Laws, The Solid State), PWA shell; API screens (lessons, revision, progress, notes, timer); diagnostic, topic test and root check graded by the API (`/learn/chapter/[id]/check`, `/learn/concept/[id]/test`, `/progress/concept/[id]/root-check`); interactive lesson widgets (6, no new dependencies) | 287 (Vitest, 29 files) | 33 (Playwright, phone) |
 | loop test and release checks | no | no | - | - |
+
+Web: Vitest and Playwright counts last checked 2026-11-30 (Playwright: 32 pass; the Magnetism notes page-11 width check fails by 1 px here, the same on the commit before this work).
 
 Also: `common` (token check, error shape) has 5 integration tests; `app` has 4.
 

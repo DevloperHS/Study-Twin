@@ -101,6 +101,9 @@ Every step writes evidence into the learner model. The updated model decides the
 | Revision scheduling | "Due today" list. Weak concepts return inside future topics. | Code |
 | Study timer | Up to 1 hour, pause and resume, a goal | Code |
 | Search | Search notes, explanations, concepts and past mistakes | Code and embeddings |
+| Interactive visual explanations | Drag a slider and watch a tangent move, rotate a molecule 360 degrees, step through a diagram | Human-built widgets inside approved lessons (see 2.15) |
+| Personalised animations | A short step-by-step animation, paced and chosen for this student's level and wrong beliefs | Code chooses, widgets play (see 2.15) |
+| Concept map | A tappable map of how concepts connect, with your state on each. Optional 3D view you can rotate 360 degrees | Code (see 2.15) |
 
 Not in v1: see 2.14.
 
@@ -282,7 +285,38 @@ Revision across topics only works if topics are linked. So v1 ships **linked cha
 - Advanced graph reasoning.
 - Teacher and parent dashboards, with consent.
 - Tamper-evident assessment history (hash chain).
-- Personalised animations and interactive visual explanations.
+- AI-generated animations or widgets (v1 uses only human-built widgets, see 2.15).
+
+### 2.15 Interactive visuals and animations (in v1)
+
+Added 26 November 2026. The product owner moved interactive visual explanations and personalised animations into v1.
+
+**What the student gets**
+
+- **Interactive widgets inside lessons.** A lesson block of kind `interactive` shows a small widget the student can drag, tap, step through or rotate. Examples for the starter chains:
+
+  | Chain | Widgets |
+  |---|---|
+  | Maths: Differentiation, Application of Derivatives | Secant becoming tangent as a slider shrinks h; the derivative curve drawn live under the function; chain-rule composition viewer; box or can optimisation with a slider |
+  | Physics: Electric Field, Potential, Capacitors | Field lines and equipotentials around movable charges; capacitor charging with plate area and gap sliders |
+  | Chemistry: Bonding, Coordination Compounds | Rotatable 3D molecule and coordination geometry (rotate 360 degrees, tap an atom, see hybridisation) |
+  | Biology: Inheritance, Biotechnology | Step-through animation of replication, transcription, and cutting and joining DNA |
+
+- **Personalised animations.** The same widget plays differently for different students. Code (never the AI) picks the variant, the starting example and the pace from the learner model: a student with a confirmed wrong belief starts from the case that exposes it, a Shaky concept gets smaller steps and "show the steps" on by default, a Solid concept gets the short version. The student can always change speed, step or restart.
+- **Concept map.** A tappable map of a chapter's concepts and their prerequisites, with each concept's state (Not seen, Shaky, Understood, Solid) and a "carried forward" mark. Tap a node for its overview and "Why this?". Default is a 2D pan and zoom map. An optional 3D view can be rotated 360 degrees by drag. The 3D view is loaded only when asked for.
+
+**Rules**
+
+- **Widgets are code written and reviewed by people, not by the AI.** The AI never writes or runs code, and no text from content or from the AI is ever run as code. A lesson refers to a widget by id with parameters, and the parameters are checked against a schema with fixed ranges before use. The AI may only write the caption text, as in select to explain.
+- **Every number a widget shows is computed by code** (sympy or the widget's own maths), never taken from the AI.
+- **Approved like any other content.** An `interactive` block has a status, sources and a human approver, and a version. Students only see approved blocks.
+- **Every widget has a static fallback:** a still image or a step list with a caption. It is used when "Reduce motion" is on, when the widget fails to load, offline before it was opened, and for screen readers.
+- **Accessible:** every control works with a keyboard and a tap (no hover, no long-press), has a text label, and the widget has a plain-text description of what it shows. The 3D view has a list equivalent.
+- **Fast:** widgets are loaded on demand, not in the first screen bundle. Budget: first screen still usable in under 3 seconds on throttled 4G, each widget under about 60 KB compressed, and smooth on a mid-range Android. Opened lessons keep their widgets for offline use.
+- **Look and feel:** same rules as 2.12. White and black. The single blue accent is used only for the number being tracked in the widget. State on the concept map is shown with fill pattern and a text label, not by colour alone. Motion explains something and respects "Reduce motion".
+- **Signals only:** the app records `widget_interacted` events (widget id, what was changed, how many times) as learning signals. They are not proof of understanding and never change a score or a state.
+
+**Build order:** concept map (2D), then the Maths tangent explorer and chain-rule viewer, then the Physics field viewer, the Chemistry 3D molecule viewer and the Biology step animations. Each widget ships with tests: its maths, its schema, a keyboard test, a reduced-motion test and a performance check.
 
 ---
 
@@ -523,6 +557,7 @@ Students never see a draft. They only see content a person approved. A student's
 | App | **Next.js** (App Router) and **TypeScript**, **Tailwind CSS**, **Inter** | Mobile-first, fast, one language for the UI |
 | Server state | **TanStack Query** | Simple caching and retries |
 | Formulas | **KaTeX** | Fast, good looking |
+| Interactive visuals | Hand-built React widgets drawn with **SVG and Canvas**, animation with the Web Animations API and CSS. **d3-force** for the 2D concept map. **three.js** (loaded on demand only) for the 3D molecule viewer and the optional 3D concept map. | Small, fast, no AI-written code. See 2.15 |
 | PWA | Web app manifest and a service worker with **Serwist** (or a hand-written one from the Next.js PWA guide), **IndexedDB** for saved notes | Home-screen install, offline reading. Needs HTTPS. |
 | API | **Python 3.12**, **FastAPI**, **Pydantic v2** | As in the source PRD. Typed, fast, easy to test. |
 | Database access | **SQLAlchemy 2** and **Alembic** (migrations) | Clear schema history |
@@ -596,6 +631,7 @@ An `integrity_hash` column on `learning_events` is added in the next phase (tamp
 - **Answer keys stay on the server.**
 - **Provider-independent AI.** One `LLMClient` interface, so models can be swapped.
 - **Cache repeated explanations** by concept, selected block and level.
+- **Widgets are human-built code.** The AI never writes or runs a widget. Lessons name a widget and give schema-checked parameters (2.15).
 
 ### 4.9 Safety, privacy and limits
 

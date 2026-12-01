@@ -84,7 +84,7 @@ export function SubjectPicker({ initial = DEFAULT_SUBJECT, onContinue }: Props) 
           type="button"
           onClick={handleContinue}
           aria-describedby="subjects-hint"
-          className="flex h-16 w-full max-w-[326px] cursor-pointer items-center justify-center rounded-[32px] border-0 bg-brand font-display text-lg leading-none font-medium text-white outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
+          className="press flex h-16 w-full max-w-[326px] cursor-pointer items-center justify-center rounded-[32px] border-0 bg-brand font-display text-lg leading-none font-medium text-white outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
         >
           {SUBJECTS_COPY.cta}
         </button>

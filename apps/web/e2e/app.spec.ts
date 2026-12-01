@@ -267,24 +267,25 @@ test("offline: an opened lesson and saved notes stay readable; search says it ne
   await context.setOffline(false);
 });
 
-test("consent errors name the failing part: API not running, anonymous sign-in off, token rejected", async ({ page }) => {
+test("consent errors: students get a plain reason, never developer setup text", async ({ page }) => {
   await setup(page);
   // The Next.js proxy answers a plain-text 500 when nothing listens at NEXT_PUBLIC_API_URL.
   await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 500, contentType: "text/plain", body: "Internal Server Error" }));
   await page.goto("/consent");
-  await expect(page.getByText("The API is not answering")).toBeVisible();
-  await expect(page.getByText("GET /api/v1/consent → 500")).toBeVisible();
+  await expect(page.getByText("Study Twin is not answering")).toBeVisible();
+  // This suite runs a production build: the failing request and env names stay out of sight.
+  await expect(page.getByText("GET /api/v1/consent → 500")).toHaveCount(0);
 
   await page.route("**/api/v1/consent", (r) => r.fulfill({ status: 401, json: { error: { code: "invalid_token", message: "Invalid token." } } }));
   await page.reload();
-  await expect(page.getByText("The API rejected the sign-in")).toBeVisible();
-  await expect(page.getByText(/SUPABASE_JWT_SECRET/)).toBeVisible();
+  await expect(page.getByText("Cannot sign you in")).toBeVisible();
+  await expect(page.getByText(/SUPABASE_JWT_SECRET|\.env/)).toHaveCount(0);
 
   await page.evaluate(() => localStorage.removeItem("studytwin.auth"));
   await page.route("**/auth/v1/**", (r) => r.fulfill({ status: 422, json: { code: "anonymous_provider_disabled", msg: "Anonymous sign-ins are disabled" } }));
   await page.reload();
-  await expect(page.getByText("Anonymous sign-in is off")).toBeVisible();
-  await expect(page.getByText(/Allow anonymous sign-ins/)).toBeVisible();
+  await expect(page.getByText("Cannot sign you in")).toBeVisible();
+  await expect(page.getByText(/Allow anonymous sign-ins|Supabase/)).toHaveCount(0);
 });
 
 test("home shows only chapters; a chapter → pick a time → notes with a timer → quiz when time is up", async ({ page }) => {
@@ -312,20 +313,23 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   const end = page.waitForRequest((r) => /\/api\/v1\/sessions\/[^/]+\/end$/.test(r.url()));
   await page.clock.fastForward("25:05");
   expect(body(await end)).toEqual({ outcome: "completed" });
-  await expect(page).toHaveURL(/\/study\/electrostatics\/quiz$/);
+  await expect(page).toHaveURL(/\/study\/electrostatics\/quiz\?time=completed$/);
   await expect(page.getByText("Time is up. Your study time was saved.")).toBeVisible();
   await expect(page.getByText(/^Question 1 of \d+/)).toBeVisible();
   await s.check();
 });
 
-test("study: Finish now ends the session and opens the quiz", async ({ page }) => {
+test("study: Finish now ends the session as interrupted and opens the quiz", async ({ page }) => {
   await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
   await page.route(THREE, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
   await page.goto("/study/magnetism");
   await page.getByRole("button", { name: "Start 25 minutes" }).click();
+  const end = page.waitForRequest((r) => /\/api\/v1\/sessions\/[^/]+\/end$/.test(r.url()));
   await page.getByRole("button", { name: "Finish now" }).click();
-  await expect(page).toHaveURL(/\/study\/magnetism\/quiz$/);
+  expect(body(await end)).toEqual({ outcome: "interrupted" }); // ending early is not a completed session
+  await expect(page).toHaveURL(/\/study\/magnetism\/quiz\?time=early$/);
+  await expect(page.getByText("You finished early. Your study time so far was saved.")).toBeVisible();
   // One question at a time: pick an option, see whether it was right and why, then go on.
   await page.getByRole("group", { name: "Options" }).getByRole("button").first().click();
   await expect(page.getByRole("status").filter({ hasText: /Correct|Not correct/ })).toBeVisible();

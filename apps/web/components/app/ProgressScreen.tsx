@@ -41,7 +41,7 @@ export function ProgressScreen() {
               <ul className="flex flex-col gap-2">
                 {list.map((c) => (
                   <li key={c.concept_id}>
-                    <Link href={`/progress/concept/${c.concept_id}`} className="flex min-h-12 items-center justify-between gap-2 rounded-2xl border-2 border-chip px-4 py-2">
+                    <Link href={`/progress/concept/${c.concept_id}`} className="press flex min-h-12 items-center justify-between gap-2 rounded-2xl border-2 border-chip px-4 py-2">
                       <span className="min-w-0">
                         <span className="block font-display text-sm font-semibold text-title">{c.name}</span>
                         <span className="block font-body text-xs text-muted">{c.evidence_note}</span>
@@ -63,7 +63,7 @@ export function ProgressScreen() {
           <Empty title="Nothing found yet">This fills in as you answer questions.</Empty>
         )}
         {diag.data?.weak_concepts.map((w) => (
-          <Link key={w.concept_id} href={`/progress/concept/${w.concept_id}`} className="block rounded-3xl border-2 border-chip p-4">
+          <Link key={w.concept_id} href={`/progress/concept/${w.concept_id}`} className="press block rounded-3xl border-2 border-chip p-4">
             <span className="block font-display text-[15px] font-semibold text-title">{w.name}</span>
             <span className="mt-1 block font-body text-sm leading-5 text-title">{w.text}</span>
           </Link>
@@ -106,7 +106,7 @@ export function BeliefCard({ b, onChanged }: { b: S["BeliefItem"]; onChanged?: (
                 setErr(e as ApiError);
               }
             }}
-            className="mt-2 min-h-12 w-full cursor-pointer rounded-[24px] border-0 bg-brand font-display text-base font-medium text-white disabled:opacity-45"
+            className="press mt-2 min-h-12 w-full cursor-pointer rounded-[24px] border-0 bg-brand font-display text-base font-medium text-white disabled:cursor-not-allowed disabled:opacity-45"
           >
             Send
           </button>

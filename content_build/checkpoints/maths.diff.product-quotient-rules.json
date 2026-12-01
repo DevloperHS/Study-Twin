@@ -1,0 +1,386 @@
+{
+  "concept": "maths.diff.product-quotient-rules",
+  "chapter": "differentiation",
+  "state": "done",
+  "reason": "",
+  "lesson": {
+    "blocks": [
+      {
+        "kind": "text",
+        "body": "When two changing quantities are multiplied together, their combined rate of change depends on both quantities and how fast each is changing. The derivative of a product is not simply the product of their derivatives: $\\frac{d}{dx}[u(x)v(x)] \\neq \\frac{du}{dx} \\cdot \\frac{dv}{dx}$. Instead, as one quantity changes, it scales the rate of change of the other, requiring us to add both contributions together.",
+        "formula_terms": [
+          "\\frac{d}{dx}[u(x)v(x)] \\neq \\frac{du}{dx} \\cdot \\frac{dv}{dx}"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}[u \\cdot v] = u \\cdot \\frac{dv}{dx} + v \\cdot \\frac{du}{dx}",
+        "formula_terms": [
+          "\\frac{d}{dx}[u \\cdot v] = u \\cdot \\frac{dv}{dx} + v \\cdot \\frac{du}{dx}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "Real-world setting: Auto-rickshaw earnings. Let $n(t) = 10 + 2t$ be the rides completed per hour at hour $t$, and $p(t) = 50 + 5t$ be the average fare in rupees per ride. Total revenue rate is $R(t) = n(t) \\cdot p(t)$. To find how fast revenue rate grows at $t = 2$ hours, apply the product rule: $\\frac{dR}{dt} = n(t)\\frac{dp}{dt} + p(t)\\frac{dn}{dt}$. At $t = 2$, $n(2) = 14$ and $p(2) = 60$, so $\\frac{dR}{dt} = 14(5) + 60(2) = 70 + 120 = 190$ rupees per hour squared.",
+        "formula_terms": [
+          "n(t) = 10 + 2t",
+          "p(t) = 50 + 5t",
+          "R(t) = n(t) \\cdot p(t)",
+          "t = 2",
+          "\\frac{dR}{dt} = n(t)\\frac{dp}{dt} + p(t)\\frac{dn}{dt}",
+          "t = 2",
+          "n(2) = 14",
+          "p(2) = 60",
+          "\\frac{dR}{dt} = 14(5) + 60(2) = 70 + 120 = 190"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "To differentiate a quotient $\\frac{d}{dx}\\left[\\frac{u}{v}\\right]$, we use the quotient rule. It is derived by rewriting $\\frac{u}{v}$ as $u \\cdot v^{-1}$ and applying the product rule alongside the power rule. The result has the denominator squared in the bottom, while the top is (bottom times derivative of top) minus (top times derivative of bottom).",
+        "formula_terms": [
+          "\\frac{d}{dx}\\left[\\frac{u}{v}\\right]",
+          "\\frac{u}{v}",
+          "u \\cdot v^{-1}"
+        ]
+      },
+      {
+        "kind": "formula",
+        "body": "\\frac{d}{dx}\\left[\\frac{u}{v}\\right] = \\frac{v \\cdot \\frac{du}{dx} - u \\cdot \\frac{dv}{dx}}{v^2}",
+        "formula_terms": [
+          "\\frac{d}{dx}\\left[\\frac{u}{v}\\right] = \\frac{v \\cdot \\frac{du}{dx} - u \\cdot \\frac{dv}{dx}}{v^2}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "A common slip in the quotient rule is swapping the terms in the numerator. Remember that subtraction is not commutative: you must start with $v \\cdot \\frac{du}{dx}$, not $u \\cdot \\frac{dv}{dx}$. Another tip: for expressions like $\\frac{1}{g(x)}$, writing them as $g(x)^{-1}$ and using the power rule is usually quicker than running the full quotient rule.",
+        "formula_terms": [
+          "v \\cdot \\frac{du}{dx}",
+          "u \\cdot \\frac{dv}{dx}",
+          "\\frac{1}{g(x)}",
+          "g(x)^{-1}"
+        ]
+      },
+      {
+        "kind": "text",
+        "body": "In JEE questions, the product rule extends to three or more functions: $\\frac{d}{dx}(uvw) = u'vw + uv'w + uvw'$. Quotient rule is indispensable when analyzing rational functions to find maximum/minimum points or determining intervals where a function increases or decreases.",
+        "formula_terms": [
+          "\\frac{d}{dx}(uvw) = u'vw + uv'w + uvw'"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "purpose": "A",
+      "scenario": "A agricultural field in Punjab yields $Y(t) = 20 + 3t$ quintals of wheat per acre at week $t$. The market price is $P(t) = 2000 + 100t$ rupees per quintal. Total revenue per acre is $R(t) = Y(t) \u0000 \u0000 P(t)$.",
+      "prompt": "What is the rate of change of revenue per acre with respect to time at $t = 3$ weeks?",
+      "options": [
+        {
+          "id": "a",
+          "text": "$9800$ rupees per week"
+        },
+        {
+          "id": "b",
+          "text": "$300$ rupees per week"
+        },
+        {
+          "id": "c",
+          "text": "$6900$ rupees per week"
+        },
+        {
+          "id": "d",
+          "text": "$2900$ rupees per week"
+        }
+      ],
+      "correct": [
+        "a"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "b",
+          "belief_name": "derivative of product is product of derivatives",
+          "belief_description": "Multiplying the individual derivatives of the two functions together."
+        },
+        {
+          "option": "c",
+          "belief_name": "omitted first term in product rule",
+          "belief_description": "Calculating only the product of the original second function and the derivative of the first."
+        },
+        {
+          "option": "d",
+          "belief_name": "omitted second term in product rule",
+          "belief_description": "Calculating only the product of the original first function and the derivative of the second."
+        }
+      ],
+      "explanation": "By the product rule, $\\frac{dR}{dt} = Y(t)\\frac{dP}{dt} + P(t)\\frac{dY}{dt}$. At $t = 3$, $Y(3) = 20 + 3(3) = 29$ and $P(3) = 2000 + 100(3) = 2300$. Since $\\frac{dY}{dt} = 3$ and $\\frac{dP}{dt} = 100$, we get $\\frac{dR}{dt} = 29(100) + 2300(3) = 2900 + 6900 = 9800$ rupees per week.",
+      "claims": [
+        {
+          "option": "",
+          "kind": "value",
+          "expr": "(20 + 3*t)*(2000 + 100*t)",
+          "var": "t",
+          "claimed": "9800",
+          "at": "t=3",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": "rupee / week"
+        },
+        {
+          "option": "a",
+          "kind": "value",
+          "expr": "(20 + 3*t)*(2000 + 100*t)",
+          "var": "t",
+          "claimed": "9800",
+          "at": "t=3",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "value",
+          "expr": "(20 + 3*t)*(2000 + 100*t)",
+          "var": "t",
+          "claimed": "300",
+          "at": "t=3",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "value",
+          "expr": "(20 + 3*t)*(2000 + 100*t)",
+          "var": "t",
+          "claimed": "6900",
+          "at": "t=3",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "value",
+          "expr": "(20 + 3*t)*(2000 + 100*t)",
+          "var": "t",
+          "claimed": "2900",
+          "at": "t=3",
+          "order": 1,
+          "tolerance": 0.01,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "purpose": "B",
+      "scenario": "An express train's fuel consumption per kilometer is given by $F(v) = \\frac{100 + 0.05v^2}{v}$ liters per km, where $v > 0$ is the train's speed in km/h.",
+      "prompt": "Which of the following statements about $\\frac{dF}{dv}$ are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "The derivative function is $\\frac{dF}{dv} = \\frac{0.05v^2 - 100}{v^2}$."
+        },
+        {
+          "id": "b",
+          "text": "At $v = 20\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $-0.20\\text{ L/km}^2$."
+        },
+        {
+          "id": "c",
+          "text": "At $v = 40\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $-0.0125\\text{ L/km}^2$."
+        },
+        {
+          "id": "d",
+          "text": "At $v = 50\\text{ km/h}$, the rate of change $\\frac{dF}{dv}$ is $0.02\\text{ L/km}^2$."
+        },
+        {
+          "id": "e",
+          "text": "The critical speed that minimizes fuel consumption per kilometer is $v = 40\\text{ km/h}$."
+        }
+      ],
+      "correct": [
+        "a",
+        "b",
+        "c"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "d",
+          "belief_name": "incorrect evaluation of derivative value",
+          "belief_description": "Calculating the derivative value at a point using an incorrect formula or arithmetic error."
+        },
+        {
+          "option": "e",
+          "belief_name": "incorrect calculation of critical point",
+          "belief_description": "Setting the derivative to zero but solving the resulting algebraic equation incorrectly."
+        }
+      ],
+      "explanation": "Using the quotient rule, $\\frac{dF}{dv} = \\frac{v(0.1v) - (100 + 0.05v^2)(1)}{v^2} = \\frac{0.05v^2 - 100}{v^2}$. Substituting $v=20$ yields $\\frac{0.05(400) - 100}{400} = -0.20$. Substituting $v=40$ yields $\\frac{0.05(1600) - 100}{1600} = -0.0125$. At $v=50$, $\\frac{dF}{dv} = \\frac{125 - 100}{2500} = 0.01$, not $0.02$. The critical point is where $0.05v^2 = 100 \\implies v = \\sqrt{2000} \\approx 44.72\\text{ km/h}$, not $40$.",
+      "claims": [
+        {
+          "option": "a",
+          "kind": "equal",
+          "expr": "(-100 + 0.05*v^2)/v^2",
+          "var": "v",
+          "claimed": "(0.05*v^2 - 100)/v^2",
+          "at": "",
+          "order": 0,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "value",
+          "expr": "(100 + 0.05*v^2)/v",
+          "var": "v",
+          "claimed": "-0.20",
+          "at": "v=20",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "value",
+          "expr": "(100 + 0.05*v^2)/v",
+          "var": "v",
+          "claimed": "-0.0125",
+          "at": "v=40",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "value",
+          "expr": "(100 + 0.05*v^2)/v",
+          "var": "v",
+          "claimed": "0.02",
+          "at": "v=50",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "e",
+          "kind": "critical_points",
+          "expr": "(100 + 0.05*v^2)/v",
+          "var": "v",
+          "claimed": "40",
+          "at": "",
+          "order": 0,
+          "tolerance": 0.01,
+          "unit": ""
+        }
+      ]
+    },
+    {
+      "purpose": "C",
+      "scenario": "A solar battery efficiency index is modeled by $E(t) = \\frac{u(t)}{v(t)}$, where $u(t) = t^2 + 4$ is stored energy and $v(t) = 2t + 1$ is temperature at hour $t$. A technician evaluates $\\frac{dE}{dt}$ at $t = 1$.",
+      "prompt": "Which of the following statements are correct? Select all that apply.",
+      "options": [
+        {
+          "id": "a",
+          "text": "At $t = 1$, the exact rate of change $\\frac{dE}{dt}$ is $-\\frac{4}{9}$."
+        },
+        {
+          "id": "b",
+          "text": "The derivative function is $\\frac{dE}{dt} = \\frac{2t^2 + 2t - 8}{(2t+1)^2}$."
+        },
+        {
+          "id": "c",
+          "text": "At $t = 1$, the rate of change is $1$ because $\\frac{dE}{dt} = \\frac{u'(t)}{v'(t)}$."
+        },
+        {
+          "id": "d",
+          "text": "At $t = 1$, the rate of change is $\\frac{4}{9}$ because the numerator is $u(t)v'(t) - v(t)u'(t)$."
+        },
+        {
+          "id": "e",
+          "text": "At $t = 1$, the rate of change is $-\\frac{4}{3}$ because the denominator is not squared."
+        }
+      ],
+      "correct": [
+        "a",
+        "b"
+      ],
+      "wrong_beliefs": [
+        {
+          "option": "c",
+          "belief_name": "derivative of quotient is quotient of derivatives",
+          "belief_description": "Believing that the derivative of a ratio of two functions is simply the ratio of their individual derivatives."
+        },
+        {
+          "option": "d",
+          "belief_name": "reversed terms in quotient rule numerator",
+          "belief_description": "Subtracting bottom times derivative of top from top times derivative of bottom instead of the correct order."
+        },
+        {
+          "option": "e",
+          "belief_name": "forgot to square denominator in quotient rule",
+          "belief_description": "Keeping the original denominator v(t) instead of squaring it to v(t)^2."
+        }
+      ],
+      "explanation": "Applying quotient rule: $\\frac{dE}{dt} = \\frac{(2t+1)(2t) - (t^2+4)(2)}{(2t+1)^2} = \\frac{2t^2 + 2t - 8}{(2t+1)^2}$. Evaluating at $t=1$ gives $\\frac{2(1) + 2(1) - 8}{(3)^2} = -\\frac{4}{9}$. Options c, d, and e result from common misapplications of the quotient rule: dividing derivatives directly, reversing the subtraction order in the numerator, and omitting the square in the denominator.",
+      "claims": [
+        {
+          "option": "a",
+          "kind": "value",
+          "expr": "(t^2 + 4)/(2*t + 1)",
+          "var": "t",
+          "claimed": "-0.444444",
+          "at": "t=1",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "b",
+          "kind": "equal",
+          "expr": "(2*t^2 + 2*t - 8)/(2*t + 1)^2",
+          "var": "t",
+          "claimed": "(2*t^2 + 2*t - 8)/(2*t + 1)^2",
+          "at": "",
+          "order": 0,
+          "tolerance": 0.0,
+          "unit": ""
+        },
+        {
+          "option": "c",
+          "kind": "value",
+          "expr": "(t^2 + 4)/(2*t + 1)",
+          "var": "t",
+          "claimed": "1",
+          "at": "t=1",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "d",
+          "kind": "value",
+          "expr": "(t^2 + 4)/(2*t + 1)",
+          "var": "t",
+          "claimed": "0.444444",
+          "at": "t=1",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        },
+        {
+          "option": "e",
+          "kind": "value",
+          "expr": "(t^2 + 4)/(2*t + 1)",
+          "var": "t",
+          "claimed": "-1.333333",
+          "at": "t=1",
+          "order": 1,
+          "tolerance": 0.001,
+          "unit": ""
+        }
+      ]
+    }
+  ],
+  "drafted": 3,
+  "dropped": [],
+  "decisions": []
+}

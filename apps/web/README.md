@@ -18,6 +18,25 @@ npx playwright install chromium   # once
 npm run test:e2e     # builds, starts on :3200, runs the phone flow in Playwright
 ```
 
+## Production settings
+
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are required in production builds. Without them
+  every call fails with `not_configured`; only `npm run dev` falls back to the team's dev project.
+- Students see plain error messages. The failing request and the developer fix (env names, project ref) are
+  shown only in development builds, under "Developer details".
+- Headers (`next.config.ts`): a Content-Security-Policy for the app and a separate one for `public/notes/*`,
+  `Permissions-Policy`, and HSTS in production. The CSP keeps `'unsafe-inline'` for scripts and styles: nonces
+  would need every page rendered per request (no prerendered pages or offline shell), and KaTeX sets inline styles.
+
+## Motion
+
+Tokens (durations, easings, distances) and every keyframe live in `app/globals.css` (`--motion-*`). Utilities:
+`motion-enter` (screens, messages), `motion-stagger` (lists), `press` / `press-fade` (press feedback),
+`skeleton` (loading), `progress-fill` (bars, set `transform: scaleX()`), `motion-pop` / `motion-nudge` (answer
+feedback), `motion-sheet-in` / `motion-sheet-out` / `motion-scrim-out` (bottom sheets). Motion uses only
+transform and opacity. With reduced motion nothing moves and changes are instant. Script that waits for an
+animation reads the same tokens through `src/lib/motion.ts`.
+
 ## Where things are
 
 | Path | What |

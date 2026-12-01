@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI
 from sqlalchemy import text
 
+from assessment.router import router as assessment_router
 from common.auth import get_engine
 from common.errors import install_error_handlers
 from content_topic.router import router as content_router
@@ -17,6 +18,7 @@ from learner_model.router import router as learner_router
 from misconception.router import router as misconception_router
 from revision.router import router as revision_router
 from search.router import router as search_router
+from visuals.router import router as visuals_router
 
 
 def _warm_database() -> None:
@@ -48,6 +50,8 @@ def create_app() -> FastAPI:
     app.include_router(revision_router, dependencies=gate)
     app.include_router(explain_router, dependencies=gate)
     app.include_router(search_router, dependencies=gate)
+    app.include_router(assessment_router, dependencies=gate)
+    app.include_router(visuals_router, dependencies=gate)
 
     @app.get("/api/v1/health")
     def health() -> dict:

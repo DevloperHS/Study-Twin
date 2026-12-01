@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { QuizScreen } from "@/components/app/QuizScreen";
+import { QuizRoute } from "@/components/app/QuizScreen";
 import { readerEntries, readerEntry } from "@/lib/topics";
 
 export function generateStaticParams() {
@@ -13,7 +13,7 @@ export default function Page({ params }: PageProps<"/study/[slug]/quiz">) {
       {params.then((p) => {
         const e = readerEntry(p.slug);
         if (!e) notFound();
-        return <QuizScreen slug={p.slug} title={e.topic.title} />;
+        return <QuizRoute slug={p.slug} title={e.topic.title} />;
       })}
     </Suspense>
   );

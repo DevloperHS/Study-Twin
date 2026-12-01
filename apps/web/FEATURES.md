@@ -35,7 +35,7 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/consent` | What is kept and why, "I agree" | `GET/POST /consent`, `PUT /subjects` | done |
 | `/home` | Home: only the chapters of the open subject (the notes books) | — | done |
 | `/study/[slug]` | Pick 15 / 25 / 45 minutes → the chapter's notes with a timer (server-kept) → when time is up or "Finish now", the session ends and the quiz opens | `POST /sessions`, `POST /sessions/{id}/end` | done |
-| `/study/[slug]/quiz` | Chapter quiz, one NEET-style question at a time with a flat 2D figure, answer check, explanation, final score and tier-wise result. Questions are static data in `src/data/quiz/` (nothing is sent to the API) | **none** | done (engine; question banks are being filled) |
+| `/study/[slug]/quiz` | Chapter quiz, one NEET-style question at a time with a flat 2D figure, answer check, explanation, final score and tier-wise result. Questions are static data in `src/data/quiz/` (nothing is sent to the API): Electrostatics 50, Magnetism 60, Resultant of two forces 25, The Solid State 56, written from each chapter's notes only; at least one question in every 4 has a figure. `tests/quiz-answers.test.ts` recomputes every answer | **none** | done |
 | `/settings` | Subject, question frequency, download my data, delete my data (with confirm) | `GET/PUT /subjects`, `GET/PUT /preferences`, `GET /me/export`, `DELETE /me` | done |
 | `/learn` | Chapters of the subject | `GET /subjects/{slug}/chapters` | done |
 | `/learn/chapter/[id]` | Chapter overview, topics, prerequisite map | `GET /chapters/{id}`, `GET /graph/{chapter_id}` | done |
@@ -54,22 +54,25 @@ the error box names it ("The API is not running", "Anonymous sign-in is off", "W
 | `/subjects/[slug]`, `/reader/[slug]` | 3D notes books (printed-book look, corner page curl, ⋮ menu) | — | done |
 | ↳ Lens in the notes | Hold a word and slide over text → a shutter explains it from that chapter's rule data only (definitions, formulas, common doubts, page links). No AI. | — (built into each book) | done |
 | ↳ Ask a doubt in the Lens | The student types a question about the selection; Gemini answers live (streamed), grounded only in that chapter's text, labelled "AI explanation", with the page it came from. The key stays on the server. | `POST /api/lens` (Next.js server route in apps/web) | done |
-| Diagnostic quiz | First quiz that places the student | **none** | blocked |
+| `/learn/chapter/[id]/check` | "Check what you know": 3 quick questions before a chapter, each can be skipped. Ends with the API's first guess per topic (not a grade) and what it does not know yet. Reached from the chapter screen. | `POST /assessment/diagnostics`, `GET …/{run_id}`, `POST …/answers`, `…/skip`, `…/finish` | done |
+| `/learn/concept/[id]/test` | Topic test: 3 questions, one at a time, with "How sure are you?". The API grades each answer (Passed / Almost / Not yet), updates where the topic stands, and returns the summary: what passed, what is carried forward, and the next topic (open whatever the result). Reached from the end of each lesson and from the topic's progress screen. | `POST /assessment/tests`, `GET …/{run_id}`, `POST …/answers`, `…/finish` | done |
+| `/progress/concept/[id]/root-check` | Root check after two wrong tries: short questions on earlier topics, level by level. Ends with where the gap may start and the choice "fix it first" or "carry on". The "Checking earlier topics" card on `/progress/concept/[id]` offers it while earlier topics still need a check. | `POST /assessment/root-checks`, `GET …/{run_id}`, `POST …/answers`, `…/finish`, `GET/POST /diagnosis/root-cause/{id}` | done |
+| `/learn/run/[kind]/[id]` | Carry on with an unfinished quiz (listed on Home under "Carry on") | `GET /assessment/runs/in-progress`, `GET …/{run_id}` | done |
+| ↳ interactive blocks | Lesson blocks of kind `interactive` draw a widget (tangent explorer, chain rule, field viewer, 3D molecule, step animation, concept map). Params are checked against the widget schema first; the student's plan sets the start case, pace and steps ("Why this version?"). Static steps when the params do not fit, the widget cannot load or Reduce motion is on. Each widget is its own chunk, loaded near the screen. | `GET /visuals/blocks/{id}/plan`, `GET /visuals/blocks/{id}` (when the lesson has no widget data), `GET /visuals/concept-map`, `POST /events` (`widget_interacted`) | done |
+| `/visuals` | Every widget with sample values, for reviewers. Not linked in the app. | — | done |
 | Answer a question | Questions inside lessons (the "question frequency" setting) | **none** | blocked |
-| Topic test | 3 questions per topic; the next topic waits for it (PRD §4) | **none** | blocked |
 
 Home no longer links Revision, Progress, Notes and search, Study timer or Settings (by request); those screens still exist at their routes.
+Under the notes chapters, Home lists the open subject's API chapters ("Lessons and tests", from `GET /subjects/{slug}/chapters`) and any unfinished quiz ("Carry on"). It shows nothing extra when the subject has none (today every subject except Maths) or the API cannot be reached.
+
+All grading is done by the API. The app never holds answer keys and never makes up questions; a subject without approved questions shows "There are no questions for this yet."
 
 ## Blocked: routes the API needs (for Harsh)
 
-The `attempts` table and the question content exist, but no route serves questions or grades answers. Suggested routes:
+The diagnostic, the topic test and the root check now use `/api/v1/assessment/*`. Still missing:
 
-- `GET /api/v1/diagnostic/{subject}` — the diagnostic questions, without answer keys.
-- `GET /api/v1/concepts/{id}/questions?purpose=practice|topic_test` — questions for a topic, without answer keys.
-- `POST /api/v1/attempts` — `{question_id, response, confidence, response_ms, hints_used, session_id}` → graded on the server: `{is_correct, score, feedback, learner state change}`.
-- `GET /api/v1/concepts/{id}/topic-test` and `POST /api/v1/concepts/{id}/topic-test/resume` — the test state, so it resumes after the app closes.
-- A way to tell whether the next topic is open (topic test done).
-- For the chapter quiz after a study session (`/study/[slug]/quiz`): `GET /api/v1/chapters/{chapter}/quiz` (questions without answer keys) and grading through `POST /api/v1/attempts`. The Physics and Chemistry notes chapters also need questions in `content/` (only Maths → Differentiation has 3 draft questions).
+- Questions inside lessons (the "question frequency" setting): a route for one practice question at a block.
+- For the chapter quiz after a study session (`/study/[slug]/quiz`): questions for the Physics and Chemistry notes chapters in `content/` (only Maths → Differentiation has questions), so this quiz can move from static data to the API.
 
 Once these exist, "Report a problem" also goes on every question (`target_type: "question"` is already in `POST /reports`).
 
@@ -86,10 +89,14 @@ context, and return `{text, label, source_block_ids}` like `/explain`. Until the
 - Content routes take the lowercase subject slug (`maths`). `PUT /subjects` takes the name (`Maths`).
 - `GET /revision/chapters/{chapter}` takes the chapter's stored name (`differentiation`), not the chapter id that the content routes give. The app reads the name from `GET /learner/concepts/{id}` of the chapter's first topic. A `chapter` field in `GET /chapters/{id}` would make this simpler.
 - `POST /reports` needs a `target_id` for every type except `other`.
-- All content in the repo is still `draft`, so the real API shows no chapters until content is approved.
+- All content in the repo is still `draft` or `checks_passed`, so the real API shows no chapters until content is approved.
+- The diagnostic takes the chapter's stored name (`differentiation`) and subject slug. The app reads them from `GET /learner/map` (the row of one of the chapter's topics), since `GET /chapters/{id}` has no slug.
+- `src/lib/api-types.ts` is generated with `openapi-typescript@7` from the API's own schema: `cd apps/api && uv run python -c "import app, json; print(json.dumps(app.app.openapi()))" > openapi.json`, then `npx openapi-typescript@7 openapi.json -o ../web/src/lib/api-types.ts`.
+- Found while checking against a real database: two migrations both declare `revision = "0009"` (`0009_answer_keys_definer.py`, `0009_assessment.py`), so `alembic upgrade head` stops with "Multiple head revisions". One stem in `content/maths/differentiation/questions.json` contains `\u0000 \u0000` (meant `\times`), which Postgres refuses on import.
 
 ## Offline
 
 - The app shell and every app route are cached by the service worker (`public/sw.js`). API calls and anything with an `Authorization` header are never cached.
 - Opened lessons and saved notes are kept on the phone (`src/lib/offline.ts`, localStorage) and shown with "You're offline. Showing the copy saved on …".
-- Explain, search, revision, progress, the timer, settings and tests say "Needs internet" when offline.
+- Explain, search, revision, progress, the timer, settings and tests say "Needs internet" when offline. A quiz keeps the student's choice on screen until they are back online.
+- An interactive block without internet draws the standard version (no plan); a widget whose code was never loaded shows the static steps.
