@@ -1,22 +1,63 @@
 /* ================= Three Dimensional Geometry: figures (all numbers from G3 in model.js) =================
    Book axes: X towards the reader, Y to the right, Z up. In three.js (y up) a book point (x, y, z) is drawn at (y, z, x). */
 function g3V(p,s,c){ c=c||[0,0,0]; s=s||1; return V((p[1]-c[1])*s,(p[2]-c[2])*s,(p[0]-c[0])*s); }
-function g3Axes(root,neg,pos,op){
-  var O=V(0,0,0), d=[V(0,0,1),V(1,0,0),V(0,1,0)];
-  d.forEach(function(u){ root.add(arrow(O,u,pos,INK,.016,.2)); if(neg>0) root.add(mkLine([O,u.clone().multiplyScalar(-neg)],INK,op==null?.35:op)); });
+/* ---------- clean figure style: soft shaded solids, thin axes, a light panel with a title, formula and legend ---------- */
+var C3={red:0xe0533f,green:0x2e8b6e,blue:0x2b56c4,navy:0x1d2f6f,teal:0x14857a,purple:0x7b4fbf,ink:0x2a2f3a};
+var HEX={red:'#d9483a',green:'#24876a',blue:'#2b56c4',navy:'#1d2f6f',teal:'#14857a',purple:'#7b4fbf',ink:'#2a2f3a'};
+function g3Mat(color,op){ var t=op!=null&&op<1; return new THREE.MeshPhongMaterial({color:color,shininess:50,specular:0x2a2a2a,transparent:t,opacity:t?op:1,depthWrite:!t}); }
+function g3Rod(a,b,r,color,op){ var d=b.clone().sub(a), L=d.length(); if(L<1e-6) return new THREE.Group();
+  var m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,16),g3Mat(color,op)); m.position.copy(a).addScaledVector(d,.5); m.quaternion.setFromUnitVectors(Y,d.normalize()); return m; }
+function g3Arrow(from,dir,len,color,r,head){ r=r||.022; head=head||Math.min(.26,len*.36);
+  var g=new THREE.Group(), u=dir.clone().normalize(), sh=Math.max(.01,len-head);
+  g.add(g3Rod(from,from.clone().addScaledVector(u,sh),r,color));
+  var c=new THREE.Mesh(new THREE.ConeGeometry(r*3.1,head,20),g3Mat(color)); c.position.copy(from).addScaledVector(u,sh+head/2); c.quaternion.setFromUnitVectors(Y,u); g.add(c); return g; }
+function g3Dot(p,color,r){ var m=new THREE.Mesh(new THREE.SphereGeometry(r||.07,24,16),g3Mat(color||C3.ink)); m.position.copy(p); return m; }
+function g3Curve(pts,r,color,op,closed){ return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,!!closed),Math.max(16,pts.length*2),r,8,!!closed),g3Mat(color,op)); }
+/* a circle with centre c, normal n and radius rad, drawn as a thin tube */
+function g3Ring(c,n,rad,r,color,op){ n=n.clone().normalize(); var a=Math.abs(n.y)<.9?V(0,1,0):V(1,0,0), u=a.clone().cross(n).normalize(), w=n.clone().cross(u), pts=[];
+  for(var i=0;i<72;i++){ var t=i/72*Math.PI*2; pts.push(c.clone().addScaledVector(u,rad*Math.cos(t)).addScaledVector(w,rad*Math.sin(t))); }
+  return g3Curve(pts,r,color,op,true); }
+/* thin axes with small heads, like a printed plot */
+function g3Axes(root,neg,pos){
+  var O=V(0,0,0);
+  [V(0,0,1),V(1,0,0),V(0,1,0)].forEach(function(u){
+    root.add(mkLine([u.clone().multiplyScalar(-Math.max(neg,0)),u.clone().multiplyScalar(pos-.14)],0x4a5263,.75));
+    var c=new THREE.Mesh(new THREE.ConeGeometry(.035,.16,14),g3Mat(0x4a5263)); c.position.copy(u.clone().multiplyScalar(pos-.08)); c.quaternion.setFromUnitVectors(Y,u); root.add(c); });
+}
+/* the faint sphere of directions: a translucent shell with a few meridians and parallels */
+function g3Guide(root,R){
+  var m=new THREE.Mesh(new THREE.SphereGeometry(R,48,32),new THREE.MeshPhongMaterial({color:0xdfe6ef,shininess:20,transparent:true,opacity:.2,depthWrite:false}));
+  root.add(m);
+  for(var k=0;k<6;k++){ var a=k/6*Math.PI, pts=[]; for(var i=0;i<=72;i++){ var t=i/72*Math.PI*2; pts.push(V(R*Math.sin(t)*Math.cos(a),R*Math.cos(t),R*Math.sin(t)*Math.sin(a))); } root.add(mkLine(pts,0x7d8796,.16)); }
+  [-.5,0,.5].forEach(function(h){ root.add(circleY(R*Math.sqrt(1-h*h),R*h,0x7d8796,.16)); });
+}
+/* a translucent box with its edges (the room of Fig 11.5) */
+function g3Box(w,h,d,pos){ var g=new THREE.Group(), geo=new THREE.BoxGeometry(w,h,d);
+  g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:0xe4e9f0,shininess:10,transparent:true,opacity:.32,depthWrite:false})));
+  g.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x6b7484,transparent:true,opacity:.7})));
+  g.position.copy(pos); return g; }
+/* the figure's head: TITLE, the key formula, and a colour legend with live values */
+function g3Head(id,title,formula,legend){
+  var el=$(id); if(!el) return;
+  if(!el.firstChild){ el.innerHTML='<div class="t"></div><div class="f"></div><div class="l"></div>'; }
+  el.querySelector('.t').textContent=title;
+  if(el._f!==formula){ el._f=formula; katex.render('\\displaystyle '+formula,el.querySelector('.f'),{throwOnError:false}); }
+  var l=el.querySelector('.l'); l.innerHTML='';
+  legend.forEach(function(it){ var sp=document.createElement('span'); sp.style.color=HEX[it[1]]||it[1]; katex.render(it[0],sp,{throwOnError:false}); l.appendChild(sp); });
 }
 /* the arc for the angle between directions u and v at c; returns null when the angle is 0° or 180° */
 function g3Arc(c,u,v,r,color){
   u=u.clone().normalize(); v=v.clone().normalize();
   var th=Math.acos(clamp(u.dot(v),-1,1)), w=v.clone().sub(u.clone().multiplyScalar(Math.cos(th)));
   if(w.length()<1e-6) return null; w.normalize();
-  var l=arcLine(c,u,w,r,0,th,color,1);
+  var l=arcLine(c,u,w,r,0,th,color,1), pa=l.geometry.attributes.position, pts=[];
+  for(var i=0;i<pa.count;i++) pts.push(V(pa.getX(i),pa.getY(i),pa.getZ(i)));
+  l.add(g3Curve(pts,.012,color));
   l.userData.lab=c.clone().addScaledVector(u,r*1.4*Math.cos(th/2)).addScaledVector(w,r*1.4*Math.sin(th/2));
   return l;
 }
 function g3Right(at,u,v,sz,color){ u=u.clone().normalize().multiplyScalar(sz); v=v.clone().normalize().multiplyScalar(sz);
   return mkLine([at.clone().add(u),at.clone().add(u).add(v),at.clone().add(v)],color||INK,.9); }
-function g3Dot(p,color,r){ return dot(p,r||.07,color||INK); }
 
 /* ---------- exact numbers for the answers ---------- */
 function g3gcd(a,b){ a=Math.abs(a); b=Math.abs(b); while(b){ var t=a%b; a=b; b=t; } return a||1; }
@@ -72,18 +113,21 @@ function g3cos(deg){
     var d=G3.dirFromPolar(GA/DEG,PH/DEG); if(REV) d=G3.mul(d,-1);
     var a=G3.angles(d), u=g3V(d), P=u.clone().multiplyScalar(RR), O=V(0,0,0);
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
-    dyn.add(mkLine([u.clone().multiplyScalar(-1.2),u.clone().multiplyScalar(3.3)],INK,.75));
-    dyn.add(arrow(O,u,RR,NAVY,.03));
+    dyn.add(g3Rod(u.clone().multiplyScalar(-1.2),u.clone().multiplyScalar(3.3),.012,C3.ink));
+    dyn.add(g3Arrow(O,u,RR,C3.navy,.03));
     var X=V(0,0,1), Yv=V(1,0,0), Z=V(0,1,0);
     [[X,P.z],[Yv,P.x],[Z,P.y]].forEach(function(q){ var f=q[0].clone().multiplyScalar(q[1]); if(f.distanceTo(P)>.02) dyn.add(mkLine([P,f],GREY,.9,true)); dyn.add(g3Dot(f,GREY,.045)); });
-    var arcs=[g3Arc(O,X,u,.7,RED),g3Arc(O,Yv,u,.95,GREEN),g3Arc(O,Z,u,1.2,BLUE)];
+    var arcs=[g3Arc(O,X,u,.7,C3.red),g3Arc(O,Yv,u,.95,C3.green),g3Arc(O,Z,u,1.2,C3.blue)];
     arcs.forEach(function(l){ if(l) dyn.add(l); });
-    dyn.add(g3Dot(P,NAVY,.08));
+    g3Guide(dyn,RR);
+    [[X,a[0],C3.red],[Yv,a[1],C3.green],[Z,a[2],C3.blue]].forEach(function(q){ if(Math.sin(q[1])>.02) dyn.add(g3Ring(q[0].clone().multiplyScalar(RR*Math.cos(q[1])),q[0],RR*Math.sin(q[1]),.009,q[2],.8)); });
+    dyn.add(g3Dot(P,C3.navy,.08));
     fig.root.add(dyn); fig.touch();
     var L=fig.labs, fb=[X,Yv,Z];
     for(var i=0;i<3;i++) L[i].p.copy(arcs[i]?arcs[i].userData.lab:fb[i].clone().multiplyScalar(.8));
     L[3].p.copy(P); L[4].p.copy(u.clone().multiplyScalar(3.3));
     var l=d[0],m=d[1],n=d[2], A=a.map(function(x){ return x*DEG; });
+    g3Head('fh1','Direction cosines','l=\\cos\\alpha,\\quad m=\\cos\\beta,\\quad n=\\cos\\gamma',[['\\alpha='+g3num(A[0],1)+'^\\circ','red'],['\\beta='+g3num(A[1],1)+'^\\circ','green'],['\\gamma='+g3num(A[2],1)+'^\\circ','blue'],['l^2+m^2+n^2=1','ink']]);
     setRO('ro1',['\\alpha='+g3num(A[0],1)+'^\\circ,\\ \\beta='+g3num(A[1],1)+'^\\circ,\\ \\gamma='+g3num(A[2],1)+'^\\circ',
       'l=\\cos\\alpha='+g3num(l)+',\\ m='+g3num(m)+',\\ n='+g3num(n),
       'l^2+m^2+n^2='+g3num(l*l+m*m+n*n)+',\\quad P=(lr,mr,nr)='+g3pt([l*RR,m*RR,n*RR])+',\\ r='+g3num(RR,1)]);
@@ -115,15 +159,16 @@ function g3cos(deg){
     var p=g3V(P,S), q=g3V(Q,S), Rp=g3V([P[0],P[1],0],S), Sp=g3V([Q[0],Q[1],0],S), N=g3V([Q[0],Q[1],P[2]],S);
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
     var dir=q.clone().sub(p);
-    dyn.add(mkLine([p.clone().addScaledVector(dir,-.25),q.clone().addScaledVector(dir,.3)],NAVY,.95));
+    dyn.add(g3Rod(p.clone().addScaledVector(dir,-.25),q.clone().addScaledVector(dir,.3),.024,C3.navy));
     dyn.add(mkLine([p,Rp],GREY,.9,true)); dyn.add(mkLine([q,Sp],GREY,.9,true)); dyn.add(mkLine([Rp,Sp],GREY,.7,true));
-    if(N.distanceTo(p)>.02) dyn.add(mkLine([p,N],TEAL,.95));
-    if(N.distanceTo(p)>.05&&N.distanceTo(q)>.05) dyn.add(g3Right(N,p.clone().sub(N),q.clone().sub(N),.16,TEAL));
-    var arc=N.distanceTo(q)>.05?g3Arc(q,N.clone().sub(q),p.clone().sub(q),.55,BLUE):null; if(arc) dyn.add(arc);
-    [p,q].forEach(function(x){ dyn.add(g3Dot(x,NAVY,.08)); }); [Rp,Sp,N].forEach(function(x){ dyn.add(g3Dot(x,GREY,.05)); });
+    if(N.distanceTo(p)>.02) dyn.add(g3Rod(p,N,.014,C3.teal));
+    if(N.distanceTo(p)>.05&&N.distanceTo(q)>.05) dyn.add(g3Right(N,p.clone().sub(N),q.clone().sub(N),.16,C3.teal));
+    var arc=N.distanceTo(q)>.05?g3Arc(q,N.clone().sub(q),p.clone().sub(q),.55,C3.blue):null; if(arc) dyn.add(arc);
+    [p,q].forEach(function(x){ dyn.add(g3Dot(x,C3.navy,.08)); }); [Rp,Sp,N].forEach(function(x){ dyn.add(g3Dot(x,GREY,.05)); });
     fig.root.add(dyn); fig.touch();
     var L=fig.labs; L[0].p.copy(p); L[1].p.copy(q); L[2].p.copy(Rp); L[3].p.copy(Sp); L[4].p.copy(N); L[5].p.copy(arc?arc.userData.lab:q);
     var D=G3.sub(Q,P), S2=G3.dot(D,D), PQ=Math.sqrt(S2);
+    g3Head('fh2','Line through two points','(l,m,n)=\\left(\\tfrac{x_2-x_1}{PQ},\\tfrac{y_2-y_1}{PQ},\\tfrac{z_2-z_1}{PQ}\\right)',[['PQ='+g3num(PQ),'navy'],['\\gamma='+g3ang(Math.acos(D[2]/PQ)),'blue'],['PN\\parallel\\text{XY-plane}','teal']]);
     setRO('ro2',['PQ=\\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}='+g3surd.apply(null,g3sqf(S2))+(g3int(PQ)?'':'\\approx'+g3num(PQ)),
       'l='+g3fs(D[0],S2)+',\\ m='+g3fs(D[1],S2)+',\\ n='+g3fs(D[2],S2),
       '\\cos\\gamma=\\frac{NQ}{PQ}=\\frac{z_2-z_1}{PQ}='+g3fs(D[2],S2)+',\\quad\\gamma='+g3ang(Math.acos(D[2]/PQ))]);
@@ -135,7 +180,7 @@ function g3cos(deg){
     sl.set('x1',P[0]); sl.set('y1',P[1]); sl.set('z1',P[2]); sl.set('x2',Q[0]); sl.set('y2',Q[1]); sl.set('z2',Q[2]);
   }
   fig=new Fig($('cv2'),{az:30,el:20,half:1.75,minHalfW:2.6,target:[1.3,1.1,1.5],
-    build:function(s){ g3Axes(s,.3,3.9); var i; for(i=1;i<=5;i++){ s.add(mkLine([V(0,0,i*S),V(5*S,0,i*S)],INK,.08)); s.add(mkLine([V(i*S,0,0),V(i*S,0,5*S)],INK,.08)); } },
+    build:function(s){ g3Axes(s,.3,3.9); var pl=new THREE.Mesh(new THREE.PlaneGeometry(5*S,5*S),g3Mat(0xe6ebf1,.5)); pl.material.side=THREE.DoubleSide; pl.rotation.x=-Math.PI/2; pl.position.set(2.5*S,-.002,2.5*S); s.add(pl); var i; for(i=1;i<=5;i++){ s.add(mkLine([V(0,0,i*S),V(5*S,0,i*S)],INK,.08)); s.add(mkLine([V(i*S,0,0),V(i*S,0,5*S)],INK,.08)); } },
     labels:[{tex:'P',p:[0,0,0],dx:-12,dy:-8},{tex:'Q',p:[0,0,0],dx:12,dy:-8},{tex:'R',p:[0,0,0],dx:-10,dy:10},{tex:'S',p:[0,0,0],dx:10,dy:10},{tex:'N',p:[0,0,0],dx:12,dy:6},{tex:'\\gamma',p:[0,0,0],dx:0,dy:0},
       {tex:'O',p:[0,0,0],dx:-12,dy:10},{tex:'X',p:[0,0,4],dx:-6,dy:8},{tex:'Y',p:[4,0,0],dx:6,dy:6},{tex:'Z',p:[0,4,0],dx:10,dy:0}]});
   var f=function(v){ return String(Math.round(v)); };
@@ -158,12 +203,13 @@ function g3cos(deg){
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
     var u=b.clone().sub(a);
     dyn.add(mkLine([a.clone().addScaledVector(u,-2.6),a.clone().addScaledVector(u,3.4)],GREY,.6,true));
-    dyn.add(mkLine([a,b],BLUE,1)); dyn.add(mkLine([b,cc],RED,1));
-    [[a,BLUE],[b,INK],[cc,RED]].forEach(function(x){ dyn.add(g3Dot(x[0],x[1],.08)); });
+    dyn.add(g3Rod(a,b,.026,C3.blue)); dyn.add(g3Rod(b,cc,.026,C3.red));
+    [[a,C3.blue],[b,INK],[cc,C3.red]].forEach(function(x){ dyn.add(g3Dot(x[0],x[1],.08)); });
     fig.root.add(dyn); fig.touch();
     var L=fig.labs; L[0].p.copy(a); L[1].p.copy(b); L[2].p.copy(cc);
     var ab=G3.sub(B,A), bc=G3.sub(c,B), col=G3.parallel(ab,bc), k=null;
     for(var i=0;i<3;i++) if(ab[i]){ k=bc[i]/ab[i]; break; }
+    g3Head('fh3','Collinear points','\\overrightarrow{BC}=k\\,\\overrightarrow{AB},\\ \\text{B common}',[['AB:\\ '+ab.join(',\\,'),'blue'],['BC:\\ '+bc.join(',\\,'),'red'],[col?'\\text{collinear}':'\\text{not collinear}',col?'green':'red']]);
     setRO('ro3',['A'+g3pt(A)+',\\ B'+g3pt(B)+',\\ C'+g3pt(c),
       '\\text{AB: }'+ab.join(',\\,')+'\\qquad\\text{BC: }'+bc.join(',\\,'),
       col?'\\text{BC}='+g3num(k,2)+'\\times\\text{AB}\\ \\Rightarrow\\ \\text{collinear}':'\\text{not proportional}\\ \\Rightarrow\\ \\text{not collinear}']);
@@ -192,17 +238,18 @@ function g3cos(deg){
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
     g3Axes(dyn,.5,3.2);
     if(u.length()>1e-6){
-      dyn.add(mkLine([a.clone().addScaledVector(u,-1.6),a.clone().addScaledVector(u,1.6)],INK,.8));
-      var off=V(0,.7,0); dyn.add(arrow(a.clone().add(off),u,u.length(),PURPLE,.022));
-      if(Math.abs(LAM)>.01) dyn.add(arrow(a,u.clone().multiplyScalar(Math.sign(LAM)),u.length()*Math.abs(LAM),RED,.02));
+      dyn.add(g3Rod(a.clone().addScaledVector(u,-1.6),a.clone().addScaledVector(u,1.6),.012,C3.ink));
+      var off=V(0,.7,0); dyn.add(g3Arrow(a.clone().add(off),u,u.length(),C3.purple,.022));
+      if(Math.abs(LAM)>.01) dyn.add(g3Arrow(a,u.clone().multiplyScalar(Math.sign(LAM)),u.length()*Math.abs(LAM),C3.red,.02));
       fig.labs[6].p.copy(a.clone().add(off).addScaledVector(u,.55)); fig.labs[5].p.copy(a.clone().addScaledVector(u,1.6));
     }
-    if(a.length()>.02) dyn.add(arrow(O,a,a.length(),TEAL,.024));
-    if(p.length()>.02) dyn.add(arrow(O,p,p.length(),NAVY,.024));
-    dyn.add(g3Dot(a,TEAL,.07)); dyn.add(g3Dot(p,NAVY,.08));
+    if(a.length()>.02) dyn.add(g3Arrow(O,a,a.length(),C3.teal,.024));
+    if(p.length()>.02) dyn.add(g3Arrow(O,p,p.length(),C3.navy,.024));
+    dyn.add(g3Dot(a,C3.teal,.07)); dyn.add(g3Dot(p,C3.navy,.08));
     fig.root.add(dyn); fig.touch(); fig.v.target.copy(a.clone().add(p).multiplyScalar(.5).lerp(V(.6,.6,.6),.5));
     var L=fig.labs; L[0].p.copy(a); L[1].p.copy(p); L[2].p.copy(a.clone().multiplyScalar(.55)); L[3].p.copy(p.clone().multiplyScalar(.55));
     L[7].p.set(0,0,3.35); L[8].p.set(3.35,0,0); L[9].p.set(0,3.35,0);
+    g3Head('fh4','Equation of a line','\\vec r=\\vec a+\\lambda\\vec b',[['\\vec a','teal'],['\\vec b','purple'],['\\lambda\\vec b,\\ \\lambda='+g3num(LAM,2),'red'],['\\vec r','navy']]);
     setRO('ro4',['\\vec r=\\vec a+\\lambda\\vec b=('+g3vec(A)+')+\\lambda('+g3vec(b)+')',
       '\\lambda='+g3num(LAM,2)+':\\quad P='+g3pt(Pp),
       g3cart(A,b)+'\\ (=\\lambda)']);
@@ -238,17 +285,21 @@ function g3cos(deg){
   function rebuild(){
     var u=g3V(b1).normalize(), v=g3V(b2).normalize(), O=V(0,0,0), dt=G3.dot(b1,b2), vs=dt<0?v.clone().multiplyScalar(-1):v;
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
-    dyn.add(mkLine([u.clone().multiplyScalar(-2.4),u.clone().multiplyScalar(2.8)],BLUE,.95));
-    dyn.add(mkLine([v.clone().multiplyScalar(-2.4),v.clone().multiplyScalar(2.8)],RED,.95));
+    dyn.add(g3Rod(u.clone().multiplyScalar(-2.4),u.clone().multiplyScalar(2.8),.013,C3.blue));
+    dyn.add(g3Rod(v.clone().multiplyScalar(-2.4),v.clone().multiplyScalar(2.8),.013,C3.red));
     var P=u.clone().multiplyScalar(2), Q=vs.clone().multiplyScalar(2);
-    dyn.add(arrow(O,u,2,BLUE,.024)); dyn.add(arrow(O,vs,2,RED,.024));
+    dyn.add(g3Arrow(O,u,2,C3.blue,.024)); dyn.add(g3Arrow(O,vs,2,C3.red,.024));
     var arc=g3Arc(O,u,vs,.9,INK); if(arc) dyn.add(arc);
+    g3Guide(dyn,2);
+    var thA=Math.acos(clamp(u.dot(vs),-1,1));
+    if(thA>.02){ var gp=[]; for(var gi=0;gi<=40;gi++){ var t=gi/40; gp.push(u.clone().multiplyScalar(Math.sin((1-t)*thA)).addScaledVector(vs,Math.sin(t*thA)).multiplyScalar(2.01/Math.sin(thA))); } dyn.add(g3Curve(gp,.018,C3.navy)); }
     if(dt===0) dyn.add(g3Right(O,u,v,.25,INK));
-    dyn.add(g3Dot(P,BLUE,.07)); dyn.add(g3Dot(Q,RED,.07));
+    dyn.add(g3Dot(P,C3.blue,.07)); dyn.add(g3Dot(Q,C3.red,.07));
     fig.root.add(dyn); fig.touch();
     var L=fig.labs; L[0].p.copy(u.clone().multiplyScalar(2.8)); L[1].p.copy(v.clone().multiplyScalar(2.8)); L[2].p.copy(P); L[3].p.copy(Q); L[4].p.copy(arc?arc.userData.lab:O);
     var S1=G3.dot(b1,b1), S2=G3.dot(b2,b2), cx=G3.cross(b1,b2), C=G3.dot(cx,cx), par=C===0;
     var cosT=g3fs(Math.abs(dt),S1*S2), th=Math.acos(Math.min(1,Math.abs(dt)/Math.sqrt(S1*S2)));
+    g3Head('fh5','Angle between two lines','\\cos\\theta=\\frac{|\\vec b_1\\cdot\\vec b_2|}{|\\vec b_1|\\,|\\vec b_2|}',[['L_1','blue'],['L_2','red'],['\\theta='+g3ang(th),'ink']]);
     setRO('ro5',['\\cos\\theta=\\left|\\frac{a_1a_2+b_1b_2+c_1c_2}{\\sqrt{a_1^2+b_1^2+c_1^2}\\sqrt{a_2^2+b_2^2+c_2^2}}\\right|='+cosT,
       '\\theta='+g3ang(th)+',\\quad\\sin\\theta='+g3rs(C,S1*S2),
       dt===0?'a_1a_2+b_1b_2+c_1c_2=0\\ \\Rightarrow\\ \\text{perpendicular}':par?'\\frac{a_1}{a_2}=\\frac{b_1}{b_2}=\\frac{c_1}{c_2}\\ \\Rightarrow\\ \\text{parallel}':'\\text{neither perpendicular nor parallel}']);
@@ -278,20 +329,21 @@ function g3cos(deg){
     var S=3.4/Math.max(DL,DW,DH,2.5), r=G3.room(DL,DW,DH), P=function(p){ return g3V(p,S); };
     var A=[DL,0,0], B=[DL,DW,0], C=[0,DW,0], F=[0,DW,DH];
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
-    dyn.add(slab(DW*S,DH*S,DL*S,STEEL,.04,V(DW*S/2,DH*S/2,DL*S/2)));
+    dyn.add(g3Box(DW*S,DH*S,DL*S,V(DW*S/2,DH*S/2,DL*S/2)));
     g3Axes(dyn,0,Math.max(DL,DW,DH)*S+.7,0);
     var b1=G3.sub(r.E,r.G), b2=G3.sub(r.B,r.D), ft=G3.feet(r.G,b1,r.D,b2);
     var g=P(r.G), e=P(r.E), d=P(r.D), bb=P(r.B), u1=e.clone().sub(g), u2=bb.clone().sub(d);
-    dyn.add(mkLine([g.clone().addScaledVector(u1,-.25),e.clone().addScaledVector(u1,.25)],BLUE,1));
-    dyn.add(mkLine([d.clone().addScaledVector(u2,-.25),bb.clone().addScaledVector(u2,.25)],RED,1));
-    var fp=P(ft.P), fq=P(ft.Q); dyn.add(tube(fp,fq,.022,GREEN)); dyn.add(g3Dot(fp,GREEN,.06)); dyn.add(g3Dot(fq,GREEN,.06));
-    dyn.add(g3Right(fp,u1.clone(),fq.clone().sub(fp),.14,GREEN)); dyn.add(g3Right(fq,u2.clone(),fp.clone().sub(fq),.14,GREEN));
+    dyn.add(g3Rod(g.clone().addScaledVector(u1,-.25),e.clone().addScaledVector(u1,.25),.022,C3.blue));
+    dyn.add(g3Rod(d.clone().addScaledVector(u2,-.25),bb.clone().addScaledVector(u2,.25),.022,C3.red));
+    var fp=P(ft.P), fq=P(ft.Q); dyn.add(g3Rod(fp,fq,.022,C3.green)); dyn.add(g3Dot(fp,C3.green,.06)); dyn.add(g3Dot(fq,C3.green,.06));
+    dyn.add(g3Right(fp,u1.clone(),fq.clone().sub(fp),.14,C3.green)); dyn.add(g3Right(fq,u2.clone(),fp.clone().sub(fq),.14,C3.green));
     fig.root.add(dyn); fig.touch();
     var L=fig.labs, pts=[[0,0,0],A,B,C,r.D,r.E,F,r.G];
     pts.forEach(function(p,i){ L[i].p.copy(P(p)); });
     L[8].p.copy(fp); L[9].p.copy(fq);
     var m=Math.max(DL,DW,DH)*S+.85; L[10].p.set(0,0,m); L[11].p.set(m,0,0); L[12].p.set(0,m,0);
     var n=G3.cross(b1,b2), N2=G3.dot(n,n), num=DL*DW*DH;
+    g3Head('fh6','Skew lines in a room','d=\\frac{lwh}{\\sqrt{w^2h^2+l^2h^2+l^2w^2}}',[['GE','blue'],['DB','red'],['d\\approx'+g3num(num/Math.sqrt(N2)),'green']]);
     setRO('ro6',['GE:\\ \\vec r='+g3vec(r.G)+'+\\lambda('+g3vec(b1)+')',
       'DB:\\ \\vec r='+g3vec(r.D)+'+\\mu('+g3vec(b2)+')',
       'd=\\frac{lwh}{\\sqrt{w^2h^2+l^2h^2+l^2w^2}}='+g3fs(num,N2)+(g3int(Math.sqrt(N2))&&g3int(num/Math.sqrt(N2))?'':'\\approx'+g3num(num/Math.sqrt(N2)))]);
@@ -328,17 +380,18 @@ function g3cos(deg){
     var P=function(p){ return g3V(p,sc,C); };
     var p=P(ft.P), q=P(ft.Q), s=P(Sp), t=P(Tp), e1=g3V(u1), e2=g3V(u2);
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
-    dyn.add(arrow(p.clone().addScaledVector(e1,-3),e1,6,BLUE,.016,.2)); dyn.add(arrow(q.clone().addScaledVector(e2,-3),e2,6,RED,.016,.2));
-    dyn.add(arrow(p,q.clone().sub(p),q.distanceTo(p),GREEN,.022));
-    dyn.add(g3Right(p,e1,q.clone().sub(p),.16,GREEN)); dyn.add(g3Right(q,e2,p.clone().sub(q),.16,GREEN));
-    dyn.add(mkLine([s,t],INK,.9));
+    dyn.add(g3Arrow(p.clone().addScaledVector(e1,-3),e1,6,C3.blue,.022,.22)); dyn.add(g3Arrow(q.clone().addScaledVector(e2,-3),e2,6,C3.red,.022,.22));
+    dyn.add(g3Arrow(p,q.clone().sub(p),q.distanceTo(p),C3.green,.022));
+    dyn.add(g3Right(p,e1,q.clone().sub(p),.16,C3.green)); dyn.add(g3Right(q,e2,p.clone().sub(q),.16,C3.green));
+    dyn.add(g3Rod(s,t,.012,C3.ink));
     var dir=q.clone().sub(p).normalize(); dyn.add(mkLine([s,s.clone().addScaledVector(dir,1.5)],GREY,.8,true));
     var arc=g3Arc(s,dir,t.clone().sub(s),.45,INK); if(arc) dyn.add(arc);
-    [s,t].forEach(function(x){ dyn.add(g3Dot(x,INK,.06)); }); [p,q].forEach(function(x){ dyn.add(g3Dot(x,GREEN,.06)); });
+    [s,t].forEach(function(x){ dyn.add(g3Dot(x,INK,.06)); }); [p,q].forEach(function(x){ dyn.add(g3Dot(x,C3.green,.06)); });
     fig.root.add(dyn); fig.touch();
     var L=fig.labs; L[0].p.copy(s); L[1].p.copy(t); L[2].p.copy(p); L[3].p.copy(q); L[4].p.copy(p.clone().addScaledVector(e1,2.3)); L[5].p.copy(q.clone().addScaledVector(e2,2.3)); L[6].p.copy(arc?arc.userData.lab:s);
     var ST=G3.len(G3.sub(Tp,Sp)), cosT=Math.abs(G3.dot(G3.sub(Tp,Sp),G3.sub(ft.Q,ft.P)))/(ST*d||1);
     var n=G3.cross(L1.b1,L1.b2), N2=G3.dot(n,n), w=G3.sub(L1.a2,L1.a1), num=G3.dot(n,w);
+    g3Head('fh7','Shortest distance','d=\\left|\\frac{(\\vec b_1\\times\\vec b_2)\\cdot(\\vec a_2-\\vec a_1)}{|\\vec b_1\\times\\vec b_2|}\\right|',[['l_1','blue'],['l_2','red'],['PQ=d\\approx'+g3num(d),'green'],['ST\\,|\\cos\\theta|='+g3num(ST*cosT),'ink']]);
     setRO('ro7',['ST='+g3num(ST)+',\\ \\theta='+g3ang(Math.acos(Math.min(1,cosT)))+',\\ ST\\,|\\cos\\theta|='+g3num(ST*cosT),
       'PQ=d=\\left|\\frac{(\\vec b_1\\times\\vec b_2)\\cdot(\\vec a_2-\\vec a_1)}{|\\vec b_1\\times\\vec b_2|}\\right|='+g3fs(Math.abs(num),N2)+'\\approx'+g3num(d)]);
     g3Q('q7','('+L1.name+') Find the shortest distance between '+g3m('\\vec r='+g3vec(L1.a1)+'+\\lambda('+g3vec(L1.b1)+')')+' and '+g3m('\\vec r='+g3vec(L1.a2)+'+\\mu('+g3vec(L1.b2)+')')+'.',
@@ -368,15 +421,16 @@ function g3cos(deg){
     var C=G3.mul(G3.add(a1,Tp),.5), sc=.42, P=function(p){ return g3V(p,sc,C); };
     var s=P(a1), t=P(Tp), pf=P(Pf), e=g3V(u), s2=P(a2);
     if(dyn) fig.root.remove(dyn); dyn=new THREE.Group();
-    dyn.add(arrow(s.clone().addScaledVector(e,-1.6),e,5,BLUE,.016,.2)); dyn.add(arrow(s2.clone().addScaledVector(e,-1.6),e,5,RED,.016,.2));
-    dyn.add(mkLine([s,t],INK,.9));
-    if(d>1e-6){ dyn.add(tube(t,pf,.02,GREEN)); dyn.add(g3Right(pf,e.clone().multiplyScalar(-1),t.clone().sub(pf),.14,GREEN)); }
+    dyn.add(g3Arrow(s.clone().addScaledVector(e,-1.6),e,5,C3.blue,.022,.22)); dyn.add(g3Arrow(s2.clone().addScaledVector(e,-1.6),e,5,C3.red,.022,.22));
+    dyn.add(g3Rod(s,t,.012,C3.ink));
+    if(d>1e-6){ dyn.add(g3Rod(t,pf,.02,C3.green)); dyn.add(g3Right(pf,e.clone().multiplyScalar(-1),t.clone().sub(pf),.14,C3.green)); }
     var arc=d>1e-6?g3Arc(s,e,t.clone().sub(s),.5,INK):null; if(arc) dyn.add(arc);
-    [s,t].forEach(function(x){ dyn.add(g3Dot(x,INK,.06)); }); dyn.add(g3Dot(pf,GREEN,.06));
+    [s,t].forEach(function(x){ dyn.add(g3Dot(x,INK,.06)); }); dyn.add(g3Dot(pf,C3.green,.06));
     fig.root.add(dyn); fig.touch();
     if(!aimed){ var nv=g3V(G3.cross(b,w0)).normalize(); if(nv.y<0) nv.multiplyScalar(-1); fig.v.pitch=Math.asin(nv.y)+.25; fig.v.yaw=Math.atan2(nv.x,nv.z)+.3; aimed=true; }
     var L=fig.labs; L[0].p.copy(s); L[1].p.copy(t); L[2].p.copy(pf); L[3].p.copy(s.clone().addScaledVector(e,2.8)); L[4].p.copy(s2.clone().addScaledVector(e,2.8)); L[5].p.copy(arc?arc.userData.lab:s);
     var w=G3.sub(a2,a1), cr=G3.cross(b,w), C2=G3.dot(cr,cr), B2=G3.dot(b,b);
+    g3Head('fh8','Parallel lines','d=\\frac{|\\vec b\\times(\\vec a_2-\\vec a_1)|}{|\\vec b|}',[['l_1','blue'],['l_2','red'],['TP=d\\approx'+g3num(Math.sqrt(C2/B2)),'green']]);
     setRO('ro8',['\\vec a_2-\\vec a_1='+g3vec(w)+',\\quad\\vec b\\times(\\vec a_2-\\vec a_1)='+g3vec(cr),
       'd=\\left|\\frac{\\vec b\\times(\\vec a_2-\\vec a_1)}{|\\vec b|}\\right|='+g3rs(C2,B2)+'\\approx'+g3num(Math.sqrt(C2/B2))+'\\ \\ (=TP)']);
     g3Q('q8','Find the distance between the lines '+g3m('\\vec r='+g3vec(a1)+'+\\lambda('+g3vec(b)+')')+' and '+g3m('\\vec r='+g3vec(a2)+'+\\mu('+g3vec(b)+')')+'.',

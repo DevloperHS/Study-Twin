@@ -14,7 +14,7 @@
 <h1>Direction Cosines of a Line</h1>
 <p>Suppose a line L passes through the origin and makes angles <span class="m" data-tex="\alpha"></span>, <span class="m" data-tex="\beta"></span> and <span class="m" data-tex="\gamma"></span> with the x, y and z-axes respectively. These are the angles with the positive directions of the axes, so they lie between <span class="m" data-tex="0^\circ"></span> and <span class="m" data-tex="180^\circ"></span>. Then <span class="m" data-tex="\cos\alpha"></span>, <span class="m" data-tex="\cos\beta"></span> and <span class="m" data-tex="\cos\gamma"></span> are called the <b>direction cosines</b> of the directed line L.</p>
 <div class="res"><div class="eq" data-tex="l=\cos\alpha,\qquad m=\cos\beta,\qquad n=\cos\gamma \tag{1}"></div></div>
-<div class="fig"><div class="cv" id="cv1"></div></div>
+<div class="fig clean"><div class="fh" id="fh1"></div><div class="cv" id="cv1"></div></div>
 <div class="sl two" id="sl1"></div><div class="chips" id="ch1"></div>
 <div class="ro" id="ro1"></div>
 <div class="cap"><b>Fig 11.1.</b> The line L through O and a point P on it with OP = r. Red: <span class="m" data-tex="\alpha"></span> (with OX), green: <span class="m" data-tex="\beta"></span> (with OY), blue: <span class="m" data-tex="\gamma"></span> (with OZ). The dashed perpendiculars from P meet the axes at <span class="m" data-tex="lr,\ mr,\ nr"></span>: so P is <span class="m" data-tex="(lr,mr,nr)"></span>.</div>
@@ -41,7 +41,7 @@
 <section class="page" id="p4"><div class="hd"><span>11.2.1 · Through two points</span><span>Chapter 11</span></div>
 <h1>Direction Cosines of a Line Through Two Points</h1>
 <p>A line is uniquely determined by two points on it. Let <span class="m" data-tex="P(x_1,y_1,z_1)"></span> and <span class="m" data-tex="Q(x_2,y_2,z_2)"></span> be two points, and let <span class="m" data-tex="l,m,n"></span> be the direction cosines of PQ, which makes angles <span class="m" data-tex="\alpha,\beta,\gamma"></span> with the axes.</p>
-<div class="fig"><div class="cv" id="cv2"></div></div>
+<div class="fig clean"><div class="fh" id="fh2"></div><div class="cv" id="cv2"></div></div>
 <div class="sl three" id="sl2"></div><div class="chips" id="ch2"></div>
 <div class="ro" id="ro2"></div>
 <div class="cap"><b>Fig 11.2.</b> PR and QS are perpendicular to the XY-plane, with R and S on it (grey grid). PN is drawn perpendicular to QS (teal), so N is <span class="m" data-tex="(x_2,y_2,z_1)"></span>. The blue arc is <span class="m" data-tex="\angle PQN=\gamma"></span>.</div>
@@ -83,7 +83,7 @@
 <div class="part">Solution</div>
 <p>Direction ratios of AB: <span class="m" data-tex="1-2,\ -2-3,\ 3+4"></span>, i.e. <span class="m" data-tex="-1,-5,7"></span>. Direction ratios of BC: <span class="m" data-tex="3-1,\ 8+2,\ -11-3"></span>, i.e. <span class="m" data-tex="2,10,-14"></span>.</p>
 <p>These are proportional (BC = −2 × AB), so AB is parallel to BC. But B is common to both AB and BC. Therefore A, B, C are collinear.</p>
-<div class="fig"><div class="cv" id="cv3"></div></div>
+<div class="fig clean"><div class="fh" id="fh3"></div><div class="cv" id="cv3"></div></div>
 <div class="sl two" id="sl3"></div><div class="chips" id="ch3"></div>
 <div class="ro" id="ro3"></div>
 <div class="cap"><b>Figure.</b> Blue: AB. Red: BC. The dashed grey line is the line AB. Slide C along it (still collinear) or push it off the line (no longer collinear); the short axes mark the origin.</div>
@@ -117,7 +117,7 @@
 <p>A line is uniquely determined if (i) it passes through a given point and has a given direction, or (ii) it passes through two given points.</p>
 <div class="sec">11.3.1 Through a point, parallel to a vector</div>
 <p>Let <span class="m" data-tex="\vec a"></span> be the position vector of the given point A with respect to the origin O. Let <span class="m" data-tex="l"></span> be the line through A parallel to a given vector <span class="m" data-tex="\vec b"></span>, and let <span class="m" data-tex="\vec r"></span> be the position vector of any point P on the line.</p>
-<div class="fig"><div class="cv" id="cv4"></div></div>
+<div class="fig clean"><div class="fh" id="fh4"></div><div class="cv" id="cv4"></div></div>
 <div class="sl three" id="sl4"></div><div class="chips" id="ch4"></div>
 <div class="ro" id="ro4"></div>
 <div class="cap"><b>Fig 11.3.</b> Teal: <span class="m" data-tex="\vec a=\overrightarrow{OA}"></span>. Purple: the given vector <span class="m" data-tex="\vec b"></span>. Red: <span class="m" data-tex="\overrightarrow{AP}=\lambda\vec b"></span>. Dark blue: <span class="m" data-tex="\vec r=\overrightarrow{OP}"></span>. Move P along the line with λ; change A and the direction ratios a, b, c.</div>
@@ -150,7 +150,7 @@
 <h1>Angle Between Two Lines</h1>
 <p>Let <span class="m" data-tex="L_1"></span> and <span class="m" data-tex="L_2"></span> be two lines through the origin with direction ratios <span class="m" data-tex="a_1,b_1,c_1"></span> and <span class="m" data-tex="a_2,b_2,c_2"></span>. Let P be a point on <span class="m" data-tex="L_1"></span> and Q a point on <span class="m" data-tex="L_2"></span>, and let θ be the acute angle between the directed lines OP and OQ. OP and OQ are vectors with components <span class="m" data-tex="a_1,b_1,c_1"></span> and <span class="m" data-tex="a_2,b_2,c_2"></span>, so</p>
 <div class="res"><div class="eq" data-tex="\cos\theta=\left|\frac{a_1a_2+b_1b_2+c_1c_2}{\sqrt{a_1^2+b_1^2+c_1^2}\,\sqrt{a_2^2+b_2^2+c_2^2}}\right| \tag{8}"></div></div>
-<div class="fig"><div class="cv" id="cv5"></div></div>
+<div class="fig clean"><div class="fh" id="fh5"></div><div class="cv" id="cv5"></div></div>
 <div class="sl three" id="sl5"></div><div class="chips" id="ch5"></div>
 <div class="ro" id="ro5"></div>
 <div class="cap"><b>Fig 11.4.</b> Blue: <span class="m" data-tex="L_1"></span>, red: <span class="m" data-tex="L_2"></span>, both through O. The arc marks the acute angle θ (when the dot product is negative, the arrow on <span class="m" data-tex="L_2"></span> is turned round so that θ is acute).</div>
@@ -187,7 +187,7 @@
 <h1>Shortest Distance Between Two Lines</h1>
 <p>If two lines in space intersect at a point, the shortest distance between them is zero. If two lines in space are parallel, the shortest distance between them is the perpendicular distance, i.e. the length of the perpendicular drawn from a point on one line onto the other line.</p>
 <p>In space there are also lines which are neither intersecting nor parallel. Such a pair of lines is <i>non coplanar</i>; they are called <b>skew lines</b>. For example, take a room of size 1, 3, 2 units along the x, y and z-axes.</p>
-<div class="fig"><div class="cv" id="cv6"></div></div>
+<div class="fig clean"><div class="fh" id="fh6"></div><div class="cv" id="cv6"></div></div>
 <div class="sl three" id="sl6"></div><div class="chips" id="ch6"></div>
 <div class="ro" id="ro6"></div>
 <div class="cap"><b>Fig 11.5.</b> The room OABC–GDEF. Blue: GE, going diagonally across the ceiling. Red: DB, from the ceiling corner D directly above A, diagonally down the wall to B. Green: their shortest distance PQ, perpendicular to both lines. Change the room's size.</div>
@@ -200,7 +200,7 @@
 <h1>Distance Between Two Skew Lines</h1>
 <p>Let <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="l_2"></span> be two skew lines with equations</p>
 <div class="eq" data-tex="\vec r=\vec a_1+\lambda\vec b_1\quad(l_1),\qquad \vec r=\vec a_2+\mu\vec b_2\quad(l_2)"></div>
-<div class="fig"><div class="cv" id="cv7"></div></div>
+<div class="fig clean"><div class="fh" id="fh7"></div><div class="cv" id="cv7"></div></div>
 <div class="sl two" id="sl7"></div><div class="chips" id="ch7"></div>
 <div class="ro" id="ro7"></div>
 <div class="cap"><b>Fig 11.6.</b> S on <span class="m" data-tex="l_1"></span> (position vector <span class="m" data-tex="\vec a_1"></span>) and T on <span class="m" data-tex="l_2"></span> (position vector <span class="m" data-tex="\vec a_2"></span>). Green: PQ, the shortest distance vector, perpendicular to both lines. The dashed line from S is parallel to PQ; θ is the angle between ST and PQ.</div>
@@ -236,7 +236,7 @@
 <section class="page" id="p15"><div class="hd"><span>11.5.2 · Parallel lines</span><span>Chapter 11</span></div>
 <h1>Distance Between Parallel Lines</h1>
 <p>If two lines <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="l_2"></span> are parallel, they are coplanar. Let them be <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b"></span>, where <span class="m" data-tex="\vec a_1"></span> is the position vector of a point S on <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="\vec a_2"></span> that of a point T on <span class="m" data-tex="l_2"></span>.</p>
-<div class="fig"><div class="cv" id="cv8"></div></div>
+<div class="fig clean"><div class="fh" id="fh8"></div><div class="cv" id="cv8"></div></div>
 <div class="sl one" id="sl8"></div><div class="chips" id="ch8"></div>
 <div class="ro" id="ro8"></div>
 <div class="cap"><b>Fig 11.7.</b> P is the foot of the perpendicular from T on <span class="m" data-tex="l_1"></span>; the green segment TP is the distance between the lines. θ is the angle between <span class="m" data-tex="\overrightarrow{ST}"></span> and <span class="m" data-tex="\vec b"></span>.</div>
