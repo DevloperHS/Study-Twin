@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi.encoders import jsonable_encoder
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import Engine, delete, func, select, text
+from sqlalchemy import Engine, Table, delete, func, select, text
 from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Session
 
@@ -54,6 +54,14 @@ def _audit(session: Session, action: str, rows: dict[str, int]) -> None:
                     {"a": action, "d": json.dumps({"rows": rows})})
 
 
+def other_schema_tables() -> list[Table]:
+    """Student tables kept outside the ORM models (own schemas), exported as "<schema>.<table>".
+    Erasure already reaches them: their student_id references students(id) ON DELETE CASCADE."""
+    from events_audit import tables as events_audit_tables  # imported here to avoid an import cycle
+
+    return [t for t in events_audit_tables.metadata.sorted_tables if "student_id" in t.c]
+
+
 def export_student(engine: Engine, student_id: uuid.UUID) -> dict[str, Any]:
     tables: dict[str, list[dict]] = {}
     with student_session(engine, student_id) as session:
@@ -61,6 +69,9 @@ def export_student(engine: Engine, student_id: uuid.UUID) -> dict[str, Any]:
             columns = [c for c in model.__table__.columns if not isinstance(c.type, DERIVED_TYPES)]
             rows = session.execute(scoped(select(*columns), model, student_id)).mappings().all()
             tables[model.__tablename__] = [dict(r) for r in rows]
+        for table in other_schema_tables():
+            rows = session.execute(select(table).where(table.c.student_id == student_id)).mappings().all()
+            tables[f"{table.schema}.{table.name}"] = [dict(r) for r in rows]
         _audit(session, "export", {name: len(rows) for name, rows in tables.items()})
     return {"exported_at": datetime.now(UTC), "tables": jsonable_encoder(tables)}
 

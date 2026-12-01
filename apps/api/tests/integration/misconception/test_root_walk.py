@@ -201,3 +201,25 @@ def test_failed_twice_counts_incorrect_attempts_on_the_concept(student, content)
     content.attempt(student.id, q2, correct=False)
     with student.session() as s:
         assert failed_twice(s, student.id, a)
+
+
+def test_a_finished_walk_is_redone_after_two_new_failures_but_not_before(student, content):
+    """Stale diagnosis: new evidence after a finished walk starts a fresh walk."""
+    a = content.concept("Fresh")
+    first = start(student, a)
+    assert first.complete  # no prerequisites: finishes at once
+    assert start(student, a).walk_id == first.walk_id  # no new evidence: same result
+    content.attempt(student.id, content.question(a), correct=False)
+    assert start(student, a).walk_id == first.walk_id  # one new failure is not enough
+    content.attempt(student.id, content.question(a), correct=False)
+    fresh = start(student, a)
+    assert fresh.walk_id != first.walk_id and fresh.choice is None
+
+
+def test_an_unfinished_walk_is_resumed_even_after_new_failures(student, content):
+    a, _ = chain(content, ["Ua", "Ub"])
+    w = start(student, a)
+    assert not w.complete
+    for _ in range(3):
+        content.attempt(student.id, content.question(a), correct=False)
+    assert start(student, a).walk_id == w.walk_id
