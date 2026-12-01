@@ -44,7 +44,15 @@ describe("TopicsScreen", () => {
     expect(within(c).getByRole("link", { name: "Voids (page 6)" })).toHaveAttribute("href", "/reader/solid-state?page=6");
   });
 
-  it.each(SUBJECTS.filter((s) => s.id === "Maths" || s.id === "Biology").map((s) => s.slug))(
+  it("opens Three Dimensional Geometry for Maths in the Reader", () => {
+    render(<TopicsScreen subject={subject("maths")} />);
+    const c = card("Three Dimensional Geometry");
+    expect(c).toHaveTextContent("NCERT Class 12, Chapter 11");
+    expect(within(c).getByRole("link", { name: "Open notes" })).toHaveAttribute("href", "/reader/three-dimensional-geometry");
+    expect(within(c).getByRole("link", { name: "Practice (page 21)" })).toHaveAttribute("href", "/reader/three-dimensional-geometry?page=21");
+  });
+
+  it.each(SUBJECTS.filter((s) => s.id === "Biology").map((s) => s.slug))(
     "shows Topics coming soon for %s",
     (slug) => {
       render(<TopicsScreen subject={subject(slug)} />);

@@ -1,0 +1,404 @@
+
+<section class="page" id="p1"><div class="hd"><span>Maths · Chapter 11</span><span>Three Dimensional Geometry</span></div>
+<h1>Three Dimensional Geometry</h1>
+<p class="sub"><b>Class 12 Mathematics, NCERT Chapter 11.</b> Lines in space: their direction, their equations, the angle between two lines and the shortest distance between them, done with vectors.</p>
+<div class="sec">11.1 Introduction</div>
+<p>In Class XI (Analytical Geometry in two dimensions and the introduction to three dimensional geometry) we used only the Cartesian method. In the previous chapter we studied vectors. Here we use vector algebra in three dimensional geometry, because it makes the study of 3-D geometry simple and elegant.</p>
+<p>In this chapter we study</p>
+<ul class="pt"><li>the <b>direction cosines</b> and <b>direction ratios</b> of a line joining two points;</li><li>the equations of a line in space, in vector and Cartesian form;</li><li>the angle between two lines;</li><li>the <b>shortest distance</b> between two lines.</li></ul>
+<div class="how"><b>How to use:</b> every figure is in real 3-D: drag empty space to rotate it, or use <b>3D / Front / Top / Side</b> (a double-tap switches between 3D and the last flat view). Under each figure a <b>Try this</b> question is built from what you set with the sliders, with its full solution: move an angle or a point and the question and its numbers change. Swipe sideways (or tap the page edge) to turn the page.</div>
+<div class="note"><b>Pages.</b> Direction cosines (Fig 11.1) · direction ratios · line through two points (Fig 11.2) · Examples 1–5 · Exercise 11.1 · equation of a line (Fig 11.3) · Cartesian form, Example 6 · angle between two lines (Fig 11.4) · Examples 7–8 · skew lines (Fig 11.5) · shortest distance (Fig 11.6), Example 9 · parallel lines (Fig 11.7), Example 10 · Exercise 11.2 · Miscellaneous Exercise · more numericals · practice · summary. Use ⋮ to jump.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p2"><div class="hd"><span>11.2 · Direction cosines</span><span>Chapter 11</span></div>
+<h1>Direction Cosines of a Line</h1>
+<p>Suppose a line L passes through the origin and makes angles <span class="m" data-tex="\alpha"></span>, <span class="m" data-tex="\beta"></span> and <span class="m" data-tex="\gamma"></span> with the x, y and z-axes respectively. These are the angles with the positive directions of the axes, so they lie between <span class="m" data-tex="0^\circ"></span> and <span class="m" data-tex="180^\circ"></span>. Then <span class="m" data-tex="\cos\alpha"></span>, <span class="m" data-tex="\cos\beta"></span> and <span class="m" data-tex="\cos\gamma"></span> are called the <b>direction cosines</b> of the directed line L.</p>
+<div class="res"><div class="eq" data-tex="l=\cos\alpha,\qquad m=\cos\beta,\qquad n=\cos\gamma \tag{1}"></div></div>
+<div class="fig"><div class="cv" id="cv1"></div></div>
+<div class="sl two" id="sl1"></div><div class="chips" id="ch1"></div>
+<div class="ro" id="ro1"></div>
+<div class="cap"><b>Fig 11.1.</b> The line L through O and a point P on it with OP = r. Red: <span class="m" data-tex="\alpha"></span> (with OX), green: <span class="m" data-tex="\beta"></span> (with OY), blue: <span class="m" data-tex="\gamma"></span> (with OZ). The dashed perpendiculars from P meet the axes at <span class="m" data-tex="lr,\ mr,\ nr"></span>: so P is <span class="m" data-tex="(lr,mr,nr)"></span>.</div>
+<div class="qv" id="q1"></div>
+<p>If we reverse the direction of L, each angle is replaced by its supplement, <span class="m" data-tex="\pi-\alpha"></span>, <span class="m" data-tex="\pi-\beta"></span>, <span class="m" data-tex="\pi-\gamma"></span>, so the signs of the direction cosines are reversed. Try “Reverse the line”.</p>
+<div class="note"><b>Remember.</b> A line in space can be extended in two directions, so it has two sets of direction cosines. For a unique set we must view it as a directed line. If the line does not pass through the origin, draw a line through the origin parallel to it; one of its directed lines gives the direction cosines, since two parallel lines have the same set of direction cosines.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p3"><div class="hd"><span>11.2 · Direction ratios</span><span>Chapter 11</span></div>
+<h1>Direction Ratios and l² + m² + n² = 1</h1>
+<p>Any three numbers which are proportional to the direction cosines of a line are called the <b>direction ratios</b> of the line. If <span class="m" data-tex="l,m,n"></span> are the direction cosines and <span class="m" data-tex="a,b,c"></span> are direction ratios, then <span class="m" data-tex="a=\lambda l"></span>, <span class="m" data-tex="b=\lambda m"></span>, <span class="m" data-tex="c=\lambda n"></span> for some non-zero <span class="m" data-tex="\lambda\in\mathbf R"></span>.</p>
+<div class="note"><b>Note.</b> Some authors also call direction ratios <i>direction numbers</i>.</div>
+<div class="step"><b>Derivation</b><p><b>Why <span class="m" data-tex="l^2+m^2+n^2=1"></span>.</b> In Fig 11.1, P is at distance r from O and the dashed perpendiculars from P to the axes give its coordinates: <span class="m" data-tex="x=r\cos\alpha=lr"></span>, <span class="m" data-tex="y=mr"></span>, <span class="m" data-tex="z=nr"></span>. Since <span class="m" data-tex="x^2+y^2+z^2=OP^2=r^2"></span>,</p></div>
+<div class="res"><div class="eq" data-tex="r^2(l^2+m^2+n^2)=r^2\ \Rightarrow\ l^2+m^2+n^2=1 \tag{2}"></div></div>
+<div class="step"><b>Derivation</b><p><b>Direction cosines from direction ratios.</b> Let <span class="m" data-tex="a,b,c"></span> be direction ratios. Then</p></div>
+<div class="eq" data-tex="\frac{l}{a}=\frac{m}{b}=\frac{n}{c}=k\ \ (\text{say}),\qquad l=ak,\ m=bk,\ n=ck"></div>
+<p>Putting these in (2): <span class="m" data-tex="k^2(a^2+b^2+c^2)=1"></span>, so <span class="m" data-tex="k=\pm\dfrac{1}{\sqrt{a^2+b^2+c^2}}"></span>. Hence</p>
+<div class="res"><div class="eq" data-tex="l=\pm\frac{a}{\sqrt{a^2+b^2+c^2}},\quad m=\pm\frac{b}{\sqrt{a^2+b^2+c^2}},\quad n=\pm\frac{c}{\sqrt{a^2+b^2+c^2}} \tag{3}"></div></div>
+<p>The sign is chosen according to the desired direction of the line: take all the upper signs or all the lower signs.</p>
+<div class="note"><b>Check.</b> For any line there are infinitely many sets of direction ratios (multiply by any non-zero number), but exactly two sets of direction cosines, one for each direction.</div>
+<div class="note"><b>Common mistake.</b> Direction ratios need not satisfy <span class="m" data-tex="a^2+b^2+c^2=1"></span>; only direction cosines do. Before using <span class="m" data-tex="\cos\alpha"></span>-type reasoning, divide by <span class="m" data-tex="\sqrt{a^2+b^2+c^2}"></span>.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p4"><div class="hd"><span>11.2.1 · Through two points</span><span>Chapter 11</span></div>
+<h1>Direction Cosines of a Line Through Two Points</h1>
+<p>A line is uniquely determined by two points on it. Let <span class="m" data-tex="P(x_1,y_1,z_1)"></span> and <span class="m" data-tex="Q(x_2,y_2,z_2)"></span> be two points, and let <span class="m" data-tex="l,m,n"></span> be the direction cosines of PQ, which makes angles <span class="m" data-tex="\alpha,\beta,\gamma"></span> with the axes.</p>
+<div class="fig"><div class="cv" id="cv2"></div></div>
+<div class="sl three" id="sl2"></div><div class="chips" id="ch2"></div>
+<div class="ro" id="ro2"></div>
+<div class="cap"><b>Fig 11.2.</b> PR and QS are perpendicular to the XY-plane, with R and S on it (grey grid). PN is drawn perpendicular to QS (teal), so N is <span class="m" data-tex="(x_2,y_2,z_1)"></span>. The blue arc is <span class="m" data-tex="\angle PQN=\gamma"></span>.</div>
+<div class="step"><b>Derivation</b><p>QS is parallel to the z-axis, so in the right-angled triangle PNQ, <span class="m" data-tex="\angle PQN=\gamma"></span>. Hence</p></div>
+<div class="eq" data-tex="\cos\gamma=\frac{NQ}{PQ}=\frac{z_2-z_1}{PQ}"></div>
+<p>In the same way <span class="m" data-tex="\cos\alpha=\dfrac{x_2-x_1}{PQ}"></span> and <span class="m" data-tex="\cos\beta=\dfrac{y_2-y_1}{PQ}"></span>. So the direction cosines of the segment joining P to Q are</p>
+<div class="res"><div class="eq" data-tex="\frac{x_2-x_1}{PQ},\ \frac{y_2-y_1}{PQ},\ \frac{z_2-z_1}{PQ},\qquad PQ=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2} \tag{4}"></div></div>
+<div class="note"><b>Note.</b> The direction ratios of the line segment joining P and Q may be taken as <span class="m" data-tex="x_2-x_1,\ y_2-y_1,\ z_2-z_1"></span> or <span class="m" data-tex="x_1-x_2,\ y_1-y_2,\ z_1-z_2"></span>.</div>
+<div class="qv" id="q2"></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p5"><div class="hd"><span>Examples 1–4</span><span>Chapter 11</span></div>
+<h1>Examples 1 to 4</h1>
+<div class="part">Example 1</div>
+<p>If a line makes angles <span class="m" data-tex="90^\circ,\ 60^\circ"></span> and <span class="m" data-tex="30^\circ"></span> with the positive directions of the x, y and z-axes respectively, find its direction cosines.</p>
+<div class="part">Solution</div>
+<p>Let the direction cosines be <span class="m" data-tex="l,m,n"></span>. Then <span class="m" data-tex="l=\cos 90^\circ=0"></span>, <span class="m" data-tex="m=\cos 60^\circ=\tfrac12"></span>, <span class="m" data-tex="n=\cos 30^\circ=\tfrac{\sqrt3}{2}"></span>. (Set it in Fig 11.1 with the “Example 1” button.)</p>
+<div class="part">Example 2</div>
+<p>If a line has direction ratios <span class="m" data-tex="2,-1,-2"></span>, determine its direction cosines.</p>
+<div class="part">Solution</div>
+<div class="eq" data-tex="l=\frac{2}{\sqrt{2^2+(-1)^2+(-2)^2}}=\frac23,\quad m=\frac{-1}{3},\quad n=\frac{-2}{3}"></div>
+<p>So the direction cosines are <span class="m" data-tex="\tfrac23,\ -\tfrac13,\ -\tfrac23"></span> (or their negatives).</p>
+<div class="part">Example 3</div>
+<p>Find the direction cosines of the line passing through the two points <span class="m" data-tex="(-2,4,-5)"></span> and <span class="m" data-tex="(1,2,3)"></span>.</p>
+<div class="part">Solution</div>
+<p>With <span class="m" data-tex="P(-2,4,-5)"></span> and <span class="m" data-tex="Q(1,2,3)"></span>:</p>
+<div class="eq" data-tex="PQ=\sqrt{(1+2)^2+(2-4)^2+(3+5)^2}=\sqrt{9+4+64}=\sqrt{77}"></div>
+<div class="eq" data-tex="l,m,n=\frac{3}{\sqrt{77}},\ \frac{-2}{\sqrt{77}},\ \frac{8}{\sqrt{77}}"></div>
+<div class="part">Example 4</div>
+<p>Find the direction cosines of the x, y and z-axis.</p>
+<div class="part">Solution</div>
+<p>The x-axis makes angles <span class="m" data-tex="0^\circ,\ 90^\circ,\ 90^\circ"></span> with the x, y and z-axes, so its direction cosines are <span class="m" data-tex="\cos0^\circ,\cos90^\circ,\cos90^\circ"></span>, i.e. <span class="m" data-tex="1,0,0"></span>. Similarly the y-axis has <span class="m" data-tex="0,1,0"></span> and the z-axis has <span class="m" data-tex="0,0,1"></span>.</p>
+<div class="ft"></div></section>
+
+<section class="page" id="p6"><div class="hd"><span>Example 5 · Collinear points</span><span>Chapter 11</span></div>
+<h1>Example 5: Collinear Points</h1>
+<div class="part">Example 5</div>
+<p>Show that the points <span class="m" data-tex="A(2,3,-4)"></span>, <span class="m" data-tex="B(1,-2,3)"></span> and <span class="m" data-tex="C(3,8,-11)"></span> are collinear.</p>
+<div class="part">Solution</div>
+<p>Direction ratios of AB: <span class="m" data-tex="1-2,\ -2-3,\ 3+4"></span>, i.e. <span class="m" data-tex="-1,-5,7"></span>. Direction ratios of BC: <span class="m" data-tex="3-1,\ 8+2,\ -11-3"></span>, i.e. <span class="m" data-tex="2,10,-14"></span>.</p>
+<p>These are proportional (BC = −2 × AB), so AB is parallel to BC. But B is common to both AB and BC. Therefore A, B, C are collinear.</p>
+<div class="fig"><div class="cv" id="cv3"></div></div>
+<div class="sl two" id="sl3"></div><div class="chips" id="ch3"></div>
+<div class="ro" id="ro3"></div>
+<div class="cap"><b>Figure.</b> Blue: AB. Red: BC. The dashed grey line is the line AB. Slide C along it (still collinear) or push it off the line (no longer collinear); the short axes mark the origin.</div>
+<div class="qv" id="q3"></div>
+<div class="note"><b>Remember.</b> Parallel direction ratios alone only say AB ∥ BC. It is the common point B that makes the three points lie on one line.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p7"><div class="hd"><span>Exercise 11.1 · Solutions</span><span>Chapter 11</span></div>
+<h1>Exercise 11.1 Solved</h1>
+<div class="part">Q1</div>
+<p>A line makes angles <span class="m" data-tex="90^\circ,135^\circ,45^\circ"></span> with the x, y and z-axes. Find its direction cosines.</p>
+<div class="eq" data-tex="l=\cos90^\circ=0,\quad m=\cos135^\circ=-\frac{1}{\sqrt2},\quad n=\cos45^\circ=\frac{1}{\sqrt2}"></div>
+<div class="part">Q2</div>
+<p>Find the direction cosines of a line which makes equal angles with the coordinate axes.</p>
+<p>Let each angle be <span class="m" data-tex="\alpha"></span>. Then <span class="m" data-tex="l=m=n=\cos\alpha"></span> and <span class="m" data-tex="3\cos^2\alpha=1"></span>, so <span class="m" data-tex="\cos\alpha=\pm\frac{1}{\sqrt3}"></span>. The direction cosines are <span class="m" data-tex="\pm\left(\frac{1}{\sqrt3},\frac{1}{\sqrt3},\frac{1}{\sqrt3}\right)"></span>.</p>
+<div class="part">Q3</div>
+<p>If a line has the direction ratios <span class="m" data-tex="-18,12,-4"></span>, what are its direction cosines?</p>
+<div class="eq" data-tex="\sqrt{324+144+16}=\sqrt{484}=22\ \Rightarrow\ l,m,n=-\frac{9}{11},\ \frac{6}{11},\ -\frac{2}{11}"></div>
+<div class="part">Q4</div>
+<p>Show that the points <span class="m" data-tex="(2,3,4),\ (-1,-2,1),\ (5,8,7)"></span> are collinear.</p>
+<p>Call them A, B, C. AB: <span class="m" data-tex="-3,-5,-3"></span>; BC: <span class="m" data-tex="6,10,6"></span> = −2 × AB. So AB ∥ BC and B is common: the points are collinear.</p>
+<div class="part">Q5</div>
+<p>Find the direction cosines of the sides of the triangle with vertices <span class="m" data-tex="A(3,5,-4),\ B(-1,1,2),\ C(-5,-5,-2)"></span>.</p>
+<div class="eq" data-tex="AB:\ -4,-4,6,\ \ |AB|=\sqrt{68}=2\sqrt{17}\ \Rightarrow\ -\frac{2}{\sqrt{17}},\,-\frac{2}{\sqrt{17}},\,\frac{3}{\sqrt{17}}"></div>
+<div class="eq" data-tex="BC:\ -4,-6,-4,\ \ |BC|=2\sqrt{17}\ \Rightarrow\ -\frac{2}{\sqrt{17}},\,-\frac{3}{\sqrt{17}},\,-\frac{2}{\sqrt{17}}"></div>
+<div class="eq" data-tex="CA:\ 8,10,-2,\ \ |CA|=\sqrt{168}=2\sqrt{42}\ \Rightarrow\ \frac{4}{\sqrt{42}},\,\frac{5}{\sqrt{42}},\,-\frac{1}{\sqrt{42}}"></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p8"><div class="hd"><span>11.3 · Equation of a line</span><span>Chapter 11</span></div>
+<h1>Equation of a Line in Space</h1>
+<p>A line is uniquely determined if (i) it passes through a given point and has a given direction, or (ii) it passes through two given points.</p>
+<div class="sec">11.3.1 Through a point, parallel to a vector</div>
+<p>Let <span class="m" data-tex="\vec a"></span> be the position vector of the given point A with respect to the origin O. Let <span class="m" data-tex="l"></span> be the line through A parallel to a given vector <span class="m" data-tex="\vec b"></span>, and let <span class="m" data-tex="\vec r"></span> be the position vector of any point P on the line.</p>
+<div class="fig"><div class="cv" id="cv4"></div></div>
+<div class="sl three" id="sl4"></div><div class="chips" id="ch4"></div>
+<div class="ro" id="ro4"></div>
+<div class="cap"><b>Fig 11.3.</b> Teal: <span class="m" data-tex="\vec a=\overrightarrow{OA}"></span>. Purple: the given vector <span class="m" data-tex="\vec b"></span>. Red: <span class="m" data-tex="\overrightarrow{AP}=\lambda\vec b"></span>. Dark blue: <span class="m" data-tex="\vec r=\overrightarrow{OP}"></span>. Move P along the line with λ; change A and the direction ratios a, b, c.</div>
+<div class="step"><b>Derivation</b><p><span class="m" data-tex="\overrightarrow{AP}"></span> is parallel to <span class="m" data-tex="\vec b"></span>, so <span class="m" data-tex="\overrightarrow{AP}=\lambda\vec b"></span> for some real <span class="m" data-tex="\lambda"></span>. But <span class="m" data-tex="\overrightarrow{AP}=\overrightarrow{OP}-\overrightarrow{OA}=\vec r-\vec a"></span>, so <span class="m" data-tex="\lambda\vec b=\vec r-\vec a"></span>. Conversely, each value of λ gives the position vector of a point on the line. Hence the vector equation of the line is</p></div>
+<div class="res"><div class="eq" data-tex="\vec r=\vec a+\lambda\vec b \tag{5}"></div></div>
+<div class="note"><b>Remark.</b> If <span class="m" data-tex="\vec b=a\hat i+b\hat j+c\hat k"></span>, then <span class="m" data-tex="a,b,c"></span> are direction ratios of the line; conversely, if <span class="m" data-tex="a,b,c"></span> are direction ratios, <span class="m" data-tex="\vec b=a\hat i+b\hat j+c\hat k"></span> is parallel to the line. Do not confuse b with <span class="m" data-tex="|\vec b|"></span>.</div>
+<div class="qv" id="q4"></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p9"><div class="hd"><span>11.3 · Cartesian form</span><span>Chapter 11</span></div>
+<h1>Cartesian Form and Example 6</h1>
+<div class="step"><b>Derivation</b><p><b>Cartesian form from vector form.</b> Let A be <span class="m" data-tex="(x_1,y_1,z_1)"></span>, let the direction ratios be <span class="m" data-tex="a,b,c"></span> and let P be <span class="m" data-tex="(x,y,z)"></span>. Then <span class="m" data-tex="\vec r=x\hat i+y\hat j+z\hat k"></span>, <span class="m" data-tex="\vec a=x_1\hat i+y_1\hat j+z_1\hat k"></span>, <span class="m" data-tex="\vec b=a\hat i+b\hat j+c\hat k"></span>. Substituting in (5) and equating the coefficients of <span class="m" data-tex="\hat i,\hat j,\hat k"></span>:</p></div>
+<div class="eq" data-tex="x=x_1+\lambda a,\quad y=y_1+\lambda b,\quad z=z_1+\lambda c \tag{6}"></div>
+<p>These are the <b>parametric equations</b> of the line. Eliminating the parameter λ from (6):</p>
+<div class="res"><div class="eq" data-tex="\frac{x-x_1}{a}=\frac{y-y_1}{b}=\frac{z-z_1}{c} \tag{7}"></div></div>
+<p>This is the <b>Cartesian equation</b> of the line.</p>
+<div class="note"><b>Note.</b> If <span class="m" data-tex="l,m,n"></span> are the direction cosines of the line, its equation is <span class="m" data-tex="\dfrac{x-x_1}{l}=\dfrac{y-y_1}{m}=\dfrac{z-z_1}{n}"></span>.</div>
+<div class="part">Example 6</div>
+<p>Find the vector and the Cartesian equations of the line through the point <span class="m" data-tex="(5,2,-4)"></span> and parallel to the vector <span class="m" data-tex="3\hat i+2\hat j-8\hat k"></span>.</p>
+<div class="part">Solution</div>
+<p>We have <span class="m" data-tex="\vec a=5\hat i+2\hat j-4\hat k"></span> and <span class="m" data-tex="\vec b=3\hat i+2\hat j-8\hat k"></span>. So the vector equation is</p>
+<div class="eq" data-tex="\vec r=5\hat i+2\hat j-4\hat k+\lambda(3\hat i+2\hat j-8\hat k)"></div>
+<p>For any point <span class="m" data-tex="P(x,y,z)"></span> on it, <span class="m" data-tex="x\hat i+y\hat j+z\hat k=(5+3\lambda)\hat i+(2+2\lambda)\hat j+(-4-8\lambda)\hat k"></span>. Eliminating λ:</p>
+<div class="eq" data-tex="\frac{x-5}{3}=\frac{y-2}{2}=\frac{z+4}{-8}"></div>
+<p>This is the Cartesian form. (The “Example 6” button on Fig 11.3 draws this line.)</p>
+<div class="note"><b>Exam tip.</b> Before reading direction ratios off a Cartesian equation, make the coefficients of x, y, z equal to 1. For example <span class="m" data-tex="\frac{1-x}{3}=\frac{y-2}{2}"></span> has <span class="m" data-tex="-3"></span> (not 3) as its first direction ratio, since <span class="m" data-tex="\frac{1-x}{3}=\frac{x-1}{-3}"></span>.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p10"><div class="hd"><span>11.4 · Angle between two lines</span><span>Chapter 11</span></div>
+<h1>Angle Between Two Lines</h1>
+<p>Let <span class="m" data-tex="L_1"></span> and <span class="m" data-tex="L_2"></span> be two lines through the origin with direction ratios <span class="m" data-tex="a_1,b_1,c_1"></span> and <span class="m" data-tex="a_2,b_2,c_2"></span>. Let P be a point on <span class="m" data-tex="L_1"></span> and Q a point on <span class="m" data-tex="L_2"></span>, and let θ be the acute angle between the directed lines OP and OQ. OP and OQ are vectors with components <span class="m" data-tex="a_1,b_1,c_1"></span> and <span class="m" data-tex="a_2,b_2,c_2"></span>, so</p>
+<div class="res"><div class="eq" data-tex="\cos\theta=\left|\frac{a_1a_2+b_1b_2+c_1c_2}{\sqrt{a_1^2+b_1^2+c_1^2}\,\sqrt{a_2^2+b_2^2+c_2^2}}\right| \tag{8}"></div></div>
+<div class="fig"><div class="cv" id="cv5"></div></div>
+<div class="sl three" id="sl5"></div><div class="chips" id="ch5"></div>
+<div class="ro" id="ro5"></div>
+<div class="cap"><b>Fig 11.4.</b> Blue: <span class="m" data-tex="L_1"></span>, red: <span class="m" data-tex="L_2"></span>, both through O. The arc marks the acute angle θ (when the dot product is negative, the arrow on <span class="m" data-tex="L_2"></span> is turned round so that θ is acute).</div>
+<div class="qv" id="q5"></div>
+<div class="step"><b>Derivation</b><p><b>The angle in terms of sin θ.</b> From <span class="m" data-tex="\sin\theta=\sqrt{1-\cos^2\theta}"></span>, using Lagrange's identity on the numerator:</p></div>
+<div class="eq" data-tex="\sin\theta=\frac{\sqrt{(a_1b_2-a_2b_1)^2+(b_1c_2-b_2c_1)^2+(c_1a_2-c_2a_1)^2}}{\sqrt{a_1^2+b_1^2+c_1^2}\,\sqrt{a_2^2+b_2^2+c_2^2}} \tag{9}"></div>
+<div class="note"><b>Note.</b> If <span class="m" data-tex="L_1"></span> and <span class="m" data-tex="L_2"></span> do not pass through the origin, take lines <span class="m" data-tex="L_1'"></span> and <span class="m" data-tex="L_2'"></span> through the origin parallel to them.</div>
+<p>With direction cosines <span class="m" data-tex="l_1,m_1,n_1"></span> and <span class="m" data-tex="l_2,m_2,n_2"></span> (where <span class="m" data-tex="l_1^2+m_1^2+n_1^2=1=l_2^2+m_2^2+n_2^2"></span>):</p>
+<div class="eq" data-tex="\cos\theta=|l_1l_2+m_1m_2+n_1n_2|,\qquad \sin\theta=\sqrt{(l_1m_2-l_2m_1)^2+(m_1n_2-m_2n_1)^2+(n_1l_2-n_2l_1)^2}"></div>
+<p>Two lines with direction ratios <span class="m" data-tex="a_1,b_1,c_1"></span> and <span class="m" data-tex="a_2,b_2,c_2"></span> are</p>
+<div class="res"><div class="eq" data-tex="\text{(i) perpendicular }(\theta=90^\circ):\ a_1a_2+b_1b_2+c_1c_2=0;\qquad \text{(ii) parallel }(\theta=0):\ \frac{a_1}{a_2}=\frac{b_1}{b_2}=\frac{c_1}{c_2} \tag{10}"></div></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p11"><div class="hd"><span>Examples 7–8</span><span>Chapter 11</span></div>
+<h1>Angle from the Equations: Examples 7 and 8</h1>
+<p>If θ is the acute angle between <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b_1"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b_2"></span>, then</p>
+<div class="res"><div class="eq" data-tex="\cos\theta=\left|\frac{\vec b_1\cdot\vec b_2}{|\vec b_1|\,|\vec b_2|}\right| \tag{11}"></div></div>
+<p>In Cartesian form, for <span class="m" data-tex="\frac{x-x_1}{a_1}=\frac{y-y_1}{b_1}=\frac{z-z_1}{c_1}"></span> and <span class="m" data-tex="\frac{x-x_2}{a_2}=\frac{y-y_2}{b_2}=\frac{z-z_2}{c_2}"></span>, the angle is given by (8) with these direction ratios. The points <span class="m" data-tex="\vec a_1,\vec a_2"></span> play no part in the angle.</p>
+<div class="part">Example 7</div>
+<p>Find the angle between the pair of lines <span class="m" data-tex="\vec r=3\hat i+2\hat j-4\hat k+\lambda(\hat i+2\hat j+2\hat k)"></span> and <span class="m" data-tex="\vec r=5\hat i-2\hat j+\mu(3\hat i+2\hat j+6\hat k)"></span>.</p>
+<div class="part">Solution</div>
+<p>Here <span class="m" data-tex="\vec b_1=\hat i+2\hat j+2\hat k"></span> and <span class="m" data-tex="\vec b_2=3\hat i+2\hat j+6\hat k"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\left|\frac{(\hat i+2\hat j+2\hat k)\cdot(3\hat i+2\hat j+6\hat k)}{\sqrt{1+4+4}\,\sqrt{9+4+36}}\right|=\left|\frac{3+4+12}{3\times7}\right|=\frac{19}{21}"></div>
+<p>Hence <span class="m" data-tex="\theta=\cos^{-1}\left(\frac{19}{21}\right)"></span>.</p>
+<div class="part">Example 8</div>
+<p>Find the angle between the pair of lines <span class="m" data-tex="\frac{x+3}{3}=\frac{y-1}{5}=\frac{z+3}{4}"></span> and <span class="m" data-tex="\frac{x+1}{1}=\frac{y-4}{1}=\frac{z-5}{2}"></span>.</p>
+<div class="part">Solution</div>
+<p>The direction ratios are <span class="m" data-tex="3,5,4"></span> and <span class="m" data-tex="1,1,2"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\left|\frac{3\cdot1+5\cdot1+4\cdot2}{\sqrt{3^2+5^2+4^2}\,\sqrt{1^2+1^2+2^2}}\right|=\frac{16}{\sqrt{50}\sqrt6}=\frac{16}{5\sqrt2\sqrt6}=\frac{8\sqrt3}{15}"></div>
+<p>Hence the required angle is <span class="m" data-tex="\cos^{-1}\left(\frac{8\sqrt3}{15}\right)"></span>. Both examples are buttons on Fig 11.4.</p>
+<div class="ft"></div></section>
+
+<section class="page" id="p12"><div class="hd"><span>11.5 · Skew lines</span><span>Chapter 11</span></div>
+<h1>Shortest Distance Between Two Lines</h1>
+<p>If two lines in space intersect at a point, the shortest distance between them is zero. If two lines in space are parallel, the shortest distance between them is the perpendicular distance, i.e. the length of the perpendicular drawn from a point on one line onto the other line.</p>
+<p>In space there are also lines which are neither intersecting nor parallel. Such a pair of lines is <i>non coplanar</i>; they are called <b>skew lines</b>. For example, take a room of size 1, 3, 2 units along the x, y and z-axes.</p>
+<div class="fig"><div class="cv" id="cv6"></div></div>
+<div class="sl three" id="sl6"></div><div class="chips" id="ch6"></div>
+<div class="ro" id="ro6"></div>
+<div class="cap"><b>Fig 11.5.</b> The room OABC–GDEF. Blue: GE, going diagonally across the ceiling. Red: DB, from the ceiling corner D directly above A, diagonally down the wall to B. Green: their shortest distance PQ, perpendicular to both lines. Change the room's size.</div>
+<p>GE and DB are skew: they are not parallel and they never meet. By the <b>shortest distance</b> between two lines we mean the join of a point on one line with a point on the other line such that the length of the segment is the smallest. For skew lines, the line of shortest distance is perpendicular to both lines.</p>
+<div class="qv" id="q6"></div>
+<div class="note"><b>Check.</b> For the book's room <span class="m" data-tex="(1,3,2)"></span> the formula of the next pages gives <span class="m" data-tex="d=\frac{6}{7}"></span> unit. In general for an <span class="m" data-tex="l\times w\times h"></span> room, <span class="m" data-tex="d=\dfrac{lwh}{\sqrt{w^2h^2+l^2h^2+l^2w^2}}"></span>.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p13"><div class="hd"><span>11.5.1 · Distance between skew lines</span><span>Chapter 11</span></div>
+<h1>Distance Between Two Skew Lines</h1>
+<p>Let <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="l_2"></span> be two skew lines with equations</p>
+<div class="eq" data-tex="\vec r=\vec a_1+\lambda\vec b_1\quad(l_1),\qquad \vec r=\vec a_2+\mu\vec b_2\quad(l_2)"></div>
+<div class="fig"><div class="cv" id="cv7"></div></div>
+<div class="sl two" id="sl7"></div><div class="chips" id="ch7"></div>
+<div class="ro" id="ro7"></div>
+<div class="cap"><b>Fig 11.6.</b> S on <span class="m" data-tex="l_1"></span> (position vector <span class="m" data-tex="\vec a_1"></span>) and T on <span class="m" data-tex="l_2"></span> (position vector <span class="m" data-tex="\vec a_2"></span>). Green: PQ, the shortest distance vector, perpendicular to both lines. The dashed line from S is parallel to PQ; θ is the angle between ST and PQ.</div>
+<div class="step"><b>Derivation</b><p>Take any point S on <span class="m" data-tex="l_1"></span> with position vector <span class="m" data-tex="\vec a_1"></span> and T on <span class="m" data-tex="l_2"></span> with position vector <span class="m" data-tex="\vec a_2"></span>. The shortest distance equals the length of the projection of ST along the line of shortest distance. If <span class="m" data-tex="\overrightarrow{PQ}"></span> is the shortest distance vector, it is perpendicular to both <span class="m" data-tex="\vec b_1"></span> and <span class="m" data-tex="\vec b_2"></span>, so the unit vector along it is</p></div>
+<div class="eq" data-tex="\hat n=\frac{\vec b_1\times\vec b_2}{|\vec b_1\times\vec b_2|}"></div>
+<p>Then <span class="m" data-tex="\overrightarrow{PQ}=d\,\hat n"></span>, where d is the shortest distance. If θ is the angle between <span class="m" data-tex="\overrightarrow{ST}"></span> and <span class="m" data-tex="\overrightarrow{PQ}"></span>, then <span class="m" data-tex="PQ=ST\,|\cos\theta|"></span>, and since <span class="m" data-tex="\overrightarrow{ST}=\vec a_2-\vec a_1"></span>,</p>
+<div class="eq" data-tex="\cos\theta=\left|\frac{\overrightarrow{PQ}\cdot\overrightarrow{ST}}{|\overrightarrow{PQ}|\,|\overrightarrow{ST}|}\right|=\left|\frac{d\,\hat n\cdot(\vec a_2-\vec a_1)}{d\,ST}\right|=\left|\frac{(\vec b_1\times\vec b_2)\cdot(\vec a_2-\vec a_1)}{ST\,|\vec b_1\times\vec b_2|}\right|"></div>
+<p>Hence the required shortest distance is</p>
+<div class="res"><div class="eq" data-tex="d=PQ=ST|\cos\theta|=\left|\frac{(\vec b_1\times\vec b_2)\cdot(\vec a_2-\vec a_1)}{|\vec b_1\times\vec b_2|}\right| \tag{12}"></div></div>
+<div class="qv" id="q7"></div>
+<div class="sec">Cartesian form</div>
+<p>The shortest distance between <span class="m" data-tex="\frac{x-x_1}{a_1}=\frac{y-y_1}{b_1}=\frac{z-z_1}{c_1}"></span> and <span class="m" data-tex="\frac{x-x_2}{a_2}=\frac{y-y_2}{b_2}=\frac{z-z_2}{c_2}"></span> is</p>
+<div class="res"><div class="eq" data-tex="d=\frac{\left|\begin{vmatrix}x_2-x_1&amp;y_2-y_1&amp;z_2-z_1\\a_1&amp;b_1&amp;c_1\\a_2&amp;b_2&amp;c_2\end{vmatrix}\right|}{\sqrt{(b_1c_2-b_2c_1)^2+(c_1a_2-c_2a_1)^2+(a_1b_2-a_2b_1)^2}} \tag{13}"></div></div>
+<div class="note"><b>Remember.</b> If the determinant (the numerator) is zero, the lines are coplanar: they intersect (if not parallel). This is the quick test for “do the lines intersect?”.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p14"><div class="hd"><span>Example 9</span><span>Chapter 11</span></div>
+<h1>Example 9</h1>
+<div class="part">Example 9</div>
+<p>Find the shortest distance between the lines <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="l_2"></span> whose vector equations are</p>
+<div class="eq" data-tex="\vec r=\hat i+\hat j+\lambda(2\hat i-\hat j+\hat k),\qquad \vec r=2\hat i+\hat j-\hat k+\mu(3\hat i-5\hat j+2\hat k)"></div>
+<div class="part">Solution</div>
+<p>Comparing with <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b_1"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b_2"></span>:</p>
+<div class="eq" data-tex="\vec a_1=\hat i+\hat j,\ \vec b_1=2\hat i-\hat j+\hat k;\qquad \vec a_2=2\hat i+\hat j-\hat k,\ \vec b_2=3\hat i-5\hat j+2\hat k"></div>
+<p>Therefore <span class="m" data-tex="\vec a_2-\vec a_1=\hat i-\hat k"></span> and</p>
+<div class="eq" data-tex="\vec b_1\times\vec b_2=\begin{vmatrix}\hat i&amp;\hat j&amp;\hat k\\2&amp;-1&amp;1\\3&amp;-5&amp;2\end{vmatrix}=3\hat i-\hat j-7\hat k"></div>
+<p>So <span class="m" data-tex="|\vec b_1\times\vec b_2|=\sqrt{9+1+49}=\sqrt{59}"></span>. Hence</p>
+<div class="eq" data-tex="d=\left|\frac{(\vec b_1\times\vec b_2)\cdot(\vec a_2-\vec a_1)}{|\vec b_1\times\vec b_2|}\right|=\frac{|3-0+7|}{\sqrt{59}}=\frac{10}{\sqrt{59}}"></div>
+<div class="note"><b>Check.</b> The same answer from the Cartesian form (13): the determinant with rows <span class="m" data-tex="(1,0,-1)"></span>, <span class="m" data-tex="(2,-1,1)"></span>, <span class="m" data-tex="(3,-5,2)"></span> is <span class="m" data-tex="1(-2+5)-0+(-1)(-10+3)=10"></span>, and the square root is <span class="m" data-tex="\sqrt{59}"></span>. This is the “Example 9” setting of Fig 11.6.</div>
+<div class="note"><b>Exam tip.</b> Write <span class="m" data-tex="\vec b_1\times\vec b_2"></span> once and use it for both the numerator and the denominator; most errors are a sign slip in the middle component of the cross product.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p15"><div class="hd"><span>11.5.2 · Parallel lines</span><span>Chapter 11</span></div>
+<h1>Distance Between Parallel Lines</h1>
+<p>If two lines <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="l_2"></span> are parallel, they are coplanar. Let them be <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b"></span>, where <span class="m" data-tex="\vec a_1"></span> is the position vector of a point S on <span class="m" data-tex="l_1"></span> and <span class="m" data-tex="\vec a_2"></span> that of a point T on <span class="m" data-tex="l_2"></span>.</p>
+<div class="fig"><div class="cv" id="cv8"></div></div>
+<div class="sl one" id="sl8"></div><div class="chips" id="ch8"></div>
+<div class="ro" id="ro8"></div>
+<div class="cap"><b>Fig 11.7.</b> P is the foot of the perpendicular from T on <span class="m" data-tex="l_1"></span>; the green segment TP is the distance between the lines. θ is the angle between <span class="m" data-tex="\overrightarrow{ST}"></span> and <span class="m" data-tex="\vec b"></span>.</div>
+<div class="step"><b>Derivation</b><p>As <span class="m" data-tex="l_1,l_2"></span> are coplanar, the distance between them is <span class="m" data-tex="|TP|"></span>. With θ the angle between <span class="m" data-tex="\vec b"></span> and <span class="m" data-tex="\overrightarrow{ST}"></span>,</p></div>
+<div class="eq" data-tex="\vec b\times\overrightarrow{ST}=(|\vec b|\,|\overrightarrow{ST}|\sin\theta)\,\hat n"></div>
+<p>where <span class="m" data-tex="\hat n"></span> is the unit vector perpendicular to the plane of the lines. But <span class="m" data-tex="\overrightarrow{ST}=\vec a_2-\vec a_1"></span> and <span class="m" data-tex="PT=ST\sin\theta"></span>, so <span class="m" data-tex="\vec b\times(\vec a_2-\vec a_1)=|\vec b|\,PT\,\hat n"></span>, i.e. <span class="m" data-tex="|\vec b\times(\vec a_2-\vec a_1)|=|\vec b|\,PT"></span>. Hence the distance between the parallel lines is</p>
+<div class="res"><div class="eq" data-tex="d=|\overrightarrow{PT}|=\left|\frac{\vec b\times(\vec a_2-\vec a_1)}{|\vec b|}\right| \tag{14}"></div></div>
+<div class="part">Example 10</div>
+<p>Find the distance between the lines <span class="m" data-tex="\vec r=\hat i+2\hat j-4\hat k+\lambda(2\hat i+3\hat j+6\hat k)"></span> and <span class="m" data-tex="\vec r=3\hat i+3\hat j-5\hat k+\mu(2\hat i+3\hat j+6\hat k)"></span>.</p>
+<div class="part">Solution</div>
+<p>The two lines are parallel (same <span class="m" data-tex="\vec b"></span>). We have <span class="m" data-tex="\vec a_1=\hat i+2\hat j-4\hat k"></span>, <span class="m" data-tex="\vec a_2=3\hat i+3\hat j-5\hat k"></span>, <span class="m" data-tex="\vec b=2\hat i+3\hat j+6\hat k"></span>.</p>
+<div class="eq" data-tex="d=\left|\frac{\vec b\times(\vec a_2-\vec a_1)}{|\vec b|}\right|=\frac{\left|\begin{vmatrix}\hat i&amp;\hat j&amp;\hat k\\2&amp;3&amp;6\\2&amp;1&amp;-1\end{vmatrix}\right|}{\sqrt{4+9+36}}=\frac{|-9\hat i+14\hat j-4\hat k|}{\sqrt{49}}=\frac{\sqrt{293}}{7}"></div>
+<div class="qv" id="q8"></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p16"><div class="hd"><span>Exercise 11.2 · Q1–7</span><span>Chapter 11</span></div>
+<h1>Exercise 11.2 Solved (Q1–Q7)</h1>
+<div class="part">Q1</div>
+<p>Show that the three lines with direction cosines <span class="m" data-tex="\frac{12}{13},\frac{-3}{13},\frac{-4}{13};\ \frac{4}{13},\frac{12}{13},\frac{3}{13};\ \frac{3}{13},\frac{-4}{13},\frac{12}{13}"></span> are mutually perpendicular.</p>
+<p>Using <span class="m" data-tex="l_1l_2+m_1m_2+n_1n_2"></span> (times 169): <span class="m" data-tex="48-36-12=0"></span>, <span class="m" data-tex="12-48+36=0"></span>, <span class="m" data-tex="36+12-48=0"></span>. Each pair is perpendicular.</p>
+<div class="part">Q2</div>
+<p>Show that the line through <span class="m" data-tex="(1,-1,2),(3,4,-2)"></span> is perpendicular to the line through <span class="m" data-tex="(0,3,2),(3,5,6)"></span>.</p>
+<p>Direction ratios <span class="m" data-tex="2,5,-4"></span> and <span class="m" data-tex="3,2,4"></span>: <span class="m" data-tex="6+10-16=0"></span>, so they are perpendicular.</p>
+<div class="part">Q3</div>
+<p>Show that the line through <span class="m" data-tex="(4,7,8),(2,3,4)"></span> is parallel to the line through <span class="m" data-tex="(-1,-2,1),(1,2,5)"></span>.</p>
+<p>Direction ratios <span class="m" data-tex="-2,-4,-4"></span> and <span class="m" data-tex="2,4,4"></span>: <span class="m" data-tex="\frac{-2}{2}=\frac{-4}{4}=\frac{-4}{4}=-1"></span>, so they are parallel.</p>
+<div class="part">Q4</div>
+<p>Find the equation of the line through <span class="m" data-tex="(1,2,3)"></span> parallel to <span class="m" data-tex="3\hat i+2\hat j-2\hat k"></span>.</p>
+<div class="eq" data-tex="\vec r=\hat i+2\hat j+3\hat k+\lambda(3\hat i+2\hat j-2\hat k),\qquad \frac{x-1}{3}=\frac{y-2}{2}=\frac{z-3}{-2}"></div>
+<div class="part">Q5</div>
+<p>Find the vector and Cartesian equations of the line through the point with position vector <span class="m" data-tex="2\hat i-\hat j+4\hat k"></span> in the direction <span class="m" data-tex="\hat i+2\hat j-\hat k"></span>.</p>
+<div class="eq" data-tex="\vec r=2\hat i-\hat j+4\hat k+\lambda(\hat i+2\hat j-\hat k),\qquad \frac{x-2}{1}=\frac{y+1}{2}=\frac{z-4}{-1}"></div>
+<div class="part">Q6</div>
+<p>Find the Cartesian equation of the line through <span class="m" data-tex="(-2,4,-5)"></span> parallel to <span class="m" data-tex="\frac{x+3}{3}=\frac{y-4}{5}=\frac{z+8}{6}"></span>.</p>
+<p>Parallel lines share direction ratios <span class="m" data-tex="3,5,6"></span>: <span class="m" data-tex="\frac{x+2}{3}=\frac{y-4}{5}=\frac{z+5}{6}"></span>.</p>
+<div class="part">Q7</div>
+<p>The Cartesian equation of a line is <span class="m" data-tex="\frac{x-5}{3}=\frac{y+4}{7}=\frac{z-6}{2}"></span>. Write its vector form.</p>
+<p>It passes through <span class="m" data-tex="(5,-4,6)"></span> with direction ratios <span class="m" data-tex="3,7,2"></span>: <span class="m" data-tex="\vec r=5\hat i-4\hat j+6\hat k+\lambda(3\hat i+7\hat j+2\hat k)"></span>.</p>
+<div class="ft"></div></section>
+
+<section class="page" id="p17"><div class="hd"><span>Exercise 11.2 · Q8–11</span><span>Chapter 11</span></div>
+<h1>Exercise 11.2 Solved (Q8–Q11)</h1>
+<div class="part">Q8 (i)</div>
+<p><span class="m" data-tex="\vec r=2\hat i-5\hat j+\hat k+\lambda(3\hat i+2\hat j+6\hat k)"></span> and <span class="m" data-tex="\vec r=7\hat i-6\hat k+\mu(\hat i+2\hat j+2\hat k)"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\frac{|3+4+12|}{7\times3}=\frac{19}{21}\ \Rightarrow\ \theta=\cos^{-1}\frac{19}{21}"></div>
+<div class="part">Q8 (ii)</div>
+<p><span class="m" data-tex="\vec r=3\hat i+\hat j-2\hat k+\lambda(\hat i-\hat j-2\hat k)"></span> and <span class="m" data-tex="\vec r=2\hat i-\hat j-56\hat k+\mu(3\hat i-5\hat j-4\hat k)"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\frac{|3+5+8|}{\sqrt6\,\sqrt{50}}=\frac{16}{10\sqrt3}=\frac{8\sqrt3}{15}\ \Rightarrow\ \theta=\cos^{-1}\frac{8\sqrt3}{15}"></div>
+<div class="part">Q9 (i)</div>
+<p><span class="m" data-tex="\frac{x-2}{2}=\frac{y-1}{5}=\frac{z+3}{-3}"></span> and <span class="m" data-tex="\frac{x+2}{-1}=\frac{y-4}{8}=\frac{z-5}{4}"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\frac{|-2+40-12|}{\sqrt{38}\,\sqrt{81}}=\frac{26}{9\sqrt{38}}\ \Rightarrow\ \theta=\cos^{-1}\frac{26}{9\sqrt{38}}"></div>
+<div class="part">Q9 (ii)</div>
+<p><span class="m" data-tex="\frac x2=\frac y2=\frac z1"></span> and <span class="m" data-tex="\frac{x-5}{4}=\frac{y-2}{1}=\frac{z-3}{8}"></span>.</p>
+<div class="eq" data-tex="\cos\theta=\frac{|8+2+8|}{3\times9}=\frac23\ \Rightarrow\ \theta=\cos^{-1}\frac23"></div>
+<div class="part">Q10</div>
+<p>Find the values of p so that the lines <span class="m" data-tex="\frac{1-x}{3}=\frac{7y-14}{2p}=\frac{z-3}{2}"></span> and <span class="m" data-tex="\frac{7-7x}{3p}=\frac{y-5}{1}=\frac{6-z}{5}"></span> are at right angles.</p>
+<p>First make the coefficients of x, y, z equal to 1:</p>
+<div class="eq" data-tex="\frac{x-1}{-3}=\frac{y-2}{2p/7}=\frac{z-3}{2},\qquad \frac{x-1}{-3p/7}=\frac{y-5}{1}=\frac{z-6}{-5}"></div>
+<div class="eq" data-tex="(-3)\left(-\frac{3p}{7}\right)+\frac{2p}{7}(1)+2(-5)=0\ \Rightarrow\ \frac{11p}{7}=10\ \Rightarrow\ p=\frac{70}{11}"></div>
+<div class="part">Q11</div>
+<p>Show that <span class="m" data-tex="\frac{x-5}{7}=\frac{y+2}{-5}=\frac z1"></span> and <span class="m" data-tex="\frac x1=\frac y2=\frac z3"></span> are perpendicular.</p>
+<p><span class="m" data-tex="7(1)+(-5)(2)+1(3)=0"></span>, so they are perpendicular (the “Perpendicular” button on Fig 11.4).</p>
+<div class="ft"></div></section>
+
+<section class="page" id="p18"><div class="hd"><span>Exercise 11.2 · Q12–15</span><span>Chapter 11</span></div>
+<h1>Exercise 11.2 Solved (Q12–Q15)</h1>
+<div class="part">Q12</div>
+<p><span class="m" data-tex="\vec r=(\hat i+2\hat j+\hat k)+\lambda(\hat i-\hat j+\hat k)"></span> and <span class="m" data-tex="\vec r=2\hat i-\hat j-\hat k+\mu(2\hat i+\hat j+2\hat k)"></span>.</p>
+<div class="eq" data-tex="\vec b_1\times\vec b_2=\begin{vmatrix}\hat i&amp;\hat j&amp;\hat k\\1&amp;-1&amp;1\\2&amp;1&amp;2\end{vmatrix}=-3\hat i+3\hat k,\quad \vec a_2-\vec a_1=\hat i-3\hat j-2\hat k"></div>
+<div class="eq" data-tex="d=\frac{|-3+0-6|}{\sqrt{18}}=\frac{9}{3\sqrt2}=\frac{3}{\sqrt2}=\frac{3\sqrt2}{2}"></div>
+<div class="part">Q13</div>
+<p><span class="m" data-tex="\frac{x+1}{7}=\frac{y+1}{-6}=\frac{z+1}{1}"></span> and <span class="m" data-tex="\frac{x-3}{1}=\frac{y-5}{-2}=\frac{z-7}{1}"></span>.</p>
+<div class="eq" data-tex="\begin{vmatrix}4&amp;6&amp;8\\7&amp;-6&amp;1\\1&amp;-2&amp;1\end{vmatrix}=4(-4)-6(6)+8(-8)=-116"></div>
+<div class="eq" data-tex="\sqrt{(-6+2)^2+(1-7)^2+(-14+6)^2}=\sqrt{116}\ \Rightarrow\ d=\frac{116}{\sqrt{116}}=\sqrt{116}=2\sqrt{29}"></div>
+<div class="part">Q14</div>
+<p><span class="m" data-tex="\vec r=(\hat i+2\hat j+3\hat k)+\lambda(\hat i-3\hat j+2\hat k)"></span> and <span class="m" data-tex="\vec r=4\hat i+5\hat j+6\hat k+\mu(2\hat i+3\hat j+\hat k)"></span>.</p>
+<div class="eq" data-tex="\vec b_1\times\vec b_2=-9\hat i+3\hat j+9\hat k,\quad|\vec b_1\times\vec b_2|=\sqrt{171}=3\sqrt{19},\quad \vec a_2-\vec a_1=3\hat i+3\hat j+3\hat k"></div>
+<div class="eq" data-tex="d=\frac{|-27+9+27|}{3\sqrt{19}}=\frac{3}{\sqrt{19}}"></div>
+<div class="part">Q15</div>
+<p><span class="m" data-tex="\vec r=(1-t)\hat i+(t-2)\hat j+(3-2t)\hat k"></span> and <span class="m" data-tex="\vec r=(s+1)\hat i+(2s-1)\hat j-(2s+1)\hat k"></span>.</p>
+<p>Rewrite: <span class="m" data-tex="\vec r=(\hat i-2\hat j+3\hat k)+t(-\hat i+\hat j-2\hat k)"></span> and <span class="m" data-tex="\vec r=(\hat i-\hat j-\hat k)+s(\hat i+2\hat j-2\hat k)"></span>.</p>
+<div class="eq" data-tex="\vec b_1\times\vec b_2=2\hat i-4\hat j-3\hat k,\quad |\vec b_1\times\vec b_2|=\sqrt{29},\quad \vec a_2-\vec a_1=\hat j-4\hat k"></div>
+<div class="eq" data-tex="d=\frac{|0-4+12|}{\sqrt{29}}=\frac{8}{\sqrt{29}}"></div>
+<div class="note"><b>Check.</b> Q12, Q14 are buttons on Fig 11.6: drag S and T and see that <span class="m" data-tex="ST|\cos\theta|"></span> never changes.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p19"><div class="hd"><span>Miscellaneous Exercise</span><span>Chapter 11</span></div>
+<h1>Miscellaneous Exercise on Chapter 11</h1>
+<div class="part">Q1</div>
+<p>Find the angle between the lines whose direction ratios are <span class="m" data-tex="a,b,c"></span> and <span class="m" data-tex="b-c,\ c-a,\ a-b"></span>.</p>
+<p><span class="m" data-tex="a(b-c)+b(c-a)+c(a-b)=ab-ac+bc-ab+ac-bc=0"></span>, so the angle is <span class="m" data-tex="90^\circ"></span>.</p>
+<div class="part">Q2</div>
+<p>Find the equation of a line parallel to the x-axis and passing through the origin.</p>
+<p>Direction ratios <span class="m" data-tex="1,0,0"></span> through <span class="m" data-tex="(0,0,0)"></span>: <span class="m" data-tex="\vec r=\lambda\hat i"></span>, or <span class="m" data-tex="\frac x1=\frac y0=\frac z0"></span>.</p>
+<div class="part">Q3</div>
+<p>If the lines <span class="m" data-tex="\frac{x-1}{-3}=\frac{y-2}{2k}=\frac{z-3}{2}"></span> and <span class="m" data-tex="\frac{x-1}{3k}=\frac{y-1}{1}=\frac{z-6}{-5}"></span> are perpendicular, find k.</p>
+<div class="eq" data-tex="(-3)(3k)+(2k)(1)+(2)(-5)=0\ \Rightarrow\ -7k=10\ \Rightarrow\ k=-\frac{10}{7}"></div>
+<div class="part">Q4</div>
+<p>Find the shortest distance between <span class="m" data-tex="\vec r=6\hat i+2\hat j+2\hat k+\lambda(\hat i-2\hat j+2\hat k)"></span> and <span class="m" data-tex="\vec r=-4\hat i-\hat k+\mu(3\hat i-2\hat j-2\hat k)"></span>.</p>
+<div class="eq" data-tex="\vec b_1\times\vec b_2=\begin{vmatrix}\hat i&amp;\hat j&amp;\hat k\\1&amp;-2&amp;2\\3&amp;-2&amp;-2\end{vmatrix}=8\hat i+8\hat j+4\hat k,\quad|\vec b_1\times\vec b_2|=12"></div>
+<div class="eq" data-tex="\vec a_2-\vec a_1=-10\hat i-2\hat j-3\hat k,\quad d=\frac{|-80-16-12|}{12}=\frac{108}{12}=9"></div>
+<div class="part">Q5</div>
+<p>Find the vector equation of the line through <span class="m" data-tex="(1,2,-4)"></span> and perpendicular to the two lines <span class="m" data-tex="\frac{x-8}{3}=\frac{y+19}{-16}=\frac{z-10}{7}"></span> and <span class="m" data-tex="\frac{x-15}{3}=\frac{y-29}{8}=\frac{z-5}{-5}"></span>.</p>
+<p>A line perpendicular to both is parallel to the cross product of their directions:</p>
+<div class="eq" data-tex="\begin{vmatrix}\hat i&amp;\hat j&amp;\hat k\\3&amp;-16&amp;7\\3&amp;8&amp;-5\end{vmatrix}=24\hat i+36\hat j+72\hat k=12(2\hat i+3\hat j+6\hat k)"></div>
+<div class="eq" data-tex="\vec r=\hat i+2\hat j-4\hat k+\lambda(2\hat i+3\hat j+6\hat k)"></div>
+<div class="ft"></div></section>
+
+<section class="page" id="p20"><div class="hd"><span>More numericals</span><span>Chapter 11</span></div>
+<h1>More Numericals (Solved)</h1>
+<p class="sub">Extra practice on the same ideas, in the style exams use. Each is solved in a few lines.</p>
+<div class="part">N1 · The third angle</div>
+<p>A line makes <span class="m" data-tex="45^\circ"></span> with OX and <span class="m" data-tex="60^\circ"></span> with OY. Find the angle it makes with OZ.</p>
+<p><span class="m" data-tex="\cos^2\gamma=1-\cos^245^\circ-\cos^260^\circ=1-\frac12-\frac14=\frac14"></span>, so <span class="m" data-tex="\cos\gamma=\pm\frac12"></span>: <span class="m" data-tex="\gamma=60^\circ"></span> or <span class="m" data-tex="120^\circ"></span>.</p>
+<div class="part">N2 · Two points</div>
+<p>Find the direction cosines of the line joining <span class="m" data-tex="(1,-2,3)"></span> and <span class="m" data-tex="(3,0,4)"></span>.</p>
+<p>Direction ratios <span class="m" data-tex="2,2,1"></span>, length <span class="m" data-tex="\sqrt{4+4+1}=3"></span>: <span class="m" data-tex="\frac23,\frac23,\frac13"></span>.</p>
+<div class="part">N3 · Collinear, find λ</div>
+<p>For what value of λ are <span class="m" data-tex="A(1,2,3)"></span>, <span class="m" data-tex="B(2,3,5)"></span>, <span class="m" data-tex="C(\lambda,0,-1)"></span> collinear?</p>
+<p>AB: <span class="m" data-tex="1,1,2"></span>; AC: <span class="m" data-tex="\lambda-1,-2,-4"></span> must be a multiple of AB. From the y and z ratios the multiple is <span class="m" data-tex="-2"></span>, so <span class="m" data-tex="\lambda-1=-2"></span>, <span class="m" data-tex="\lambda=-1"></span>.</p>
+<div class="part">N4 · Angle</div>
+<p>Find the angle between <span class="m" data-tex="\frac x1=\frac y{-1}=\frac z0"></span> and <span class="m" data-tex="\frac x1=\frac y0=\frac z{-1}"></span>.</p>
+<p><span class="m" data-tex="\cos\theta=\frac{|1+0+0|}{\sqrt2\sqrt2}=\frac12"></span>, so <span class="m" data-tex="\theta=60^\circ"></span>.</p>
+<div class="part">N5 · Perpendicular, find k</div>
+<p>Find k if <span class="m" data-tex="\frac{x-1}{2}=\frac{y+1}{k}=\frac z2"></span> and <span class="m" data-tex="\frac{x+1}{5}=\frac{y+1}{2}=\frac zk"></span> are perpendicular.</p>
+<p><span class="m" data-tex="2(5)+k(2)+2(k)=0\Rightarrow 4k=-10\Rightarrow k=-\frac52"></span>.</p>
+<div class="part">N6 · Axis and a vertical line</div>
+<p>Find the shortest distance between the x-axis and the line through <span class="m" data-tex="(0,1,0)"></span> parallel to the z-axis.</p>
+<p><span class="m" data-tex="\vec b_1=\hat i,\ \vec b_2=\hat k,\ \vec b_1\times\vec b_2=-\hat j,\ \vec a_2-\vec a_1=\hat j"></span>: <span class="m" data-tex="d=\frac{|-1|}{1}=1"></span>.</p>
+<div class="part">N7 · Parallel lines</div>
+<p>Find the distance between <span class="m" data-tex="\vec r=\lambda(\hat i+2\hat j+2\hat k)"></span> and <span class="m" data-tex="\vec r=3\hat i+\mu(\hat i+2\hat j+2\hat k)"></span>.</p>
+<p><span class="m" data-tex="\vec b\times(\vec a_2-\vec a_1)=(\hat i+2\hat j+2\hat k)\times3\hat i=6\hat j-6\hat k"></span>, so <span class="m" data-tex="d=\frac{6\sqrt2}{3}=2\sqrt2"></span>.</p>
+<div class="part">N8 · Do they intersect?</div>
+<p>Show that <span class="m" data-tex="\frac{x-1}{2}=\frac{y-2}{3}=\frac{z-3}{4}"></span> and <span class="m" data-tex="\frac{x-4}{5}=\frac{y-1}{2}=\frac z1"></span> intersect, and find the point.</p>
+<p><span class="m" data-tex="\vec b_1\times\vec b_2=-5\hat i+18\hat j-11\hat k"></span> and <span class="m" data-tex="\vec a_2-\vec a_1=3\hat i-\hat j-3\hat k"></span>: <span class="m" data-tex="-15-18+33=0"></span>, so <span class="m" data-tex="d=0"></span> and they intersect. Equating <span class="m" data-tex="(1+2\lambda,2+3\lambda,3+4\lambda)=(4+5\mu,1+2\mu,\mu)"></span> gives <span class="m" data-tex="\lambda=\mu=-1"></span>: the point is <span class="m" data-tex="(-1,-1,-1)"></span>.</p>
+<div class="ft"></div></section>
+
+<section class="page" id="p21"><div class="hd"><span>Practice</span><span>Chapter 11</span></div>
+<h1>Practice: a New Question Every Tap</h1>
+<p class="sub">Choose a type, then tap <b>New question</b>. The numbers are new each time; open the solution only after you have tried it.</p>
+<div class="chips" id="ch9"></div>
+<div class="qv" id="q9"></div>
+<div class="chips" id="ch9b"></div>
+<div class="note"><b>How to check yourself.</b> Direction cosines must satisfy <span class="m" data-tex="l^2+m^2+n^2=1"></span>; an angle's cosine must lie between 0 and 1 (acute angle); a distance is never negative, and it is 0 only when the lines meet.</div>
+<div class="ft"></div></section>
+
+<section class="page" id="p22"><div class="hd"><span>Summary</span><span>Chapter 11</span></div>
+<h1>Summary</h1>
+<ul class="pt">
+<li><b>Direction cosines</b> of a line are the cosines of the angles the line makes with the positive directions of the coordinate axes.</li>
+<li>If <span class="m" data-tex="l,m,n"></span> are the direction cosines of a line, <span class="m" data-tex="l^2+m^2+n^2=1"></span>.</li>
+<li>The direction cosines of the line joining <span class="m" data-tex="P(x_1,y_1,z_1)"></span> and <span class="m" data-tex="Q(x_2,y_2,z_2)"></span> are <span class="m" data-tex="\frac{x_2-x_1}{PQ},\frac{y_2-y_1}{PQ},\frac{z_2-z_1}{PQ}"></span>, where <span class="m" data-tex="PQ=\sqrt{(x_2-x_1)^2+(y_2-y_1)^2+(z_2-z_1)^2}"></span>.</li>
+<li><b>Direction ratios</b> of a line are numbers proportional to its direction cosines. If <span class="m" data-tex="a,b,c"></span> are direction ratios, <span class="m" data-tex="l=\frac{a}{\sqrt{a^2+b^2+c^2}},\ m=\frac{b}{\sqrt{a^2+b^2+c^2}},\ n=\frac{c}{\sqrt{a^2+b^2+c^2}}"></span>.</li>
+<li><b>Skew lines</b> are lines in space which are neither parallel nor intersecting. They lie in different planes.</li>
+<li>The <b>angle between skew lines</b> is the angle between two intersecting lines drawn from any point (preferably the origin) parallel to each of them.</li>
+<li>If <span class="m" data-tex="l_1,m_1,n_1"></span> and <span class="m" data-tex="l_2,m_2,n_2"></span> are direction cosines of two lines and θ is the acute angle between them, <span class="m" data-tex="\cos\theta=|l_1l_2+m_1m_2+n_1n_2|"></span>; with direction ratios, <span class="m" data-tex="\cos\theta=\left|\frac{a_1a_2+b_1b_2+c_1c_2}{\sqrt{a_1^2+b_1^2+c_1^2}\sqrt{a_2^2+b_2^2+c_2^2}}\right|"></span>.</li>
+<li>Vector equation of the line through the point with position vector <span class="m" data-tex="\vec a"></span>, parallel to <span class="m" data-tex="\vec b"></span>: <span class="m" data-tex="\vec r=\vec a+\lambda\vec b"></span>.</li>
+<li>Line through <span class="m" data-tex="(x_1,y_1,z_1)"></span> with direction cosines <span class="m" data-tex="l,m,n"></span>: <span class="m" data-tex="\frac{x-x_1}{l}=\frac{y-y_1}{m}=\frac{z-z_1}{n}"></span>.</li>
+<li>The vector equation of the line through two points with position vectors <span class="m" data-tex="\vec a"></span> and <span class="m" data-tex="\vec b"></span> is <span class="m" data-tex="\vec r=\vec a+\lambda(\vec b-\vec a)"></span>.</li>
+<li>If θ is the acute angle between <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b_1"></span> and <span class="m" data-tex="\vec r=\vec a_2+\lambda\vec b_2"></span>, then <span class="m" data-tex="\cos\theta=\left|\frac{\vec b_1\cdot\vec b_2}{|\vec b_1||\vec b_2|}\right|"></span>.</li>
+<li>The shortest distance between two skew lines is the line segment perpendicular to both lines.</li>
+<li>Shortest distance between <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b_1"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b_2"></span>: <span class="m" data-tex="\left|\frac{(\vec b_1\times\vec b_2)\cdot(\vec a_2-\vec a_1)}{|\vec b_1\times\vec b_2|}\right|"></span>; in Cartesian form, formula (13).</li>
+<li>Distance between parallel lines <span class="m" data-tex="\vec r=\vec a_1+\lambda\vec b"></span> and <span class="m" data-tex="\vec r=\vec a_2+\mu\vec b"></span>: <span class="m" data-tex="\left|\frac{\vec b\times(\vec a_2-\vec a_1)}{|\vec b|}\right|"></span>.</li>
+</ul>
+<div class="ft"></div></section>

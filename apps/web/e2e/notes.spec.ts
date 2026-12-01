@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-/* The three rebuilt notes books (notes-src/build.mjs), each at 390 x 780. */
+/* The rebuilt notes books (notes-src/build.mjs), each at 390 x 780. */
 const BOOKS = [
   { file: "electrostatics", pages: 6, title: "Electrostatics" },
   { file: "magnetism", pages: 15, title: "Magnetism and Matter" },
   { file: "newton-laws", pages: 4, title: "Resultant of Two Forces" },
+  { file: "three-d-geometry", pages: 22, title: "Three Dimensional Geometry" },
 ];
 const THREE_CDN = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
 
