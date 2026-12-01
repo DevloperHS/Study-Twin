@@ -3,7 +3,7 @@
 Every book here is a self-contained page that the Reader (`/reader/<topic>`) and the study screen (`/study/<topic>`)
 show in an iframe. Pages may be framed by this site only (`next.config.ts`).
 
-**All four books are generated. Do not edit them by hand:**
+**All five books are generated. Do not edit them by hand:**
 
 ```bash
 node notes-src/build.mjs   # rebuild every book
@@ -12,7 +12,7 @@ node notes-src/check.mjs   # numeric cross-check of every formula and figure dir
 
 | Book | Source |
 |---|---|
-| `electrostatics.html`, `magnetism.html`, `newton-laws.html` | `notes-src/<book>/` (`model.js`, `figures.js`, `pages.html`) on top of the template |
+| `electrostatics.html`, `magnetism.html`, `newton-laws.html`, `three-d-geometry.html` (Maths, Chapter 11) | `notes-src/<book>/` (`model.js`, `figures.js`, `pages.html`) on top of the template |
 | `solid-state.html` | the owner's original, kept unchanged in `notes-src/template/solid-state.html` (also the template for the others) |
 
 Every book gets the same reading experience from `notes-src/book/`:
@@ -20,7 +20,7 @@ Every book gets the same reading experience from `notes-src/book/`:
 - `extra.css`: printed-book look (warm paper, serif headings, no boxes or side bars), full-screen page, ⋮ menu styles.
 - `curl.js`: FlippingBook-style corner page curl that follows the finger, and the ⋮ menu (pages, contents, sound,
   3D / Front / Top / Side for the figures on the page).
-- `engine.js` (Physics books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
+- `engine.js` (Physics and Maths books): KaTeX, sliders, figures with orthographic flat views and correct angle marks.
 - `lens.js` + `rules.mjs`: **Lens**. Phone: hold a word for about half a second, slide over the text, lift the finger.
   Mouse: right-click a word or a selection, select text and let go, or double-click a word. A shutter slides up and
   explains the selection; a tap outside closes it. The Lens opens straight into Gemini's explanation; follow-up doubts go in the box

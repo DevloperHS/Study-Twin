@@ -76,7 +76,7 @@ test("consent: shows what is kept, I agree saves the subject and opens Home", as
     expect(body(await put)).toEqual({ subjects: ["Maths"] });
   }
   await expect(page).toHaveURL(/\/home$/);
-  await expect(page.getByText("Chapters coming soon")).toBeVisible(); // Maths has no notes chapters yet
+  await expect(page.getByRole("link", { name: /Three Dimensional Geometry/ })).toBeVisible(); // Maths lists its notes chapter
   await s.check();
 });
 
