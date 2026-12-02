@@ -107,6 +107,14 @@ Time counts only while the tab is visible. A run is sent once, when the quiz end
 is one idempotent batch of up to 501 events (migration `0013` widens `event_batches.event_count` from 50 to 1000;
 `POST /events` keeps its limit of 50). `correct` is the phone's report, so it is a signal and never a score.
 
+**As built (profile, step 3):** `behaviour/fold.py` is the pure fold and `GET /api/v1/behaviour/profile?chapter_id=` returns
+it. The profile is folded from the student's events on every read, so there is no `behaviour_profiles` table, no migration
+and nothing extra to erase or export; a table can be added later only if reads get slow. It holds, for one chapter, the
+notes pages opened with seconds, taps, slider moves, rotations and explain opens per page, quiz counts and medians per
+tier, and the latest answer per question id (so a client can join them to the question tags). Baselines, flags and the
+quiz plan are the next steps. `behaviour/chapters.py` maps each chapter to its notes book and page count and is tested
+against the real books.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

@@ -1,6 +1,7 @@
 """Routes of the behaviour component, all under /api/v1 and all behind `require_consent`.
 
     POST /behaviour/quiz-run   one chapter-quiz run (answers with their timing) as quiz_answered / quiz_finished events
+    GET  /behaviour/profile    counts and durations of what the student did in one chapter (notes and quiz), folded from events
 
 The chapter quiz is checked on the phone against the app's own bank, so the server cannot grade it. The browser may not
 send quiz events itself (it could forge them), so it sends one run here and the server writes the events. `correct` is
@@ -13,11 +14,15 @@ from __future__ import annotations
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from sqlalchemy import Engine, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
+from behaviour.chapters import CHAPTER_BOOKS
+from behaviour.fold import fold_profile
+from behaviour.schemas import BehaviourProfile
+from behaviour.store import read_chapter_events
 from common.auth import get_engine
 from common.errors import ApiError
 from db.session import student_session
@@ -115,3 +120,13 @@ def post_quiz_run(body: QuizRunIn, student_id: StudentId, engine: Db) -> QuizRun
     except ValueError as exc:  # an event the server built did not pass its own check
         raise ApiError(422, "invalid_quiz_run", str(exc)) from None
     return QuizRunOut(accepted=len(events), duplicate=False)
+
+
+@router.get("/behaviour/profile", response_model=BehaviourProfile)
+def get_profile(student_id: StudentId, engine: Db, chapter_id: str = Query(pattern=SLUG)) -> BehaviourProfile:
+    """Built from the student's events each time, so it is never out of date and there is nothing extra to erase."""
+    if chapter_id not in CHAPTER_BOOKS:
+        raise ApiError(404, "unknown_chapter", "That chapter has no notes book and quiz yet.")
+    with student_session(engine, student_id) as s:
+        events = read_chapter_events(s, student_id, chapter_id)
+    return fold_profile(chapter_id, events)
