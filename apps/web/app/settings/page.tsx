@@ -70,20 +70,29 @@ export default function SettingsPage() {
       if (n === seq.current.freq) prefs.setData(res);
     }, "Question setting saved.");
   };
+  const saveFile = (blob: Blob, name: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name;
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    // Safari and Firefox start the download after click() returns; revoking at once can cancel it.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  };
   const exportData = () =>
     run(async () => {
       const data = await api.exportData();
-      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "study-twin-my-data.json";
-      a.rel = "noopener";
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      // Safari and Firefox start the download after click() returns; revoking at once can cancel it.
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      saveFile(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "study-twin-my-data.json");
     }, "Your data was downloaded.");
+  const exportPdf = () =>
+    run(async () => {
+      const data = await api.exportData();
+      const { buildPdf } = await import("@/src/lib/pdfExport");
+      saveFile(await buildPdf(data), "study-twin-my-data.pdf");
+    }, "Your data was downloaded as a PDF.");
   async function deleteAll() {
     setBusy(true);
     try {
@@ -138,7 +147,10 @@ export default function SettingsPage() {
         <CardLink href="/settings/learning-style" title="Your Learning Style" sub="What Study Twin has noted about how you study" />
         <Card>
           <Muted>Download everything Study Twin keeps about you, as a file.</Muted>
-          <SecondaryButton className="mt-3" onClick={exportData}>Download my data</SecondaryButton>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <SecondaryButton onClick={exportData}>Download my data</SecondaryButton>
+            <SecondaryButton onClick={exportPdf}>Download as PDF</SecondaryButton>
+          </div>
         </Card>
         <Card>
           <Muted>Using a shared phone or computer? Sign out to remove your notes, lessons and settings from this device. Your data stays safe on Study Twin.</Muted>
