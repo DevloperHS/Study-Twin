@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { QuizRoute, QuizScreen } from "@/components/app/QuizScreen";
+import { quizBank } from "@/src/data/quiz";
 import type { Question } from "@/src/data/quiz/types";
+import { api, type S } from "@/src/lib/api";
 
 const bank: Question[] = [
   {
@@ -53,11 +55,24 @@ describe("QuizScreen", () => {
     expect(screen.queryByText(/study time/)).toBeNull();
   });
 
-  it("the quiz route reads the outcome from ?time=", () => {
+  it("the quiz route reads the outcome from ?time=", async () => {
+    vi.spyOn(api, "behaviourProfile").mockRejectedValue(new Error("offline"));
+    vi.spyOn(api, "behaviourFlags").mockRejectedValue(new Error("offline"));
     window.history.replaceState(null, "", "/study/x/quiz?time=early");
     render(<QuizRoute slug="newtons-laws-of-motion" title="Test" />);
-    expect(screen.getByText("You finished early. Your study time so far was saved.")).toBeInTheDocument();
+    expect(await screen.findByText("You finished early. Your study time so far was saved.")).toBeInTheDocument();
     window.history.replaceState(null, "", "/");
+  });
+
+  it("shows the reason under a question, and the summary on the first one", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} reasons={{ a: "From page 1, which you opened for 40 s." }} summary="Questions from page 1, which you opened, come first." />);
+    expect(screen.getByText("From page 1, which you opened for 40 s.")).toBeInTheDocument();
+    expect(screen.getByText("Questions from page 1, which you opened, come first.")).toBeInTheDocument();
+  });
+
+  it("shows no reason line when the quiz is not tailored", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} />);
+    expect(screen.queryByText(/which you opened|come first|last time/)).toBeNull();
   });
 
   it("a right pick lifts, a wrong pick nudges", () => {
@@ -136,5 +151,57 @@ describe("QuizScreen", () => {
   it("has no confidence picker: the screen asks only for the answer", () => {
     render(<QuizScreen slug="x" title="Test" bank={bank} />);
     expect(screen.queryByText(/guessing|fairly sure|certain|how sure/i)).toBeNull();
+  });
+});
+
+describe("QuizRoute: tailored quiz", () => {
+  afterEach(() => vi.restoreAllMocks());
+  const flags: S["FlagsOut"] = {
+    chapter_id: "electrostatics",
+    baseline: { page_seconds_median: null, answer_ms_median: null, pages_observed: 0, answers_observed: 0 },
+    flags: {
+      unseen_pages: { on: true, items: [4, 5, 6], facts: {}, basis: "floor" },
+      skimmed: { on: false, items: [], facts: {}, basis: "floor" },
+      lingered: { on: false, items: [], facts: {}, basis: "floor" },
+      guess_prone: { on: false, items: [], facts: {}, basis: "floor" },
+      fast_and_wrong: { on: false, items: [], facts: {}, basis: "floor" },
+    },
+  };
+  const profile: S["BehaviourProfile"] = {
+    chapter_id: "electrostatics",
+    pages_total: 6,
+    pages_seen: [2, 3],
+    notes_seconds: 70,
+    pages: [
+      { page: 2, seconds: 40, taps: 0, slider_moves: 0, rotations: 0, lens_opens: 0 },
+      { page: 3, seconds: 30, taps: 0, slider_moves: 0, rotations: 0, lens_opens: 0 },
+    ],
+    quiz: { answered: 0, correct: 0, runs_finished: 0, median_answer_ms: null, median_review_ms: null, by_tier: [] },
+    questions: [],
+    evidence: { notes_events: 2, quiz_answers: 0, quiz_finishes: 0 },
+  };
+
+  it("serves the tailored quiz with its summary and a reason", async () => {
+    vi.spyOn(api, "behaviourProfile").mockResolvedValue(profile);
+    vi.spyOn(api, "behaviourFlags").mockResolvedValue(flags);
+    render(<QuizRoute slug="electrostatics" title="Electrostatics" />);
+    expect(await screen.findByText(/which you opened, come first/)).toBeInTheDocument();
+    expect(screen.getByText(/^From page [23], which you opened for \d+ s\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Question 1 of \d+/).textContent).toMatch(/Question 1 of (?!50)\d+/); // fewer than the whole bank
+  });
+
+  it("serves the whole fixed bank when the student has opened nothing", async () => {
+    vi.spyOn(api, "behaviourProfile").mockResolvedValue({ ...profile, pages_seen: [], pages: [] });
+    vi.spyOn(api, "behaviourFlags").mockResolvedValue(flags);
+    render(<QuizRoute slug="electrostatics" title="Electrostatics" />);
+    expect(await screen.findByText(`Question 1 of ${quizBank("electrostatics").length} · Normal`)).toBeInTheDocument();
+    expect(screen.queryByText(/come first/)).toBeNull();
+  });
+
+  it("falls back to the fixed bank when the server fails", async () => {
+    vi.spyOn(api, "behaviourProfile").mockRejectedValue(new Error("boom"));
+    vi.spyOn(api, "behaviourFlags").mockResolvedValue(flags);
+    render(<QuizRoute slug="electrostatics" title="Electrostatics" />);
+    expect(await screen.findByText(`Question 1 of ${quizBank("electrostatics").length} · Normal`)).toBeInTheDocument();
   });
 });

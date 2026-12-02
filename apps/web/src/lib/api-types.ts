@@ -889,6 +889,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/behaviour/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Profile
+         * @description Built from the student's events each time, so it is never out of date and there is nothing extra to erase.
+         */
+        get: operations["get_profile_api_v1_behaviour_profile_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/behaviour/flags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Flags
+         * @description Flags are hints for the quiz to use. They carry the numbers behind them and are never shown to the student as a verdict.
+         *     The baseline is the student's usual pace in their other chapters.
+         */
+        get: operations["get_flags_api_v1_behaviour_flags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -940,12 +981,43 @@ export interface components {
             finished: boolean;
             progress: components["schemas"]["Progress"];
         };
+        /**
+         * Baseline
+         * @description The student's own usual pace, from their OTHER chapters. A median is None until there is enough history.
+         */
+        Baseline: {
+            /** Page Seconds Median */
+            page_seconds_median: number | null;
+            /** Answer Ms Median */
+            answer_ms_median: number | null;
+            /** Pages Observed */
+            pages_observed: number;
+            /** Answers Observed */
+            answers_observed: number;
+        };
         /** BatchResult */
         BatchResult: {
             /** Accepted */
             accepted: number;
             /** Duplicate */
             duplicate: boolean;
+        };
+        /** BehaviourProfile */
+        BehaviourProfile: {
+            /** Chapter Id */
+            chapter_id: string;
+            /** Pages Total */
+            pages_total: number;
+            /** Pages Seen */
+            pages_seen: number[];
+            /** Notes Seconds */
+            notes_seconds: number;
+            /** Pages */
+            pages: components["schemas"]["PageStats"][];
+            quiz: components["schemas"]["QuizStats"];
+            /** Questions */
+            questions: components["schemas"]["QuestionStats"][];
+            evidence: components["schemas"]["Evidence"];
         };
         /**
          * BeliefItem
@@ -1356,6 +1428,18 @@ export interface components {
             /** Events */
             events: (components["schemas"]["LessonBlockOpened"] | components["schemas"]["TextSelected"] | components["schemas"]["RefresherShown"] | components["schemas"]["WidgetInteracted"] | components["schemas"]["NotesActivity"])[];
         };
+        /**
+         * Evidence
+         * @description How many events the profile rests on, so a reader can see how little or much it is.
+         */
+        Evidence: {
+            /** Notes Events */
+            notes_events: number;
+            /** Quiz Answers */
+            quiz_answers: number;
+            /** Quiz Finishes */
+            quiz_finishes: number;
+        };
         /** EvidenceOut */
         EvidenceOut: {
             /**
@@ -1449,6 +1533,37 @@ export interface components {
         };
         /** FinishIn */
         FinishIn: Record<string, never>;
+        /**
+         * Flag
+         * @description A hint with the numbers behind it. Never shown to the student as a verdict.
+         */
+        Flag: {
+            /** On */
+            on: boolean;
+            /** Items */
+            items: (number | string)[];
+            /** Facts */
+            facts: {
+                [key: string]: number | null;
+            };
+            /** Basis */
+            basis: string;
+        };
+        /** Flags */
+        Flags: {
+            unseen_pages: components["schemas"]["Flag"];
+            skimmed: components["schemas"]["Flag"];
+            lingered: components["schemas"]["Flag"];
+            guess_prone: components["schemas"]["Flag"];
+            fast_and_wrong: components["schemas"]["Flag"];
+        };
+        /** FlagsOut */
+        FlagsOut: {
+            /** Chapter Id */
+            chapter_id: string;
+            baseline: components["schemas"]["Baseline"];
+            flags: components["schemas"]["Flags"];
+        };
         /** Graph */
         Graph: {
             /**
@@ -1802,6 +1917,21 @@ export interface components {
             /** Runs */
             runs: components["schemas"]["OpenRun"][];
         };
+        /** PageStats */
+        PageStats: {
+            /** Page */
+            page: number;
+            /** Seconds */
+            seconds: number;
+            /** Taps */
+            taps: number;
+            /** Slider Moves */
+            slider_moves: number;
+            /** Rotations */
+            rotations: number;
+            /** Lens Opens */
+            lens_opens: number;
+        };
         /** PlanOut */
         PlanOut: {
             /** Variant */
@@ -1894,6 +2024,21 @@ export interface components {
             position: number;
             numeric?: components["schemas"]["NumericFlag"] | null;
         };
+        /** QuestionStats */
+        QuestionStats: {
+            /** Question Id */
+            question_id: string;
+            /** Tier */
+            tier: string;
+            /** Attempts */
+            attempts: number;
+            /** Last Correct */
+            last_correct: boolean;
+            /** Last Answer Ms */
+            last_answer_ms: number;
+            /** Last Review Ms */
+            last_review_ms: number;
+        };
         /** QuizAnswerIn */
         QuizAnswerIn: {
             /** Question Id */
@@ -1928,6 +2073,21 @@ export interface components {
             accepted: number;
             /** Duplicate */
             duplicate: boolean;
+        };
+        /** QuizStats */
+        QuizStats: {
+            /** Answered */
+            answered: number;
+            /** Correct */
+            correct: number;
+            /** Runs Finished */
+            runs_finished: number;
+            /** Median Answer Ms */
+            median_answer_ms: number | null;
+            /** Median Review Ms */
+            median_review_ms: number | null;
+            /** By Tier */
+            by_tier: components["schemas"]["TierStats"][];
         };
         /** RefresherItem */
         RefresherItem: {
@@ -2260,6 +2420,17 @@ export interface components {
              * @enum {string}
              */
             type: "text_selected";
+        };
+        /** TierStats */
+        TierStats: {
+            /** Tier */
+            tier: string;
+            /** Answered */
+            answered: number;
+            /** Correct */
+            correct: number;
+            /** Median Answer Ms */
+            median_answer_ms: number | null;
         };
         /** TopicConceptResult */
         TopicConceptResult: {
@@ -4336,6 +4507,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QuizRunOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_profile_api_v1_behaviour_profile_get: {
+        parameters: {
+            query: {
+                chapter_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BehaviourProfile"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_flags_api_v1_behaviour_flags_get: {
+        parameters: {
+            query: {
+                chapter_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlagsOut"];
                 };
             };
             /** @description Validation Error */

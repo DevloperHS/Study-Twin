@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { buildQuizRun, sendQuizRun, type SendRun } from "@/src/behaviour/quiz-run";
 import { QuizTimer } from "@/src/behaviour/quiz-timing";
+import { useQuizPlan } from "@/src/behaviour/useQuizPlan";
 import { quizBank } from "@/src/data/quiz";
 import { TIERS, TIER_LABEL, type Question } from "@/src/data/quiz/types";
 import { tex } from "@/src/lib/math";
@@ -19,10 +20,22 @@ const STUDIED: Record<StudyOutcome, string> = {
 };
 const isOutcome = (v: string | null): v is StudyOutcome => v !== null && v in STUDIED;
 
-/** The quiz route: reads how the study part ended from `?time=` (set by StudyScreen). */
+/**
+ * The quiz route: reads how the study part ended from `?time=` (set by StudyScreen), and serves the quiz tailored to
+ * what the student did in this chapter, or the fixed order when there is nothing to tailor from.
+ */
 export function QuizRoute(props: { slug: string; title: string }) {
   const t = useSearchParams().get("time");
-  return <QuizScreen {...props} studied={isOutcome(t) ? t : undefined} />;
+  const plan = useQuizPlan(props.slug);
+  if (!plan)
+    return (
+      <Screen title={`Quiz: ${props.title}`} back="/home">
+        <p role="status" className="font-body text-sm text-muted">
+          Getting your quiz ready…
+        </p>
+      </Screen>
+    );
+  return <QuizScreen {...props} bank={plan.questions} reasons={plan.reasons} summary={plan.summary} studied={isOutcome(t) ? t : undefined} />;
 }
 
 /** Text with inline formulas in $...$ drawn with KaTeX. */
@@ -50,19 +63,40 @@ function Figure({ svg }: { svg: string }) {
  * against the static bank. How long each answer took (tab visible only) goes to the server once per run,
  * when the quiz ends or the student leaves, as a learning signal. It never changes the score shown here.
  */
-export function QuizScreen({ slug, title, bank, studied, send }: { slug: string; title: string; bank?: Question[]; studied?: StudyOutcome; send?: SendRun }) {
+export function QuizScreen({
+  slug,
+  title,
+  bank,
+  studied,
+  send,
+  reasons,
+  summary,
+}: {
+  slug: string;
+  title: string;
+  bank?: Question[];
+  studied?: StudyOutcome;
+  send?: SendRun;
+  /** Why each question is here (by question id), in numbers. Only set when the quiz is tailored. */
+  reasons?: Record<string, string>;
+  /** One line about how the quiz was put together, for the first question. */
+  summary?: string;
+}) {
   const questions = bank ?? quizBank(slug);
   const timer = useRef<QuizTimer | null>(null);
   timer.current ??= new QuizTimer(undefined, typeof document === "undefined" || document.visibilityState !== "hidden");
   const sent = useRef(false);
-  const flush = useRef((_finished: boolean) => {});
-  flush.current = (finished: boolean) => {
-    if (sent.current || !timer.current) return;
-    const body = buildQuizRun(timer.current, slug, questions.length, finished);
-    if (!body) return;
-    sent.current = true;
-    void sendQuizRun(body, send);
-  };
+  const flush = useRef<(finished: boolean) => void>(() => undefined);
+  // Kept current after every render, and declared before the effects that call it.
+  useEffect(() => {
+    flush.current = (finished: boolean) => {
+      if (sent.current || !timer.current) return;
+      const body = buildQuizRun(timer.current, slug, questions.length, finished);
+      if (!body) return;
+      sent.current = true;
+      void sendQuizRun(body, send);
+    };
+  });
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState<Record<string, boolean>>({});
@@ -149,9 +183,11 @@ export function QuizScreen({ slug, title, bank, studied, send }: { slug: string;
       }
     >
       {index === 0 && !checked && studied && <p className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">{STUDIED[studied]}</p>}
+      {index === 0 && !checked && summary && <p className="mb-3 rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">{summary}</p>}
       <p className="mb-2 font-body text-xs text-muted">
         Question {index + 1} of {questions.length} · {TIER_LABEL[q.tier]}
       </p>
+      {reasons?.[q.id] && <p className="mb-2 font-body text-xs text-muted">{reasons[q.id]}</p>}
       <div className="mb-3 h-1.5 overflow-hidden rounded-full bg-chip" aria-hidden="true">
         <div className="progress-fill h-full w-full bg-brand" style={{ transform: `scaleX(${(index + (checked ? 1 : 0)) / questions.length})` }} />
       </div>

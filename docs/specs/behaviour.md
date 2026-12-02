@@ -123,6 +123,15 @@ starting value of 20 s a page and 6 s an answer, used until there is a baseline)
 returns the baseline and flags. `skipped_interactives` and `due_for_review` are not built: the first needs to know which
 notes pages hold a widget, the second comes from the revision component.
 
+**As built (quiz plan, step 5):** the plan is built in the web app, not on the server, because the question bank and its tags
+live there. `src/behaviour/quiz-plan.ts` (pure) takes the chapter bank, the student's profile and the flags and returns the
+questions in order with a reason each and a one-line summary. Questions from notes pages the student opened come first;
+at most 3 from pages not opened (one per page) come last, and more only to reach 10 questions. Inside a tier, a question
+answered wrong and fast last time, then wrong last time, then on a page lingered on, then new ones, then ones answered right
+last time; tier order and the figure spread are kept. With no profile, no page opened, an error or a slow server (3.5 s) the
+fixed bank is served exactly as before. The first question shows the summary and each question its reason, in numbers.
+Mastery is not used or changed. `skipped_interactives`, `due_for_review` and a start tier from mastery are not built.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 
