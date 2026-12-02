@@ -159,9 +159,8 @@ uv sync
 uv run --env-file ../../.env alembic upgrade head
 ```
 
-> **Shortcut for the web app:** `cd apps/web && npm run dev` starts the API by itself when it is not running
-> (database, migrations, API in the background with its log in `/tmp/studytwin-api.log`), then starts the app.
-> Set `STUDYTWIN_NO_API=1` to skip that. The steps below are what it does.
+> `npm run dev` in `apps/web` starts only the web app. Start the API (step 4) in its own terminal, or the app shows
+> "The API is not answering".
 
 ### 4. Run the API
 

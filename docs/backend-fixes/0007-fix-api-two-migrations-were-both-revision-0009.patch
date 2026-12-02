@@ -1,0 +1,61 @@
+From 2eca8ae998d734a4ac0e61085a1a46bb90da49bf Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 2 Dec 2026 07:43:51 +0000
+Subject: [PATCH] fix(api): two migrations were both revision 0009;
+ answer_keys_definer becomes 0011 after 0010
+
+Two files declared revision 0009 with down_revision 0008, so alembic upgrade head stopped with
+"Multiple head revisions". The answer-keys migration now follows 0010. Checked on Postgres 16:
+upgrade head, the content import, downgrade 0010 and upgrade head again; API suite 1241 passed,
+the 2 known test_auth failures unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01TFctVxCwsFEEXv7X55oLDo
+---
+ apps/api/db/grading.py                                    | 2 +-
+ ...answer_keys_definer.py => 0011_answer_keys_definer.py} | 8 ++++----
+ 2 files changed, 5 insertions(+), 5 deletions(-)
+ rename apps/api/db/migrations/versions/{0009_answer_keys_definer.py => 0011_answer_keys_definer.py} (95%)
+
+diff --git a/apps/api/db/grading.py b/apps/api/db/grading.py
+index b36064a..65cde09 100644
+--- a/apps/api/db/grading.py
++++ b/apps/api/db/grading.py
+@@ -1,6 +1,6 @@
+ """The only module that reads answer keys. Server side only: never return these objects to a client
+ before the attempt is submitted. The app role has no grant on answer_keys: it reads one key of an
+-approved question at a time through the SECURITY DEFINER function answer_key_for() (migration 0009)."""
++approved question at a time through the SECURITY DEFINER function answer_key_for() (migration 0011)."""
+ 
+ import uuid
+ from dataclasses import dataclass
+diff --git a/apps/api/db/migrations/versions/0009_answer_keys_definer.py b/apps/api/db/migrations/versions/0011_answer_keys_definer.py
+similarity index 95%
+rename from apps/api/db/migrations/versions/0009_answer_keys_definer.py
+rename to apps/api/db/migrations/versions/0011_answer_keys_definer.py
+index 79bff12..acdfa6a 100644
+--- a/apps/api/db/migrations/versions/0009_answer_keys_definer.py
++++ b/apps/api/db/migrations/versions/0011_answer_keys_definer.py
+@@ -5,15 +5,15 @@ could read every answer. Now the table has no app-role grant at all, and grading
+ time through answer_key_for(question_id), a SECURITY DEFINER function owned by the migration (owner)
+ role that returns the key of one approved question.
+ 
+-Revision ID: 0009
+-Revises: 0008
++Revision ID: 0011
++Revises: 0010
+ """
+ from alembic import op
+ 
+ from db.config import APP_ROLE
+ 
+-revision = "0009"
+-down_revision = "0008"
++revision = "0011"
++down_revision = "0010"
+ branch_labels = None
+ depends_on = None
+ 
+-- 
+2.43.0
+
