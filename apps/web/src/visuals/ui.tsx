@@ -1,7 +1,7 @@
 "use client";
 // Small controls shared by the widgets, in the app's style. Every control is at least 44 px tall,
 // has a text label and works by tap and keyboard.
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 
 const BASE =
   "inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full border-2 border-solid px-3 font-display text-sm font-medium outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand disabled:cursor-not-allowed disabled:opacity-45";
@@ -63,7 +63,8 @@ export function Slider({
         value={value}
         data-testid={testId}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="block h-11 w-full touch-pan-y accent-[#0B685F]"
+        className="metal-range"
+        style={{ "--p": `${max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0}%` } as CSSProperties}
       />
     </div>
   );
