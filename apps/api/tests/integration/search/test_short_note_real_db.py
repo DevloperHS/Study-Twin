@@ -19,7 +19,6 @@ The chapter is picked at random from the ones the app has and printed, so a run 
 from __future__ import annotations
 
 import functools
-import importlib.util
 import json
 import os
 import random
@@ -34,7 +33,6 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
-from alembic.operations import Operations
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
@@ -113,23 +111,13 @@ def real():
     mp = pytest.MonkeyPatch()
     try:
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert version in ("0013", "0014", "0015"), f"unexpected alembic version {version}"
-        if version != "0015":
+        assert version in ("0013", "0014", "0015", "0016"), f"unexpected alembic version {version}"
+        if version != "0016":
             cfg = Config(str(API_DIR / "alembic.ini"))
             cfg.set_main_option("script_location", str(API_DIR / "db" / "migrations"))
             cfg.attributes["connection"] = conn
-            command.upgrade(cfg, "0015")  # inside the outer transaction: undone by the rollback below
+            command.upgrade(cfg, "head")  # inside the outer transaction: undone by the rollback below
         ctx = MigrationContext.configure(conn, opts={"compare_type": True})
-        if conn.execute(text("SELECT 1 FROM pg_proc WHERE proname = 'answer_key_for'")).scalar() is None:
-            # Found on the real database: two migrations are both numbered 0009 and only one of them ran there, so
-            # grading's answer_key_for() is missing. Apply its migration inside the rolled-back transaction so the
-            # assessment tests below can run; the real database is not touched.
-            print("[real db has no answer_key_for(): applying 0009_answer_keys_definer inside the rollback]")
-            spec = importlib.util.spec_from_file_location("m0009", API_DIR / "db/migrations/versions/0009_answer_keys_definer.py")
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
-            with Operations.context(ctx):
-                module.upgrade()
         diffs = [str(d) for d in compare_metadata(ctx, Base.metadata) if "saved_notes" in str(d) or "learning_events" in str(d)]
 
         subject, chapter = random.choice(CHAPTERS)

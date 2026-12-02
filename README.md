@@ -166,13 +166,17 @@ uv run --env-file ../../.env alembic upgrade head
 > phone sends the run in the background) and the tailoring has nothing to work from. Check where you are, and move up:
 >
 > ```bash
-> uv run --env-file ../../.env alembic current    # should print 0015 (head)
+> uv run --env-file ../../.env alembic current    # should print 0016 (head)
 > uv run --env-file ../../.env alembic upgrade head
 > ```
 >
 > `0014` and `0015` are the Session Short Note (`0015` lets a struggled chapter-quiz question be saved too): doubt and question notes, their status and where they came from, and the
 > `doubt_marked` and `short_note_generated` events. It only adds columns, indexes and checks, and never removes data. Without
 > it, saving a note or opening a short note fails.
+>
+> `0016` adds the grading lookup function `answer_key_for()`. It used to be a second migration numbered `0009`, which alembic
+> could not run (two heads: `alembic upgrade head` refused), so some databases never got the function and answering a
+> question failed. `0016` can be run on a database that already has the function.
 >
 > A new, empty database gets all of this from the command above. Migrations are applied by the owner role, never by the app.
 >
