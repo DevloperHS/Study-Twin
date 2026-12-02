@@ -96,6 +96,17 @@ migration, as `0010` did). Existing types are reused wherever they fit.
 `session_started` and the other server-owned types must be written by the server component that owns the action, so
 the quiz and session events in this table need server routes, not a client send.
 
+**As built (capture layer, step 2, chapter quiz):** the browser cannot send quiz events (it could forge them), so it
+sends one run to `POST /api/v1/behaviour/quiz-run` and the server writes `quiz_answered` (one per answer: `chapter_id`,
+`question_id`, `tier`, `correct`, `answer_ms`, `review_ms`) and `quiz_finished` (`chapter_id`, `served`, `answered`,
+`correct`, `total_ms`). These replace `question_answered`, `question_skipped` and `quiz_finished` in the table above,
+because `question_answered` already belongs to the graded runs with a different `details` shape. The screen has no
+confidence picker and no skip, and a pick locks the answer, so there are no answer changes to record. Confidence is
+not asked: it is worked out later in the profile from `answer_ms` and `review_ms` against the student's own usual pace.
+Time counts only while the tab is visible. A run is sent once, when the quiz ends or the student leaves part way. One run
+is one idempotent batch of up to 501 events (migration `0013` widens `event_batches.event_count` from 50 to 1000;
+`POST /events` keeps its limit of 50). `correct` is the phone's report, so it is a signal and never a score.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

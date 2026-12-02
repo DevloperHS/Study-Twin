@@ -7,6 +7,7 @@ from fastapi import Depends, FastAPI
 from sqlalchemy import text
 
 from assessment.router import router as assessment_router
+from behaviour.router import router as behaviour_router
 from common.auth import get_engine
 from common.errors import install_error_handlers
 from content_topic.router import router as content_router
@@ -52,6 +53,7 @@ def create_app() -> FastAPI:
     app.include_router(search_router, dependencies=gate)
     app.include_router(assessment_router, dependencies=gate)
     app.include_router(visuals_router, dependencies=gate)
+    app.include_router(behaviour_router, dependencies=gate)
 
     @app.get("/api/v1/health")
     def health() -> dict:

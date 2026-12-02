@@ -218,6 +218,8 @@ export const api = {
   resumeSession: (id: string) => post<S["SessionView"]>(`/sessions/${enc(id)}/resume`),
   endSession: (id: string, outcome: "completed" | "interrupted") => post<S["SessionView"]>(`/sessions/${enc(id)}/end`, { outcome }),
   events: (body: S["EventBatch"]) => post<S["BatchResult"]>("/events", body),
+  /** One chapter-quiz run (answers with their timing). The server writes the quiz events. */
+  quizRun: (body: S["QuizRunIn"]) => post<S["QuizRunOut"]>("/behaviour/quiz-run", body),
   report: (body: S["ReportBody"]) => post<S["ReportFiledOut"]>("/reports", body),
 };
 

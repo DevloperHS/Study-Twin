@@ -162,8 +162,70 @@ class NotesActivity(EventBase):
         return d
 
 
+QUIZ_TIERS = ("normal", "harder", "very-hard")
+MAX_QUIZ_MS = 30 * 60 * 1000  # one answer or one explanation never claims more than 30 minutes
+MAX_QUIZ_RUN_MS = 4 * 60 * 60 * 1000
+MAX_QUIZ_QUESTIONS = 500
+_SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,79}")
+
+
+def _whole(value: Scalar, low: int, high: int, name: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or not low <= value <= high:
+        raise ValueError(f"{name} is a whole number from {low} to {high}")
+    return value
+
+
+def _slug(value: Scalar, name: str) -> str:
+    if not isinstance(value, str) or not _SLUG.fullmatch(value):
+        raise ValueError(f"{name} must be a lowercase id with letters, digits and dashes")
+    return value
+
+
+class QuizAnswered(EventBase):
+    """One answer in a chapter quiz, written by the server from a finished or abandoned run. A SIGNAL: `correct` is
+    reported by the phone (the bank lives in the app), so it never changes a mastery value or a state. Timing is how
+    long the student took, never a verdict. details: chapter_id, question_id, tier (QUIZ_TIERS), correct (bool),
+    answer_ms (question shown to answer picked, tab visible) and review_ms (answer picked to Next, tab visible)."""
+
+    type: Literal["quiz_answered"]
+
+    @field_validator("details")
+    @classmethod
+    def _quiz_answer_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) != {"chapter_id", "question_id", "tier", "correct", "answer_ms", "review_ms"}:
+            raise ValueError("details needs exactly chapter_id, question_id, tier, correct, answer_ms and review_ms")
+        _slug(d["chapter_id"], "chapter_id")
+        _slug(d["question_id"], "question_id")
+        if d["tier"] not in QUIZ_TIERS:
+            raise ValueError(f"tier is one of {', '.join(QUIZ_TIERS)}")
+        if not isinstance(d["correct"], bool):
+            raise ValueError("correct is true or false")
+        _whole(d["answer_ms"], 0, MAX_QUIZ_MS, "answer_ms")
+        _whole(d["review_ms"], 0, MAX_QUIZ_MS, "review_ms")
+        return d
+
+
+class QuizFinished(EventBase):
+    """A chapter quiz run reached its last question. details: chapter_id, served (questions in the quiz), answered,
+    correct (as reported by the phone) and total_ms (whole run, tab visible)."""
+
+    type: Literal["quiz_finished"]
+
+    @field_validator("details")
+    @classmethod
+    def _quiz_finished_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) != {"chapter_id", "served", "answered", "correct", "total_ms"}:
+            raise ValueError("details needs exactly chapter_id, served, answered, correct and total_ms")
+        _slug(d["chapter_id"], "chapter_id")
+        served = _whole(d["served"], 1, MAX_QUIZ_QUESTIONS, "served")
+        answered = _whole(d["answered"], 0, served, "answered")
+        _whole(d["correct"], 0, answered, "correct")
+        _whole(d["total_ms"], 0, MAX_QUIZ_RUN_MS, "total_ms")
+        return d
+
+
 Event = Annotated[
-    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted | NotesActivity,
+    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted | NotesActivity | QuizAnswered | QuizFinished,
     Field(discriminator="type"),
 ]
 EVENT_TYPES: tuple[str, ...] = tuple(

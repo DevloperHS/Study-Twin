@@ -41,6 +41,8 @@ EVENT_TYPES = (
     "diagnosis_challenged",
     "widget_interacted",
     "notes_activity",
+    "quiz_answered",
+    "quiz_finished",
 )
 
 

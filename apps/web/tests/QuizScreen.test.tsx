@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { QuizRoute, QuizScreen } from "@/components/app/QuizScreen";
 import type { Question } from "@/src/data/quiz/types";
 
@@ -83,5 +83,54 @@ describe("QuizScreen", () => {
     render(<QuizScreen slug="x" title="Test" bank={bank} />);
     fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("B"))!);
     expect(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith("A"))!).toBeDisabled();
+  });
+
+  const pick = (letter: string) => fireEvent.click(screen.getAllByRole("button").find((b) => b.textContent?.trim().startsWith(letter))!);
+
+  it("sends one run with timing when the quiz ends, and nothing about the options or the text", async () => {
+    const send = vi.fn().mockResolvedValue({});
+    render(<QuizScreen slug="electrostatics" title="Test" bank={bank} send={send} />);
+    pick("A");
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    pick("A");
+    expect(send).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "See score" }));
+    expect(send).toHaveBeenCalledTimes(1);
+    const body = send.mock.calls[0][0];
+    expect(body).toMatchObject({ chapter_id: "electrostatics", served: 2, finished: true });
+    expect(body.answers.map((a: { question_id: string; correct: boolean }) => [a.question_id, a.correct])).toEqual([["a", true], ["b", false]]);
+    expect(Object.keys(body.answers[0]).sort()).toEqual(["answer_ms", "correct", "question_id", "review_ms", "tier"]);
+  });
+
+  it("sends what was answered when the student leaves part way, once", () => {
+    const send = vi.fn().mockResolvedValue({});
+    const { unmount } = render(<QuizScreen slug="electrostatics" title="Test" bank={bank} send={send} />);
+    pick("A");
+    unmount();
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0][0]).toMatchObject({ served: 2, finished: false });
+    expect(send.mock.calls[0][0].answers).toHaveLength(1);
+  });
+
+  it("sends nothing when no question was answered", () => {
+    const send = vi.fn().mockResolvedValue({});
+    const { unmount } = render(<QuizScreen slug="electrostatics" title="Test" bank={bank} send={send} />);
+    unmount();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("a failed send never breaks the quiz", () => {
+    const send = vi.fn().mockRejectedValue(new Error("offline"));
+    render(<QuizScreen slug="electrostatics" title="Test" bank={bank} send={send} />);
+    pick("A");
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    pick("B");
+    fireEvent.click(screen.getByRole("button", { name: "See score" }));
+    expect(screen.getByRole("status")).toHaveTextContent("2 / 2");
+  });
+
+  it("has no confidence picker: the screen asks only for the answer", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} />);
+    expect(screen.queryByText(/guessing|fairly sure|certain|how sure/i)).toBeNull();
   });
 });

@@ -1,7 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { buildQuizRun, sendQuizRun, type SendRun } from "@/src/behaviour/quiz-run";
+import { QuizTimer } from "@/src/behaviour/quiz-timing";
 import { quizBank } from "@/src/data/quiz";
 import { TIERS, TIER_LABEL, type Question } from "@/src/data/quiz/types";
 import { tex } from "@/src/lib/math";
@@ -45,15 +47,43 @@ function Figure({ svg }: { svg: string }) {
 
 /**
  * Chapter quiz after a study session. One question at a time, answers are checked on the phone
- * against the static bank. Nothing is sent to the API.
+ * against the static bank. How long each answer took (tab visible only) goes to the server once per run,
+ * when the quiz ends or the student leaves, as a learning signal. It never changes the score shown here.
  */
-export function QuizScreen({ slug, title, bank, studied }: { slug: string; title: string; bank?: Question[]; studied?: StudyOutcome }) {
+export function QuizScreen({ slug, title, bank, studied, send }: { slug: string; title: string; bank?: Question[]; studied?: StudyOutcome; send?: SendRun }) {
   const questions = bank ?? quizBank(slug);
+  const timer = useRef<QuizTimer | null>(null);
+  timer.current ??= new QuizTimer(undefined, typeof document === "undefined" || document.visibilityState !== "hidden");
+  const sent = useRef(false);
+  const flush = useRef((_finished: boolean) => {});
+  flush.current = (finished: boolean) => {
+    if (sent.current || !timer.current) return;
+    const body = buildQuizRun(timer.current, slug, questions.length, finished);
+    if (!body) return;
+    sent.current = true;
+    void sendQuizRun(body, send);
+  };
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [right, setRight] = useState<Record<string, boolean>>({});
   const done = questions.length > 0 && index >= questions.length;
   const q = questions[index];
+  const qid = q?.id;
+  const qtier = q?.tier;
+
+  useEffect(() => {
+    const onVisible = () => timer.current?.setVisible(document.visibilityState !== "hidden");
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, []);
+  useEffect(() => {
+    if (qid && qtier) timer.current?.show(qid, qtier);
+  }, [qid, qtier]);
+  useEffect(() => {
+    if (done) flush.current(true);
+  }, [done]);
+  // Leaving part way: send what was answered so far (nothing is sent when no question was answered).
+  useEffect(() => () => flush.current(false), []);
 
   const back = <MainButton href="/home">Back to chapters</MainButton>;
 
@@ -95,11 +125,13 @@ export function QuizScreen({ slug, title, bank, studied }: { slug: string; title
 
   const checked = picked !== null;
   const next = () => {
+    timer.current?.next();
     setPicked(null);
     setIndex(index + 1);
   };
   const choose = (i: number) => {
     if (checked) return;
+    timer.current?.pick(i === q.answer);
     setPicked(i);
     setRight({ ...right, [q.id]: i === q.answer });
   };

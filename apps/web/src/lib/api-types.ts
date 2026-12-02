@@ -872,6 +872,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/behaviour/quiz-run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Quiz Run */
+        post: operations["post_quiz_run_api_v1_behaviour_quiz_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1876,6 +1893,41 @@ export interface components {
             /** Position */
             position: number;
             numeric?: components["schemas"]["NumericFlag"] | null;
+        };
+        /** QuizAnswerIn */
+        QuizAnswerIn: {
+            /** Question Id */
+            question_id: string;
+            /** Tier */
+            tier: string;
+            /** Correct */
+            correct: boolean;
+            /** Answer Ms */
+            answer_ms: number;
+            /** Review Ms */
+            review_ms: number;
+        };
+        /** QuizRunIn */
+        QuizRunIn: {
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Chapter Id */
+            chapter_id: string;
+            /** Served */
+            served: number;
+            /** Finished */
+            finished: boolean;
+            /** Total Ms */
+            total_ms: number;
+            /** Answers */
+            answers: components["schemas"]["QuizAnswerIn"][];
+        };
+        /** QuizRunOut */
+        QuizRunOut: {
+            /** Accepted */
+            accepted: number;
+            /** Duplicate */
+            duplicate: boolean;
         };
         /** RefresherItem */
         RefresherItem: {
@@ -4251,6 +4303,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptMapOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_quiz_run_api_v1_behaviour_quiz_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuizRunIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuizRunOut"];
                 };
             };
             /** @description Validation Error */
