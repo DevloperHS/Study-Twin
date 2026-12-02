@@ -15,7 +15,21 @@ const read = (p) => readFileSync(join(root, p), "utf8");
 
 // The owner's original book (unchanged). It is the template for every book and is itself rebuilt into
 // apps/web/public/notes/solid-state.html with the same reading look, ⋮ menu, corner curl and sound.
-const template = read("notes-src/template/solid-state.html");
+// The books are study material, not app instructions: the template's "How to use" box is left out.
+// The Solid State's captions are rewritten as statements (each must match exactly once).
+const STUDY_TEXT = [
+  ["<b>Move the sliders</b> or press a crystal-system chip; the box tells you which of the seven systems it is.", "The box below names which of the seven crystal systems it is."],
+  [" In <i>A + B</i> press <i>T voids</i> / <i>O voids</i> to see the holes between two layers.", " <i>A + B</i> shows the holes between two layers: tetrahedral (T) and octahedral (O) voids."],
+  [" Press a chip to see one void, or all of them.", ""],
+  [" Choose the unknown, type the other numbers, or press an NCERT example.", ""],
+  ["Drag the slider: at higher temperature", "At higher temperature"],
+  ["Press <i>Apply electric field</i>: free electrons", "In an electric field, free electrons"],
+  [" Press a chip to find the voids.", ""],
+];
+const template = STUDY_TEXT.reduce((t, [a, b]) => {
+  if (t.split(a).length !== 2) throw new Error("template study text not found once: " + a);
+  return t.replace(a, () => b);
+}, read("notes-src/template/solid-state.html").replace(/<div class="how">[\s\S]*?<\/div>\n?/g, ""));
 const style = template.match(/<style>([\s\S]*?)<\/style>/)[1];
 const bookStart = template.indexOf("/* ============ book mode");
 const bookEnd = template.lastIndexOf("</script>");
