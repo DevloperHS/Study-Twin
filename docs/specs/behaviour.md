@@ -336,3 +336,70 @@ student who only skims all pages is still offered every concept they opened.
 3. How long behaviour events are kept (suggest 12 months, then only the profile).
 4. Whether the profile may be shown to the student, and in what words, beyond the progress bar.
 5. Whether the quiz-plan route should also accept a `minutes` budget so a 15-minute session gets a shorter quiz.
+
+## 15. Review result (task 13)
+
+Reviewed the whole `feat/behaviour-capture` branch: every key that is stored, the code on both sides, and abuse and
+privacy checks on the real Supabase database through the real app (two throwaway students, erased afterwards).
+
+### What is stored
+
+| Event (written by) | Key | Holds | Limits |
+|---|---|---|---|
+| `notes_activity` (browser, via `POST /events`) | `book` | the notes file name | `[a-z0-9._-]`, 80 characters |
+| | `page` | notes page number | whole number 1 to 999 |
+| | `action` | `page_viewed`, `slider_moved`, `rotated`, `tapped` or `lens_opened` | one of five |
+| | `count` | seconds on the page (`page_viewed`) or how many times | 1 to 1800 for time, 1 to 100000 otherwise |
+| `quiz_answered` (server, from `POST /behaviour/quiz-run`) | `chapter_id`, `question_id` | content ids | `[a-z0-9-]`, 80 characters; `chapter_id` must be a real chapter |
+| | `tier` | `normal`, `harder` or `very-hard` | one of three |
+| | `correct` | whether the phone checked the answer as right | true or false only |
+| | `answer_ms`, `review_ms` | time to answer, time on the explanation (tab visible) | whole number, 0 to 30 minutes |
+| `quiz_finished` (server) | `chapter_id`, `served`, `answered`, `correct`, `total_ms` | ids and counts | `served` 1 to 500; `total_ms` up to 4 hours |
+| `event_batches` | `idempotency_key`, `event_count` | a random key and a count | key 8 to 100 characters |
+
+Never stored: text the student typed or selected, where they tapped (no coordinates), names, email, phone numbers
+(`check_details` rejects them), device details, or a confidence rating. The new events have no `concept_id` or
+`session_id`. Every row is removed by `DELETE /me` and listed by `GET /me/export`.
+
+### Checked on real Supabase (74 checks, all pass after the fixes below)
+
+- Before consent, every behaviour route and `POST /events` answer 403; with no token they answer 401 or 403.
+- 22 kinds of bad notes event are refused (text or float or bool in a number field, out of range page or count,
+  unknown action, extra key such as `text` or `x` and `y`, bad `book`, event too old or in the future, a `student_id`
+  in the body, a session that does not exist).
+- The browser cannot send `quiz_answered`, `quiz_finished`, `session_*`, `question_answered`, `diagnostic_answered`,
+  `explain_requested`, `note_saved` or `report_filed`.
+- 17 kinds of bad quiz run are refused (extra keys, 501 answers, negative or huge times, bad tier or ids, duplicate
+  questions, finished without every answer, a chapter that does not exist, numbers or booleans sent as text).
+- The stored rows hold exactly the keys in the table above and nothing else.
+- Row-level security, with the app role: student B sees only B's events and none of A's idempotency keys, cannot
+  write an event into A's history, and cannot edit or delete events (append-only). The same key from two students is
+  two separate batches.
+- Erase removes the events, the idempotency keys and the student row; the export lists the events and batches.
+
+### Found and fixed
+
+1. `quiz-run` accepted a well formed chapter id that does not exist (stored as junk); it now answers 422.
+2. `quiz-run` coerced text into numbers and booleans (`"correct": "yes"` became true); the request models are now strict.
+3. `useQuizPlan` left its 3.5 s timeout running after the plan arrived or the screen closed; it is now cleared.
+
+### Open, not fixed (need a decision)
+
+1. No volume limit: `POST /events` and `quiz-run` have no per-student rate or daily cap (`quiz-run` takes up to 501
+   events a call). A signed-in student could fill storage. Suggest a daily cap per student.
+2. No retention: events are kept until the student erases them (open point 3 suggests 12 months).
+3. `correct` and the timings come from the phone, so a student can fake their own data. It only changes their own
+   quiz order and never a score or a mastery value.
+4. `notes_activity` counts other than time may go up to 100000 and `book` accepts any well formed name (ignored by
+   the profile). Harmless, but could be tightened.
+5. The consent screen still says "how sure you were"; no confidence is asked, so the line is wrong. Rewording needs a
+   policy version bump and a fresh consent.
+6. `DELETE /me` removes the app data; the student's anonymous Supabase sign-in account is not removed by it.
+7. Each profile, flags or coverage request reads every event of the student for the chapter. Fine now, and worth an
+   aggregate query if a student's history grows large.
+
+### Not verified
+
+The local integration tests in `tests/integration/behaviour` (they need a local Postgres and delete databases, so they
+are not run against Supabase). Magnetism, Newton's Laws, Solid State and 3D Geometry were not opened as a student in
+the app; they use the same code and pass the automated tests.
