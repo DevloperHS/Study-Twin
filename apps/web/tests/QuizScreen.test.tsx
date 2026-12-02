@@ -14,6 +14,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Add them to get 2.",
     noteRef: "x",
+    page: 1,
+    conceptId: "c",
   },
   {
     id: "b",
@@ -24,6 +26,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Add them to get 4.",
     noteRef: "x",
+    page: 1,
+    conceptId: "c",
   },
 ];
 

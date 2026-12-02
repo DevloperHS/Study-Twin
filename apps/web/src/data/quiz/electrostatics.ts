@@ -13,7 +13,10 @@ import {
   twoRingsFigure,
 } from "./electrostatics-figures";
 import { withFiguresSpread } from "./order";
+import { PAGE_CONCEPTS } from "./concepts";
 import type { Question } from "./types";
+
+const CONCEPT = PAGE_CONCEPTS["electrostatics"];
 
 // 50 questions, one idea each. Every question uses only the electrostatics notes:
 // charged ring on the axis, dipole fields, torque and energy of a dipole, parallel-plate capacitor.
@@ -45,6 +48,8 @@ const bank: Question[] = [
     explanation:
       "At $x=0$ the formula $E = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{Qx}{(x^2+R^2)^{3/2}}$ gives $0$. Every element is cancelled by the opposite element.",
     noteRef: `${RING}, check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-far-limit",
@@ -61,6 +66,8 @@ const bank: Question[] = [
     explanation:
       "For $x\\gg R$, $(x^2+R^2)^{3/2}\\approx x^3$. So $E \\to \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{Q}{x^2}$, the field of a point charge.",
     noteRef: `${RING}, check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-negative-direction",
@@ -77,6 +84,8 @@ const bank: Question[] = [
     explanation:
       "For $Q>0$ the field points away from the ring. For $Q<0$ the direction reverses, so it points towards the ring.",
     noteRef: `${RING}, check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-perpendicular-cancel",
@@ -94,6 +103,8 @@ const bank: Question[] = [
     explanation:
       "The two elements are at the same distance from $P$, so $dE = dE'$. Their perpendicular parts $dE\\sin\\theta$ are equal and opposite. Their axial parts $dE\\cos\\theta$ add.",
     noteRef: `${RING}, Step 1 and Figure 1`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-axial-component",
@@ -106,6 +117,8 @@ const bank: Question[] = [
     explanation:
       "$r = \\sqrt{x^2+R^2} = \\sqrt{16+9} = 5\\,\\text{cm}$. The axial fraction is $\\cos\\theta = x/r = 4/5$.",
     noteRef: `${RING}, Step 2`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-coulomb-point-field",
@@ -122,6 +135,8 @@ const bank: Question[] = [
     explanation:
       "From Coulomb's law, $E = \\dfrac{1}{4\\pi\\varepsilon_0}\\dfrac{q}{r^2} = \\dfrac{9\\times10^{9}\\times 2\\times10^{-6}}{(0.3)^2} = \\dfrac{1.8\\times10^{4}}{0.09} = 2\\times10^{5}\\,\\text{N/C}$.",
     noteRef: "In this note, Coulomb's law for one small charge dq",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-dipole-moment-value",
@@ -138,6 +153,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$p = q(2a) = 4\\times10^{-6}\\times 2\\times10^{-2} = 8\\times10^{-8}\\,\\text{C m}$.",
     noteRef: `${AXIAL}, problem statement`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-dipole-moment-direction",
@@ -153,6 +170,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "By definition $\\vec p$ points from the negative charge to the positive charge.",
     noteRef: `${AXIAL}, problem statement`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-axial-direction",
@@ -170,6 +189,8 @@ const bank: Question[] = [
     explanation:
       "$P$ is nearer to $+q$, so $E_+ > E_-$. The net field is $E_+ - E_-$ and points away from $+q$, which is along $\\vec p$.",
     noteRef: `${AXIAL}, direction`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-equatorial-direction",
@@ -187,6 +208,8 @@ const bank: Question[] = [
     explanation:
       "$E_+ = E_-$. The parts perpendicular to the axis cancel. The parts along the axis add and point from $+q$ side to $-q$ side, opposite to $\\vec p$.",
     noteRef: `${EQUAT}, Step 4 and Figure 2(b)`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-axial-equatorial-ratio",
@@ -197,6 +220,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "For $r\\gg a$, $E_{\\text{axial}} = \\dfrac{2p}{4\\pi\\varepsilon_0 r^3}$ and $E_{\\text{equatorial}} = \\dfrac{p}{4\\pi\\varepsilon_0 r^3}$. The ratio is $2:1$.",
     noteRef: `${EQUAT}, Compare`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-dipole-falloff",
@@ -212,6 +237,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Each charge alone gives $1/r^2$. The fields of $+q$ and $-q$ nearly cancel at large $r$, which leaves a $1/r^3$ field.",
     noteRef: `${EQUAT}, Compare`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-uniform-field-no-force",
@@ -228,6 +255,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\vec F_+ + \\vec F_- = q\\vec E - q\\vec E = 0$. The forces act along different lines, so they form a couple with torque $pE\\sin\\theta$.",
     noteRef: `${TORQUE}, Step 1`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-potential-energy-zero-angle",
@@ -238,6 +267,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$U = -pE\\cos\\theta = 0$ when $\\cos\\theta = 0$, so $\\theta = 90^{\\circ}$. This is the chosen zero of $U$.",
     noteRef: `${TORQUE}, Step 3`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-potential-energy-value",
@@ -254,6 +285,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$U = -pE\\cos\\theta = -(4\\times10^{-8})(5\\times10^{4})\\cos60^{\\circ} = -2\\times10^{-3}\\times0.5 = -1\\times10^{-3}\\,\\text{J}$.",
     noteRef: `${TORQUE}, Step 3`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-stable-equilibrium",
@@ -264,6 +297,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "At $0^{\\circ}$ the torque is zero and $U = -pE$ is the minimum. At $180^{\\circ}$ the torque is also zero but $U=+pE$ is the maximum, which is unstable.",
     noteRef: `${TORQUE}, special cases`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-nonuniform-net-force",
@@ -279,6 +314,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "In a non-uniform field the forces on $+q$ and $-q$ are different in size, so they do not cancel. A net force appears along with the torque.",
     noteRef: `${TORQUE}, special cases`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-capacitance-independent",
@@ -294,6 +331,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$C = Q/V$, but $V\\propto Q$, so the ratio depends only on the geometry, $A$ and $d$.",
     noteRef: `${CAP}, remarks`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-charge-inner-faces",
@@ -309,6 +348,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The charge spreads over the inner faces, so $\\sigma = Q/A$ on each inner face. Inside the metal $E = 0$, which is why the pillbox cap in the metal adds no flux.",
     noteRef: `${CAP}, Step 1 and Figure 4`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-surface-charge-density",
@@ -324,6 +365,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\sigma = Q/A = 4\\times10^{-6}/0.02 = 2\\times10^{-4}\\,\\text{C/m}^2$.",
     noteRef: `${CAP}, Step 1`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
 
   // ---------- Harder ----------
@@ -343,6 +386,8 @@ const bank: Question[] = [
     explanation:
       "$r = \\sqrt{0.4^2+0.3^2} = 0.5\\,\\text{m}$. $E = \\dfrac{kQx}{r^3} = \\dfrac{9\\times10^{9}\\times4\\times10^{-6}\\times0.4}{0.125} = 1.152\\times10^{5}\\,\\text{N/C}$.",
     noteRef: `${RING}, equation (4)`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-max-position",
@@ -353,6 +398,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "The field is largest at $x = R/\\sqrt{2} = 10\\sqrt{2}/\\sqrt{2} = 10\\,\\text{cm}$.",
     noteRef: `${RING}, check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-x-equals-r",
@@ -363,6 +410,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$E = \\dfrac{kQR}{(2R^2)^{3/2}} = \\dfrac{kQ}{2\\sqrt{2}\\,R^2} = 0.354\\,\\dfrac{kQ}{R^2}$.",
     noteRef: `${RING}, equation (4)`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-gauss-flux-value",
@@ -379,6 +428,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Only the enclosed charge counts in Gauss's law. $\\Phi = q/\\varepsilon_0 = 8.85\\times10^{-9}/8.85\\times10^{-12} = 1000\\,\\text{N m}^2/\\text{C}$.",
     noteRef: "In this note, Gauss's law (Capacitance, Step 2)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-axial-far-value",
@@ -394,6 +445,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$E = \\dfrac{2kp}{r^3} = \\dfrac{2\\times9\\times10^{9}\\times5\\times10^{-9}}{(0.1)^3} = \\dfrac{90}{10^{-3}} = 9\\times10^{4}\\,\\text{N/C}$.",
     noteRef: `${AXIAL}, equation (3)`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-equatorial-far-value",
@@ -409,6 +462,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$E = \\dfrac{kp}{r^3} = \\dfrac{9\\times10^{9}\\times8\\times10^{-9}}{(0.2)^3} = \\dfrac{72}{0.008} = 9\\times10^{3}\\,\\text{N/C}$.",
     noteRef: `${EQUAT}, equation (6)`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-axial-distance-doubled",
@@ -419,6 +474,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "For $r\\gg a$, $E\\propto 1/r^3$. At $2r$ the field is $E/2^3 = E/8$.",
     noteRef: `${AXIAL}, equation (3)`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-torque-value",
@@ -435,6 +492,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\tau = pE\\sin\\theta = 5\\times10^{-8}\\times2\\times10^{4}\\times\\sin30^{\\circ} = 10^{-3}\\times0.5 = 5\\times10^{-4}\\,\\text{N m}$.",
     noteRef: `${TORQUE}, equation (3)`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-torque-where-energy-zero",
@@ -450,6 +509,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$U = 0$ at $\\theta = 90^{\\circ}$. There the torque is largest: $\\tau = pE\\sin90^{\\circ} = 2\\times10^{-8}\\times5\\times10^{4} = 1\\times10^{-3}\\,\\text{N m}$.",
     noteRef: `${TORQUE}, Step 3 and special cases`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-torque-direction",
@@ -466,6 +527,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "The torque turns $\\vec p$ towards $\\vec E$, which is a clockwise turn as seen in the figure. By the right-hand rule, $\\vec\\tau$ is perpendicular to the plane and points into the page.",
     noteRef: `${TORQUE}, equation (3) and Figure 3`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-work-rotate-half-turn",
@@ -481,6 +544,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$U_{0^{\\circ}} = -pE$ and $U_{180^{\\circ}} = +pE$. $W = 2pE = 2\\times3\\times10^{-8}\\times10^{4} = 6\\times10^{-4}\\,\\text{J}$.",
     noteRef: `${TORQUE}, special cases`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-capacitance-value",
@@ -492,6 +557,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$C = \\dfrac{\\varepsilon_0A}{d} = \\dfrac{8.85\\times10^{-12}\\times0.02}{10^{-3}} = 1.77\\times10^{-10}\\,\\text{F} = 177\\,\\text{pF}$.",
     noteRef: `${CAP}, equation (5)`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-gap-field",
@@ -507,6 +574,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$E = \\dfrac{Q}{\\varepsilon_0A} = \\dfrac{8.85\\times10^{-9}}{8.85\\times10^{-12}\\times0.01} = 1\\times10^{5}\\,\\text{N/C}$.",
     noteRef: `${CAP}, equation (3)`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-gap-voltage",
@@ -517,6 +586,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$V = Ed = 1\\times10^{5}\\times2\\times10^{-3} = 200\\,\\text{V}$.",
     noteRef: `${CAP}, equation (4)`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-capacitance-combined-geometry",
@@ -527,6 +598,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$C = \\varepsilon_0A/d$. With $A\\to2A$ and $d\\to d/2$, $C\\to \\varepsilon_0(2A)/(d/2) = 4C$.",
     noteRef: `${CAP}, equation (5)`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-dielectric-factor",
@@ -538,6 +611,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$C = K\\varepsilon_0A/d = K\\,C_0 = 5\\times50 = 250\\,\\text{pF}$.",
     noteRef: `${CAP}, remarks`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-energy-density",
@@ -553,6 +628,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$u = \\tfrac12\\varepsilon_0E^2 = 0.5\\times8.85\\times10^{-12}\\times(2\\times10^{5})^2 = 0.5\\times8.85\\times10^{-12}\\times4\\times10^{10} = 0.177\\,\\text{J/m}^3$.",
     noteRef: `${CAP}, remarks`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "es-pillbox-flux",
@@ -569,6 +646,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Only the cap in the gap contributes. The cap in the metal and the side wall give zero. $\\Phi = E\\,\\Delta A = 10^{5}\\times2\\times10^{-4} = 20\\,\\text{N m}^2/\\text{C}$.",
     noteRef: `${CAP}, Step 2 and Figure 4`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
 
   // ---------- Very hard ----------
@@ -587,6 +666,8 @@ const bank: Question[] = [
     explanation:
       "The maximum is at $x = R/\\sqrt2$, where $r^2 = 3R^2/2$. $E_{max} = \\dfrac{kQ(R/\\sqrt2)}{(3R^2/2)^{3/2}} = \\dfrac{2kQ}{3\\sqrt3\\,R^2} = 0.385\\times\\dfrac{9\\times10^{9}\\times5\\times10^{-6}}{0.01} = 1.73\\times10^{6}\\,\\text{N/C}$.",
     noteRef: `${RING}, check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-two-rings-ratio",
@@ -598,6 +679,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Both points are $5\\,\\text{cm}$ from the ring elements. $E\\propto x/r^3$. $E_A \\propto 4/125$ and $E_B\\propto 3/125$. The ratio is $4:3$.",
     noteRef: `${RING}, equation (4)`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-neutralising-charge",
@@ -609,6 +692,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The ring gives $kQx/r^3$ away from the ring. The point charge must give $k|q|/x^2$ towards it. Equal fields: $|q| = Qx^3/r^3 = 125\\times(4/5)^3 = 64\\,\\text{nC}$, negative.",
     noteRef: `${RING}, equation (4) and Coulomb's law`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-ring-near-centre",
@@ -624,6 +709,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Here $x \\ll R$, so $(x^2+R^2)^{3/2}\\approx R^3$ and Eq. (4) gives $E \\approx \\dfrac{kQx}{R^3} = \\dfrac{9\\times10^{9}\\times10^{-6}\\times10^{-3}}{10^{-3}} = 9.0\\times10^{3}\\,\\text{N/C}$. Near the centre the field grows in proportion to $x$; it is zero only at $x = 0$.",
     noteRef: `${RING}, equation (4) and check the limits`,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "es-axial-exact-value",
@@ -640,6 +727,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Here $a = 3\\,\\text{cm}$, $r = 5\\,\\text{cm}$. $E = kq\\left[\\dfrac{1}{(r-a)^2} - \\dfrac{1}{(r+a)^2}\\right] = 18\\left[\\dfrac{1}{0.02^2} - \\dfrac{1}{0.08^2}\\right] = 18\\times2343.75 = 4.22\\times10^{4}\\,\\text{N/C}$. The short-dipole formula would be wrong here, since $r$ is not much larger than $a$.",
     noteRef: `${AXIAL}, equations (1) and (2)`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-equatorial-exact-value",
@@ -656,6 +745,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$a = 3\\,\\text{cm}$, $r = 4\\,\\text{cm}$, so each charge is $5\\,\\text{cm}$ from $S$ and $\\cos\\theta = 3/5 = 0.6$. $p = 2\\times10^{-9}\\times0.06 = 1.2\\times10^{-10}\\,\\text{C m}$. $E = \\dfrac{kp}{(r^2+a^2)^{3/2}} = \\dfrac{9\\times10^{9}\\times1.2\\times10^{-10}}{(0.05)^3} = 8.64\\times10^{3}\\,\\text{N/C}$.",
     noteRef: `${EQUAT}, equations (4) and (5)`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-equatorial-cancelling-point",
@@ -667,6 +758,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "On the equatorial line the dipole field is $kp/r^3$, opposite to $\\vec p$. It cancels the external field when $kp/r^3 = 10^{4}$. $r^3 = \\dfrac{9\\times10^{9}\\times3\\times10^{-8}}{10^{4}} = 0.027$, so $r = 0.30\\,\\text{m}$.",
     noteRef: `${EQUAT}, equation (6)`,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "es-axial-cancelling-point",
@@ -678,6 +771,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "On the axial line the dipole field is $2kp/r^3$ along $\\vec p$. It cancels the external field when $2kp/r^3 = 9\\times10^{3}$. $r^3 = \\dfrac{2\\times9\\times10^{9}\\times4\\times10^{-9}}{9\\times10^{3}} = 0.008$, so $r = 0.20\\,\\text{m}$.",
     noteRef: `${AXIAL}, equation (3)`,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "es-torque-from-couple-arm",
@@ -694,6 +789,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Force on each charge $= qE = 10^{-6}\\times10^{4} = 10^{-2}\\,\\text{N}$. The lines of action are $2a\\sin60^{\\circ} = 0.04\\times0.866 = 0.0346\\,\\text{m}$ apart. $\\tau = 10^{-2}\\times0.0346 = 3.46\\times10^{-4}\\,\\text{N m}$.",
     noteRef: `${TORQUE}, Step 2 and Figure 3`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-energy-equals-torque-angle",
@@ -704,6 +801,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "We need $-\\cos\\theta = \\sin\\theta$, so $\\tan\\theta = -1$. In the range $0^{\\circ}$ to $180^{\\circ}$ this gives $\\theta = 135^{\\circ}$, where $U = +0.707\\,pE$ and $\\tau = 0.707\\,pE$.",
     noteRef: `${TORQUE}, equations (3) and (5)`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-torque-from-energy",
@@ -719,6 +818,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\cos\\theta = -U/pE = 0.6$, so $\\sin\\theta = 0.8$. $\\tau = pE\\sin\\theta = 5\\times10^{-3}\\times0.8 = 4\\times10^{-3}\\,\\text{N m}$.",
     noteRef: `${TORQUE}, equations (3) and (5)`,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "es-capacitor-gap-energy",
@@ -735,6 +836,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Energy density $u = \\tfrac12\\varepsilon_0E^2 = 0.177\\,\\text{J/m}^3$. Volume of the gap $= Ad = 0.02\\times10^{-3} = 2\\times10^{-5}\\,\\text{m}^3$. Energy $= 0.177\\times2\\times10^{-5} = 3.54\\times10^{-6}\\,\\text{J}$.",
     noteRef: `${CAP}, remarks`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
 ];
 

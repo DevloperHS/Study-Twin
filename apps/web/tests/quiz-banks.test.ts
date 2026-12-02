@@ -109,6 +109,8 @@ describe("withFiguresSpread", () => {
     answer: 0,
     explanation: "e",
     noteRef: "n",
+    page: 1,
+    conceptId: "c",
   });
 
   it("keeps every question once, groups the tiers, and spreads the figures", () => {

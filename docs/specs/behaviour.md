@@ -13,7 +13,7 @@ Record how a student actually studies a chapter (what they opened, how long, wha
 reduce it to a small per-chapter **behaviour profile**, and use that profile to choose which chapter-quiz questions
 to serve and in what order.
 
-Scope: the whole app, every chapter with a quiz bank (five today, plus Vectors). Nothing is built for one chapter
+Scope: the whole app, every chapter with a quiz bank (five today; no new chapter is part of this work). Nothing is built for one chapter
 first.
 
 Success means:
@@ -237,8 +237,8 @@ fixed floors apply.
 ## 10. Required changes outside this component
 
 - **Quiz banks (whole app):** add `concept_id` and `block_id` (or page) to every question in every bank under
-  `src/data/quiz/*`: electrostatics, magnetism, newtons-laws-of-motion, solid-state, three-dimensional-geometry, and
-  the new Vectors bank (written with tags from the start). `tests/quiz-banks.test.ts` fails if any question in any
+  `src/data/quiz/*`: electrostatics, magnetism, newtons-laws-of-motion, solid-state and three-dimensional-geometry.
+  `tests/quiz-banks.test.ts` fails if any question in any
   registered bank lacks a tag, so no chapter can ship untagged. A chapter with no bank yet uses the fixed order
   (rule 8) only until its bank exists.
 - **QuizScreen:** take its list from `GET /behaviour/quiz-plan` when available, send `question_answered`,
@@ -269,7 +269,7 @@ fixed floors apply.
 8. Chapter quiz emits `question_answered`, `question_skipped`, `quiz_finished`, with timing and answer changes.
 9. `rules.py` flags and baseline, with unit tests for every flag and for the fixed floors.
 10. `quiz_plan` and `GET /behaviour/quiz-plan`, with fallback to the fixed order.
-11. Quiz tags for all banks in one task: the five existing banks and the new Vectors bank, plus the test that every
+11. Quiz tags for all banks in one task: the five existing banks, plus the test that every
     question in every registered bank carries `concept_id` and `block_id`.
 12. Settings "What we record", export and erase, and an erasure integration test.
 13. Review, simplify, privacy review of every `details` key.

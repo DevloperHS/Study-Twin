@@ -9,7 +9,10 @@ import {
   twoPointsFigure,
 } from "./three-dimensional-geometry-figures";
 import { withFiguresSpread } from "./order";
+import { PAGE_CONCEPTS } from "./concepts";
 import type { Question } from "./types";
+
+const CONCEPT = PAGE_CONCEPTS["three-dimensional-geometry"];
 
 // 28 questions, one idea each, from the Three Dimensional Geometry notes only (public/notes/three-d-geometry.html,
 // NCERT Class 12 Mathematics Chapter 11, 22 pages). Answers are checked by tests/quiz-answers.test.ts.
@@ -38,6 +41,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "By definition $l=\\cos\\alpha$, $m=\\cos\\beta$, $n=\\cos\\gamma$: the cosines of the angles with the positive directions of the axes.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "3d-sum-of-squares",
@@ -48,6 +53,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "A point P on the line at distance r from O is $(lr, mr, nr)$, and $x^2+y^2+z^2=r^2$ gives $r^2(l^2+m^2+n^2)=r^2$, so the sum is 1.",
     noteRef: P3,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "3d-dc-from-angles",
@@ -59,6 +66,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$l=\\cos 90^\\circ=0$, $m=\\cos 60^\\circ=\\tfrac12$, $n=\\cos 30^\\circ=\\tfrac{\\sqrt3}{2}$. Check: $0+\\tfrac14+\\tfrac34=1$.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "3d-dc-from-ratios",
@@ -69,6 +78,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\sqrt{6^2+(-2)^2+3^2}=\\sqrt{49}=7$, so $l,m,n=\\tfrac67, -\\tfrac27, \\tfrac37$ (or all three with the opposite sign). Dividing by $6-2+3=7$ only works here by chance; the rule is the square root.",
     noteRef: P3,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "3d-x-axis",
@@ -79,6 +90,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "The x-axis makes $0^\\circ$, $90^\\circ$, $90^\\circ$ with the three axes: $\\cos0^\\circ, \\cos90^\\circ, \\cos90^\\circ = 1, 0, 0$.",
     noteRef: "Example 4 (page 5)",
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "3d-reverse-direction",
@@ -89,6 +102,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Each angle $\\alpha$ becomes $\\pi-\\alpha$, and $\\cos(\\pi-\\alpha)=-\\cos\\alpha$, so every sign is reversed.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "3d-two-points",
@@ -100,6 +115,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Direction ratios $3-1, 5-2, 9-3 = 2, 3, 6$ and $PQ=\\sqrt{4+9+36}=7$, so the direction cosines are $\\tfrac27, \\tfrac37, \\tfrac67$.",
     noteRef: P4,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "3d-vector-equation",
@@ -111,6 +128,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\overrightarrow{AP}$ is parallel to $\\vec b$, so $\\overrightarrow{AP}=\\lambda\\vec b$; and $\\overrightarrow{AP}=\\vec r-\\vec a$. Hence $\\vec r=\\vec a+\\lambda\\vec b$.",
     noteRef: P8,
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "3d-cartesian-equation",
@@ -126,6 +145,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$\\frac{x-x_1}{a}=\\frac{y-y_1}{b}=\\frac{z-z_1}{c}$ with $(x_1,y_1,z_1)=(2,-1,5)$: $y-(-1)=y+1$.",
     noteRef: P9,
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "3d-perpendicular-test",
@@ -137,6 +158,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$a_1a_2+b_1b_2+c_1c_2=2-8+6=0$, so $\\cos\\theta=0$ and $\\theta=90^\\circ$.",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "3d-skew-definition",
@@ -147,6 +170,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Skew lines are not parallel and never meet, so they are non coplanar: they lie in different planes.",
     noteRef: P12,
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "3d-equal-angles",
@@ -157,6 +182,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$l=m=n$ and $3l^2=1$, so $l=\\pm\\tfrac{1}{\\sqrt3}$, with the same sign for all three.",
     noteRef: "Exercise 11.1, Q2 (page 7)",
+    page: 7,
+    conceptId: CONCEPT[7],
   },
 
   // ---------- Harder ----------
@@ -170,6 +197,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "AB has direction ratios $2, 2, 4$ and AC has $\\lambda-1, 4, 8$. AC must be a multiple of AB; from y and z the multiple is 2, so $\\lambda-1=4$ and $\\lambda=5$.",
     noteRef: P6,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "3d-angle-ratios",
@@ -181,6 +210,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\cos\\theta=\\frac{|1\\cdot2+2\\cdot2+2\\cdot1|}{\\sqrt9\\,\\sqrt9}=\\frac89$, so $\\theta=\\cos^{-1}\\left(\\tfrac89\\right)$.",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "3d-third-angle",
@@ -191,6 +222,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\cos^2\\gamma=1-\\cos^245^\\circ-\\cos^260^\\circ=1-\\tfrac12-\\tfrac14=\\tfrac14$, so $\\cos\\gamma=\\pm\\tfrac12$: $\\gamma=60^\\circ$ or $120^\\circ$. The angles of a line do not add up to anything fixed.",
     noteRef: P20,
+    page: 20,
+    conceptId: CONCEPT[20],
   },
   {
     id: "3d-perpendicular-find-p",
@@ -201,6 +234,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "First write $\\frac{1-x}{2}=\\frac{x-1}{-2}$: the direction ratios are $-2, 3, 1$ (not $2, 3, 1$). Then $-2p+3\\cdot1+1\\cdot(-1)=0$ gives $2p=2$, $p=1$.",
     noteRef: "Exam tip, page 9; Exercise 11.2 Q10 (page 17)",
+    page: 17,
+    conceptId: CONCEPT[17],
   },
   {
     id: "3d-cube-shortest-distance",
@@ -212,6 +247,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "G$(0,0,2)$, E$(2,2,2)$, D$(2,0,2)$, B$(2,2,0)$: $\\vec b_1=(2,2,0)$, $\\vec b_2=(0,2,-2)$, $\\vec b_1\\times\\vec b_2=(-4,4,4)$ of length $4\\sqrt3$, and $\\vec a_2-\\vec a_1=(2,0,0)$ gives a dot product of $-8$. So $d=\\tfrac{8}{4\\sqrt3}=\\tfrac{2}{\\sqrt3}$.",
     noteRef: P12,
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "3d-skew-distance",
@@ -222,6 +259,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\vec b_1\\times\\vec b_2=(\\hat j+\\hat k)\\times(\\hat i+\\hat j)=-\\hat i+\\hat j-\\hat k$, of length $\\sqrt3$. $\\vec a_2-\\vec a_1=-\\hat i+2\\hat k$, and the dot product is $1-2=-1$. So $d=\\tfrac{1}{\\sqrt3}$.",
     noteRef: P13,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "3d-parallel-distance",
@@ -233,6 +272,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$\\vec a_2-\\vec a_1=\\hat i-\\hat k$ and $\\vec b\\times(\\vec a_2-\\vec a_1)=-2\\hat i+3\\hat j-2\\hat k$, of length $\\sqrt{17}$; $|\\vec b|=3$. So $d=\\tfrac{\\sqrt{17}}{3}$.",
     noteRef: P15,
+    page: 15,
+    conceptId: CONCEPT[15],
   },
   {
     id: "3d-zero-triple-product",
@@ -243,6 +284,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The shortest distance $\\left|\\frac{(\\vec b_1\\times\\vec b_2)\\cdot(\\vec a_2-\\vec a_1)}{|\\vec b_1\\times\\vec b_2|}\\right|$ is 0, so the lines meet. They are coplanar and not parallel, so they intersect.",
     noteRef: P13,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "3d-point-on-line",
@@ -253,6 +296,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$x=1+2\\lambda=5$, $y=-1+3\\lambda=5$, $z=2+6\\lambda=14$.",
     noteRef: P9,
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "3d-angle-ignores-points",
@@ -263,6 +308,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Only $\\vec b_1=(2,-1,2)$ and $\\vec b_2=(1,2,-2)$ matter: $\\cos\\theta=\\frac{|2-2-4|}{3\\times3}=\\frac49$.",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
 
   // ---------- Very hard ----------
@@ -276,6 +323,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "ST changes, but its component along the unit vector $\\hat n=\\frac{\\vec b_1\\times\\vec b_2}{|\\vec b_1\\times\\vec b_2|}$ does not: $(\\vec a_2-\\vec a_1)\\cdot\\hat n$ is the same for every S and T. That constant is the shortest distance $d=PQ$.",
     noteRef: P13,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "3d-perpendicular-to-two-lines",
@@ -291,6 +340,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "A direction perpendicular to both is their cross product: $(1,2,3)\\times(2,1,1)=(2-3,\\ 6-1,\\ 1-4)=(-1, 5, -3)$, i.e. direction ratios $1, -5, 3$. Through $(1,0,-1)$: $\\frac{x-1}{1}=\\frac{y}{-5}=\\frac{z+1}{3}$.",
     noteRef: P19,
+    page: 19,
+    conceptId: CONCEPT[19],
   },
   {
     id: "3d-cyclic-ratios",
@@ -301,6 +352,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$a(b-c)+b(c-a)+c(a-b)=ab-ac+bc-ab+ac-bc=0$, so the lines are perpendicular for every such $a, b, c$.",
     noteRef: P19,
+    page: 19,
+    conceptId: CONCEPT[19],
   },
   {
     id: "3d-coincident-lines",
@@ -311,6 +364,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "The lines are parallel. Their distance is 0 only if $\\vec a_2-\\vec a_1=(k-1, 2, 2)$ is along $(1,1,1)$, i.e. $\\vec b\\times(\\vec a_2-\\vec a_1)=\\vec 0$. So $k-1=2$ and $k=3$.",
     noteRef: P15,
+    page: 15,
+    conceptId: CONCEPT[15],
   },
   {
     id: "3d-z-axis-distance",
@@ -321,6 +376,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\vec a_1=\\vec 0$, $\\vec b_1=\\hat k$; $\\vec a_2=\\hat i+\\hat j$, $\\vec b_2=\\hat i-\\hat j$. $\\vec b_1\\times\\vec b_2=\\hat i+\\hat j$ of length $\\sqrt2$, and its dot product with $\\vec a_2-\\vec a_1$ is 2. So $d=\\tfrac{2}{\\sqrt2}=\\sqrt2$.",
     noteRef: P13,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "3d-taller-room",
@@ -332,6 +389,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "For an $l\\times w\\times h$ room, $d=\\frac{lwh}{\\sqrt{w^2h^2+l^2h^2+l^2w^2}}=\\frac{12}{\\sqrt{144+16+9}}=\\frac{12}{13}$.",
     noteRef: P12,
+    page: 12,
+    conceptId: CONCEPT[12],
   },
 ];
 

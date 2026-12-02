@@ -17,7 +17,10 @@ import {
   twoBarsFigure,
 } from "./magnetism-figures";
 import { withFiguresSpread } from "./order";
+import { PAGE_CONCEPTS } from "./concepts";
 import type { Question } from "./types";
+
+const CONCEPT = PAGE_CONCEPTS["magnetism"];
 // 60 questions, one idea each. Every question uses only the magnetism notes (Chapter 5).
 // Numbers are checked by tests/quiz-answers.test.ts. The final order puts Normal first, then Harder, then Very hard.
 // Constants used: mu0/4pi = 1e-7 T m/A, mu0 = 4 pi 1e-7 T m/A.
@@ -37,6 +40,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Poles cannot be isolated, so every piece of a magnet is a smaller magnet with both poles.",
     noteRef: "5. Example 5.1: poles come in pairs",
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "mag-north-pole-definition",
@@ -52,6 +57,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "The tip that points to geographic north is the north pole. The other tip is the south pole.",
     noteRef: "1. Poles and magnets (5.1)",
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "mag-lines-closed-loops",
@@ -67,6 +74,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Magnetic lines have no beginning or end. They run through the magnet and close outside it.",
     noteRef: "2. Magnetic field lines (5.2.1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "mag-lines-never-cross",
@@ -83,6 +92,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The tangent to a line gives the direction of $\\vec B$. At a crossing there would be two directions.",
     noteRef: "2. Magnetic field lines (5.2.1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "mag-inside-direction",
@@ -99,6 +110,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The lines are closed loops. Outside they go from N to S, so inside they must go from S to N.",
     noteRef: "2. Magnetic field lines (5.2.1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "mag-gauss-zero-flux",
@@ -114,6 +127,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$\\oint \\vec B\\cdot d\\vec S = 0$ because isolated poles do not exist.",
     noteRef: "8. Magnetism and Gauss's law (5.3)",
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "mag-solenoid-moment",
@@ -129,6 +144,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$m = NIA = 400\\times2.5\\times3.0\\times10^{-4} = 0.30\\,\\text{A m}^2$.",
     noteRef: "3. Bar magnet as an equivalent solenoid (5.2.2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "mag-uniform-field-no-force",
@@ -145,6 +162,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The forces on the two poles are equal and opposite, so they make a couple. The net force is zero.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-torque-find-moment",
@@ -161,6 +180,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$\\tau = mB\\sin\\theta$, so $m = \\dfrac{0.080}{0.50\\times\\sin30^\\circ} = \\dfrac{0.080}{0.25} = 0.32\\,\\text{A m}^2$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-stable-angle",
@@ -176,6 +197,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\cos\\theta = 1$ at $\\theta = 0^\\circ$, so $U = -mB$ is the minimum. This is the most stable position.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-stable-energy-value",
@@ -191,6 +214,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$U = -mB\\cos0^\\circ = -2.0\\times0.10 = -0.20\\,\\text{J}$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-axial-twice-equatorial",
@@ -206,6 +231,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$B_{axial} = \\dfrac{\\mu_0}{4\\pi}\\dfrac{2m}{r^3}$ and $B_{eq} = \\dfrac{\\mu_0}{4\\pi}\\dfrac{m}{r^3}$. The ratio is $2$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-equatorial-value",
@@ -222,6 +249,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$B = \\dfrac{\\mu_0}{4\\pi}\\dfrac{m}{r^3} = 10^{-7}\\times\\dfrac{2.4}{(0.2)^3} = 3.0\\times10^{-5}\\,\\text{T}$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-analog-constant",
@@ -237,6 +266,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The replacements are $\\vec E\\to\\vec B$, $\\vec p\\to\\vec m$ and $\\dfrac{1}{4\\pi\\varepsilon_0}\\to\\dfrac{\\mu_0}{4\\pi}$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-h-independent-of-core",
@@ -252,6 +283,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$H = nI = 600\\times2.0 = 1.2\\times10^{3}\\,\\text{A m}^{-1}$. It does not depend on the core.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-b0-solenoid",
@@ -267,6 +300,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$B_0 = \\mu_0 nI = 4\\pi\\times10^{-7}\\times500\\times4.0 = 2.5\\times10^{-3}\\,\\text{T}$.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-paramagnetic-example",
@@ -282,6 +317,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Aluminium, sodium, calcium and oxygen are paramagnetic. Bismuth, copper and water are diamagnetic.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-susceptibility-signs",
@@ -297,6 +334,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Dia: $\\chi<0$ and small. Para: $\\chi>0$ and small. Ferro: $\\chi>0$ and large.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-dia-repelled",
@@ -312,6 +351,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Diamagnetic substances move from the stronger to the weaker part of the field, so they are repelled.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-domains-align",
@@ -327,6 +368,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Domains orient along the field and those along the field grow. At the end they may merge into one giant domain.",
     noteRef: "12. Ferromagnetism and domains (5.5.3)",
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "mag-hard-material",
@@ -342,6 +385,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Alnico is a hard ferromagnet. Its magnetisation stays when the field is removed. Soft iron loses it.",
     noteRef: "12. Ferromagnetism and domains (5.5.3)",
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "mag-not-lines-of-force",
@@ -357,6 +402,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Lines show the direction in which a small needle lines up. The force on a moving charge is perpendicular to $\\vec B$, so it is not along the line.",
     noteRef: "9. Examples 5.3 and 5.4: reading field lines",
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "mag-compass-axis-equator",
@@ -373,6 +420,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\vec B$ is along $\\vec m$ on the axis and opposite to $\\vec m$ on the equator. The compass follows $\\vec B$.",
     noteRef: "2. Magnetic field lines (5.2.1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "mag-coil-anticlockwise-pole",
@@ -389,6 +438,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The end where the current looks anticlockwise behaves as a north pole. The other end is the south pole.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-solenoid-near-field",
@@ -404,6 +455,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "The dipole formula is a far-field result ($x\\gg l, a$). Near the solenoid the exact field is larger and the gap shrinks as $x$ grows.",
     noteRef: "3. Bar magnet as an equivalent solenoid (5.2.2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "mag-half-cut-torque",
@@ -420,6 +473,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The equivalent solenoid has half the turns, so $m' = 0.40\\,\\text{A m}^2$. $\\tau = m'B\\sin90^\\circ = 0.40\\times0.50 = 0.20\\,\\text{N m}$.",
     noteRef: "3. Bar magnet as an equivalent solenoid (5.2.2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "mag-theta-180",
@@ -436,6 +491,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\tau = mB\\sin180^\\circ = 0$ and $U = -mB\\cos180^\\circ = +mB$, the maximum. A small turn grows, so it is unstable.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-work-0-90",
@@ -451,6 +508,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$W = U(90^\\circ)-U(0^\\circ) = 0-(-mB) = mB = 1.2\\times0.30 = 0.36\\,\\text{J}$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-ferro-heated",
@@ -466,6 +525,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "A ferromagnet depends on temperature. At a high enough temperature the domain structure disintegrates and the material becomes a paramagnet. The loss of magnetisation is gradual.",
     noteRef: "12. Ferromagnetism and domains (5.5.3)",
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "mag-gauss-cube-sixth",
@@ -482,6 +543,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The total through a closed surface is zero. The five faces give $3-2+4-1+2 = 6\\,\\text{mWb}$, so the sixth is $-6\\,\\text{mWb}$.",
     noteRef: "8. Magnetism and Gauss's law (5.3)",
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "mag-axial-value",
@@ -497,6 +560,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$B = \\dfrac{\\mu_0}{4\\pi}\\dfrac{2m}{r^3} = 10^{-7}\\times\\dfrac{2\\times1.8}{(0.3)^3} = 1.33\\times10^{-5}\\,\\text{T}$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-distance-tripled",
@@ -512,6 +577,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$B\\propto 1/r^3$, so at $3r$ the field is $B/3^3 = B/27$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-axial-vs-equatorial-ratio",
@@ -528,6 +595,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$B_{axial}(20)\\propto 2/20^3 = 2/8000$ and $B_{eq}(10)\\propto 1/10^3 = 1/1000$. The ratio is $\\dfrac{2/8000}{1/1000} = \\dfrac14$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-needle-stable",
@@ -544,6 +613,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "At A the field of P is along its axis, pointing up. $\\vec m_Q$ is parallel to it, so $U$ is least and the equilibrium is stable.",
     noteRef: "7. Example 5.2: two magnetised needles",
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "mag-needle-highest-energy",
@@ -560,6 +631,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "At B the field of P (axial, up) is opposite to $\\vec m_Q$, which points down. $U = +2k$, larger than $+k$ at C. A is $-2k$ and D is $0$.",
     noteRef: "7. Example 5.2: two magnetised needles",
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "mag-needle-no-equilibrium",
@@ -576,6 +649,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "At D the field of P is on the equator, pointing down. $\\vec m_Q$ points left, at right angles to it, so the torque is not zero.",
     noteRef: "7. Example 5.2: two magnetised needles",
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "mag-flux-patch-value",
@@ -592,6 +667,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\Phi = BA\\cos\\theta = 0.40\\times0.050\\times\\cos60^\\circ = 1.0\\times10^{-2}\\,\\text{Wb}$.",
     noteRef: "8. Magnetism and Gauss's law (5.3)",
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "mag-monopole-flux",
@@ -607,6 +684,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "By analogy with $q/\\varepsilon_0$ in electrostatics, $\\oint \\vec B\\cdot d\\vec S = \\mu_0 q_m$.",
     noteRef: "9. Examples 5.3 and 5.4: reading field lines",
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "mag-repulsion-both-magnets",
@@ -622,6 +701,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "A magnetised bar attracts an unmagnetised iron bar always. Repulsion needs two like poles, so both are magnets.",
     noteRef: "5. Example 5.1: poles come in pairs",
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "mag-nail-force",
@@ -637,6 +718,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Near a bar magnet the field is non-uniform. The induced south pole of the nail is closer to the north pole of the magnet, so the force is attractive.",
     noteRef: "5. Example 5.1: poles come in pairs",
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "mag-radial-lines-wrong",
@@ -653,6 +736,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Magnetic lines cannot start from a point. The net flux through any closed surface must be zero. These lines look like the electric field of a charge.",
     noteRef: "9. Examples 5.3 and 5.4: reading field lines",
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "mag-core-magnetisation-value",
@@ -668,6 +753,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$H = nI = 2000\\,\\text{A m}^{-1}$. $M = \\chi H = (\\mu_r-1)H = 299\\times2000 = 5.98\\times10^{5}\\,\\text{A m}^{-1}$.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-magnetising-current",
@@ -683,6 +770,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$I_M = \\chi I = (\\mu_r-1)I = 249\\times0.60 = 149.4\\,\\text{A}$.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-para-temperature",
@@ -698,6 +787,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Random thermal motion stops the dipoles from lining up. Lower temperature or a stronger field raises the magnetisation up to saturation.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-dia-lenz",
@@ -713,6 +804,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "The induced change in orbital motion follows Lenz's law. The net induced moment opposes the applied field, so the body is repelled.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-crossed-magnets-field",
@@ -729,6 +822,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$k = 10^{-7}\\times\\dfrac{2.0}{(0.1)^3} = 2.0\\times10^{-4}\\,\\text{T}$. P is on the axis of the first: $B_1 = 2k = 4.0\\times10^{-4}\\,\\text{T}$. P is on the equator of the second: $B_2 = k = 2.0\\times10^{-4}\\,\\text{T}$. They are at right angles: $B = \\sqrt{B_1^2+B_2^2} = \\sqrt{20}\\times10^{-4} = 4.5\\times10^{-4}\\,\\text{T}$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-solenoid-work-60",
@@ -744,6 +839,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$m = NIA = 500\\times2.0\\times2.0\\times10^{-4} = 0.20\\,\\text{A m}^2$. $W = mB(1-\\cos60^\\circ) = 0.20\\times0.30\\times0.5 = 0.030\\,\\text{J}$.",
     noteRef: "13. Exercises 5.1 to 5.7",
+    page: 14,
+    conceptId: CONCEPT[14],
   },
   {
     id: "mag-energy-to-torque",
@@ -759,6 +856,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$U = -mB\\cos60^\\circ = -0.30$, so $mB = 0.60\\,\\text{J}$. $\\tau = mB\\sin60^\\circ = 0.60\\times0.866 = 0.52\\,\\text{N m}$.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-release-kinetic-energy",
@@ -775,6 +874,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$U(60^\\circ) = -mB\\cos60^\\circ = -0.20\\,\\text{J}$ and $U(0^\\circ) = -mB = -0.40\\,\\text{J}$. The loss of $U$ is $0.20\\,\\text{J}$, which becomes kinetic energy.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-general-point-field",
@@ -791,6 +892,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\dfrac{\\mu_0}{4\\pi}\\dfrac{m}{r^3} = 10^{-7}\\times\\dfrac{3.0}{10^{-3}} = 3.0\\times10^{-4}\\,\\text{T}$. $\\sqrt{1+3\\times0.25} = \\sqrt{1.75} = 1.32$. $B = 3.97\\times10^{-4}\\approx4.0\\times10^{-4}\\,\\text{T}$.",
     noteRef: "6. The electrostatic analog (5.2.4)",
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "mag-core-flux-value",
@@ -806,6 +909,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$H = nI = 600\\,\\text{A m}^{-1}$. $B = \\mu_0\\mu_r H = 4\\pi\\times10^{-7}\\times200\\times600 = 0.151\\,\\text{T}$. $\\Phi = BA = 0.151\\times2.0\\times10^{-4} = 3.0\\times10^{-5}\\,\\text{Wb}$.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-para-motion",
@@ -821,6 +926,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "A paramagnet is weakly magnetised along the field. It tends to move from a region of weak field to strong field and is weakly attracted. A ferromagnet is attracted strongly. Its atoms do have permanent dipole moments, but thermal motion gives no net magnetisation without a field.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-superconductor-magnetisation",
@@ -836,6 +943,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$H = nI = 3000\\,\\text{A m}^{-1}$. Inside a superconductor $B = 0$, $\\chi = -1$, so $M = \\chi H = -3000\\,\\text{A m}^{-1}$.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-bowl-flux",
@@ -852,6 +961,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Flux through the flat face (inward) is $-B\\pi R^2 = -0.20\\times\\pi\\times0.01 = -6.3\\times10^{-3}\\,\\text{Wb}$. The closed surface has zero net flux, so the curved part gives $+6.3\\times10^{-3}\\,\\text{Wb}$.",
     noteRef: "8. Magnetism and Gauss's law (5.3)",
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "mag-needle-energy-ratio",
@@ -868,6 +979,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "At A (axis) $U = -2mk = -U_0$, so $mk = U_0/2$. At C (equator) the field is half as large and opposite to $\\vec m_Q$: $U = +mk = +U_0/2$.",
     noteRef: "7. Example 5.2: two magnetised needles",
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "mag-work-by-field-120-30",
@@ -883,6 +996,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$mB = 1.0\\,\\text{J}$. $U(120^\\circ) = +0.5$ and $U(30^\\circ) = -0.866\\,\\text{J}$. Work by the field $= U_i-U_f = 0.5+0.866 = 1.37\\,\\text{J}$.",
     noteRef: "4. Dipole in a uniform magnetic field (5.2.3)",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "mag-dia-everywhere",
@@ -898,6 +1013,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Diamagnetism is present in all substances. It is very weak, so in paramagnetic and ferromagnetic materials the stronger effects hide it.",
     noteRef: "11. Diamagnetism, paramagnetism, superconductors (5.5.1, 5.5.2)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-permeability-from-m-h",
@@ -913,6 +1030,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$\\chi = M/H = 399$. $\\mu_r = 1+\\chi = 400$. $\\mu = \\mu_0\\mu_r = 4\\pi\\times10^{-7}\\times400 = 5.0\\times10^{-4}\\,\\text{T m A}^{-1}$.",
     noteRef: "10. Magnetisation and magnetic intensity (5.4)",
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "mag-sphere-in-field",
@@ -929,6 +1048,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\dfrac{B_{\\text{in}}}{B_0} = \\dfrac{3\\times1000}{1000 + 2} = 2.99$, so $B_{\\text{in}} \\approx 3B_0$. Only a long bar gives $B/B_0 = \\mu_r = 1000$; zero would need a superconductor ($\\mu_r = 0$).",
     noteRef: "11. Paramagnetism (5.5.2): sphere and long bar; 12. Ferromagnetism (relative permeability above 1000)",
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "mag-which-bar-is-magnet",
@@ -945,6 +1066,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "A bar magnet's field is strongest at its ends and weakest in the middle. If A (plain iron) sits at the middle of the magnet B, it feels no force. If A were the magnet, its end would attract B at the middle as well as at the ends.",
     noteRef: "5. Example 5.1 (d): which bar is the magnet",
+    page: 5,
+    conceptId: CONCEPT[5],
   },
 ];
 

@@ -5,7 +5,10 @@ import {
   resultantGraphFigure,
 } from "./newtons-laws-of-motion-figures";
 import { withFiguresSpread } from "./order";
+import { PAGE_CONCEPTS } from "./concepts";
 import type { Question } from "./types";
+
+const CONCEPT = PAGE_CONCEPTS["newtons-laws-of-motion"];
 // Questions use only the Newton notes (resultant of two forces): cosine rule, direction formula and its
 // components R_x and R_y, special cases 0, 90 and 180 degrees, the range |F1 - F2| to F1 + F2, and the
 // grid of Figure 1 (1 grid square = 10 N). Numbers are checked by tests/quiz-answers.test.ts.
@@ -24,6 +27,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$R = \\sqrt{F_1^2 + F_2^2 + 2F_1F_2\\cos90^\\circ} = \\sqrt{9 + 16} = 5\\,\\text{N}$.",
     noteRef: "Special cases: theta = 90 degrees",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "nlm-resultant-same-direction",
@@ -34,6 +39,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "At $\\theta = 0^\\circ$, $R = F_1 + F_2 = 6 + 8 = 14\\,\\text{N}$. This is also the largest resultant the two forces can have.",
     noteRef: "Special cases: theta = 0 degrees",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "nlm-resultant-opposite-direction",
@@ -45,6 +52,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "At $\\theta = 180^\\circ$, $R = |F_1 - F_2| = |9 - 5| = 4\\,\\text{N}$. It acts along the larger force, so it points east.",
     noteRef: "Special cases: theta = 180 degrees",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "nlm-diagonal-meaning",
@@ -61,6 +70,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The resultant is the diagonal of the parallelogram through the common point, with sides $\\vec F_1$ and $\\vec F_2$.",
     noteRef: "The idea",
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "nlm-cannot-be-resultant",
@@ -71,6 +82,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$R$ always lies between $|F_1 - F_2| = 3\\,\\text{N}$ and $F_1 + F_2 = 13\\,\\text{N}$. $14\\,\\text{N}$ is outside this range.",
     noteRef: "Check: R lies between |F1 - F2| and F1 + F2",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-equal-forces-zero",
@@ -81,6 +94,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$R^2 = 36 + 36 + 72\\cos\\theta = 0$ needs $\\cos\\theta = -1$, so $\\theta = 180^\\circ$. This is the case $R = |F_1 - F_2| = 0$.",
     noteRef: "Special cases: theta = 180 degrees",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "nlm-scale-both-forces",
@@ -91,6 +106,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Every term under the root in $R=\\sqrt{F_1^2+F_2^2+2F_1F_2\\cos\\theta}$ becomes $4$ times, so $R$ becomes $2$ times.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-components",
@@ -107,6 +124,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$R_x = F_1 + F_2\\cos\\theta = 10 + 20\\times\\tfrac12 = 20\\,\\text{N}$ and $R_y = F_2\\sin\\theta = 20\\times\\tfrac{\\sqrt3}{2} = 10\\sqrt{3}\\,\\text{N}$.",
     noteRef: "The direction of the resultant: where it comes from",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
 
   // ---------- Harder ----------
@@ -120,6 +139,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$R^2 = 64 + 36 + 2(8)(6)\\cos60^\\circ = 100 + 48 = 148$, so $R = \\sqrt{148} \\approx 12.2\\,\\text{N}$.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-equal-forces-120",
@@ -131,6 +152,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$R^2 = 100 + 100 + 200\\cos120^\\circ = 200 - 100 = 100$, so $R = 10\\,\\text{N}$, equal to each force.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-direction-perpendicular",
@@ -141,6 +164,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\tan\\varphi = \\dfrac{F_2\\sin90^\\circ}{F_1 + F_2\\cos90^\\circ} = \\dfrac{10\\sqrt{3}}{10} = \\sqrt{3}$, so $\\varphi = 60^\\circ$.",
     noteRef: "The direction of the resultant, Eq. (2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-direction-equal-forces",
@@ -152,6 +177,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "For $F_1 = F_2 = F$: $\\tan\\varphi = \\dfrac{\\sin\\theta}{1 + \\cos\\theta} = \\tan(\\theta/2)$. So $\\varphi = 40^\\circ$.",
     noteRef: "The direction of the resultant, Eq. (2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-angle-from-resultant",
@@ -162,6 +189,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$37 = 9 + 16 + 24\\cos\\theta$ gives $\\cos\\theta = \\tfrac12$, so $\\theta = 60^\\circ$.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-ratio-max-min",
@@ -172,6 +201,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$R_{max} = 9 + 5 = 14\\,\\text{N}$ and $R_{min} = 9 - 5 = 4\\,\\text{N}$. The ratio is $14 : 4 = 7 : 2$.",
     noteRef: "Check: R is largest at theta = 0 and smallest at 180",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-angle-root3",
@@ -182,6 +213,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$3F^2 = 2F^2 + 2F^2\\cos\\theta$ gives $\\cos\\theta = \\tfrac12$, so $\\theta = 60^\\circ$.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-resultant-increase-angle",
@@ -197,6 +230,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$\\cos\\theta$ falls from $1$ to $-1$ over this range, so $R$ falls from $F_1 + F_2$ to $|F_1 - F_2|$.",
     noteRef: "Check: R is largest at theta = 0 and smallest at 180",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-grid-forces",
@@ -208,6 +243,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "From the grid, $\\vec F_1 = (40, 0)\\,\\text{N}$ and $\\vec F_2 = (-10, 30)\\,\\text{N}$. So $R_x = 40 - 10 = 30\\,\\text{N}$ and $R_y = 30\\,\\text{N}$, and $R = \\sqrt{30^2 + 30^2} = 30\\sqrt{2} \\approx 42.4\\,\\text{N}$.",
     noteRef: "Figure 1 (1 grid square = 10 N) and where Eq. (2) comes from",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-closer-to-larger",
@@ -223,6 +260,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$\\tan\\varphi = \\dfrac{12\\sin90^\\circ}{5 + 12\\cos90^\\circ} = \\dfrac{12}{5}$, so $\\varphi \\approx 67.4^\\circ$ from the $5\\,\\text{N}$ force and $22.6^\\circ$ from the $12\\,\\text{N}$ force.",
     noteRef: "The direction of the resultant, Eq. (2)",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
 
   // ---------- Very hard ----------
@@ -236,6 +275,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "From the graph, $F_1 + F_2 = 17\\,\\text{N}$ (at $0^\\circ$) and $F_1 - F_2 = 7\\,\\text{N}$ (at $180^\\circ$), so the forces are $12\\,\\text{N}$ and $5\\,\\text{N}$. At $90^\\circ$, $R = \\sqrt{144 + 25} = 13\\,\\text{N}$.",
     noteRef: "Check: R lies between |F1 - F2| and F1 + F2; special cases",
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "nlm-sum-and-right-angle",
@@ -247,6 +288,8 @@ const bank: Question[] = [
     explanation:
       "$P+Q=14$ and $P^2+Q^2=100$ (the $90^\\circ$ case), so $2PQ = 196-100 = 96$ and $PQ=48$. At $60^\\circ$, $R^2 = P^2+Q^2+2PQ\\cos60^\\circ = 100+48 = 148$, so $R = 2\\sqrt{37}\\approx 12.2\\,\\text{N}$.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-ratio-from-direction",
@@ -258,6 +301,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "At $90^\\circ$, $\\tan\\varphi = \\dfrac{Q\\sin90^\\circ}{P+Q\\cos90^\\circ} = \\dfrac{Q}{P}$. With $\\varphi=30^\\circ$, $\\dfrac{Q}{P}=\\dfrac{1}{\\sqrt3}$, so $P:Q=\\sqrt3:1$.",
     noteRef: "The direction of the resultant, Eq. (2) and where it comes from",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-perpendicular-to-smaller",
@@ -270,6 +315,8 @@ const bank: Question[] = [
     explanation:
       "The resultant is perpendicular to $F$ when $R_x = F + 2F\\cos\\theta = 0$, so $\\cos\\theta=-\\tfrac12$ and $\\theta=120^\\circ$. Then $R = R_y = 2F\\sin120^\\circ = \\sqrt{3}\\,F$.",
     noteRef: "Where it comes from: R_x and R_y",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-two-angles",
@@ -281,6 +328,8 @@ const bank: Question[] = [
     explanation:
       "At $60^\\circ$: $F_1^2 + F_2^2 + F_1F_2 = 49$. At $120^\\circ$: $F_1^2 + F_2^2 - F_1F_2 = 19$. Subtracting, $F_1F_2 = 15$; adding, $F_1^2 + F_2^2 = 34$. So $(F_1 + F_2)^2 = 64$ and $(F_1 - F_2)^2 = 4$, which gives $5\\,\\text{N}$ and $3\\,\\text{N}$.",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "nlm-second-force-from-resultant",
@@ -297,6 +346,8 @@ const bank: Question[] = [
     explanation:
       "$R_x = F_1 + F_2\\cos\\theta = 0$ gives $F_2\\cos\\theta = -6$, and $R_y = F_2\\sin\\theta = 8$. So $F_2 = \\sqrt{36 + 64} = 10\\,\\text{N}$ and $\\cos\\theta = -6/10 = -0.6$, about $127^\\circ$.",
     noteRef: "Where it comes from: R_x and R_y",
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "nlm-smaller-than-each",
@@ -308,6 +359,8 @@ const bank: Question[] = [
     explanation:
       "$R < 10$ means $100 + 100 + 200\\cos\\theta < 100$, so $\\cos\\theta < -\\tfrac12$, which is $\\theta > 120^\\circ$ (up to $180^\\circ$, where $R = 0$).",
     noteRef: "The size of the resultant, Eq. (1)",
+    page: 2,
+    conceptId: CONCEPT[2],
   },
 ];
 

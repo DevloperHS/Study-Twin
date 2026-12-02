@@ -22,4 +22,8 @@ export type Question = {
   pyq?: string;
   /** Where in the chapter notes this content is. */
   noteRef: string;
+  /** Page of the chapter's notes book this question comes from (the same number `notes_activity` reports). */
+  page: number;
+  /** The idea that page teaches. Must equal PAGE_CONCEPTS[chapter][page] (tests/quiz-tags.test.ts). */
+  conceptId: string;
 };

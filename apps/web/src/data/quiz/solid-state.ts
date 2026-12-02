@@ -11,7 +11,10 @@ import {
   unitCellFigure,
 } from "./solid-state-figures";
 import { withFiguresSpread } from "./order";
+import { PAGE_CONCEPTS } from "./concepts";
 import type { Question } from "./types";
+
+const CONCEPT = PAGE_CONCEPTS["solid-state"];
 
 // 56 questions, one idea each, from the Solid State notes only (public/notes/solid-state.html, NCERT Class 12
 // Chemistry Unit 1, 13 pages). X-ray diffraction and Bragg's law are not in the notes, so they are not asked.
@@ -52,6 +55,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "In X one regular pattern repeats through the whole solid: long-range order, so X is crystalline. In Y each particle has similar near neighbours but the pattern does not repeat: only short-range order, so Y is amorphous.",
     noteRef: P1,
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "ss-amorphous-softening",
@@ -67,6 +72,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "A crystalline solid has a sharp, characteristic melting point. An amorphous solid has no long-range order, so it softens over a range of temperature.",
     noteRef: P1,
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "ss-anisotropy",
@@ -82,6 +89,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "A crystal has different arrangements of particles along different directions, so properties such as resistance to shear, refractive index and electrical resistance can differ with direction.",
     noteRef: P1,
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "ss-ionic-conduction",
@@ -97,6 +106,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "NaCl is an ionic solid. In the solid the ions are held at fixed positions. When it is melted or dissolved, the ions are free to move and carry the current.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "ss-ice-hydrogen-bonds",
@@ -107,6 +118,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Ice ($\\text{H}_2\\text{O}$) is a hydrogen-bonded molecular solid: hard, an insulator and with a low melting point.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "ss-nonpolar-molecular",
@@ -117,6 +130,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Solid $\\text{CO}_2$ (like Ar, $\\text{H}_2$ and $\\text{I}_2$) is held by dispersion forces only. HCl is a polar molecular solid, SiC is a covalent network and MgO is ionic.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "ss-graphite-exception",
@@ -132,6 +147,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Each carbon bonds to 3 neighbours in a layer. The fourth electron is free to move between the layers, so graphite conducts. The layers slide over each other, so it is soft and a solid lubricant.",
     noteRef: P2,
+    page: 2,
+    conceptId: CONCEPT[2],
   },
   {
     id: "ss-alpha-definition",
@@ -142,6 +159,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$\\alpha$ is between $b$ and $c$, $\\beta$ is between $a$ and $c$, and $\\gamma$ is between $a$ and $b$.",
     noteRef: P3,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "ss-hexagonal-system",
@@ -152,6 +171,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Hexagonal: $a = b \\neq c$, $\\alpha = \\beta = 90^\\circ$, $\\gamma = 120^\\circ$ (graphite, ZnO). Tetragonal has all angles $90^\\circ$, rhombohedral has $a = b = c$.",
     noteRef: P3,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "ss-bravais-count",
@@ -162,6 +183,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Bravais showed that only $14$ lattices are possible: $7$ primitive and $7$ centred (cubic 2, tetragonal 1, orthorhombic 3, monoclinic 1).",
     noteRef: P3,
+    page: 3,
+    conceptId: CONCEPT[3],
   },
   {
     id: "ss-bcc-atoms",
@@ -173,6 +196,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Each corner atom is shared by $8$ cells and the body-centre atom belongs to this cell only: $Z = 8\\times\\tfrac18 + 1 = 2$.",
     noteRef: P4,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "ss-fcc-coordination",
@@ -183,6 +208,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Coordination numbers: simple cubic $6$, bcc $8$, fcc $12$. In ccp the $12$ are $6$ in the same layer, $3$ above and $3$ below.",
     noteRef: P4,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "ss-square-layer",
@@ -194,6 +221,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "In square close packing (AAA...) each sphere touches $4$ others; their centres form a square. Hexagonal packing gives $6$.",
     noteRef: P5,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "ss-hexagonal-layer-voids",
@@ -210,6 +239,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Hexagonal close packing (each sphere touching $6$) is more efficient than square packing and leaves two kinds of triangular voids, apex up and apex down. Octahedral voids need two layers.",
     noteRef: P5,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "ss-third-layer-hcp",
@@ -220,6 +251,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Third layer over the tetrahedral voids repeats layer A: ABAB... = hcp (Mg, Zn). Over the octahedral voids it makes a new layer C: ABCABC... = ccp (Cu, Ag).",
     noteRef: P5,
+    page: 5,
+    conceptId: CONCEPT[5],
   },
   {
     id: "ss-void-counts",
@@ -235,6 +268,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "$N$ close-packed spheres give $N$ octahedral voids and $2N$ tetrahedral voids, so O : T $= 1 : 2$.",
     noteRef: P6,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "ss-formula-all-octahedral",
@@ -245,6 +280,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$N$ atoms of Y give $N$ octahedral voids. All are filled, so there are $N$ atoms of X. X : Y $= 1 : 1$, so the formula is XY.",
     noteRef: `${P7}, Ex 1.1`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "ss-sc-efficiency",
@@ -255,6 +292,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$Z = 1$, so efficiency $= \\dfrac{\\tfrac43\\pi r^3}{(2r)^3}\\times100\\% = \\dfrac{\\pi}{6}\\times100\\% = 52.4\\%$. The other $47.6\\%$ is void space.",
     noteRef: P8,
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "ss-frenkel-naming",
@@ -271,6 +310,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "A cation has left its site and sits in an interstitial position: a Frenkel (dislocation) defect. No ion leaves the crystal, so the density is unchanged.",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "ss-n-type",
@@ -286,6 +327,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Phosphorus (group 15) has $5$ valence electrons. Four form bonds with silicon and the fifth is free, so conduction is by negative electrons: n-type.",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "ss-antiferromagnetic-naming",
@@ -297,6 +340,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Domains oppositely oriented in equal numbers give a net moment of zero: antiferromagnetic (MnO). Ferrimagnets have unequal numbers, so some moment is left.",
     noteRef: P12,
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "ss-bands-semiconductor",
@@ -308,6 +353,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "R has a small gap between the filled valence band and the empty conduction band: a semiconductor. Q has a large gap (insulator) and P has a partly filled band (metal).",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
 
   // ---------- Harder ----------
@@ -325,6 +372,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Polycrystalline solids such as metals are made of many tiny crystals pointing in all directions, so on average they look isotropic, although each crystal is anisotropic.",
     noteRef: P1,
+    page: 1,
+    conceptId: CONCEPT[1],
   },
   {
     id: "ss-formula-corner-face",
@@ -336,6 +385,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "A: $8\\times\\tfrac18 = 1$. B: $6\\times\\tfrac12 = 3$. So A : B $= 1 : 3$ and the formula is $\\text{AB}_3$.",
     noteRef: P4,
+    page: 4,
+    conceptId: CONCEPT[4],
   },
   {
     id: "ss-formula-body-centre",
@@ -347,6 +398,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "Q: $8\\times\\tfrac18 = 1$ and P: $1$, so the formula is PQ. P at the body centre touches the $8$ corner atoms, so its coordination number is $8$.",
     noteRef: `${P13}, Ex 1.12`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-octahedral-voids-fcc",
@@ -358,6 +411,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Body centre: $1$. Each of the $12$ edge centres is shared by $4$ cells: $12\\times\\tfrac14 = 3$. Total $4$, equal to the $4$ atoms of the cell.",
     noteRef: P6,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "ss-tetrahedral-voids-fcc",
@@ -373,6 +428,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Divide the cell into $8$ small cubes; each holds one tetrahedral void. $8 = 2\\times4$ atoms, as expected from $2N$.",
     noteRef: P6,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "ss-octahedral-radius",
@@ -384,6 +441,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The diagonal of the square of centres is $2(R + r) = \\sqrt2\\times2R$, so $r = (\\sqrt2 - 1)R = 0.414\\times100 = 41.4\\,\\text{pm}$.",
     noteRef: `${P7}, how big is each void`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "ss-tetrahedral-radius",
@@ -394,6 +453,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "For a tetrahedral void $r = \\left(\\tfrac{\\sqrt6}{2} - 1\\right)R = 0.225\\times200 = 45.0\\,\\text{pm}$.",
     noteRef: `${P7}, how big is each void`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "ss-formula-hcp-tetrahedral",
@@ -404,6 +465,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$N$ atoms of B give $2N$ tetrahedral voids. A fills $\\tfrac23\\times2N = \\tfrac43N$. A : B $= \\tfrac43 : 1 = 4 : 3$, so $\\text{A}_4\\text{B}_3$.",
     noteRef: `${P7}, Ex 1.2`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "ss-bcc-radius",
@@ -415,6 +478,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$b^2 = a^2 + a^2$ and $c^2 = a^2 + b^2 = 3a^2$, so $c = \\sqrt3\\,a$. Touching along $c$: $\\sqrt3\\,a = 4r$, so $r = \\dfrac{\\sqrt3\\times400}{4} = 173.2\\,\\text{pm}$.",
     noteRef: P8,
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "ss-gold-edge",
@@ -426,6 +491,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "The face diagonal holds $4r$: $\\sqrt2\\,a = 4r$, so $a = 2\\sqrt2\\,r = 2\\sqrt2\\times0.144 = 0.407\\,\\text{nm}$.",
     noteRef: `${P13}, Ex 1.21`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-bcc-void-space",
@@ -436,6 +503,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "The bcc packing efficiency is $\\dfrac{\\pi\\sqrt3}{8} = 68\\%$, so the void space is $100 - 68 = 32\\%$.",
     noteRef: P8,
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "ss-packing-order",
@@ -451,6 +520,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "hcp and ccp both fill $74\\%$, bcc fills $68\\%$ and simple cubic $52.4\\%$.",
     noteRef: `${P13}, quick ranking`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-copper-density",
@@ -461,6 +532,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$d = \\dfrac{ZM}{a^3N_A} = \\dfrac{4\\times63.5}{(3.61\\times10^{-8})^3\\times6.022\\times10^{23}} = \\dfrac{254}{28.33} = 8.97\\,\\text{g cm}^{-3}$, close to the measured $8.92$.",
     noteRef: `${P13}, Ex 1.15`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-schottky-crystals",
@@ -477,6 +550,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Equal numbers of cations and anions are missing: a Schottky defect. It is shown by ionic solids whose ions are of similar size (NaCl, KCl, CsCl, AgBr). A large size difference gives the Frenkel defect instead.",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "ss-agbr-both-defects",
@@ -487,6 +562,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "AgBr is listed under both: Frenkel (large size difference: ZnS, AgCl, AgBr, AgI) and Schottky (similar size: NaCl, KCl, CsCl, AgBr).",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "ss-f-centre",
@@ -503,6 +580,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "An electron trapped in an anion vacancy is an F-centre (metal excess defect). It gives colour: NaCl yellow, LiCl pink, KCl violet.",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "ss-metal-deficiency",
@@ -518,6 +597,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "This is a metal deficiency defect: some cations are missing, and the charge is balanced by cations of higher charge ($\\text{Fe}^{2+} \\to \\text{Fe}^{3+}$).",
     noteRef: P10,
+    page: 10,
+    conceptId: CONCEPT[10],
   },
   {
     id: "ss-p-type-hole",
@@ -534,6 +615,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Boron (group 13) has $3$ valence electrons, so one bond lacks an electron. A neighbour's electron fills the hole and leaves a hole behind, so the hole moves opposite to the electrons, towards the negative plate. The solid is p-type.",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "ss-ferrimagnet-heating",
@@ -544,6 +627,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "A ferrimagnet has domain moments parallel and anti-parallel in unequal numbers. On heating it loses this order and becomes paramagnetic.",
     noteRef: P12,
+    page: 12,
+    conceptId: CONCEPT[12],
   },
   {
     id: "ss-group-13-15",
@@ -559,6 +644,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Elements of groups 13 and 15 (and 12 and 16, such as ZnS and CdSe) together simulate the average valence $4$ of Si and Ge. Their bonds are partly ionic.",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "ss-semiconductor-temperature",
@@ -574,6 +661,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "The gap between the valence band and the conduction band is small, so at higher temperature more electrons cross it and can conduct.",
     noteRef: P11,
+    page: 11,
+    conceptId: CONCEPT[11],
   },
   {
     id: "ss-hcp-atoms",
@@ -584,6 +673,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "From the formula sheet: $Z = 6$ for the hexagonal cell of hcp ($4$ for fcc, $2$ for bcc, $1$ for simple cubic). $12$ is the coordination number.",
     noteRef: `${P13}, formula sheet`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
 
   // ---------- Very hard ----------
@@ -596,6 +687,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$Z = \\dfrac{d\\,a^3N_A}{M} = \\dfrac{2.7\\times(405\\times10^{-10})^3\\times6.022\\times10^{23}}{27} = 4.0$, so the cell is fcc (ccp).",
     noteRef: `${P13}, Intext 1.18`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-silver-molar-mass",
@@ -607,6 +700,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "The cell is fcc, so $Z = 8\\times\\tfrac18 + 6\\times\\tfrac12 = 4$. $M = \\dfrac{d\\,a^3N_A}{Z} = \\dfrac{10.5\\times(4.07\\times10^{-8})^3\\times6.022\\times10^{23}}{4} = 106.6\\,\\text{g mol}^{-1}$.",
     noteRef: `${P13}, Ex 1.11`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-niobium-radius",
@@ -618,6 +713,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$a^3 = \\dfrac{ZM}{dN_A} = \\dfrac{2\\times93}{8.55\\times6.022\\times10^{23}} = 3.61\\times10^{-23}\\,\\text{cm}^3$, so $a = 330.6\\,\\text{pm}$. Then $r = \\dfrac{\\sqrt3\\,a}{4} = 143\\,\\text{pm}$.",
     noteRef: `${P13}, Ex 1.13`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-atoms-in-mass",
@@ -629,6 +726,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Cell volume $= (288\\times10^{-10})^3 = 2.39\\times10^{-23}\\,\\text{cm}^3$. Volume of $208\\,\\text{g}$ $= 208/7.2 = 28.9\\,\\text{cm}^3$. Cells $= 28.9/2.39\\times10^{-23} = 1.21\\times10^{24}$. The cell is bcc ($Z = 2$), so atoms $= 2.42\\times10^{24}$.",
     noteRef: `${P9}, Example 1.3`,
+    page: 9,
+    conceptId: CONCEPT[9],
   },
   {
     id: "ss-cells-in-volume",
@@ -640,6 +739,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "$a = 2\\sqrt2\\,r = 2\\sqrt2\\times125 = 353.6\\,\\text{pm} = 3.536\\times10^{-8}\\,\\text{cm}$. Number of cells $= 1/a^3 = 1/(4.42\\times10^{-23}) = 2.26\\times10^{22}$.",
     noteRef: `${P13}, Ex 1.24`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-nickel-oxide-ratio",
@@ -655,6 +756,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "Let $x$ be $\\text{Ni}^{2+}$ and $y$ be $\\text{Ni}^{3+}$ per $\\text{O}^{2-}$: $x + y = 0.98$ and $2x + 3y = 2$. So $y = 0.04$ and $x = 0.94$: $\\text{Ni}^{2+} = 0.94/0.98 = 96\\%$ and $\\text{Ni}^{3+} = 4\\%$.",
     noteRef: `${P13}, Ex 1.16`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-srcl2-vacancies",
@@ -665,6 +768,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "$10^{-3}$ mol % means $10^{-5}$ mol of $\\text{SrCl}_2$ per mole of NaCl. Each $\\text{Sr}^{2+}$ replaces two $\\text{Na}^+$ and leaves one cation site empty, so vacancies $= 10^{-5}\\times6.022\\times10^{23} = 6.022\\times10^{18}$.",
     noteRef: `${P13}, Ex 1.25`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-hcp-voids-half-mole",
@@ -680,6 +785,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "Spheres $= 0.5\\times6.022\\times10^{23} = 3.011\\times10^{23}$. Octahedral $= N$, tetrahedral $= 2N = 6.022\\times10^{23}$, total $= 3N = 9.033\\times10^{23}$.",
     noteRef: `${P13}, Intext 1.15`,
+    page: 13,
+    conceptId: CONCEPT[13],
   },
   {
     id: "ss-fe2o3-void-fraction",
@@ -690,6 +797,8 @@ const bank: Question[] = [
     answer: 3,
     explanation: "With $N$ oxide ions there are $N$ octahedral voids. Fe : O $= 2 : 3$, so there are $\\tfrac23N$ iron ions, which fill $\\tfrac23$ of the octahedral voids.",
     noteRef: `${P7}, Ex 1.19`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
   {
     id: "ss-fcc-bcc-density-ratio",
@@ -700,6 +809,8 @@ const bank: Question[] = [
     answer: 0,
     explanation: "$d \\propto Z/a^3$. fcc: $Z = 4$, $a = 2\\sqrt2\\,r$, $a^3 = 22.6\\,r^3$. bcc: $Z = 2$, $a = 4r/\\sqrt3$, $a^3 = 12.3\\,r^3$. Ratio $= \\dfrac{4/22.6}{2/12.3} = 1.09$, the same as $74\\% / 68\\%$.",
     noteRef: `${P8} and ${P9}`,
+    page: 8,
+    conceptId: CONCEPT[8],
   },
   {
     id: "ss-cation-fits-void",
@@ -716,6 +827,8 @@ const bank: Question[] = [
     answer: 1,
     explanation: "Tetrahedral: $r = 0.225\\times200 = 45\\,\\text{pm}$, too small. Octahedral: $r = 0.414\\times200 = 82.8\\,\\text{pm}$, enough for $80\\,\\text{pm}$. A bigger cation goes into an octahedral void.",
     noteRef: `${P6} and ${P7}`,
+    page: 6,
+    conceptId: CONCEPT[6],
   },
   {
     id: "ss-mixed-voids-formula",
@@ -726,6 +839,8 @@ const bank: Question[] = [
     answer: 2,
     explanation: "With $N$ oxide ions: A $= \\tfrac18\\times2N = \\tfrac N4$ and B $= \\tfrac12\\times N = \\tfrac N2$. A : B : O $= \\tfrac14 : \\tfrac12 : 1 = 1 : 2 : 4$, so $\\text{AB}_2\\text{O}_4$.",
     noteRef: `${P7}, formula of a compound from the voids filled`,
+    page: 7,
+    conceptId: CONCEPT[7],
   },
 ];
 
