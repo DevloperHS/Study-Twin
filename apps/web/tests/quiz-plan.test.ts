@@ -144,3 +144,73 @@ describe("planQuiz: determinism and wording", () => {
     }
   });
 });
+
+describe("planQuiz: taps and quick reading", () => {
+  const seen = { 2: 40, 3: 40, 4: 40, 5: 40, 6: 40 };
+  const normal = ES.filter((q) => q.tier === "normal");
+  const lastPage = normal[normal.length - 1].page;
+  const firstIndexOfPage = (plan: ReturnType<typeof planQuiz>, page: number) => plan.questions.filter((q) => q.tier === "normal").findIndex((q) => q.page === page);
+  const withTaps = (page: number, taps: number): S["BehaviourProfile"] => {
+    const p = profile(seen);
+    return { ...p, pages: p.pages.map((x) => (x.page === page ? { ...x, taps } : x)) };
+  };
+
+  it("a page the student tapped many times comes earlier, and the reason says how many taps", () => {
+    const p = planQuiz(ES, withTaps(lastPage, 7), flags({ lingered: flag(true, [lastPage], { threshold_seconds: 60, threshold_taps: 5 }) }));
+    expect(firstIndexOfPage(p, lastPage)).toBeLessThanOrEqual(2);
+    const q = p.questions.find((x) => x.page === lastPage)!;
+    expect(p.reasons[q.id]).toBe(`You tapped 7 times on page ${lastPage}, so its questions come early.`);
+  });
+
+  it("a long stay is still explained by the time, even when there were taps too", () => {
+    const prof = { ...withTaps(lastPage, 9), pages: withTaps(lastPage, 9).pages.map((x) => (x.page === lastPage ? { ...x, seconds: 200 } : x)) };
+    const p = planQuiz(ES, prof, flags({ lingered: flag(true, [lastPage], { threshold_seconds: 60, threshold_taps: 5 }) }));
+    expect(p.reasons[p.questions.find((x) => x.page === lastPage)!.id]).toMatch(/200 s/);
+  });
+
+  it("when the student went through the notes quickly, the questions on the quickly read pages come earlier", () => {
+    const quick = { 2: 40, 3: 40, 4: 40, 5: 40, 6: 4 };
+    const p = planQuiz(ES, profile(quick), flags({ skimmed: flag(true, [], { pages_seen: 5, median_seconds: 40, reference_seconds: 20 }) }));
+    expect(firstIndexOfPage(p, 6)).toBeLessThanOrEqual(2);
+    const q = p.questions.find((x) => x.page === 6)!;
+    expect(p.reasons[q.id]).toBe("Page 6 was open for 4 s, so its questions come early.");
+  });
+
+  it("quick reading changes nothing when the quick-reading flag is off", () => {
+    const quick = { 2: 40, 3: 40, 4: 40, 5: 40, 6: 4 };
+    const off = planQuiz(ES, profile(quick), flags());
+    const base = planQuiz(ES, profile({ 2: 40, 3: 40, 4: 40, 5: 40, 6: 40 }), flags());
+    expect(off.questions.map((q) => q.id)).toEqual(base.questions.map((q) => q.id));
+  });
+
+  it("only pages read in under half the student's usual time count as quick", () => {
+    const quick = { 2: 40, 3: 40, 4: 40, 5: 9, 6: 11 }; // usual 20 s: under 10 s is quick
+    const p = planQuiz(ES, profile(quick), flags({ skimmed: flag(true, [], { reference_seconds: 20 }) }));
+    const r5 = p.reasons[p.questions.find((x) => x.page === 5)!.id];
+    const r6 = p.reasons[p.questions.find((x) => x.page === 6)!.id];
+    expect(r5).toMatch(/was open for 9 s/);
+    expect(r6).not.toMatch(/was open for/);
+  });
+
+  it("a lingered page comes before a quickly read page", () => {
+    const quick = { 2: 40, 3: 40, 4: 40, 5: 4, 6: 40 };
+    const p = planQuiz(ES, profile(quick), flags({ skimmed: flag(true, [], { reference_seconds: 20 }), lingered: flag(true, [4], { threshold_seconds: 60, threshold_taps: 5 }) }));
+    const normalOrder = p.questions.filter((q) => q.tier === "normal");
+    expect(normalOrder.findIndex((q) => q.page === 4)).toBeLessThan(normalOrder.findIndex((q) => q.page === 5));
+  });
+
+  it("a question missed fast still comes before anything else", () => {
+    const target = normal[normal.length - 1];
+    const quick = { 2: 40, 3: 40, 4: 40, 5: 4, 6: 40 };
+    const p = planQuiz(ES, profile(quick, [stat(target.id, false, 2000)]), flags({ skimmed: flag(true, [], { reference_seconds: 20 }), fast_and_wrong: flag(true, [target.id]) }));
+    expect(p.questions.filter((q) => q.tier === "normal").findIndex((q) => q.id === target.id)).toBeLessThan(3);
+  });
+
+  it("the wording stays free of verdicts", () => {
+    const quick = { 2: 4, 3: 5, 4: 6 };
+    const p = planQuiz(ES, withTaps(2, 8), flags({ skimmed: flag(true, [], { reference_seconds: 20 }), lingered: flag(true, [2], { threshold_seconds: 60, threshold_taps: 5 }) }));
+    const q = planQuiz(ES, profile(quick), flags({ skimmed: flag(true, [], { reference_seconds: 20 }) }));
+    const text = [p.summary, q.summary, ...Object.values(p.reasons), ...Object.values(q.reasons)].join(" ");
+    expect(text).not.toMatch(/skimm|rush|careless|lazy|guess|distract|slow|poor|fail|bored/i);
+  });
+});

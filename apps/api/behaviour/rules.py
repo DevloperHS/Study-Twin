@@ -18,10 +18,11 @@ ANSWER_FLOOR_MS = 6000
 # skimmed: three or more pages opened, and a median time per page under half the usual.
 SKIM_MIN_PAGES = 3
 SKIM_RATIO = 0.5
-# lingered: a page far above the usual, or the explain panel opened at least twice on it.
+# lingered: a page far above the usual, the explain panel opened at least twice on it, or at least 5 taps on it.
 LINGER_MIN_S = 60
 LINGER_RATIO = 2
 LINGER_LENS = 2
+LINGER_TAPS = 5  # a starting value to tune with real data
 # guess_prone: at least 8 answers, half or more answered very fast, and half or fewer of those fast ones right.
 GUESS_MIN_ANSWERS = 8
 GUESS_RATIO = 0.4
@@ -56,8 +57,8 @@ def compute_flags(profile: BehaviourProfile, baseline: Baseline) -> Flags:
                    facts={"pages_seen": len(profile.pages_seen), "median_seconds": med, "reference_seconds": page_ref}, basis=page_basis)
 
     linger_at = max(LINGER_MIN_S, LINGER_RATIO * page_ref)
-    lingered_pages = [p.page for p in profile.pages if p.seconds >= linger_at or p.lens_opens >= LINGER_LENS]
-    lingered = Flag(on=bool(lingered_pages), items=lingered_pages, facts={"threshold_seconds": int(linger_at)}, basis=page_basis)
+    lingered_pages = [p.page for p in profile.pages if p.seconds >= linger_at or p.lens_opens >= LINGER_LENS or p.taps >= LINGER_TAPS]
+    lingered = Flag(on=bool(lingered_pages), items=lingered_pages, facts={"threshold_seconds": int(linger_at), "threshold_taps": LINGER_TAPS}, basis=page_basis)
 
     qs = profile.questions
     fast = [q for q in qs if q.last_answer_ms < GUESS_RATIO * ans_ref]

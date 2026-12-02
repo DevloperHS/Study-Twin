@@ -123,3 +123,19 @@ def test_flags_are_deterministic():
     p = profile("electrostatics", pages("electrostatics", {1: 4, 2: 5, 3: 90}) + answers("electrostatics", [(False, 700)] * 9))
     b = build_baseline([])
     assert compute_flags(p, b) == compute_flags(p, b)
+
+
+def test_a_page_with_many_taps_counts_as_lingered_even_if_read_quickly():
+    ev = pages("electrostatics", {1: 30, 2: 25, 3: 30}) + [act("electrostatics", 2, "tapped", 5), act("electrostatics", 3, "tapped", 4)]
+    f = compute_flags(profile("electrostatics", ev), build_baseline([]))
+    assert f.lingered.on and f.lingered.items == [2]  # 5 taps counts, 4 does not
+
+
+def test_taps_add_up_across_events_on_a_page():
+    ev = pages("electrostatics", {1: 30}) + [act("electrostatics", 1, "tapped", 3), act("electrostatics", 1, "tapped", 2)]
+    assert compute_flags(profile("electrostatics", ev), build_baseline([])).lingered.items == [1]
+
+
+def test_taps_give_the_threshold_in_the_facts():
+    f = compute_flags(profile("electrostatics", pages("electrostatics", {1: 30}) + [act("electrostatics", 1, "tapped", 6)]), build_baseline([]))
+    assert f.lingered.facts["threshold_taps"] == 5

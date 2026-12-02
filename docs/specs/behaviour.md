@@ -144,6 +144,14 @@ seconds a page and an answer with how many each rests on. It shows no flags, lab
 it to put opened pages first and never changes the score, and says what is never recorded. Export and erase stay on Settings.
 `DELETE /behaviour` (clear behaviour data only) is not built: `learning_events` is append-only, so it needs its own migration.
 
+**As built (taps and quick reading in the quiz, step 8):** a page with 5 or more taps now counts as lingered on (`LINGER_TAPS` in
+`rules.py`, a starting value to tune with real data), the same as a long stay or two explain opens, and the flag carries
+`threshold_taps`. In `quiz-plan.ts` the order inside a tier is now: missed fast last time, missed earlier, on a lingered page,
+on a quickly read page, new, answered right before. A page counts as quickly read only when the reading flag is on (three or
+more pages opened, median time under half the student's usual) and that page took under half their usual time. The reasons
+state the numbers ("You tapped 6 times on page 3", "Page 2 was open for 6 s"); none names a trait. Slider moves and figure turns
+are still shown on Your Learning Style only and do not change the quiz.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

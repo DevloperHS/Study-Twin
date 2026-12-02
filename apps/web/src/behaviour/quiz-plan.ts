@@ -21,14 +21,41 @@ export type QuizPlan = {
 
 const pagesText = (pages: number[]) => (pages.length === 1 ? `page ${pages[0]}` : `pages ${pages.slice(0, -1).join(", ")} and ${pages[pages.length - 1]}`);
 
-/** Order inside a tier: missed fast last time, missed earlier, on a page lingered on, new, answered right before. */
-function priority(q: Question, fastWrong: Set<string>, lingered: Set<number>, prev: Map<string, S["QuestionStats"]>): number {
-  if (fastWrong.has(q.id)) return 0;
-  const p = prev.get(q.id);
-  if (p && !p.last_correct) return 1;
-  if (lingered.has(q.page)) return 2;
-  if (p && p.last_correct) return 4;
-  return 3;
+/** These match the server (apps/api/behaviour/rules.py): a page with this many taps counts as lingered on, and a page
+ *  read in under this share of the student's usual time counts as quickly read. */
+export const TAPS_LINGERED = 5;
+export const QUICK_RATIO = 0.5;
+
+/** What the student did on each notes page, and the hints the quiz uses from it. */
+type Signals = {
+  fastWrong: Set<string>;
+  lingered: Set<number>;
+  quick: Set<number>;
+  seconds: Map<number, number>;
+  taps: Map<number, number>;
+  lingerSeconds: number;
+  prev: Map<string, S["QuestionStats"]>;
+};
+
+/**
+ * Order inside a tier, with the reason for it:
+ * 0 missed fast last time, 1 missed earlier, 2 on a page lingered on (long stay, explain opened, many taps),
+ * 3 on a page read quickly, 4 new, 5 answered right before.
+ */
+function rank(q: Question, s: Signals): { rank: number; reason: string } {
+  const was = s.prev.get(q.id);
+  const sec = s.seconds.get(q.page) ?? 0;
+  const taps = s.taps.get(q.page) ?? 0;
+  if (s.fastWrong.has(q.id) && was) return { rank: 0, reason: `You answered this in ${Math.max(1, Math.round(was.last_answer_ms / 1000))} s and it was not right, so it comes up again.` };
+  if (was && !was.last_correct) return { rank: 1, reason: "Not right last time, so it comes early." };
+  if (s.lingered.has(q.page)) {
+    const byTaps = taps >= TAPS_LINGERED && sec < s.lingerSeconds;
+    if (byTaps) return { rank: 2, reason: `You tapped ${taps} times on page ${q.page}, so its questions come early.` };
+    if (sec > 0) return { rank: 2, reason: `You spent ${sec} s on page ${q.page}, so its questions come early.` };
+  }
+  if (s.quick.has(q.page) && !was) return { rank: 3, reason: `Page ${q.page} was open for ${sec} s, so its questions come early.` };
+  if (was) return { rank: 5, reason: "Right last time, so it comes later." };
+  return { rank: 4, reason: sec > 0 ? `From page ${q.page}, which you opened for ${sec} s.` : `From page ${q.page}, which you opened.` };
 }
 
 /** Pages the student has not opened, nearest to an opened page first. One question per page per round, in bank order. */
@@ -50,11 +77,19 @@ export function planQuiz(bank: Question[], profile: S["BehaviourProfile"] | null
   if (!profile || !flags || bank.length === 0 || profile.pages_seen.length === 0) return fixed;
 
   const seen = new Set(profile.pages_seen);
-  const seconds = new Map(profile.pages.map((p) => [p.page, p.seconds]));
-  const prev = new Map(profile.questions.map((q) => [q.question_id, q]));
   const f = flags.flags;
-  const fastWrong = new Set(f.fast_and_wrong.on ? f.fast_and_wrong.items.map(String) : []);
-  const lingered = new Set(f.lingered.on ? f.lingered.items.map(Number) : []);
+  const seconds = new Map(profile.pages.map((p) => [p.page, p.seconds]));
+  // Quickly read pages count only when the student's reading looks quick overall, and only the pages under half their usual time.
+  const usual = f.skimmed.on ? f.skimmed.facts.reference_seconds : null;
+  const signals: Signals = {
+    fastWrong: new Set(f.fast_and_wrong.on ? f.fast_and_wrong.items.map(String) : []),
+    lingered: new Set(f.lingered.on ? f.lingered.items.map(Number) : []),
+    quick: new Set(usual == null ? [] : profile.pages.filter((p) => p.seconds > 0 && p.seconds < QUICK_RATIO * usual).map((p) => p.page)),
+    seconds,
+    taps: new Map(profile.pages.map((p) => [p.page, p.taps])),
+    lingerSeconds: f.lingered.facts.threshold_seconds ?? 60,
+    prev: new Map(profile.questions.map((q) => [q.question_id, q])),
+  };
 
   const covered = bank.filter((q) => seen.has(q.page));
   const rest = bank.filter((q) => !seen.has(q.page));
@@ -63,24 +98,11 @@ export function planQuiz(bank: Question[], profile: S["BehaviourProfile"] | null
   // Up to MAX_UNSEEN questions, one per page not opened; more (and then more than one per page) only to reach MIN_QUESTIONS.
   const extra = pickUnseen(rest, seen, Math.min(rest.length, Math.max(Math.min(MAX_UNSEEN, new Set(rest.map((q) => q.page)).size), needed)));
 
-  // Stable sort by priority (bank order breaks ties), then the figures are spread again inside each tier.
-  const ordered = withFiguresSpread(
-    covered
-      .map((q, i) => ({ q, i, p: priority(q, fastWrong, lingered, prev) }))
-      .sort((a, b) => a.p - b.p || a.i - b.i)
-      .map((x) => x.q),
-  );
-
+  // Stable sort by rank (bank order breaks ties), then the figures are spread again inside each tier.
+  const ranked = covered.map((q, i) => ({ q, i, ...rank(q, signals) })).sort((a, b) => a.rank - b.rank || a.i - b.i);
+  const ordered = withFiguresSpread(ranked.map((x) => x.q));
   const reasons: Record<string, string> = {};
-  for (const q of ordered) {
-    const was = prev.get(q.id);
-    const sec = seconds.get(q.page) ?? 0;
-    if (fastWrong.has(q.id) && was) reasons[q.id] = `You answered this in ${Math.max(1, Math.round(was.last_answer_ms / 1000))} s and it was not right, so it comes up again.`;
-    else if (was && !was.last_correct) reasons[q.id] = "Not right last time, so it comes early.";
-    else if (lingered.has(q.page) && sec > 0) reasons[q.id] = `You spent ${sec} s on page ${q.page}, so its questions come early.`;
-    else if (was) reasons[q.id] = "Right last time, so it comes later.";
-    else reasons[q.id] = sec > 0 ? `From page ${q.page}, which you opened for ${sec} s.` : `From page ${q.page}, which you opened.`;
-  }
+  for (const x of ranked) reasons[x.q.id] = x.reason;
   for (const q of extra) reasons[q.id] = `Page ${q.page} was not opened yet, so this one comes last.`;
 
   const opened = pagesText([...new Set(covered.map((q) => q.page))].sort((a, b) => a - b));
