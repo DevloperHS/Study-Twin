@@ -11,6 +11,16 @@ from db.models import LearningEvent
 from db.scope import scoped
 
 
+def read_student_events(session: Session, student_id: uuid.UUID) -> list[EventFact]:
+    """All of the student's notes and quiz events in one read, oldest first. Split them with `split_by_chapter`."""
+    stmt = scoped(
+        select(LearningEvent.id, LearningEvent.type, LearningEvent.occurred_at, LearningEvent.details)
+        .where(LearningEvent.type.in_(("notes_activity", "quiz_answered", "quiz_finished")))
+        .order_by(LearningEvent.occurred_at, LearningEvent.id),
+        LearningEvent, student_id)
+    return [EventFact(r.id, r.type, r.occurred_at, r.details) for r in session.execute(stmt)]
+
+
 def read_chapter_events(session: Session, student_id: uuid.UUID, chapter_id: str) -> list[EventFact]:
     book, _pages = CHAPTER_BOOKS[chapter_id]
     d = LearningEvent.details

@@ -108,3 +108,32 @@ def test_an_unknown_chapter_raises():
     import pytest
     with pytest.raises(KeyError):
         fold_profile("vectors", [])
+
+
+# ---------- splitting one student's events by chapter (one database read serves every chapter) ----------
+from behaviour.fold import split_by_chapter
+
+
+def test_split_puts_each_event_with_its_chapter():
+    ev = [notes("electrostatics", 2, "page_viewed", 40), notes("magnetism", 3, "tapped", 2), notes("newton-laws", 1, "page_viewed", 5),
+          answer("solid-state", "s-1", "normal", True, 1000, 500), finished("solid-state", 1, 1, 1),
+          answer("three-dimensional-geometry", "g-1", "harder", False, 2000, 500)]
+    by = split_by_chapter(ev)
+    assert set(by) == {"electrostatics", "magnetism", "newtons-laws-of-motion", "solid-state", "three-dimensional-geometry"}
+    assert [e.type for e in by["solid-state"]] == ["quiz_answered", "quiz_finished"]
+    assert len(by["electrostatics"]) == 1 and len(by["newtons-laws-of-motion"]) == 1
+
+
+def test_split_drops_unknown_books_and_chapters_and_other_types():
+    ev = [notes("not-a-book", 1, "page_viewed", 9), answer("vectors", "v-1", "normal", True, 1, 1),
+          EventFact(99, "session_started", T0, {"planned_minutes": 15})]
+    by = split_by_chapter(ev)
+    assert all(v == [] for v in by.values()) and len(by) == 5
+
+
+def test_a_split_profile_equals_one_built_from_that_chapters_events_alone():
+    ev = [notes("electrostatics", 2, "page_viewed", 40), notes("magnetism", 3, "tapped", 2), answer("electrostatics", "q1", "normal", True, 5000, 900),
+          answer("magnetism", "m1", "normal", False, 3000, 400)]
+    by = split_by_chapter(ev)
+    for chapter in by:
+        assert fold_profile(chapter, by[chapter]) == fold_profile(chapter, [e for e in ev if e in by[chapter]])

@@ -5,8 +5,11 @@ import { quizBank } from "@/src/data/quiz";
 import { api } from "@/src/lib/api";
 import { planQuiz, type QuizPlan } from "./quiz-plan";
 
-/** How long the quiz waits for the server before it serves the fixed order. */
-export const PLAN_WAIT_MS = 3500;
+/**
+ * How long the quiz waits for the server before it serves the fixed order. Each behaviour call took 2 to 3 seconds on the
+ * real database, so a shorter wait silently dropped the tailoring (found by testing a second chapter).
+ */
+export const PLAN_WAIT_MS = 8000;
 
 /**
  * The quiz for a chapter, tailored to what the student did, or the fixed order when that cannot be had

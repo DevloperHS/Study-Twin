@@ -92,3 +92,15 @@ def coverage_of(profile: BehaviourProfile) -> ChapterCoverage:
     seen = len(profile.pages_seen)
     return ChapterCoverage(chapter_id=profile.chapter_id, pages_total=profile.pages_total, pages_seen=seen,
                            percent=round(100 * seen / profile.pages_total), notes_seconds=profile.notes_seconds)
+
+
+def split_by_chapter(events: Sequence[EventFact]) -> dict[str, list[EventFact]]:
+    """One student's behaviour events, each filed under its chapter, so one database read serves every chapter.
+    Every chapter is a key (an empty list when it has no events). Events of another type or of an unknown book or
+    chapter are left out."""
+    by: dict[str, list[EventFact]] = {c: [] for c in CHAPTER_BOOKS}
+    for e in events:
+        chapter = BOOK_CHAPTER.get(e.details.get("book")) if e.type == "notes_activity" else e.details.get("chapter_id") if e.type in ("quiz_answered", "quiz_finished") else None
+        if chapter in by:
+            by[chapter].append(e)
+    return by

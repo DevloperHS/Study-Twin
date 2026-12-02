@@ -128,7 +128,7 @@ live there. `src/behaviour/quiz-plan.ts` (pure) takes the chapter bank, the stud
 questions in order with a reason each and a one-line summary. Questions from notes pages the student opened come first;
 at most 3 from pages not opened (one per page) come last, and more only to reach 10 questions. Inside a tier, a question
 answered wrong and fast last time, then wrong last time, then on a page lingered on, then new ones, then ones answered right
-last time; tier order and the figure spread are kept. With no profile, no page opened, an error or a slow server (3.5 s) the
+last time; tier order and the figure spread are kept. With no profile, no page opened, an error or a slow server (8 s) the
 fixed bank is served exactly as before. The first question shows the summary and each question its reason, in numbers.
 Mastery is not used or changed. `skipped_interactives`, `due_for_review` and a start tier from mastery are not built.
 
@@ -381,7 +381,11 @@ Never stored: text the student typed or selected, where they tapped (no coordina
 
 1. `quiz-run` accepted a well formed chapter id that does not exist (stored as junk); it now answers 422.
 2. `quiz-run` coerced text into numbers and booleans (`"correct": "yes"` became true); the request models are now strict.
-3. `useQuizPlan` left its 3.5 s timeout running after the plan arrived or the screen closed; it is now cleared.
+3. `useQuizPlan` left its timeout running after the plan arrived or the screen closed; it is now cleared.
+4. Found by testing a randomly chosen second chapter (Chemistry, Solid State): the quiz waited only 3.5 s for the profile and
+   flags, but each call takes 2 to 3 s on the real database, so on a slower moment the tailored quiz silently became the
+   fixed one. Flags and coverage now read all of a student's events in one query instead of five (about 2.8 s to 2.1 s, with
+   identical results) and the quiz waits up to 8 s.
 
 ### Open, not fixed (need a decision)
 
@@ -395,11 +399,14 @@ Never stored: text the student typed or selected, where they tapped (no coordina
 5. The consent screen still says "how sure you were"; no confidence is asked, so the line is wrong. Rewording needs a
    policy version bump and a fresh consent.
 6. `DELETE /me` removes the app data; the student's anonymous Supabase sign-in account is not removed by it.
-7. Each profile, flags or coverage request reads every event of the student for the chapter. Fine now, and worth an
-   aggregate query if a student's history grows large.
+7. Each profile, flags or coverage request reads every event of the student (one query). Fine now, and worth an aggregate
+   query if a student's history grows large.
+8. Every behaviour request still takes about 2 s on the real database, mostly the sign-in and consent lookups before the
+   query itself. Worth a look if the quiz should open faster.
 
 ### Not verified
 
 The local integration tests in `tests/integration/behaviour` (they need a local Postgres and delete databases, so they
-are not run against Supabase). Magnetism, Newton's Laws, Solid State and 3D Geometry were not opened as a student in
-the app; they use the same code and pass the automated tests.
+are not run against Supabase). Magnetism, Newton's Laws and 3D Geometry were not opened as a student in the app (Solid State was,
+by a random draw); they use the same code and pass the automated tests. The abuse and privacy checks were also run on
+randomly chosen chapters (3D Geometry, Newton's Laws) and passed.

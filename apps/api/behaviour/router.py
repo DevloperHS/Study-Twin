@@ -22,10 +22,10 @@ from sqlalchemy import Engine, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from behaviour.chapters import CHAPTER_BOOKS
-from behaviour.fold import coverage_of, fold_profile
+from behaviour.fold import coverage_of, fold_profile, split_by_chapter
 from behaviour.rules import build_baseline, compute_flags
 from behaviour.schemas import Baseline, BehaviourProfile, CoverageOut, Flags
-from behaviour.store import read_chapter_events
+from behaviour.store import read_chapter_events, read_student_events
 from common.auth import get_engine
 from common.errors import ApiError
 from db.session import student_session
@@ -152,8 +152,9 @@ def get_flags(student_id: StudentId, engine: Db, chapter_id: str = Query(pattern
     if chapter_id not in CHAPTER_BOOKS:
         raise ApiError(404, "unknown_chapter", "That chapter has no notes book and quiz yet.")
     with student_session(engine, student_id) as s:
-        profile = fold_profile(chapter_id, read_chapter_events(s, student_id, chapter_id))
-        others = [fold_profile(c, read_chapter_events(s, student_id, c)) for c in CHAPTER_BOOKS if c != chapter_id]
+        by_chapter = split_by_chapter(read_student_events(s, student_id))  # one read for every chapter
+    profile = fold_profile(chapter_id, by_chapter[chapter_id])
+    others = [fold_profile(c, by_chapter[c]) for c in CHAPTER_BOOKS if c != chapter_id]
     baseline = build_baseline(others)
     return FlagsOut(chapter_id=chapter_id, baseline=baseline, flags=compute_flags(profile, baseline))
 
@@ -162,5 +163,6 @@ def get_flags(student_id: StudentId, engine: Db, chapter_id: str = Query(pattern
 def get_coverage(student_id: StudentId, engine: Db) -> CoverageOut:
     """Every chapter in one call, so the home screen can draw all its progress bars at once."""
     with student_session(engine, student_id) as s:
-        profiles = [fold_profile(c, read_chapter_events(s, student_id, c)) for c in CHAPTER_BOOKS]
+        by_chapter = split_by_chapter(read_student_events(s, student_id))  # one read for every chapter
+    profiles = [fold_profile(c, by_chapter[c]) for c in CHAPTER_BOOKS]
     return CoverageOut(chapters=[coverage_of(p) for p in profiles])
