@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Card, ErrorBox, Loading, MainButton, OfflineNote, Screen } from "@/components/app/ui";
+import { Card, ErrorBox, MainButton, OfflineNote, PHONE, Screen } from "@/components/app/ui";
 import { readPickedSubjects } from "@/lib/subjects";
 import { ApiError, api } from "@/src/lib/api";
 import { currentSubject, setCurrentSubject } from "@/src/lib/current";
@@ -42,6 +42,9 @@ export default function ConsentPage() {
   }
 
   const p = status.data?.policy;
+  // Already agreed (the usual case after picking a subject): show nothing while the subject is saved
+  // and Home opens, so the policy screen never flashes. It only appears when consent is still needed.
+  if (!status.error && !(status.data && !status.data.consented)) return <div className={PHONE} aria-busy="true" />;
   return (
     <Screen
       title="Before you start"
@@ -55,7 +58,6 @@ export default function ConsentPage() {
       }
     >
       <OfflineNote what="Consent" />
-      {status.loading && <Loading />}
       {status.error && <ErrorBox error={status.error} retry={status.reload} />}
       {p && (
         <div className="flex flex-col gap-4">
