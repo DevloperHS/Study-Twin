@@ -61,10 +61,13 @@ The full product spec is in [docs/PRD-v7.md](docs/PRD-v7.md).
 - **Diagnosis:** wrong beliefs shown as hypotheses with evidence and confidence, a "challenge this" flow, and a root-cause walk up to 3 prerequisite levels deep.
 - **Revision:** a "Due today" list from a forgetting estimate, at most 2 refreshers per session, "Why this?" reasons built from real attempts, and chapter revision sets.
 - **Select to explain:** explanations from approved content, with a shared cache, per-student limits and a fallback to the written lesson.
-- **Notes and search:** saved notes plus hybrid search (keyword and meaning) over notes, concepts, lessons and your own past mistakes.
+- **Notes and search:** saved notes (explanations, formulas, examples, diagrams) plus doubts and struggled questions, each with an open or solved status, and hybrid search (keyword and meaning) over notes, concepts, lessons and your own past mistakes.
+- **Interactive notes books:** chapter notes as page-turning 3D books with live sliders and visuals (Electrostatics, Magnetism, Newton's Laws, Solid State and 3D Geometry), and a Lens that explains a selected word from that chapter's own text only, with the page it came from.
+- **Session short note:** one short note at the end of each study session: what you studied, the explanations you saved, your open doubts, the questions you struggled with, weak concepts and what is due next. "Save to note" and "Mark as doubt" are in the explain sheet, and you can add your own note or doubt. Struggled questions (skipped, missed twice or very slow, in topic tests, diagnostics and the chapter quiz) are saved by themselves and marked solved when you get them right. The note opens when the session ends and exports as Markdown or as a PDF in which no section is split across pages.
+- **Behaviour-based tailoring:** the app notes what a student does as signals, never as verdicts: which notes pages were opened and for how long, taps, and how long each chapter-quiz answer took. From these it builds a per-chapter profile with the student's own baseline, tailors the chapter quiz to the pages they opened and how they answered, shows how much of each chapter's notes they have opened, and shows them what it has noted in "Your Learning Style" in Settings. Signals never change a score or a concept state, and no typed text, selected text or device fingerprint is stored.
 - **Study timer and events:** server-clock timer up to 60 minutes, an append-only event log, and "Report a problem" on any lesson or question.
 - **Assessment:** a 3-question diagnostic (skippable, shown as a first guess) and a topic test with transfer, true-grasp and misconception questions, graded by code only. Finishing a test opens the next topic even when it was failed.
-- **Phone-first web app (PWA):** onboarding and consent, home with Due today, lesson reader with KaTeX, tap-to-explain, notes that read offline, study timer, topic test, diagnosis with an "I disagree" action, root-cause walk, refreshers with "Why this?", chapter revision and search.
+- **Phone-first web app (PWA):** onboarding and consent, home with Due today, lesson reader with KaTeX, tap-to-explain, notes that read offline, study timer with a short note at the end, topic test, diagnosis with an "I disagree" action, root-cause walk, refreshers with "Why this?", chapter revision and search.
 - **Content pipeline:** a validated file format, an importer that can never mark content approved, and a generator with number and unit checks.
 
 **Privacy and safety**
@@ -105,10 +108,12 @@ apps/api/
   misconception/      wrong beliefs, challenges, root-cause walk
   revision/           due today, refreshers, chapter sets
   explain/            select to explain
-  search/             notes and hybrid search
+  search/             notes, doubts, struggled questions, the session short note and hybrid search
+  behaviour/          notes-page and quiz signals, per-chapter profile, baseline and flags
   events_audit/       events, timer, reports, call log, limit counters
   tests/              unit and integration tests
-apps/web/              Next.js PWA (screens, select mode, service worker)
+apps/web/              Next.js PWA (screens, select mode, service worker, short note and its PDF export)
+notes-src/            source and build script of the interactive notes books
 tests/e2e/            Playwright tests on the real stack, including the loop test
 content/              chapter files (lessons, questions, answer keys, sources)
 content_build/        chapter-building pipeline
