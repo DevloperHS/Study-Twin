@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { useNotesSignals } from "@/src/behaviour/useNotesSignals";
 import { ApiError, api } from "@/src/lib/api";
 import { ErrorBox, PHONE, Screen, SecondaryButton } from "./ui";
 
@@ -92,6 +93,8 @@ function fmt(sec: number) {
 
 export function Studying({ title, src, run, onDone }: { title: string; src: string; run: { id: string | null; endAt: number; total: number }; onDone: (o: StudyOutcome) => void }) {
   const [left, setLeft] = useState(run.total);
+  const frame = useRef<HTMLIFrameElement>(null);
+  useNotesSignals(frame);
   const done = useRef(false);
   const finishRef = useRef<(early: boolean) => void>(() => {});
   useEffect(() => {
@@ -151,7 +154,7 @@ export function Studying({ title, src, run, onDone }: { title: string; src: stri
       <div aria-hidden="true" className="h-1 shrink-0 bg-chip">
         <div className="h-full w-full bg-accent progress-fill" style={{ transform: `scaleX(${run.total ? 1 - left / run.total : 0})` }} />
       </div>
-      <iframe title={`${title} notes`} src={src} allow="autoplay" className="min-h-0 w-full flex-1 border-0" />
+      <iframe ref={frame} title={`${title} notes`} src={src} allow="autoplay" className="min-h-0 w-full flex-1 border-0" />
     </div>
   );
 }

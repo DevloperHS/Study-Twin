@@ -1,6 +1,7 @@
 "use client";
 
 import { PHONE } from "@/components/app/ui";
+import { useNotesSignals } from "@/src/behaviour/useNotesSignals";
 import { canGoBackInApp } from "@/src/lib/nav";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -87,6 +88,7 @@ export function NotesReader({ title, meta, src, external = false, backHref }: Pr
   const router = useRouter();
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  useNotesSignals(frameRef);
   const barRef = useRef<HTMLDivElement>(null);
   const hideTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const wakeLock = useRef<WakeLockSentinel | null>(null);
