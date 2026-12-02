@@ -22,8 +22,7 @@ This needs three things:
 3. The API's `SUPABASE_JWT_SECRET` set to the project's JWT secret.
 4. The API running at `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). The app reaches it through its own `/api/v1` proxy, so there is no CORS step.
 
-`npm run doctor` checks all of this in order and prints the first thing that fails, with the fix
-(`npm run doctor -- --signin` also tests that the API accepts a Supabase token). When something fails in the app,
+When something fails in the app,
 the error box names it ("The API is not running", "Anonymous sign-in is off", "Wrong Supabase key",
 "The API rejected the sign-in") and shows the failing request.
 
