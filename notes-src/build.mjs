@@ -57,6 +57,7 @@ const BOOKS = [
   { src: "electrostatics", out: "apps/web/public/notes/electrostatics.html", title: "Electrostatics — Class 12 Physics (Interactive 3D)" },
   { src: "magnetism", out: "apps/web/public/notes/magnetism.html", title: "Magnetism and Matter — Class 12 Physics, Chapter 5 (Interactive 3D)" },
   { src: "newton", out: "apps/web/public/notes/newton-laws.html", title: "Resultant of Two Forces — Class 11 Physics, Laws of Motion (Interactive 3D)" },
+  { src: "three-d", out: "apps/web/public/notes/three-d-geometry.html", title: "Three Dimensional Geometry — Class 12 Maths, Chapter 11 (Interactive 3D)" },
 ];
 
 for (const b of BOOKS) {

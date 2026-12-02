@@ -129,6 +129,13 @@ const NUMERIC: Record<string, number> = {
   "ss-cells-in-volume": 1 / (2 * Math.SQRT2 * 125e-10) ** 3,
   "ss-srcl2-vacancies": (1e-3 / 100) * NA,
   "ss-fcc-bcc-density-ratio": (4 / (2 * Math.SQRT2) ** 3) / (2 / (4 / Math.sqrt(3)) ** 3),
+  // Three Dimensional Geometry (recomputed from the stems)
+  "3d-sum-of-squares": Math.cos(rad(90)) ** 2 + Math.cos(rad(60)) ** 2 + Math.cos(rad(30)) ** 2,
+  "3d-collinear-lambda": 1 + 2 * (3 - 1), // AC = 2 AB from the y and z ratios (6-2 = 2*(4-2), 11-3 = 2*(7-3))
+  "3d-perpendicular-find-p": (3 * 1 + 1 * -1) / 2, // (-2, 3, 1) . (p, 1, -1) = 0
+  "3d-z-axis-distance": Math.abs(1 * 1 + 1 * 1 + 0) / Math.hypot(1, 1, 0), // (k x (i - j)) . (i + j) / |k x (i - j)|
+  "3d-taller-room": (1 * 3 * 4) / Math.sqrt((3 * 4) ** 2 + (1 * 4) ** 2 + (1 * 3) ** 2),
+  "3d-coincident-lines": 1 + 2, // (k - 1, 2, 2) along (1, 1, 1)
 };
 
 /** id -> text that only the right option contains (for answers that are words, formulas or pairs). */
@@ -235,6 +242,29 @@ const KEY: Record<string, string> = {
   "ss-fe2o3-void-fraction": "$\\tfrac23$",
   "ss-cation-fits-void": "An octahedral void",
   "ss-mixed-voids-formula": "$\\text{AB}_2\\text{O}_4$",
+  // Three Dimensional Geometry
+  "3d-dc-definition": "\\cos\\alpha",
+  "3d-dc-from-angles": "$0,\\ \\tfrac12",
+  "3d-dc-from-ratios": "\\tfrac67",
+  "3d-x-axis": "=$1,\\ 0,\\ 0$",
+  "3d-reverse-direction": "$-l",
+  "3d-two-points": "\\tfrac27",
+  "3d-vector-equation": "=$\\vec r=\\vec a+\\lambda\\vec b$",
+  "3d-cartesian-equation": "\\frac{x-2}{3}=\\frac{y+1}{4}",
+  "3d-perpendicular-test": "=perpendicular",
+  "3d-skew-definition": "neither parallel nor intersecting",
+  "3d-equal-angles": "{\\sqrt3}",
+  "3d-angle-ratios": "\\tfrac89",
+  "3d-third-angle": "$60^\\circ$ or $120^\\circ$",
+  "3d-cube-shortest-distance": "=$\\tfrac{2}{\\sqrt3}$",
+  "3d-skew-distance": "=$\\tfrac{1}{\\sqrt3}$",
+  "3d-parallel-distance": "=$\\tfrac{\\sqrt{17}}{3}$",
+  "3d-zero-triple-product": "=intersect",
+  "3d-point-on-line": "$(5,\\,5,\\,14)$",
+  "3d-angle-ignores-points": "\\tfrac49",
+  "3d-projection-constant": "projection of ST",
+  "3d-perpendicular-to-two-lines": "\\frac{x-1}{1}=\\frac{y}{-5}",
+  "3d-cyclic-ratios": "=$90^\\circ$",
 };
 
 /**

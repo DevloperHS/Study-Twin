@@ -234,6 +234,40 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lens .lsend.stop{background:#1c1a17}
 #lens .lstop{font:italic 400 13px var(--sans);color:#9a917f;margin:6px 0 0}
 #lens .lai .lt h4{margin:8px 0 4px;font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--acc)}
+/* ---- live "Try this" question under a figure (changes with the sliders) and 3-column sliders ---- */
+.sl.three{grid-template-columns:repeat(3,1fr)}
+.qv{font:400 15px/1.7 var(--serif);color:#2b2722;margin:12px 0;padding:10px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.qv>b{font:600 13px var(--serif);font-variant:small-caps;letter-spacing:.04em;color:#5a4a2f}
+.qv details{margin-top:6px}
+.qv summary{cursor:pointer;font:600 13px var(--sans);color:var(--acc);padding:6px 0;list-style-position:inside}
+.qv details p{margin:4px 0}
+.qv .eq{margin:2px 0}
+/* ---- clean figure panel (Maths book): light panel, bold title, key formula and a colour legend above the 3D view ---- */
+.fig.clean{background:#f4f4f1;border-radius:14px;margin:10px -4px 0;padding-top:12px}
+.fh{text-align:center;padding:0 12px;color:#1f2430}
+.fh .t{font:800 14px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.fh .f{margin-top:6px;font-size:15px;overflow-x:auto;overflow-y:hidden}
+.fh .l{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:6px;font-size:13.5px}
+.fig.clean .vbar{bottom:6px}
+.fig.clean .cv{overflow:hidden}
+
+/* Metal slider: a sunken steel track with tick marks, a blue fill up to the knob (--p, set by script) and a round brushed-steel knob. */
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:2px 0 0;padding:0 11px;box-sizing:border-box;cursor:pointer;touch-action:pan-y;accent-color:auto;
+ background:linear-gradient(90deg,#9ba2ab 1px,transparent 1px) 0 calc(50% - 14px)/calc((100% - 1px)/10) 5px repeat-x;background-origin:content-box;background-clip:content-box}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:999px;border:1px solid #8a9199;
+ background:linear-gradient(90deg,#86c8f3,#4f8fcb 70%,#2c5a8f) 0 0/var(--p,50%) 100% no-repeat,linear-gradient(#a4aab2,#c9cdd2 55%,#dadde1);
+ box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 0 0 2px #e4e7ea,0 0 0 3px #b3b9c0,0 2px 0 3px rgba(255,255,255,.7)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;border:1px solid #6f767e;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%),conic-gradient(#f3f5f7,#9aa1a9 12%,#eef1f3 25%,#8e959d 37%,#f1f3f5 50%,#9ba2aa 62%,#eef0f2 75%,#90979f 87%,#f3f5f7);
+ box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 2px rgba(0,0,0,.25)}
+input[type=range]::-moz-range-track{height:12px;border-radius:999px;border:1px solid #8a9199;background:linear-gradient(#a4aab2,#c9cdd2 55%,#dadde1);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 0 0 2px #e4e7ea,0 0 0 3px #b3b9c0}
+input[type=range]::-moz-range-progress{height:12px;border-radius:999px;background:linear-gradient(90deg,#86c8f3,#4f8fcb 70%,#2c5a8f)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:1px solid #6f767e;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%),conic-gradient(#f3f5f7,#9aa1a9 12%,#eef1f3 25%,#8e959d 37%,#f1f3f5 50%,#9ba2aa 62%,#eef0f2 75%,#90979f 87%,#f3f5f7);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #2c5a8f,0 2px 4px rgba(0,0,0,.4)}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #2c5a8f}
+input[type=range]:disabled{opacity:.45;cursor:default}
 </style></head>
 <body><div id="desk"><div id="stack">
 
@@ -1042,6 +1076,18 @@ function A3(a){ return V(a[0],a[1],a[2]); }
   if(e.key==='ArrowDown'&&i<o.length-1){e.preventDefault();o[i+1].focus()}else if(e.key==='ArrowUp'&&i>0){e.preventDefault();o[i-1].focus()}
   else if(e.key==='Escape'){e.stopPropagation();tocOpen(false);tocRow.focus()}});
  mb.addEventListener('click',function(){tocOpen(false)});
+
+/* Metal sliders: --p is how far the knob is (0–100 %), so the blue fill stops at the knob. Kept in step when a
+   student drags, when a script sets .value, and when a slider is added or its min/max change. */
+(function(){
+ function fill(i){var a=i.min===''?0:+i.min,b=i.max===''?100:+i.max,v=+i.value;i.style.setProperty('--p',(b>a?Math.max(0,Math.min(1,(v-a)/(b-a)))*100:0)+'%')}
+ var d=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');
+ if(d&&d.set)Object.defineProperty(HTMLInputElement.prototype,'value',{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)},set:function(v){d.set.call(this,v);if(this.type==='range')fill(this)}});
+ document.addEventListener('input',function(e){if(e.target&&e.target.type==='range')fill(e.target)},true);
+ function scan(n){if(n.nodeType!==1)return;if(n.matches('input[type=range]'))fill(n);else n.querySelectorAll('input[type=range]').forEach(fill)}
+ scan(document.documentElement);
+ new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='attributes'){if(m.target.type==='range')fill(m.target)}else m.addedNodes.forEach(scan)})}).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['min','max','value']});
+})();
  function run(target,ms,ease){var f=fl,p0=f.p,t0=performance.now();if(anim)cancelAnimationFrame(anim);
   (function step(t){var k=Math.min(1,(t-t0)/ms),e=ease?(k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2):1-Math.pow(1-k,2);render(p0+(target-p0)*e);if(k<1)anim=requestAnimationFrame(step);else{anim=null;finish(target===1)}})(t0)}
  function go(to){if(fl||to===cur||to<0||to>=n)return;if(Math.abs(to-cur)>1){var from=pages[cur],dest=pages[to];dest.scrollTop=0;from.className='page';dest.className='page show';cur=to;try{history.replaceState(null,'','#page'+(cur+1))}catch(e){}sound();ui();window.dispatchEvent(new Event('resize'));return}

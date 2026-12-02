@@ -19,6 +19,7 @@ uv run --env-file ../../.env pytest -q
 | 0004 | #3 Account left after delete | `DELETE /me` also deletes the Supabase Auth account through the Admin API when `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` are set (server only). Best effort after the erase commits; never fails the request. |
 | 0005 | #4 JWKS | The auth module's docstring still said HS256 only; `verify_token` already supports `SUPABASE_JWKS_URL`. Docs only. |
 | 0006 | — | Lint for 0001 and 0002. |
+| 0007 | Migrations stop at 0009 | Patch 0003 is already in `apps/api` (merged with main), and main also added `0009_assessment.py`. Both say revision `0009` after `0008`, so `alembic upgrade head` fails with "Multiple head revisions". This renames the answer-keys migration to `0011` (after `0010`). Checked on Postgres 16: upgrade head, content import, downgrade 0010, upgrade head; API suite 1241 passed, the same 2 `test_auth.py` failures. Apply this one alone: `git am --keep-cr docs/backend-fixes/0007-*.patch`. |
 
 ## Review items checked and not changed
 

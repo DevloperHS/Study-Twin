@@ -1,4 +1,5 @@
 import { CHEMISTRY_TOPICS } from "@/src/data/chemistry-topics";
+import { MATHS_TOPICS } from "@/src/data/maths-topics";
 import { PHYSICS_TOPICS, type Topic } from "@/src/data/physics-topics";
 import { SUBJECTS, type Subject, type SubjectId } from "./subjects";
 
@@ -6,6 +7,7 @@ import { SUBJECTS, type Subject, type SubjectId } from "./subjects";
 const TOPICS_BY_SUBJECT: Partial<Record<SubjectId, readonly Topic[]>> = {
   Physics: PHYSICS_TOPICS,
   Chemistry: CHEMISTRY_TOPICS,
+  Maths: MATHS_TOPICS,
 };
 
 export function topicsFor(id: SubjectId): readonly Topic[] {

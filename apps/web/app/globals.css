@@ -191,3 +191,22 @@ body {
 h1[tabindex="-1"]:focus {
   outline: none;
 }
+
+/* Metal slider: a sunken steel track with tick marks, a blue fill up to the knob (--p, set by script) and a round brushed-steel knob. */
+.metal-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:30px;margin:2px 0 0;padding:0 11px;box-sizing:border-box;cursor:pointer;touch-action:pan-y;accent-color:auto;
+ background:linear-gradient(90deg,#9ba2ab 1px,transparent 1px) 0 calc(50% - 14px)/calc((100% - 1px)/10) 5px repeat-x;background-origin:content-box;background-clip:content-box}
+.metal-range::-webkit-slider-runnable-track{height:12px;border-radius:999px;border:1px solid #8a9199;
+ background:linear-gradient(90deg,#86c8f3,#4f8fcb 70%,#2c5a8f) 0 0/var(--p,50%) 100% no-repeat,linear-gradient(#a4aab2,#c9cdd2 55%,#dadde1);
+ box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 0 0 2px #e4e7ea,0 0 0 3px #b3b9c0,0 2px 0 3px rgba(255,255,255,.7)}
+.metal-range::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:24px;height:24px;margin-top:-7px;border-radius:50%;border:1px solid #6f767e;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%),conic-gradient(#f3f5f7,#9aa1a9 12%,#eef1f3 25%,#8e959d 37%,#f1f3f5 50%,#9ba2aa 62%,#eef0f2 75%,#90979f 87%,#f3f5f7);
+ box-shadow:0 2px 4px rgba(0,0,0,.4),inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 2px rgba(0,0,0,.25)}
+.metal-range::-moz-range-track{height:12px;border-radius:999px;border:1px solid #8a9199;background:linear-gradient(#a4aab2,#c9cdd2 55%,#dadde1);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 0 0 2px #e4e7ea,0 0 0 3px #b3b9c0}
+.metal-range::-moz-range-progress{height:12px;border-radius:999px;background:linear-gradient(90deg,#86c8f3,#4f8fcb 70%,#2c5a8f)}
+.metal-range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:1px solid #6f767e;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0 18%,transparent 19%),conic-gradient(#f3f5f7,#9aa1a9 12%,#eef1f3 25%,#8e959d 37%,#f1f3f5 50%,#9ba2aa 62%,#eef0f2 75%,#90979f 87%,#f3f5f7);box-shadow:0 2px 4px rgba(0,0,0,.4)}
+.metal-range:focus{outline:none}
+.metal-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #2c5a8f,0 2px 4px rgba(0,0,0,.4)}
+.metal-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #2c5a8f}
+.metal-range:disabled{opacity:.45;cursor:default}
+.metal-range{height:44px}

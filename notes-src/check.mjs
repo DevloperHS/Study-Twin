@@ -108,5 +108,73 @@ const W = load("newton", "NW");
   near("θ = 180°: R = |F1 − F2|", W.resultant(30, 20, Math.PI), 10);
 }
 
+/* ---------------- Three Dimensional Geometry (Class 12 Maths, Chapter 11) ---------------- */
+const G = load("three-d", "G3");
+{
+  const s2 = Math.SQRT2, s3 = Math.sqrt(3), dcEq = (label, got, want) => want.forEach((w, i) => near(`${label} [${"lmn"[i]}]`, got[i], w || 1e-15));
+  dcEq("Example 1: 90°, 60°, 30°", G.dcFromAngles(90 * deg, 60 * deg, 30 * deg), [0, 1 / 2, s3 / 2]);
+  dcEq("Example 2: d.r. 2, −1, −2", G.dcFromRatios([2, -1, -2]), [2 / 3, -1 / 3, -2 / 3]);
+  near("Example 3: PQ = √77", G.dist([-2, 4, -5], [1, 2, 3]), Math.sqrt(77));
+  dcEq("Example 3: d.c.", G.dcTwoPoints([-2, 4, -5], [1, 2, 3]), [3 / Math.sqrt(77), -2 / Math.sqrt(77), 8 / Math.sqrt(77)]);
+  truth("Example 5: A, B, C collinear", G.collinear([2, 3, -4], [1, -2, 3], [3, 8, -11]));
+  dcEq("Ex 11.1 Q1: 90°, 135°, 45°", G.dcFromAngles(90 * deg, 135 * deg, 45 * deg), [0, -1 / s2, 1 / s2]);
+  dcEq("Ex 11.1 Q2: equal angles", G.dcFromRatios([1, 1, 1]), [1 / s3, 1 / s3, 1 / s3]);
+  dcEq("Ex 11.1 Q3: d.r. −18, 12, −4", G.dcFromRatios([-18, 12, -4]), [-9 / 11, 6 / 11, -2 / 11]);
+  truth("Ex 11.1 Q4: collinear", G.collinear([2, 3, 4], [-1, -2, 1], [5, 8, 7]));
+  truth("not collinear when C moves off the line", !G.collinear([2, 3, 4], [-1, -2, 1], [5, 8, 8]));
+  const s17 = Math.sqrt(17), s42 = Math.sqrt(42);
+  dcEq("Ex 11.1 Q5: AB", G.dcTwoPoints([3, 5, -4], [-1, 1, 2]), [-2 / s17, -2 / s17, 3 / s17]);
+  dcEq("Ex 11.1 Q5: BC", G.dcTwoPoints([-1, 1, 2], [-5, -5, -2]), [-2 / s17, -3 / s17, -2 / s17]);
+  dcEq("Ex 11.1 Q5: CA", G.dcTwoPoints([-5, -5, -2], [3, 5, -4]), [4 / s42, 5 / s42, -1 / s42]);
+  for (const [g, p] of [[30, 40], [120, 250], [75, 0]]) {
+    const d = G.dirFromPolar(g * deg, p * deg), a = G.angles(d);
+    near(`l²+m²+n² = 1 (γ=${g}°, φ=${p}°)`, d[0] ** 2 + d[1] ** 2 + d[2] ** 2, 1);
+    near(`γ read back (γ=${g}°)`, a[2] / deg, g);
+    near(`reversed line: α → 180° − α (γ=${g}°)`, G.angles(d.map((x) => -x))[0] / deg, 180 - a[0] / deg);
+  }
+  dcEq("Example 6: point at λ = 1", G.point([5, 2, -4], [3, 2, -8], 1), [8, 4, -12]);
+  near("Example 7: cos θ = 19/21", G.cosAngle([1, 2, 2], [3, 2, 6]), 19 / 21);
+  near("Example 8: cos θ = 8√3/15", G.cosAngle([3, 5, 4], [1, 1, 2]), 8 * s3 / 15);
+  near("sin² + cos² = 1 (Example 8)", G.sinAngle([3, 5, 4], [1, 1, 2]) ** 2 + G.cosAngle([3, 5, 4], [1, 1, 2]) ** 2, 1);
+  near("Fig 11.5 room 1 × 3 × 2: SD(GE, DB) = 6/7", G.roomSD(1, 3, 2), 6 / 7);
+  near("room formula lwh/√(w²h²+l²h²+l²w²) (2 × 5 × 3)", G.roomSD(2, 5, 3), 30 / Math.sqrt(225 + 36 + 100));
+  near("Example 9: d = 10/√59", G.sdSkew([1, 1, 0], [2, -1, 1], [2, 1, -1], [3, -5, 2]), 10 / Math.sqrt(59));
+  near("Example 10: d = √293/7", G.sdParallel([1, 2, -4], [3, 3, -5], [2, 3, 6]), Math.sqrt(293) / 7);
+  near("Cartesian determinant form = vector form (Example 9)", Math.abs(G.det3([1, 0, -1], [2, -1, 1], [3, -5, 2])) / G.len(G.cross([2, -1, 1], [3, -5, 2])), 10 / Math.sqrt(59));
+  const f = G.feet([1, 1, 0], [2, -1, 1], [2, 1, -1], [3, -5, 2]), pq = G.sub(f.Q, f.P);
+  near("feet: |PQ| = shortest distance (Example 9)", G.len(pq), 10 / Math.sqrt(59));
+  truth("feet: PQ ⟂ both lines", Math.abs(G.dot(pq, [2, -1, 1])) < 1e-9 && Math.abs(G.dot(pq, [3, -5, 2])) < 1e-9);
+  // Exercise 11.2
+  truth("Ex 11.2 Q1: mutually perpendicular", [[[12, -3, -4], [4, 12, 3]], [[4, 12, 3], [3, -4, 12]], [[12, -3, -4], [3, -4, 12]]].every(([a, b]) => G.dot(a, b) === 0));
+  truth("Ex 11.2 Q2: perpendicular", G.dot(G.sub([3, 4, -2], [1, -1, 2]), G.sub([3, 5, 6], [0, 3, 2])) === 0);
+  truth("Ex 11.2 Q3: parallel", G.parallel(G.sub([2, 3, 4], [4, 7, 8]), G.sub([1, 2, 5], [-1, -2, 1])));
+  near("Ex 11.2 Q8(i): cos θ = 19/21", G.cosAngle([3, 2, 6], [1, 2, 2]), 19 / 21);
+  near("Ex 11.2 Q8(ii): cos θ = 8√3/15", G.cosAngle([1, -1, -2], [3, -5, -4]), 8 * s3 / 15);
+  near("Ex 11.2 Q9(i): cos θ = 26/(9√38)", G.cosAngle([2, 5, -3], [-1, 8, 4]), 26 / (9 * Math.sqrt(38)));
+  near("Ex 11.2 Q9(ii): cos θ = 2/3", G.cosAngle([2, 2, 1], [4, 1, 8]), 2 / 3);
+  { const p = 70 / 11; near("Ex 11.2 Q10: p = 70/11 makes them perpendicular", G.dot([-3, 2 * p / 7, 2], [-3 * p / 7, 1, -5]) + 1, 1); }
+  truth("Ex 11.2 Q11: perpendicular", G.dot([7, -5, 1], [1, 2, 3]) === 0);
+  near("Ex 11.2 Q12: d = 3/√2", G.sdSkew([1, 2, 1], [1, -1, 1], [2, -1, -1], [2, 1, 2]), 3 / s2);
+  near("Ex 11.2 Q13: d = 2√29", G.sdSkew([-1, -1, -1], [7, -6, 1], [3, 5, 7], [1, -2, 1]), 2 * Math.sqrt(29));
+  near("Ex 11.2 Q14: d = 3/√19", G.sdSkew([1, 2, 3], [1, -3, 2], [4, 5, 6], [2, 3, 1]), 3 / Math.sqrt(19));
+  near("Ex 11.2 Q15: d = 8/√29", G.sdSkew([1, -2, 3], [-1, 1, -2], [1, -1, -1], [1, 2, -2]), 8 / Math.sqrt(29));
+  // Miscellaneous
+  truth("Misc Q1: a(b−c)+b(c−a)+c(a−b) = 0 → 90°", [[1, 2, 3], [-4, 7, 0.5]].every(([a, b, c]) => Math.abs(G.dot([a, b, c], [b - c, c - a, a - b])) < 1e-12));
+  { const k = -10 / 7; near("Misc Q3: k = −10/7 makes them perpendicular", G.dot([-3, 2 * k, 2], [3 * k, 1, -5]) + 1, 1); }
+  near("Misc Q4: d = 9", G.sdSkew([6, 2, 2], [1, -2, 2], [-4, 0, -1], [3, -2, -2]), 9);
+  { const n5 = G.cross([3, -16, 7], [3, 8, -5]); truth("Misc Q5: direction ∥ (2, 3, 6)", G.parallel(n5, [2, 3, 6])); }
+  // More numericals (page 20)
+  near("N1: cos²γ = 1/4", 1 - Math.cos(45 * deg) ** 2 - Math.cos(60 * deg) ** 2, 1 / 4);
+  dcEq("N2: d.c. 2/3, 2/3, 1/3", G.dcTwoPoints([1, -2, 3], [3, 0, 4]), [2 / 3, 2 / 3, 1 / 3]);
+  truth("N3: λ = −1 collinear", G.collinear([1, 2, 3], [2, 3, 5], [-1, 0, -1]));
+  near("N4: cos θ = 1/2", G.cosAngle([1, -1, 0], [1, 0, -1]), 1 / 2);
+  { const k = -5 / 2; near("N5: k = −5/2 perpendicular", G.dot([2, k, 2], [5, 2, k]) + 1, 1); }
+  near("N6: x-axis and vertical line through (0,1,0): d = 1", G.sdSkew([0, 0, 0], [1, 0, 0], [0, 1, 0], [0, 0, 1]), 1);
+  near("N7: d = 2√2", G.sdParallel([0, 0, 0], [3, 0, 0], [1, 2, 2]), 2 * s2);
+  near("N8: lines intersect (d = 0)", G.sdSkew([1, 2, 3], [2, 3, 4], [4, 1, 0], [5, 2, 1]) + 1, 1);
+  dcEq("N8: meeting point (−1,−1,−1) on line 1 at λ = −1", G.point([1, 2, 3], [2, 3, 4], -1), [-1, -1, -1]);
+  dcEq("N8: meeting point on line 2 at μ = −1", G.point([4, 1, 0], [5, 2, 1], -1), [-1, -1, -1]);
+}
+
 console.log(`\n${n - fails}/${n} checks passed`);
 process.exit(fails ? 1 : 0);

@@ -1,0 +1,15 @@
+# Key terms of this chapter. Names only: the rule engine finds what the book itself says about each one.
+direction cosines
+direction ratios
+collinear
+vector equation
+Cartesian equation
+parametric equations
+angle between two lines
+perpendicular
+parallel
+skew lines
+shortest distance
+position vector
+cross product
+determinant

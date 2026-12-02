@@ -41,8 +41,8 @@ describe("topic data", () => {
     });
   });
 
-  it("has no topics yet for Mathematics and Biology", () => {
-    expect(topicsFor("Maths")).toEqual([]);
+  it("lists Three Dimensional Geometry for Maths and has no topics yet for Biology", () => {
+    expect(topicsFor("Maths").map((t) => t.id)).toEqual(["three-dimensional-geometry"]);
     expect(topicsFor("Biology")).toEqual([]);
   });
 
@@ -60,6 +60,7 @@ describe("reader links", () => {
       "Physics/magnetism",
       "Physics/newtons-laws-of-motion",
       "Chemistry/solid-state",
+      "Maths/three-dimensional-geometry",
     ]);
     expect(readerEntry("solid-state")?.src).toBe("/notes/solid-state.html");
     expect(readerEntry("electrostatics")?.src).toBe("/notes/electrostatics.html");
