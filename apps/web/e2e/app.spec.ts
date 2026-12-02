@@ -301,9 +301,7 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   await page.getByRole("link", { name: /Electrostatics/ }).click();
   await expect(page).toHaveURL(/\/study\/electrostatics$/);
 
-  const radios = page.getByRole("radio");
-  await expect(radios).toHaveText(["15minutes", "25minutes", "45minutes"]);
-  await page.getByRole("radio", { name: /15/ }).click();
+  await expect(page.getByRole("group", { name: "Study time" }).getByRole("button")).toHaveText(["15min", "25min", "1hour"]);
   const start = page.waitForRequest((r) => r.url().endsWith("/api/v1/sessions") && r.method() === "POST");
   await page.getByRole("button", { name: "Start 15 minutes" }).click();
   expect(body(await start)).toEqual({ planned_minutes: 15, goal: "Study Electrostatics" });
