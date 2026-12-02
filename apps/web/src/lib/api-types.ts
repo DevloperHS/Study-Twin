@@ -930,6 +930,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/behaviour/coverage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Coverage
+         * @description Every chapter in one call, so the home screen can draw all its progress bars at once.
+         */
+        get: operations["get_coverage_api_v1_behaviour_coverage_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -1107,6 +1127,22 @@ export interface components {
         ChallengeIn: {
             /** Reason */
             reason: string;
+        };
+        /**
+         * ChapterCoverage
+         * @description How much of a chapter's notes the student opened. The progress bar reads this.
+         */
+        ChapterCoverage: {
+            /** Chapter Id */
+            chapter_id: string;
+            /** Pages Total */
+            pages_total: number;
+            /** Pages Seen */
+            pages_seen: number;
+            /** Percent */
+            percent: number;
+            /** Notes Seconds */
+            notes_seconds: number;
         };
         /** ChapterItem */
         ChapterItem: {
@@ -1303,6 +1339,11 @@ export interface components {
             /** Consented */
             consented: boolean;
             consent: components["schemas"]["ConsentOut"] | null;
+        };
+        /** CoverageOut */
+        CoverageOut: {
+            /** Chapters */
+            chapters: components["schemas"]["ChapterCoverage"][];
         };
         /** DataItem */
         DataItem: {
@@ -4578,6 +4619,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_coverage_api_v1_behaviour_coverage_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CoverageOut"];
                 };
             };
         };

@@ -132,6 +132,11 @@ last time; tier order and the figure spread are kept. With no profile, no page o
 fixed bank is served exactly as before. The first question shows the summary and each question its reason, in numbers.
 Mastery is not used or changed. `skipped_interactives`, `due_for_review` and a start tier from mastery are not built.
 
+**As built (progress bar, step 6):** `GET /api/v1/behaviour/coverage` returns, for every chapter in one call, the notes pages
+opened, the pages in the book, a whole percent and the notes seconds (`coverage_of` in `fold.py`, pure). It takes no chapter
+id (the spec had one) so the home screen needs a single request. The home chapter list draws a thin bar and the text
+"3 of 6 pages opened" on each chapter that has been started, and nothing on one that has not or when the request fails.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

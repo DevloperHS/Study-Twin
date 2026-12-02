@@ -15,6 +15,7 @@ from typing import Any
 from behaviour.chapters import BOOK_CHAPTER, CHAPTER_BOOKS
 from behaviour.schemas import (
     BehaviourProfile,
+    ChapterCoverage,
     Evidence,
     PageStats,
     QuestionStats,
@@ -84,3 +85,10 @@ def fold_profile(chapter_id: str, events: Sequence[EventFact]) -> BehaviourProfi
         chapter_id=chapter_id, pages_total=pages_total, pages_seen=[s.page for s in stats],
         notes_seconds=sum(s.seconds for s in stats), pages=stats, quiz=quiz, questions=questions,
         evidence=Evidence(notes_events=notes_events, quiz_answers=len(answers), quiz_finishes=finishes))
+
+
+def coverage_of(profile: BehaviourProfile) -> ChapterCoverage:
+    """Pages opened over pages in the book, as a whole percent."""
+    seen = len(profile.pages_seen)
+    return ChapterCoverage(chapter_id=profile.chapter_id, pages_total=profile.pages_total, pages_seen=seen,
+                           percent=round(100 * seen / profile.pages_total), notes_seconds=profile.notes_seconds)

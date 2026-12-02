@@ -60,6 +60,20 @@ class BehaviourProfile(Out):
     evidence: Evidence
 
 
+class ChapterCoverage(Out):
+    """How much of a chapter's notes the student opened. The progress bar reads this."""
+
+    chapter_id: str
+    pages_total: int
+    pages_seen: int
+    percent: int
+    notes_seconds: int
+
+
+class CoverageOut(Out):
+    chapters: list[ChapterCoverage]
+
+
 class Baseline(Out):
     """The student's own usual pace, from their OTHER chapters. A median is None until there is enough history."""
 

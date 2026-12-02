@@ -222,6 +222,8 @@ export const api = {
   quizRun: (body: S["QuizRunIn"]) => post<S["QuizRunOut"]>("/behaviour/quiz-run", body),
   /** Counts and durations of what the student did in one chapter (notes pages and quiz). */
   behaviourProfile: (chapterId: string) => get<S["BehaviourProfile"]>("/behaviour/profile", { chapter_id: chapterId }),
+  /** Notes pages opened out of pages in the book, for every chapter (the progress bars). */
+  behaviourCoverage: () => get<S["CoverageOut"]>("/behaviour/coverage"),
   /** Hints for one chapter against the student's own pace, with the numbers behind them. */
   behaviourFlags: (chapterId: string) => get<S["FlagsOut"]>("/behaviour/flags", { chapter_id: chapterId }),
   report: (body: S["ReportBody"]) => post<S["ReportFiledOut"]>("/reports", body),

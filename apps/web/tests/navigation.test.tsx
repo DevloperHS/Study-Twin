@@ -14,6 +14,7 @@ const m = vi.hoisted(() => ({
   rootCause: vi.fn(),
   chooseRootCause: vi.fn(),
   visualBlock: vi.fn(),
+  behaviourCoverage: vi.fn(),
 }));
 vi.mock("@/src/lib/api", async (orig) => {
   const real = await orig<typeof import("@/src/lib/api")>();
@@ -47,6 +48,7 @@ describe("Home", () => {
 
   it("shows nothing extra when the subject has no API chapters or the API is not reachable", async () => {
     m.chapters.mockRejectedValue(new ApiError(0, "not_configured", "Not connected"));
+    m.behaviourCoverage.mockRejectedValue(new ApiError(0, "not_configured", "Not connected"));
     localStorage.setItem("studytwin.subject", "Physics");
     render(<HomePage />);
     await waitFor(() => expect(m.chapters).toHaveBeenCalledWith("physics"));
@@ -55,6 +57,26 @@ describe("Home", () => {
     expect(links.map((l) => l.getAttribute("href"))).toEqual(["/study/electrostatics", "/study/magnetism", "/study/newtons-laws-of-motion"]);
     expect(screen.queryByText("Lessons and tests")).toBeNull();
     expect(m.openRuns).not.toHaveBeenCalled();
+    expect(screen.queryByRole("progressbar")).toBeNull();
+  });
+
+  it("shows how many notes pages were opened on each chapter that has been started", async () => {
+    m.chapters.mockResolvedValue({ subject: "physics", reviewed_by_person: true, chapters: [] });
+    m.behaviourCoverage.mockResolvedValue({
+      chapters: [
+        { chapter_id: "electrostatics", pages_total: 6, pages_seen: 3, percent: 50, notes_seconds: 90 },
+        { chapter_id: "magnetism", pages_total: 15, pages_seen: 0, percent: 0, notes_seconds: 0 },
+      ],
+    });
+    localStorage.setItem("studytwin.subject", "Physics");
+    render(<HomePage />);
+    expect(await screen.findByText("3 of 6 pages opened")).toBeInTheDocument();
+    const bars = screen.getAllByRole("progressbar");
+    expect(bars).toHaveLength(1); // magnetism was never opened, so no bar
+    expect(bars[0]).toHaveAttribute("aria-valuenow", "50");
+    // The chapter links are unchanged.
+    const links = within(screen.getByRole("main")).getAllByRole("link");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["/study/electrostatics", "/study/magnetism", "/study/newtons-laws-of-motion"]);
   });
 });
 

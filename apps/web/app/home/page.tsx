@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { ChapterProgress } from "@/components/app/ChapterProgress";
 import { HomeLearn } from "@/components/app/HomeLearn";
 import { Empty, Screen } from "@/components/app/ui";
 import { topicsFor } from "@/lib/topics";
+import { useCoverage } from "@/src/behaviour/useCoverage";
 import { useCurrentSubject } from "@/src/lib/current";
 
 /**
@@ -13,6 +15,7 @@ import { useCurrentSubject } from "@/src/lib/current";
 export default function HomePage() {
   const s = useCurrentSubject();
   const chapters = s ? topicsFor(s.id) : [];
+  const coverage = useCoverage();
   return (
     <Screen
       title={s ? s.label : "Study Twin"}
@@ -36,9 +39,10 @@ export default function HomePage() {
                 href={`/study/${t.id}`}
                 className="press flex min-h-16 items-center justify-between gap-3 rounded-3xl border-2 border-chip bg-white p-4 outline-offset-2 focus-visible:outline-3 focus-visible:outline-brand"
               >
-                <span className="min-w-0">
+                <span className="min-w-0 flex-1">
                   <span className="block font-display text-[15px] leading-[22px] font-semibold text-title">{t.title}</span>
-                  <span className="mt-0.5 block font-body text-xs leading-4 text-muted">{t.chapter ? `${t.source} · ${t.chapter}` : t.source}</span>
+                  <span className="mt-0.5 block font-body text-xs leading-4 text-muted">{t.chapter ?`${t.source} · ${t.chapter}` : t.source}</span>
+                  <ChapterProgress seen={coverage[t.id]?.pages_seen ?? 0} total={coverage[t.id]?.pages_total ?? 0} />
                 </span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0B685F" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
                   <path d="M9 5l7 7-7 7" />
