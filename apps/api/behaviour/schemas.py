@@ -58,3 +58,29 @@ class BehaviourProfile(Out):
     quiz: QuizStats
     questions: list[QuestionStats]
     evidence: Evidence
+
+
+class Baseline(Out):
+    """The student's own usual pace, from their OTHER chapters. A median is None until there is enough history."""
+
+    page_seconds_median: int | None
+    answer_ms_median: int | None
+    pages_observed: int
+    answers_observed: int
+
+
+class Flag(Out):
+    """A hint with the numbers behind it. Never shown to the student as a verdict."""
+
+    on: bool
+    items: list[int | str]  # page numbers or question ids the flag points at
+    facts: dict[str, int | None]
+    basis: str  # "own" when compared with the student's baseline, "floor" when a fixed starting value was used
+
+
+class Flags(Out):
+    unseen_pages: Flag
+    skimmed: Flag
+    lingered: Flag
+    guess_prone: Flag
+    fast_and_wrong: Flag

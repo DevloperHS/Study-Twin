@@ -115,6 +115,14 @@ tier, and the latest answer per question id (so a client can join them to the qu
 quiz plan are the next steps. `behaviour/chapters.py` maps each chapter to its notes book and page count and is tested
 against the real books.
 
+**As built (baseline and flags, step 4):** `behaviour/rules.py` is pure. `build_baseline` takes the student's profiles for
+their OTHER chapters and gives their median seconds per notes page and median ms per answer, each only once there are 5 pages
+or 15 answers to base it on. `compute_flags` returns `unseen_pages`, `skimmed`, `lingered`, `guess_prone` and
+`fast_and_wrong`, each with the numbers behind it and a `basis` of `own` (compared with the baseline) or `floor` (a fixed
+starting value of 20 s a page and 6 s an answer, used until there is a baseline). `GET /api/v1/behaviour/flags?chapter_id=`
+returns the baseline and flags. `skipped_interactives` and `due_for_review` are not built: the first needs to know which
+notes pages hold a widget, the second comes from the revision component.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

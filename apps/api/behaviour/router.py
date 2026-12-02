@@ -2,6 +2,7 @@
 
     POST /behaviour/quiz-run   one chapter-quiz run (answers with their timing) as quiz_answered / quiz_finished events
     GET  /behaviour/profile    counts and durations of what the student did in one chapter (notes and quiz), folded from events
+    GET  /behaviour/flags      hints for one chapter (pages not opened, quick reading, fast wrong answers) against the student's own pace
 
 The chapter quiz is checked on the phone against the app's own bank, so the server cannot grade it. The browser may not
 send quiz events itself (it could forge them), so it sends one run here and the server writes the events. `correct` is
@@ -21,7 +22,8 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from behaviour.chapters import CHAPTER_BOOKS
 from behaviour.fold import fold_profile
-from behaviour.schemas import BehaviourProfile
+from behaviour.rules import build_baseline, compute_flags
+from behaviour.schemas import Baseline, BehaviourProfile, Flags
 from behaviour.store import read_chapter_events
 from common.auth import get_engine
 from common.errors import ApiError
@@ -130,3 +132,22 @@ def get_profile(student_id: StudentId, engine: Db, chapter_id: str = Query(patte
     with student_session(engine, student_id) as s:
         events = read_chapter_events(s, student_id, chapter_id)
     return fold_profile(chapter_id, events)
+
+
+class FlagsOut(BaseModel):
+    chapter_id: str
+    baseline: Baseline
+    flags: Flags
+
+
+@router.get("/behaviour/flags", response_model=FlagsOut)
+def get_flags(student_id: StudentId, engine: Db, chapter_id: str = Query(pattern=SLUG)) -> FlagsOut:
+    """Flags are hints for the quiz to use. They carry the numbers behind them and are never shown to the student as a verdict.
+    The baseline is the student's usual pace in their other chapters."""
+    if chapter_id not in CHAPTER_BOOKS:
+        raise ApiError(404, "unknown_chapter", "That chapter has no notes book and quiz yet.")
+    with student_session(engine, student_id) as s:
+        profile = fold_profile(chapter_id, read_chapter_events(s, student_id, chapter_id))
+        others = [fold_profile(c, read_chapter_events(s, student_id, c)) for c in CHAPTER_BOOKS if c != chapter_id]
+    baseline = build_baseline(others)
+    return FlagsOut(chapter_id=chapter_id, baseline=baseline, flags=compute_flags(profile, baseline))
