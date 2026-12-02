@@ -1,0 +1,282 @@
+# Spec: behaviour component (capture study behaviour, summarise it, tailor the chapter quiz)
+
+Source: `docs/PRD-v7.md` 2.7, 2.8, 2.9, 4.3 and `docs/specs/00-overview.md`, `events_audit.md`, `learner_model.md`,
+`visuals.md`, `identity_consent.md`.
+Code (new): `apps/api/behaviour/`, `apps/web/src/behaviour/`, notes bridge in `notes-src/book/`.
+Maths and states stay in `apps/api/core` and `learner_model`: this component never computes a mastery number.
+
+**Status: DRAFT for the coordinator. Nothing in this file is built yet.**
+
+## 1. Objective
+
+Record how a student actually studies a chapter (what they opened, how long, what they touched, how they answered),
+reduce it to a small per-chapter **behaviour profile**, and use that profile to choose which chapter-quiz questions
+to serve and in what order.
+
+Scope: the whole app, every chapter with a quiz bank (five today, plus Vectors). Nothing is built for one chapter
+first.
+
+Success means:
+
+- Reading, interaction, quiz and session behaviour from the lessons, the notes books and the chapter quiz reaches
+  `learning_events`, and only for a student who has given consent.
+- A per-(student, chapter) profile can always be rebuilt from the events (same rule as `mastery_states`).
+- The chapter quiz serves a subset and order chosen by the profile, and every choice carries a one-sentence reason
+  in the "based on N" form.
+- The chapter progress bar is computed from the profile (blocks or pages seen out of total).
+- A student can see, export and erase everything captured about them.
+
+Non-goals:
+
+- The engine **recommends what to serve. It never changes a score, a mastery value or a state, and never labels a
+  student** ("distracted", "weak", "lazy"). Same rule as `WidgetInteracted` and `events_audit.timer`.
+- No inference of attention, emotion or ability from taps or timing.
+- No raw typed text, no selected passage text, no coordinates, no device fingerprint in any event.
+- Doubt-note drafts and PDF export are separate specs. They read this profile; they are not built here.
+
+## 2. Commands
+
+```
+cd apps/api
+uv run pytest tests -q -k behaviour
+cd ../web
+npm test -- behaviour
+```
+
+Integration tests use the same throwaway migrated Postgres harness as the other components. No mocks.
+
+## 3. What exists today (inventory, checked in code)
+
+| Source | Holds | Sent today |
+|---|---|---|
+| `learning_events` | `type`, `occurred_at`, `concept_id`, `session_id`, `details` JSONB (flat, at most 20 keys, 1 KB, no email or phone) | Only `lesson_block_opened` (LessonReader, at least half the block on screen, once per block) and `widget_interacted` (visuals reporter, batched `{action, count}`) |
+| Event types in the schema but never sent | `text_selected`, `explain_requested`, `note_saved`, `question_answered`, `diagnostic_answered`, `session_started`, `session_ended`, `refresher_shown`, `diagnosis_challenged`, `report_filed` | No |
+| `study_sessions` | planned minutes, server-timed `active_seconds`, completed or interrupted | Yes (StudyScreen, `POST /sessions`) |
+| `attempts` / `mastery_states` / `misconceptions` | graded answers with confidence, BKT mastery, wrong beliefs | Yes, for diagnostic, topic test and root check only |
+| `revision_plans` + `core.forgetting` | recall probability, due dates | Yes |
+| `saved_notes` | notes linked to lesson blocks | Yes |
+| Chapter quiz (`QuizScreen`, `src/data/quiz/*`) | fixed bank, fixed order | **Nothing sent. State is local `useState`.** |
+| Notes books (`notes-src/book/engine.js`, served from `public/notes/*`) | static pages with sliders and 3D | **Nothing sent.** The slider only updates its own label. |
+
+Gaps this spec closes: notes books emit nothing, the chapter quiz emits nothing, tap and slider behaviour in notes is
+unrecorded, and there is no coverage or progress record.
+
+## 4. Event taxonomy
+
+Raw gestures are **collapsed on the device** into counts and durations per block, then sent in batches. Nothing
+fires per pointer move or per slider tick. All events carry `concept_id` when the block has one and `session_id`
+when a study session is running.
+
+New types need one migration that rewrites the check list on `learning_events.type` (the list is written out in the
+migration, as `0010` did). Existing types are reused wherever they fit.
+
+| Area | Event (type) | `details` keys (all scalars) | Notes |
+|---|---|---|---|
+| Reading | `lesson_block_opened` (exists) | `block_id` | Lessons. Unchanged. |
+| Reading | `page_viewed` (new) | `chapter_id`, `page`, `dwell_ms`, `max_scroll_pct` | Notes books. Sent when the page leaves view, one per visit. `dwell_ms` counts only time the tab is visible. |
+| Reading | `page_left` is **not** an event | | Folded into `page_viewed`. |
+| Interaction | `text_selected` (exists) | `block_id`, `length_bucket` | Bucket (`short`, `medium`, `long`), never the text. |
+| Interaction | `explain_requested` (exists) | `block_id` | |
+| Interaction | `note_saved` (exists) | `block_id` | |
+| Interaction | `tap_summary` (new) | `chapter_id`, `page`, `taps`, `window_s` | Taps on the page collapsed over a window of at most 30 s. No coordinates. |
+| Interaction | `pen_used` (new) | `chapter_id`, `page`, `strokes` | Count only. |
+| Widgets | `widget_interacted` (exists) | `widget`, `block_id`, `action`, `count` | Notes sliders and 3D reuse it. Add widget ids for the books, for example `notes.slider` and `notes.rotate3d`. `changed_param` count is the number of distinct settled values, not ticks. |
+| Widgets | `widget_explored` (new) | `widget`, `block_id`, `param`, `range_pct`, `settled_ms` | How much of a slider's range the student explored and how long they stayed on the last value. |
+| Quiz | `question_answered` (exists) | `question_id`, `tier`, `correct`, `confidence`, `ms_to_answer`, `answer_changes` | Chapter quiz. `confidence` is the same three choices as graded runs. |
+| Quiz | `question_skipped` (new) | `question_id`, `tier` | |
+| Quiz | `quiz_finished` (new) | `chapter_id`, `served`, `correct`, `ms_total` | |
+| Session | `session_started` / `session_ended` (exist) | as `timer.py` | Start emitting them from StudyScreen events as well as the sessions table. |
+| Visibility | `app_backgrounded` (new) | `chapter_id`, `gap_s` | One event on return, only when the gap is over 20 s. |
+
+**As built (capture layer, step 1):** the notes books send one event type, `notes_activity`, with
+`details = {book, page, action, count}` and `action` one of `page_viewed` (seconds on screen, at most 1800),
+`slider_moved`, `rotated`, `tapped`, `lens_opened`. It replaces the separate `page_viewed`, `tap_summary` and
+`widget_explored` rows above for the notes books. Only `CLIENT_EVENT_TYPES` may come from the browser
+(`lesson_block_opened`, `text_selected`, `refresher_shown`, `widget_interacted`, `notes_activity`); `question_answered`,
+`session_started` and the other server-owned types must be written by the server component that owns the action, so
+the quiz and session events in this table need server routes, not a client send.
+
+Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
+or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
+
+## 5. Structure
+
+```
+apps/api/behaviour/
+  fold.py        PURE: events (oldest first) + chapter block list -> BehaviourProfile
+  rules.py       PURE: profile + baseline + questions -> Flags, QuizPlan (with reasons)
+  schemas.py     BehaviourProfile, Flags, QuizPlan, QuizPlanItem, CoverageOut
+  store.py       read events by student/chapter, upsert behaviour_profiles
+  service.py     refresh_profile, rebuild_profiles_from_events, quiz_plan
+  router.py      `router` (prefix /api/v1)
+  erasure.py     register_erasure_hook: clears behaviour_profiles
+apps/api/tests/unit/behaviour/   apps/api/tests/integration/behaviour/
+apps/web/src/behaviour/
+  collector.ts   consent-gated queue, batching, idempotency keys, offline retry (reuses api.events)
+  dwell.ts       visibility-aware dwell timer
+  taps.ts        tap counter collapsed over a window
+  quiz-timing.ts per-question timing and answer-change counting
+notes-src/book/engine.js   posts window messages ({kind:"behaviour", ...}); the host page forwards to collector.ts
+```
+
+## 6. Data model
+
+One new table, rebuilt from events and safe to drop:
+
+`behaviour_profiles(student_id, chapter_id, profile JSONB, built_from_event_id BIGINT, updated_at)`, unique per
+(student, chapter), row-level security like the other student tables, `scoped()` on every query.
+
+### BehaviourProfile (JSON)
+
+| Field | Meaning |
+|---|---|
+| `blocks_total`, `blocks_seen` | Lesson blocks and notes pages in the chapter, and how many the student opened. **Progress bar = seen / total.** |
+| `seen_ids` | Block or page ids opened (ids only). |
+| `active_seconds` | Sum of visible dwell plus server session time, never more than the sessions table allows. |
+| `per_block` | For each block: `dwell_ms`, `taps`, `widget_actions` by action, `explain_requests`, `selections`, `notes`. |
+| `quiz` | Counts by tier: served, correct, skipped; median `ms_to_answer` per tier; `guessing_share`; `answer_changes`. |
+| `sessions` | Number, completed share, median length, days since last. |
+| `baseline` | The student's own medians (dwell per block, taps per page, ms per answer) over their last 5 chapters or sessions. Absent until there is enough data (see 8). |
+| `evidence` | Event counts the profile rests on, always returned. |
+
+### Flags (pure, from the profile)
+
+Each flag is a boolean with the numbers behind it. Thresholds compare the student with **their own baseline** when
+one exists, and with fixed floors only when it does not.
+
+| Flag | Condition (summary) |
+|---|---|
+| `unseen_blocks` | Blocks not opened. Lists their ids. |
+| `skimmed` | Many blocks seen but dwell per block well below baseline. |
+| `lingered` | A block with dwell, taps, resets or explain requests well above baseline. Lists the block ids. |
+| `skipped_interactives` | A block with a widget and zero widget actions. |
+| `guess_prone` | `guessing_share` high with low accuracy. |
+| `fast_and_wrong` | `ms_to_answer` below baseline on wrong answers in a tier. |
+| `due_for_review` | From `core.forgetting`, passed in, not computed here. |
+
+Flags are hints. No flag is shown to the student as a verdict (see 9).
+
+## 7. Quiz tailoring (`rules.py`, pure)
+
+`quiz_plan(profile, flags, questions, mastery, beliefs, due) -> QuizPlan`
+
+Inputs are plain data. `questions` are the chapter bank with the new `concept_id` and `block_id` tags (see 10).
+`mastery`, `beliefs` and `due` come from `learner_model`, `misconception` and `revision` through their public
+functions. This component does not read their tables.
+
+Rules, applied in this order. Every output item carries `reason` (under 200 characters, evidence form).
+
+1. **Coverage.** Serve questions only for concepts or blocks the student has seen. Put a short, separate
+   "not covered yet" set last, at most 3 questions, and only for blocks listed in `unseen_blocks`.
+2. **Start tier.** Start at Normal when there is little evidence (fewer than 3 answers in the chapter, or
+   `blocks_seen` under half). Start at Harder when the chapter's concepts are Understood or Solid and the student is
+   not `guess_prone`. Start at Very hard only when they are Solid with high evidence.
+3. **Weight.** Move questions for `lingered` blocks and for concepts with a `confirmed` wrong belief earlier inside
+   their tier. Add a second question on a `confirmed` belief if the bank has one.
+4. **Repeat.** Put a question for a `due_for_review` concept near the start.
+5. **Skipped interactives.** After a student who skipped a widget misses its question, the reason points them back
+   to the widget. It never blocks the question.
+6. **Fixed floors.** At least 10 questions served when the bank has them, never more than the bank, never fewer than
+   one per seen concept. Figure spread (`withFiguresSpread`) is applied last inside each tier.
+7. **Determinism.** Same profile and bank give the same plan. No randomness. Ties break by bank order.
+8. **Fallback.** No consent, no profile, or not enough data: serve the fixed bank order, exactly as today.
+
+The chapter quiz then sends its answers through the existing `question_answered` event and, where the bank question
+maps to an approved concept question, through `learner_model` so mastery stays the single source of truth for
+ability. Behaviour never writes to it.
+
+## 8. Routes (`/api/v1`, Bearer token and consent required)
+
+| Route | Body or query | Returns |
+|---|---|---|
+| `POST /events` (exists) | batch of new and existing types | `BatchResult` |
+| `GET /behaviour/coverage?chapter_id=` | | `{blocks_total, blocks_seen, active_seconds, percent}` (the progress bar) |
+| `GET /behaviour/profile?chapter_id=` | | profile and flags, with the evidence counts |
+| `GET /behaviour/quiz-plan?chapter_id=` | | `QuizPlan` (ordered `question_id`s, tier, reason) |
+| `DELETE /behaviour?chapter_id=` | optional chapter | clears the student's profiles and events of the behaviour types |
+
+`GET /me/export` (identity_consent) includes the behaviour events and profiles. `DELETE /me` erases them through the
+erasure hook.
+
+"Enough data" for a baseline: at least 3 chapter sessions or 30 events of the type in question. Below that the
+fixed floors apply.
+
+## 9. Design decisions
+
+- **Capture broadly, store narrowly.** Capture everything in section 4, but only as counts, durations and ids.
+  Anything that could identify content the student typed or read, or where they tapped, is never sent.
+- **Collapse on the device.** The collector batches and the notes bridge reports settled values. One event is one
+  meaningful thing, so `POST /events` stays small and the 1 KB `details` limit holds.
+- **Consent first.** `collector.ts` sends nothing until consent is known and true. The server checks again
+  (`require_consent`). Events created before consent was withdrawn are erased with it.
+- **Rebuildable.** The profile is a pure fold over events, so `rebuild_profiles_from_events` and incremental refresh
+  are the same function (same rule as `learner_model`). A damaged table is restored by rebuild.
+- **Own baseline.** Fast or slow is judged against the student's own history. Fixed floors exist only for the first
+  sessions.
+- **Evidence wording.** Reasons and any student-facing text state counts: "You opened 9 of 14 pages, so this quiz
+  covers those 9." They never say "you skimmed", "you are weak" or "you were distracted". The flag names above are
+  internal.
+- **No score from behaviour.** Behaviour may reorder and select questions. It does not change `mastery_states`,
+  `concept_state` or any belief.
+- **Time comes from the server where it matters.** Session time stays server-timed. Dwell is client-measured and
+  treated as a signal, capped per page (for example 15 minutes) and ignored when the tab is hidden.
+- **Idempotency.** Every batch carries a key. A resent batch changes nothing.
+- **Order.** Events are folded in `(occurred_at, id)` order.
+
+## 10. Required changes outside this component
+
+- **Quiz banks (whole app):** add `concept_id` and `block_id` (or page) to every question in every bank under
+  `src/data/quiz/*`: electrostatics, magnetism, newtons-laws-of-motion, solid-state, three-dimensional-geometry, and
+  the new Vectors bank (written with tags from the start). `tests/quiz-banks.test.ts` fails if any question in any
+  registered bank lacks a tag, so no chapter can ship untagged. A chapter with no bank yet uses the fixed order
+  (rule 8) only until its bank exists.
+- **QuizScreen:** take its list from `GET /behaviour/quiz-plan` when available, send `question_answered`,
+  `question_skipped` and `quiz_finished`, and fall back to `quizBank(slug)` offline.
+- **Notes books:** `engine.js` posts the messages in section 5. The host page owns consent and sending.
+- **LessonReader and StudyScreen:** emit the existing but unused event types listed in section 3.
+- **Migration:** one migration for the new event types and `behaviour_profiles` (with row-level security).
+  `learner_model` forbids migrations for its own work, so this needs the coordinator's sign-off, as `0010` had.
+- **Settings page:** a "What we record" screen with the export and erase buttons.
+
+## 11. Boundaries
+
+- Always: scope every student query with `scoped()`, run inside `student_session`, check consent on the server, keep
+  `fold.py` and `rules.py` pure (no database, no clock, no randomness), write a reason for every plan item.
+- Ask first: adding an event type or a `details` key, changing a threshold, adding a column to an existing table.
+- Never: write `mastery_states`, `misconceptions` or `attempts`, send raw text or coordinates, accept a student id from
+  a body or query, show a flag name to the student, call an LLM from this component.
+
+## 12. Tasks (each: failing test first, then code, then commit)
+
+1. Spec (this file) and coordinator review of sections 4, 6 and 10.
+2. Migration: new event types, `behaviour_profiles`, row-level security, erasure hook.
+3. `collector.ts`, `dwell.ts`, `taps.ts` with consent gating, batching and offline retry (unit tests).
+4. Emit the unused existing events from LessonReader, StudyScreen and the notes bridge.
+5. Notes books bridge in `engine.js`: `page_viewed`, `tap_summary`, `widget_interacted`, `widget_explored`.
+6. `fold.py` pure fold and its property tests (rebuild equals incremental, order independence of batches).
+7. `GET /behaviour/coverage` and the chapter progress bar in the web app.
+8. Chapter quiz emits `question_answered`, `question_skipped`, `quiz_finished`, with timing and answer changes.
+9. `rules.py` flags and baseline, with unit tests for every flag and for the fixed floors.
+10. `quiz_plan` and `GET /behaviour/quiz-plan`, with fallback to the fixed order.
+11. Quiz tags for all banks in one task: the five existing banks and the new Vectors bank, plus the test that every
+    question in every registered bank carries `concept_id` and `block_id`.
+12. Settings "What we record", export and erase, and an erasure integration test.
+13. Review, simplify, privacy review of every `details` key.
+
+## 13. Acceptance
+
+All tests pass; no event holds raw text, coordinates or personal data; nothing is sent before consent and
+everything is removed on `DELETE /me`; rebuilding profiles from events equals the incremental result; a resent batch
+changes nothing; two real students never see each other's profiles or plans; the same profile and bank always give the
+same plan; with no consent or too little data the quiz serves the fixed order; the plan never serves a question for an
+unseen concept outside the "not covered yet" set; no student-facing text contains a verdict about the student; and a
+student who only skims all pages is still offered every concept they opened.
+
+## 14. Open points for the coordinator
+
+1. Is the notes-book bridge (window messages from a static page) acceptable, or should the books be rebuilt as React
+   routes first?
+2. The dwell cap and the `app_backgrounded` gap (15 minutes, 20 seconds) are placeholders to tune with real data.
+3. How long behaviour events are kept (suggest 12 months, then only the profile).
+4. Whether the profile may be shown to the student, and in what words, beyond the progress bar.
+5. Whether the quiz-plan route should also accept a `minutes` budget so a 15-minute session gets a shorter quiz.

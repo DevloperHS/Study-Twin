@@ -26,7 +26,7 @@ small_details = st.dictionaries(keys, scalars, max_size=6).filter(
 )
 valid_events = st.builds(
     lambda t, d, c, s: {"type": t, "details": d, "concept_id": c and str(c), "session_id": s and str(s)},
-    st.sampled_from([t for t in EVENT_TYPES if t != "widget_interacted"]),  # it has its own details shape
+    st.sampled_from([t for t in EVENT_TYPES if t not in ("widget_interacted", "notes_activity")]),  # they have their own details shape
     small_details, st.none() | st.uuids(), st.none() | st.uuids(),
 )
 

@@ -1046,4 +1046,76 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  var m=/page(\d+)/.exec(location.hash||''),st=m?Math.min(n,Math.max(1,+m[1]))-1:0;cur=st;pages[cur].className='page show';ui();
  window.addEventListener('hashchange',function(){var mm=/page(\d+)/.exec(location.hash||'');if(mm)go(Math.min(n,Math.max(1,+mm[1]))-1)});
  window.__book={go:go,next:next,prev:prev,paper:paper,cur:function(){return cur}}})();
+
+/* ============ Signals: what the student did on each page, sent to the app that frames the book ============
+   Learning SIGNALS only (never a score, never a verdict about the student). Nothing is sent when the book is
+   opened on its own (no parent window), and nothing leaves the device here: the app's reporter sends it with the
+   student's own session. Per page it counts:
+     page_viewed  seconds the page was on screen, the tab visible and the student active in the last 60 s
+     slider_moved range sliders released (one per drag, not one per pixel)
+     rotated      drags on a 3D figure that moved more than 6 px
+     tapped       taps on anything else that is not text-selecting (chips, buttons, words)
+     lens_opened  times the explain shutter was opened
+   Counts are sent when the page changes, the tab is hidden, the book is closed, and every 30 s. */
+(function(){
+  if(window.parent===window) return;
+  var pages=[].slice.call(document.querySelectorAll('.page'));
+  if(!pages.length) return;
+  var BOOK=(location.pathname.split('/').pop()||'').replace(/\.html$/,'');
+  var cur=0, acc={}, lastAct=Date.now(), IDLE_MS=60000;
+
+  /* numbers of the pages on screen: two during a page turn, one the rest of the time */
+  function shownPages(){ var s=[]; for(var i=0;i<pages.length;i++) if(/\bshow\b/.test(pages[i].className)) s.push(i+1); return s; }
+  cur=shownPages()[0]||1;
+  function bump(action,n){ var k=cur+'|'+action; acc[k]=(acc[k]||0)+(n||1); }
+  function flush(){
+    var events=[],k;
+    for(k in acc){ if(acc[k]>0){ var p=k.split('|'); events.push({page:+p[0],action:p[1],count:acc[k]}); } }
+    acc={};
+    if(!events.length) return;
+    try{ window.parent.postMessage({source:'studytwin-notes',book:BOOK,events:events},location.origin); }catch(e){}
+  }
+  function touch(){ lastAct=Date.now(); }
+
+  /* page changes: the book swaps the "show" class, so watching the class is enough (no change to the page turn
+     code). A turn in progress shows two pages; the change counts when the turn has finished and one is left. */
+  new MutationObserver(function(){
+    var s=shownPages(); if(s.length===1&&s[0]!==cur){ flush(); cur=s[0]; }
+  }).observe(document.getElementById('stack')||document.body,{attributes:true,attributeFilter:['class'],subtree:true});
+
+  /* time on page: one tick a second, only while the tab is visible and the student did something in the last minute */
+  setInterval(function(){
+    if(document.visibilityState==='visible'&&Date.now()-lastAct<IDLE_MS) bump('page_viewed',1);
+  },1000);
+  setInterval(flush,30000);
+  document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flush(); });
+  addEventListener('pagehide',flush);
+
+  /* sliders: 'change' fires when a drag is released */
+  document.addEventListener('change',function(e){
+    var t=e.target; if(t&&t.tagName==='INPUT'&&t.type==='range') bump('slider_moved');
+  },true);
+
+  /* rotation and taps: told apart by how far the pointer moved */
+  var down=null;
+  document.addEventListener('pointerdown',function(e){
+    touch(); down={x:e.clientX,y:e.clientY,t:e.target,moved:0};
+  },true);
+  document.addEventListener('pointermove',function(e){
+    if(!down) return;
+    var d=Math.max(Math.abs(e.clientX-down.x),Math.abs(e.clientY-down.y)); if(d>down.moved) down.moved=d;
+  },true);
+  document.addEventListener('pointerup',function(e){
+    touch(); if(!down) return;
+    var t=down.t, moved=down.moved; down=null;
+    if(t&&t.tagName==='INPUT'&&t.type==='range') return;
+    if(t&&t.tagName==='CANVAS'){ if(moved>6) bump('rotated'); else bump('tapped'); return; }
+    if(moved<=10) bump('tapped');
+  },true);
+  ['keydown','scroll','wheel','touchstart'].forEach(function(n){ addEventListener(n,touch,{passive:true,capture:true}); });
+
+  /* the explain shutter: counted each time it opens */
+  var lens=document.getElementById('lens');
+  if(lens) new MutationObserver(function(){ if(!lens.hidden) bump('lens_opened'); }).observe(lens,{attributes:true,attributeFilter:['hidden']});
+})();
 </script></body></html>

@@ -40,6 +40,7 @@ EVENT_TYPES = (
     "refresher_shown",
     "diagnosis_challenged",
     "widget_interacted",
+    "notes_activity",
 )
 
 

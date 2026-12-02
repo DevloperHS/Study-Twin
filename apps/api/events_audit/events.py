@@ -129,8 +129,41 @@ class WidgetInteracted(EventBase):
         return d
 
 
+NOTES_ACTIONS = ("page_viewed", "slider_moved", "rotated", "tapped", "lens_opened")
+MAX_PAGE_SECONDS = 1800  # one report never claims more than 30 minutes on a page
+MAX_NOTES_PAGE = 999
+_BOOK_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,79}")
+
+
+class NotesActivity(EventBase):
+    """A learning SIGNAL from a notes book (the 3D notes pages). It is not proof of understanding or attention
+    and never changes a score or a state. details: book (the notes file name), page (1-based), action
+    (NOTES_ACTIONS) and count. For page_viewed, count is the seconds the page was on screen with the tab visible
+    (at most MAX_PAGE_SECONDS); for the other actions it is how many times the student did it."""
+
+    type: Literal["notes_activity"]
+
+    @field_validator("details")
+    @classmethod
+    def _notes_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) != {"book", "page", "action", "count"}:
+            raise ValueError("details needs exactly book, page, action and count")
+        if not isinstance(d["book"], str) or not _BOOK_ID.fullmatch(d["book"]):
+            raise ValueError("book must be a notes file name")
+        page = d["page"]
+        if isinstance(page, bool) or not isinstance(page, int) or not 1 <= page <= MAX_NOTES_PAGE:
+            raise ValueError(f"page is a whole number from 1 to {MAX_NOTES_PAGE}")
+        if d["action"] not in NOTES_ACTIONS:
+            raise ValueError(f"action is one of {', '.join(NOTES_ACTIONS)}")
+        limit = MAX_PAGE_SECONDS if d["action"] == "page_viewed" else MAX_WIDGET_COUNT
+        count = d["count"]
+        if isinstance(count, bool) or not isinstance(count, int) or not 1 <= count <= limit:
+            raise ValueError(f"count is a whole number from 1 to {limit}")
+        return d
+
+
 Event = Annotated[
-    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted,
+    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted | NotesActivity,
     Field(discriminator="type"),
 ]
 EVENT_TYPES: tuple[str, ...] = tuple(
@@ -139,8 +172,8 @@ EVENT_TYPES: tuple[str, ...] = tuple(
 
 # What the browser may report. Everything else is written by the server component that owns the
 # action, so a client can not forge an answer or a session.
-ClientEvent = Annotated[LessonBlockOpened | TextSelected | RefresherShown | WidgetInteracted, Field(discriminator="type")]
-CLIENT_EVENT_TYPES = frozenset({"lesson_block_opened", "text_selected", "refresher_shown", "widget_interacted"})
+ClientEvent = Annotated[LessonBlockOpened | TextSelected | RefresherShown | WidgetInteracted | NotesActivity, Field(discriminator="type")]
+CLIENT_EVENT_TYPES = frozenset({"lesson_block_opened", "text_selected", "refresher_shown", "widget_interacted", "notes_activity"})
 
 event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
 client_event_adapter: TypeAdapter[ClientEvent] = TypeAdapter(ClientEvent)

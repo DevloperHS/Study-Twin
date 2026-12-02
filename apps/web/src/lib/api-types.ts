@@ -1337,7 +1337,7 @@ export interface components {
             /** Idempotency Key */
             idempotency_key: string;
             /** Events */
-            events: (components["schemas"]["LessonBlockOpened"] | components["schemas"]["TextSelected"] | components["schemas"]["RefresherShown"] | components["schemas"]["WidgetInteracted"])[];
+            events: (components["schemas"]["LessonBlockOpened"] | components["schemas"]["TextSelected"] | components["schemas"]["RefresherShown"] | components["schemas"]["WidgetInteracted"] | components["schemas"]["NotesActivity"])[];
         };
         /** EvidenceOut */
         EvidenceOut: {
@@ -1724,6 +1724,30 @@ export interface components {
             text?: string | null;
             /** Note */
             note?: string | null;
+        };
+        /**
+         * NotesActivity
+         * @description A learning SIGNAL from a notes book (the 3D notes pages). It is not proof of understanding or attention
+         *     and never changes a score or a state. details: book (the notes file name), page (1-based), action
+         *     (NOTES_ACTIONS) and count. For page_viewed, count is the seconds the page was on screen with the tab visible
+         *     (at most MAX_PAGE_SECONDS); for the other actions it is how many times the student did it.
+         */
+        NotesActivity: {
+            /** Occurred At */
+            occurred_at?: string | null;
+            /** Concept Id */
+            concept_id?: string | null;
+            /** Session Id */
+            session_id?: string | null;
+            /** Details */
+            details?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "notes_activity";
         };
         /**
          * NumericFlag
