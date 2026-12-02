@@ -17,13 +17,18 @@ export function useQuizPlan(slug: string): QuizPlan | null {
   useEffect(() => {
     let live = true;
     const bank = quizBank(slug);
-    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), PLAN_WAIT_MS));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), PLAN_WAIT_MS);
+    });
     const load = Promise.all([api.behaviourProfile(slug), api.behaviourFlags(slug)]).catch(() => null);
     void Promise.race([load, timeout]).then((got) => {
+      clearTimeout(timer);
       if (live) setPlan(got ? planQuiz(bank, got[0], got[1]) : planQuiz(bank, null, null));
     });
     return () => {
       live = false;
+      clearTimeout(timer);
     };
   }, [slug]);
   return plan;

@@ -49,7 +49,9 @@ SLUG = r"^[a-z0-9][a-z0-9-]{0,79}$"
 
 
 class Strict(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    """No unknown keys, and no coercion: a number must be sent as a number and a boolean as a boolean."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
 
 
 class QuizAnswerIn(Strict):
@@ -76,6 +78,8 @@ class QuizRunIn(Strict):
 
     @model_validator(mode="after")
     def _consistent(self):
+        if self.chapter_id not in CHAPTER_BOOKS:
+            raise ValueError("chapter_id is not a chapter with a notes book and quiz")
         ids = [a.question_id for a in self.answers]
         if len(set(ids)) != len(ids):
             raise ValueError("a question is answered once per run")

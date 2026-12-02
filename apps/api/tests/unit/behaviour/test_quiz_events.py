@@ -65,6 +65,11 @@ def test_run_ok_unfinished_and_finished():
     {"answers": [{"question_id": "q-one", "tier": "normal", "correct": True, "answer_ms": 1, "review_ms": 1}] * 2},  # twice
     {"idempotency_key": "short"},
     {"chapter_id": "Bad Chapter"},
+    {"chapter_id": "vectors"},  # a well formed id, but there is no such chapter
+    {"total_ms": "1000"},  # numbers and booleans must be sent as numbers and booleans, not as text
+    {"finished": "yes"},
+    {"answers": [{"question_id": "q-one", "tier": "normal", "correct": "yes", "answer_ms": 10, "review_ms": 5}]},
+    {"answers": [{"question_id": "q-one", "tier": "normal", "correct": True, "answer_ms": "10", "review_ms": 5}]},
     {"extra": 1},
 ])
 def test_bad_runs_rejected(kw):
