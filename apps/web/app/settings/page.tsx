@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { Card, Chip, Confirm, ErrorBox, Loading, Muted, OfflineNote, Screen, SecondaryButton, Section } from "@/components/app/ui";
+import { Card, CardLink, Chip, Confirm, ErrorBox, Loading, Muted, OfflineNote, Screen, SecondaryButton, Section } from "@/components/app/ui";
 import { SUBJECTS, type SubjectId } from "@/lib/subjects";
 import { ApiError, api, type S } from "@/src/lib/api";
 import { setCurrentSubject } from "@/src/lib/current";
@@ -135,6 +135,7 @@ export default function SettingsPage() {
         )}
       </Section>
       <Section title="Your data">
+        <CardLink href="/settings/learning-style" title="Your Learning Style" sub="What Study Twin has noted about how you study" />
         <Card>
           <Muted>Download everything Study Twin keeps about you, as a file.</Muted>
           <SecondaryButton className="mt-3" onClick={exportData}>Download my data</SecondaryButton>

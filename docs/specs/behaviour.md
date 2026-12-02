@@ -137,6 +137,13 @@ opened, the pages in the book, a whole percent and the notes seconds (`coverage_
 id (the spec had one) so the home screen needs a single request. The home chapter list draws a thin bar and the text
 "3 of 6 pages opened" on each chapter that has been started, and nothing on one that has not or when the request fails.
 
+**As built (Your Learning Style, step 7):** Settings, under Your data, links to `/settings/learning-style` (named "Your Learning Style",
+not "What we record"). It shows, from `GET /behaviour/profile` for each chapter, what was recorded as counts and times: notes pages
+opened, time on the notes, taps, turns of a figure, slider moves, explain opens, quiz answers and how many were right, and the usual
+seconds a page and an answer with how many each rests on. It shows no flags, labels or types of learner, says the quiz only uses
+it to put opened pages first and never changes the score, and says what is never recorded. Export and erase stay on Settings.
+`DELETE /behaviour` (clear behaviour data only) is not built: `learning_events` is append-only, so it needs its own migration.
+
 Rules for every event: the schema is closed (`extra="forbid"`), `details` passes `check_details`, numbers are whole
 or finite, strings are enum values or content ids, and the idempotency key is required on the batch.
 

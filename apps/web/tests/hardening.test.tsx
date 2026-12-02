@@ -278,6 +278,11 @@ describe("Settings", () => {
     m.preferences.mockResolvedValue({ question_frequency: "after_each_topic", off_until: null });
   });
 
+  it("links to Your Learning Style, next to the download and delete buttons", async () => {
+    render(<SettingsPage />);
+    expect(await screen.findByRole("link", { name: /Your Learning Style/ })).toHaveAttribute("href", "/settings/learning-style");
+  });
+
   it("the export file's URL is revoked later, not right after the click", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     m.exportData.mockResolvedValue({ a: 1 });
