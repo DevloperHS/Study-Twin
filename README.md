@@ -159,6 +159,23 @@ uv sync
 uv run --env-file ../../.env alembic upgrade head
 ```
 
+> **Upgrading an existing database? Run the migrations first.** The behaviour features (the quiz that adapts to how a
+> student reads the notes, the progress bar on each chapter, and "Your Learning Style" in Settings) need the database to be
+> at migration `0013`. `0012` adds the new quiz event types and `0013` raises the event limit so a full quiz run can be saved
+> in one go. If you start the new API on an older database, saving a quiz run fails (the quiz itself still opens, because the
+> phone sends the run in the background) and the tailoring has nothing to work from. Check where you are, and move up:
+>
+> ```bash
+> uv run --env-file ../../.env alembic current    # should print 0013 (head)
+> uv run --env-file ../../.env alembic upgrade head
+> ```
+>
+> A new, empty database gets all of this from the command above. Migrations are applied by the owner role, never by the app.
+>
+> **To see the tailoring work:** give consent, open a chapter, read two or three notes pages for a minute (use the page's own
+> Next button), tap Finish now, and open the quiz. Its first question says which pages it was built from, and every question
+> shows a short reason in numbers. A student who has read nothing gets the plain, fixed quiz.
+
 > `npm run dev` in `apps/web` starts only the web app. Start the API (step 4) in its own terminal, or the app shows
 > "The API is not answering".
 
