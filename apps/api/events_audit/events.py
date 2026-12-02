@@ -224,8 +224,39 @@ class QuizFinished(EventBase):
         return d
 
 
+class DoubtMarked(EventBase):
+    """The student marked a line as a doubt. Ids only: never the selected text. details: source (tap or pencil)."""
+
+    type: Literal["doubt_marked"]
+
+    @field_validator("details")
+    @classmethod
+    def _doubt_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) - {"source"} or d.get("source", "tap") not in ("tap", "pencil", "manual"):
+            raise ValueError("details may only hold source: tap, pencil or manual")
+        return d
+
+
+class ShortNoteGenerated(EventBase):
+    """A session's short note was built. Counts only: never any text. details: minutes, studied, explained, doubts,
+    struggled (how many of each the note holds) and format (json or markdown)."""
+
+    type: Literal["short_note_generated"]
+
+    @field_validator("details")
+    @classmethod
+    def _short_note_details(cls, d: dict[str, Scalar]) -> dict[str, Scalar]:
+        if set(d) != {"minutes", "studied", "explained", "doubts", "struggled", "format"}:
+            raise ValueError("details needs exactly minutes, studied, explained, doubts, struggled and format")
+        for key in ("minutes", "studied", "explained", "doubts", "struggled"):
+            _whole(d[key], 0, 100_000, key)
+        if d["format"] not in ("json", "markdown"):
+            raise ValueError("format is json or markdown")
+        return d
+
+
 Event = Annotated[
-    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted | NotesActivity | QuizAnswered | QuizFinished,
+    LessonBlockOpened | TextSelected | ExplainRequested | NoteSaved | QuestionAnswered | DiagnosticAnswered | SessionStarted | SessionEnded | ReportFiled | RefresherShown | DiagnosisChallenged | WidgetInteracted | NotesActivity | QuizAnswered | QuizFinished | DoubtMarked | ShortNoteGenerated,
     Field(discriminator="type"),
 ]
 EVENT_TYPES: tuple[str, ...] = tuple(

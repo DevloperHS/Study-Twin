@@ -16,6 +16,15 @@ type Filters = { type?: S["SearchResult"]["type"]; onlySubject: boolean; chapter
 function updateOfflineNotes(fn: (notes: S["NoteOut"][]) => S["NoteOut"][]) {
   updateKept<S["NoteList"]>("notes.", (v) => ({ ...v, notes: fn(v.notes ?? []) }));
 }
+type View = "saved" | "doubt" | "question" | undefined;
+const VIEWS: { v: View; label: string }[] = [
+  { v: undefined, label: "All" },
+  { v: "saved", label: "Saved" },
+  { v: "doubt", label: "Doubts" },
+  { v: "question", label: "Questions" },
+];
+const inView = (n: S["NoteOut"], v: View) => (v === "saved" ? n.kind !== "doubt" && n.kind !== "question" : v ? n.kind === v : true);
+const KIND_LABEL: Record<string, string> = { doubt: "Doubt", question: "Question" };
 const TYPES: { v?: S["SearchResult"]["type"]; label: string }[] = [
   { label: "All" },
   { v: "note", label: "My notes" },
@@ -32,6 +41,21 @@ export function NotesScreen() {
   const chapters = useLoad(() => (slug ? api.chapters(slug) : Promise.resolve(null)), [slug]);
   const notes = useLoad<Notes>(() => withOffline(`notes.${chapterId || "all"}`, () => api.notes(chapterId ? { chapter_id: chapterId } : undefined)), [chapterId]);
   const names = useConceptNames(notes.data?.notes.map((n) => n.concept_id).filter((x): x is string => !!x) ?? []);
+
+  const [view, setView] = useState<View>();
+  const [statusErr, setStatusErr] = useState<ApiError>();
+  const shown = notes.data?.notes.filter((n) => inView(n, view)) ?? [];
+  /** Doubts and questions can be marked solved, and opened again. */
+  async function toggleStatus(n: S["NoteOut"]) {
+    setStatusErr(undefined);
+    try {
+      const next = await api.editNote(n.id, { status: n.status === "resolved" ? "open" : "resolved" });
+      if (notes.data) notes.setData({ ...notes.data, notes: notes.data.notes.map((x) => (x.id === next.id ? next : x)) });
+      updateOfflineNotes((list) => list.map((x) => (x.id === next.id ? next : x)));
+    } catch (e) {
+      setStatusErr(e instanceof ApiError ? e : new ApiError(0, "unknown", "The status could not be changed. Please try again."));
+    }
+  }
 
   const [q, setQ] = useState("");
   const [type, setType] = useState<S["SearchResult"]["type"]>();
@@ -117,13 +141,23 @@ export function NotesScreen() {
       )}
 
       <Section title="My notes">
+        <div role="group" aria-label="Show" className="flex gap-2 overflow-x-auto pb-1">
+          {VIEWS.map((x) => (
+            <Chip key={x.label} className="shrink-0" on={view === x.v} onClick={() => setView(x.v)}>{x.label}</Chip>
+          ))}
+        </div>
+        {statusErr && <ErrorBox error={statusErr} />}
         {notes.data?.offlineCopyAt && <p role="status" className="rounded-2xl bg-page px-4 py-3 font-body text-sm text-title">{"You're offline."} These are the notes saved on this phone.</p>}
         {notes.loading && <Loading />}
         {notes.error && <ErrorBox error={notes.error} retry={notes.reload} />}
-        {notes.data && notes.data.notes.length === 0 && <Empty title="No notes yet">In a lesson, tap a word and choose “Save as note”.</Empty>}
-        {notes.data?.notes.map((n) => (
+        {notes.data && notes.data.notes.length === 0 && <Empty title="No notes yet">In a lesson, tap a word and choose “Save to note” or “Mark as doubt”.</Empty>}
+        {notes.data && notes.data.notes.length > 0 && shown.length === 0 && <Empty title="Nothing here yet">Try another filter.</Empty>}
+        {shown.map((n) => (
           <Card key={n.id}>
-            <p className="font-display text-xs font-semibold tracking-[0.06em] text-brand uppercase">{n.kind}</p>
+            <p className="font-display text-xs font-semibold tracking-[0.06em] text-brand uppercase">
+              {n.ai_generated ? "AI explanation" : (KIND_LABEL[n.kind] ?? n.kind)}
+              {n.status ? ` · ${n.status === "resolved" ? (n.kind === "question" ? "solved" : "cleared") : "open"}` : ""}
+            </p>
             <p className="mt-1 font-serif text-[15px] text-title">“{n.text}”</p>
             <p className="mt-2 font-body text-sm leading-5 whitespace-pre-line text-title">{n.note}</p>
             {n.concept_id && (
@@ -131,7 +165,8 @@ export function NotesScreen() {
                 From: {names[n.concept_id] || "the lesson"}
               </Link>
             )}
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex flex-wrap gap-2">
+              {n.status && <Chip onClick={() => void toggleStatus(n)}>{n.status === "resolved" ? "Open again" : n.kind === "question" ? "Mark solved" : "Mark cleared"}</Chip>}
               <Chip onClick={() => setEdit(n)}>Edit</Chip>
               <Chip
                 onClick={() => {

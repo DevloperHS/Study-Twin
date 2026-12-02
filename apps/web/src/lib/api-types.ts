@@ -580,6 +580,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{session_id}/short-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Short Note
+         * @description One session's digest, from its events and notes by plain code (no AI). 404 for anyone else's session.
+         */
+        get: operations["get_short_note_api_v1_sessions__session_id__short_note_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assessment/diagnostics": {
         parameters: {
             query?: never;
@@ -1369,7 +1389,7 @@ export interface components {
         /** DiagnosisOut */
         DiagnosisOut: {
             /** Weak Concepts */
-            weak_concepts: components["schemas"]["WeakConcept"][];
+            weak_concepts: components["schemas"]["misconception__schemas__WeakConcept"][];
             /** Wrong Beliefs */
             wrong_beliefs: components["schemas"]["BeliefItem"][];
             /** Number Mistakes */
@@ -1414,6 +1434,23 @@ export interface components {
             /** Not Known */
             not_known: components["schemas"]["NotKnown"][];
         };
+        /** DoubtItem */
+        DoubtItem: {
+            /**
+             * Note Id
+             * Format: uuid
+             */
+            note_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "resolved";
+            /** Concept Title */
+            concept_title: string | null;
+        };
         /** DueItem */
         DueItem: {
             /**
@@ -1450,6 +1487,23 @@ export interface components {
         DueList: {
             /** Items */
             items: components["schemas"]["DueItem"][];
+        };
+        /** DueNext */
+        DueNext: {
+            /**
+             * Item Id
+             * Format: uuid
+             */
+            item_id: string;
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Title */
+            title: string;
+            /** Why */
+            why: string;
         };
         /** Empty */
         Empty: Record<string, never>;
@@ -1549,6 +1603,27 @@ export interface components {
              * @default false
              */
             has_numbers: boolean;
+        };
+        /** ExplainedItem */
+        ExplainedItem: {
+            /**
+             * Note Id
+             * Format: uuid
+             */
+            note_id: string;
+            /** Text */
+            text: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "explanation" | "formula" | "example" | "diagram" | "doubt" | "question";
+            /** Ai Generated */
+            ai_generated: boolean;
+            /** Saved */
+            saved: boolean;
+            /** Concept Title */
+            concept_title: string | null;
         };
         /** ExternalPrerequisite */
         ExternalPrerequisite: {
@@ -1845,11 +1920,28 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "explanation" | "formula" | "example" | "diagram";
+            kind: "explanation" | "formula" | "example" | "diagram" | "doubt" | "question";
             /** Source Block Id */
             source_block_id?: string | null;
             /** Concept Id */
             concept_id?: string | null;
+            /**
+             * Source
+             * @default manual
+             * @enum {string}
+             */
+            source: "tap" | "pencil" | "quiz" | "manual";
+            /** Status */
+            status?: ("open" | "resolved") | null;
+            /**
+             * Ai Generated
+             * @default false
+             */
+            ai_generated: boolean;
+            /** Question Id */
+            question_id?: string | null;
+            /** Session Id */
+            session_id?: string | null;
         };
         /** NoteList */
         NoteList: {
@@ -1873,7 +1965,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "explanation" | "formula" | "example" | "diagram";
+            kind: "explanation" | "formula" | "example" | "diagram" | "doubt" | "question";
             /** Text */
             text: string;
             /** Note */
@@ -1883,6 +1975,19 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "tap" | "pencil" | "quiz" | "manual";
+            /** Status */
+            status: ("open" | "resolved") | null;
+            /** Ai Generated */
+            ai_generated: boolean;
+            /** Question Id */
+            question_id: string | null;
+            /** Session Id */
+            session_id: string | null;
             /**
              * Embedding Status
              * @enum {string}
@@ -1897,6 +2002,8 @@ export interface components {
             text?: string | null;
             /** Note */
             note?: string | null;
+            /** Status */
+            status?: ("open" | "resolved") | null;
         };
         /**
          * NotesActivity
@@ -2084,6 +2191,8 @@ export interface components {
         QuizAnswerIn: {
             /** Question Id */
             question_id: string;
+            /** Stem */
+            stem?: string | null;
             /** Tier */
             tier: string;
             /** Correct */
@@ -2374,6 +2483,28 @@ export interface components {
             /** Remaining Seconds */
             remaining_seconds: number;
         };
+        /** ShortNote */
+        ShortNote: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Minutes */
+            minutes: number;
+            /** Studied */
+            studied: components["schemas"]["StudiedConcept"][];
+            /** Explained */
+            explained: components["schemas"]["ExplainedItem"][];
+            /** Doubts */
+            doubts: components["schemas"]["DoubtItem"][];
+            /** Struggled Questions */
+            struggled_questions: components["schemas"]["StruggledQuestion"][];
+            /** Weak Concepts */
+            weak_concepts: components["schemas"]["search__schemas__WeakConcept"][];
+            /** Due Next */
+            due_next: components["schemas"]["DueNext"][];
+        };
         /** SkipIn */
         SkipIn: {
             /**
@@ -2421,6 +2552,39 @@ export interface components {
              * @default 60
              */
             planned_minutes: number;
+        };
+        /** StruggledQuestion */
+        StruggledQuestion: {
+            /**
+             * Note Id
+             * Format: uuid
+             */
+            note_id: string;
+            /** Question Id */
+            question_id: string | null;
+            /** Concept Id */
+            concept_id: string | null;
+            /** Text */
+            text: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "resolved";
+            /** Concept Title */
+            concept_title: string | null;
+        };
+        /** StudiedConcept */
+        StudiedConcept: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Title */
+            title: string;
+            /** Blocks Opened */
+            blocks_opened: number;
         };
         /**
          * SubjectsBody
@@ -2552,30 +2716,6 @@ export interface components {
             choice: ("fix_root_now" | "carry_on") | null;
             /** Message */
             message: string;
-        };
-        /** WeakConcept */
-        WeakConcept: {
-            /**
-             * Concept Id
-             * Format: uuid
-             */
-            concept_id: string;
-            /** Name */
-            name: string;
-            /** Chapter */
-            chapter: string;
-            /** State */
-            state: string;
-            /** Mastery */
-            mastery: number;
-            /** Confidence */
-            confidence: number;
-            /** Evidence Count */
-            evidence_count: number;
-            /** Evidence */
-            evidence: components["schemas"]["WeakEvidence"][];
-            /** Text */
-            text: string;
         };
         /** WeakEvidence */
         WeakEvidence: {
@@ -2729,6 +2869,42 @@ export interface components {
             concept_id: string;
             /** Name */
             name: string;
+        };
+        /** WeakConcept */
+        misconception__schemas__WeakConcept: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Name */
+            name: string;
+            /** Chapter */
+            chapter: string;
+            /** State */
+            state: string;
+            /** Mastery */
+            mastery: number;
+            /** Confidence */
+            confidence: number;
+            /** Evidence Count */
+            evidence_count: number;
+            /** Evidence */
+            evidence: components["schemas"]["WeakEvidence"][];
+            /** Text */
+            text: string;
+        };
+        /** WeakConcept */
+        search__schemas__WeakConcept: {
+            /**
+             * Concept Id
+             * Format: uuid
+             */
+            concept_id: string;
+            /** Title */
+            title: string;
+            /** State */
+            state: string;
         };
     };
     responses: never;
@@ -3787,6 +3963,9 @@ export interface operations {
             query?: {
                 chapter_id?: string | null;
                 concept_id?: string | null;
+                kind?: ("explanation" | "formula" | "example" | "diagram" | "doubt" | "question") | null;
+                status?: ("open" | "resolved") | null;
+                session_id?: string | null;
             };
             header?: never;
             path?: never;
@@ -3964,6 +4143,40 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SearchResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_short_note_api_v1_sessions__session_id__short_note_get: {
+        parameters: {
+            query?: {
+                format?: "json" | "markdown";
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShortNote"];
+                    "text/markdown": unknown;
                 };
             };
             /** @description Validation Error */

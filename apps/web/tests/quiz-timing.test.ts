@@ -104,4 +104,28 @@ describe("buildQuizRun", () => {
     expect(body).toMatchObject({ idempotency_key: "key-12345678", chapter_id: "electrostatics", served: 2, finished: true });
     expect(Object.keys(body!.answers[0]).sort()).toEqual(["answer_ms", "correct", "question_id", "review_ms", "tier"]); // no text, no option index
   });
+
+  it("sends a question's text only for an answer that was wrong or very slow, never for a quick right one", () => {
+    const c = clock();
+    const q = new QuizTimer(c.now);
+    const answer = (id: string, ok: boolean, ms: number) => { q.show(id, "normal"); c.advance(ms); q.pick(ok); q.next(); };
+    answer("q-right", true, 5000);
+    answer("q-wrong", false, 5000);
+    answer("q-slow-right", true, 130_000);
+    const stems = { "q-right": "Right stem", "q-wrong": "Wrong stem", "q-slow-right": "Slow stem", "q-unused": "x" };
+    const by = Object.fromEntries(buildQuizRun(q, "electrostatics", 3, true, "key-12345678", stems)!.answers.map((a) => [a.question_id, a]));
+    expect(by["q-right"]).not.toHaveProperty("stem");
+    expect(by["q-wrong"]).toMatchObject({ stem: "Wrong stem" });
+    expect(by["q-slow-right"]).toMatchObject({ stem: "Slow stem" });
+  });
+
+  it("cuts a very long question text to what the server accepts", () => {
+    const c = clock();
+    const q = new QuizTimer(c.now);
+    q.show("q-long", "normal");
+    q.pick(false);
+    q.next();
+    const body = buildQuizRun(q, "electrostatics", 1, true, "key-12345678", { "q-long": "x".repeat(5000) });
+    expect(body!.answers[0].stem).toHaveLength(2000);
+  });
 });

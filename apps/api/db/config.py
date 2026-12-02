@@ -25,6 +25,9 @@ REVISION_STATUSES = ("pending", "done", "skipped")
 REPORT_TARGETS = ("question", "lesson_block", "explanation", "diagnosis", "other")
 REPORT_STATUSES = ("open", "reviewing", "resolved", "rejected")
 AGE_BANDS = ("under_13", "13_15", "16_17", "18_plus")
+NOTE_KINDS = ("explanation", "formula", "example", "diagram", "doubt", "question")
+NOTE_SOURCES = ("tap", "pencil", "quiz", "manual")
+NOTE_STATUSES = ("open", "resolved")
 EXPLAIN_LEVELS = ("basic", "standard", "advanced")
 EXPLAIN_VARIANTS = ("default", "simpler", "steps", "example")
 EVENT_TYPES = (
@@ -43,6 +46,8 @@ EVENT_TYPES = (
     "notes_activity",
     "quiz_answered",
     "quiz_finished",
+    "doubt_marked",
+    "short_note_generated",
 )
 
 

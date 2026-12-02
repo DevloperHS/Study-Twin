@@ -18,7 +18,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import Engine, select
+from sqlalchemy import Engine, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from behaviour.chapters import CHAPTER_BOOKS
@@ -28,6 +28,7 @@ from behaviour.schemas import Baseline, BehaviourProfile, CoverageOut, Flags
 from behaviour.store import read_chapter_events, read_student_events
 from common.auth import get_engine
 from common.errors import ApiError
+from db.models import LearningEvent
 from db.session import student_session
 from events_audit import tables as t
 from events_audit.events import (
@@ -40,6 +41,7 @@ from events_audit.events import (
 )
 from events_audit.store import record_events
 from identity_consent.deps import require_consent
+from search import struggle
 
 router = APIRouter(prefix="/api/v1", tags=["behaviour"])
 
@@ -56,6 +58,9 @@ class Strict(BaseModel):
 
 class QuizAnswerIn(Strict):
     question_id: str = Field(pattern=SLUG)
+    # The question's own text, sent only for an answer that was wrong or slow, so it can go into the student's short note.
+    # It is the app's quiz text, never anything the student typed.
+    stem: str | None = Field(default=None, max_length=2000)
     tier: str
     correct: bool
     answer_ms: int = Field(ge=0, le=MAX_QUIZ_MS)
@@ -124,9 +129,24 @@ def post_quiz_run(body: QuizRunIn, student_id: StudentId, engine: Db) -> QuizRun
                 ).scalar_one()
                 return QuizRunOut(accepted=count, duplicate=True)
             record_events(s, student_id, events)
+            _notes_for_struggled(s, student_id, body)
     except ValueError as exc:  # an event the server built did not pass its own check
         raise ApiError(422, "invalid_quiz_run", str(exc)) from None
     return QuizRunOut(accepted=len(events), duplicate=False)
+
+
+def _notes_for_struggled(s, student_id: uuid.UUID, body: QuizRunIn) -> None:
+    """A quiz question the student keeps missing (wrong twice) or took a long time on goes into their notes by itself,
+    and a later right answer marks it solved. Counted from the saved answer events, so a retried run counts once."""
+    for a in body.answers:
+        wrong = s.scalar(
+            select(func.count()).select_from(LearningEvent).where(
+                LearningEvent.student_id == student_id, LearningEvent.type == "quiz_answered",
+                LearningEvent.details["chapter_id"].astext == body.chapter_id,
+                LearningEvent.details["question_id"].astext == a.question_id,
+                LearningEvent.details["correct"].astext == "false")) or 0
+        struggle.after_quiz_answer(s, student_id, chapter_id=body.chapter_id, question_id=a.question_id, stem=a.stem,
+                                   correct=a.correct, answer_ms=a.answer_ms, wrong_count=wrong)
 
 
 @router.get("/behaviour/profile", response_model=BehaviourProfile)

@@ -42,6 +42,7 @@ from learner_model.service import apply_diagnostic, apply_topic_test, record_att
 from misconception import walk
 from misconception.beliefs import check_number_mistake, record_belief_pass, record_wrong_option
 from misconception.schemas import WalkView
+from search import struggle
 
 CONTEXT = {"diagnostic": "diagnostic", "topic_test": "topic_test", "root_check": "review"}
 
@@ -269,6 +270,8 @@ def answer(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, kind: str
     _grade_into_model(session, student_id, kind, attempt)
     _record_diagnosis(session, student_id, item, [o.id for o in question.options], key, body, result, check)
     _record_event(session, student_id, run, item, result, body)
+    struggle.after_answer(session, student_id, item.question_id, correct=result.passed,
+                          response_ms=body.response_ms)  # a struggled question lands in the notes by itself
 
     store.mark_answered(session, student_id, run.id, item.position, selected=body.selected,
                         confidence=body.confidence.value, passed=result.passed, band=band)
@@ -329,6 +332,7 @@ def skip(session: Session, student_id: uuid.UUID, run_id: uuid.UUID, body: SkipI
         raise ApiError(409, "run_finished", "This quiz is finished.")
     _require_next(items, item)
     store.skip_item(session, student_id, run.id, item.position)
+    struggle.after_skip(session, student_id, item.question_id)
     record_event(session, student_id, DiagnosticAnswered(
         type="diagnostic_answered", concept_id=item.concept_id,
         details={"source": "assessment", "kind": "diagnostic", "purpose": item.purpose, "skipped": True}))

@@ -36,6 +36,7 @@ import { TimerScreen } from "@/components/app/TimerScreen";
 import { ErrorBox, MainButton } from "@/components/app/ui";
 import { ApiError } from "@/src/lib/api";
 import { keep, kept } from "@/src/lib/offline";
+import { routerPush } from "./setup";
 
 const session = (over: Partial<S["SessionView"]> = {}): S["SessionView"] =>
   ({ id: "s1", status: "active", planned_minutes: 25, remaining_seconds: 1500, active_seconds: 0, goal: null, ...over }) as S["SessionView"];
@@ -92,6 +93,15 @@ describe("Timer: the End sheet", () => {
     m.endSession.mockResolvedValue(session({ status: "completed", active_seconds: 1500 }));
     fireEvent.click(within(sheet).getByRole("button", { name: "Yes, I finished" }));
     await waitFor(() => expect(m.endSession).toHaveBeenCalledWith("s1", "completed"));
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith("/timer/note/s1")); // the short note opens by itself
+  });
+
+  it("stopping early opens the short note too, and the button is still there if the student comes back", async () => {
+    const sheet = await openEnd();
+    m.endSession.mockResolvedValue(session({ status: "interrupted" }));
+    fireEvent.click(within(sheet).getByRole("button", { name: "No, I stopped early" }));
+    await waitFor(() => expect(routerPush).toHaveBeenCalledWith("/timer/note/s1"));
+    expect(screen.getByRole("link", { name: "See your short note" })).toHaveAttribute("href", "/timer/note/s1");
   });
 });
 
@@ -131,7 +141,7 @@ describe("Study: how the session ends", () => {
   });
 });
 
-describe("Explain sheet: Save as note", () => {
+describe("Explain sheet: Save to note", () => {
   const pick = { blockId: "b1", kind: "word" as const, start: 0, end: 5, text: "slope" };
   beforeEach(() => {
     m.explain.mockResolvedValue({ text: "The slope is the steepness.", label: "AI explanation", fallback: false, reason: null, has_numbers: false, source_block_ids: [] });
@@ -141,14 +151,14 @@ describe("Explain sheet: Save as note", () => {
     render(<ExplainSheet pick={pick} conceptId="c1" blockText={() => ""} onClose={vi.fn()} />);
     await screen.findByText("The slope is the steepness.");
     m.addNote.mockRejectedValueOnce(new ApiError(500, "server_error", "The server had a problem."));
-    fireEvent.click(screen.getByRole("button", { name: "Save as note" }));
+    fireEvent.click(screen.getByRole("button", { name: "Save to note" }));
     expect(await screen.findByText(/The server had a problem\. You can try again\./)).toBeInTheDocument();
-    const btn = screen.getByRole("button", { name: "Save as note" });
+    const btn = screen.getByRole("button", { name: "Save to note" });
     expect(btn).toBeEnabled();
     m.addNote.mockResolvedValueOnce({ id: "n1" });
     fireEvent.click(btn);
     expect(await screen.findByText("Saved to your notes.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Save as note" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Save to note" })).toBeDisabled();
     expect(m.addNote).toHaveBeenCalledTimes(2);
   });
 
@@ -315,5 +325,32 @@ describe("Settings", () => {
     await act(async () => answers[1]({ subjects: ["Chemistry"] }));
     await waitFor(() => expect(screen.getByRole("radio", { name: "Chemistry" })).toHaveAttribute("aria-checked", "true"));
     expect(localStorage.getItem("studytwin.subject")).toBe("Chemistry");
+  });
+});
+
+describe("Explain sheet: Mark as doubt", () => {
+  const pick = { blockId: "b1", kind: "line" as const, start: 0, end: 20, text: "F = k q1 q2 / r^2" };
+  beforeEach(() => {
+    m.explain.mockResolvedValue({ text: "x", label: "AI explanation", fallback: false, reason: null, has_numbers: false, source_block_ids: [] });
+    m.addNote.mockReset();
+  });
+
+  it("saves the chosen line as an open doubt with how it was chosen, once", async () => {
+    render(<ExplainSheet pick={pick} source="pencil" conceptId="c1" blockText={() => ""} onClose={vi.fn()} />);
+    await screen.findByText("x");
+    m.addNote.mockResolvedValueOnce({ id: "n1" });
+    fireEvent.click(screen.getByRole("button", { name: "Mark as doubt" }));
+    expect(await screen.findByText(/Marked as a doubt/)).toBeInTheDocument();
+    expect(m.addNote).toHaveBeenCalledWith(expect.objectContaining({ kind: "doubt", text: "F = k q1 q2 / r^2", source: "pencil", source_block_id: "b1", concept_id: "c1" }));
+    expect(screen.getByRole("button", { name: "Marked as doubt" })).toBeDisabled();
+  });
+
+  it("Save to note says the answer is AI generated", async () => {
+    render(<ExplainSheet pick={pick} conceptId="c1" blockText={() => ""} onClose={vi.fn()} />);
+    await screen.findByText("x");
+    m.addNote.mockResolvedValueOnce({ id: "n2" });
+    fireEvent.click(screen.getByRole("button", { name: "Save to note" }));
+    await screen.findByText("Saved to your notes.");
+    expect(m.addNote).toHaveBeenCalledWith(expect.objectContaining({ kind: "explanation", source: "tap", ai_generated: true }));
   });
 });

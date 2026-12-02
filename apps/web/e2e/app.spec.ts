@@ -109,7 +109,7 @@ test("lesson reader: KaTeX, tap a word to explain, labelled answer, modes, save 
   await expect(sheet.getByText(/AI explanation|Reviewed by a person/)).toBeVisible();
 
   const note = page.waitForRequest((r) => r.url().endsWith("/api/v1/notes") && r.method() === "POST");
-  await sheet.getByRole("button", { name: "Save as note" }).click();
+  await sheet.getByRole("button", { name: "Save to note" }).click();
   expect(body(await note)).toMatchObject({ text: "Imagine", concept_id: CONCEPT, kind: "explanation" });
   await expect(sheet.getByText("Saved to your notes.")).toBeVisible();
   await sheet.getByRole("button", { name: "Close" }).click();
@@ -349,7 +349,7 @@ test("bottom sheet: handle, Cancel, Escape, tap outside and drag down close it; 
   const box = (await sheet.boundingBox())!;
   expect(box.width).toBeLessThanOrEqual(390);
   expect(Math.round(box.y + box.height)).toBe(780); // sits on the bottom edge
-  for (const name of ["Simpler", "Show steps", "Give an example", "Save as note", "Report a problem", "Close"])
+  for (const name of ["Simpler", "Show steps", "Give an example", "Save to note", "Report a problem", "Close"])
     expect((await sheet.getByRole("button", { name, exact: true }).boundingBox())!.height).toBeGreaterThanOrEqual(44);
   // Tab keeps focus inside the sheet.
   for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");

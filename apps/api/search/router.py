@@ -8,18 +8,19 @@ call runs between them, so no transaction is open while the AI is called.
 from __future__ import annotations
 
 import uuid
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, Response
+from fastapi.responses import PlainTextResponse
 from sqlalchemy import Engine
 from starlette.concurrency import run_in_threadpool
 
 from common.auth import current_student_id, get_engine
-from search import notes, query
+from search import notes, query, shortnote
 from search.deps import get_embedder
 from search.embedding import Embedder
 from search.reindex import reindex_pending
-from search.schemas import NoteIn, NoteList, NoteOut, NotePatch, ResultType, SearchResponse
+from search.schemas import NoteIn, NoteKind, NoteList, NoteOut, NotePatch, NoteStatus, ResultType, SearchResponse, ShortNote
 
 router = APIRouter(prefix="/api/v1")
 
@@ -49,9 +50,11 @@ async def save_note(body: NoteIn, student_id: StudentId, engine: Db, embedder: A
 
 @router.get("/notes", response_model=NoteList)
 def list_notes(
-    student_id: StudentId, engine: Db, chapter_id: uuid.UUID | None = None, concept_id: uuid.UUID | None = None
+    student_id: StudentId, engine: Db, chapter_id: uuid.UUID | None = None, concept_id: uuid.UUID | None = None,
+    kind: NoteKind | None = None, status: NoteStatus | None = None, session_id: uuid.UUID | None = None,
 ):
-    return NoteList(notes=notes.list_notes(engine, student_id, chapter_id=chapter_id, concept_id=concept_id))
+    return NoteList(notes=notes.list_notes(engine, student_id, chapter_id=chapter_id, concept_id=concept_id,
+                                           kind=kind, status=status, session_id=session_id))
 
 
 @router.get("/notes/{note_id}", response_model=NoteOut)
@@ -96,3 +99,16 @@ async def search(
                              limit=limit, query_vector=vector)
     )
     return SearchResponse(query=q, mode="hybrid" if vector else "keyword_only", notice=notice, results=results)
+
+
+@router.get("/sessions/{session_id}/short-note", response_model=ShortNote,
+            responses={200: {"content": {"text/markdown": {}}}})
+def get_short_note(
+    session_id: uuid.UUID, student_id: StudentId, engine: Db,
+    format: Annotated[Literal["json", "markdown"], Query()] = "json",
+):
+    """One session's digest, from its events and notes by plain code (no AI). 404 for anyone else's session."""
+    digest = shortnote.short_note(engine, student_id, session_id, fmt=format)
+    if format == "markdown":
+        return PlainTextResponse(shortnote.to_markdown(digest), media_type="text/markdown; charset=utf-8")
+    return digest

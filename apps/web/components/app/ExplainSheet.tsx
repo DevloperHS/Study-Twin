@@ -37,19 +37,25 @@ export function ExplainSheet({
   pick,
   conceptId,
   blockText,
+  source = "tap",
   onClose,
 }: {
   pick: Pick;
   conceptId: string;
+  /** How the line was chosen: a tap, or the pencil. Saved with the note. */
+  source?: "tap" | "pencil";
   /** Block id → short text, to show which lesson blocks the answer came from. */
   blockText: (id: string) => string;
   onClose: () => void;
 }) {
   const [mode, setMode] = useState<Mode>("explain");
   const [res, setRes] = useState<{ key: string; data?: S["ExplainResponse"]; error?: ApiError }>({ key: "" });
-  /** Outcome of "Save as note". Only a success locks the button; after a failure the student can try again. */
+  /** Outcome of "Save to note". Only a success locks the button; after a failure the student can try again. */
   const [saved, setSaved] = useState<{ ok: boolean; text: string }>();
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<"note" | "doubt" | false>(false);
+  const [doubted, setDoubted] = useState(false);
+  /** The answer on screen is saved; asking for another mode makes a new answer that can be saved again. */
+  const [noteDone, setNoteDone] = useState(false);
   const [report, setReport] = useState(false);
   const key = JSON.stringify([pick, mode]);
   const loading = res.key !== key;
@@ -66,10 +72,25 @@ export function ExplainSheet({
     };
   }, [key, pick, mode]);
 
+  /** The running study session, if there is one, so the note shows up in that session's short note. */
+  async function sessionId(): Promise<string | null> {
+    try {
+      return (await api.currentSession()).session?.id ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  function fail(e: unknown) {
+    const err = e instanceof ApiError ? e : undefined;
+    setSaved({ ok: false, text: err?.code === "offline" ? "Saving needs internet. Try again when you are online." : `${err?.message || "Could not save the note."} You can try again.` });
+  }
+
+  /** "Save to note": the AI answer, with the line it explains. */
   async function save() {
     const d = res.data;
     if (!d || saving) return;
-    setSaving(true);
+    setSaving("note");
     setSaved(undefined);
     try {
       await api.addNote({
@@ -78,11 +99,29 @@ export function ExplainSheet({
         kind: pick.kind === "formula" || (pick.kind === "term" && /^f\d+$/.test(pick.termId)) ? "formula" : mode === "example" ? "example" : "explanation",
         source_block_id: pick.blockId,
         concept_id: conceptId,
+        source,
+        ai_generated: d.label === "AI explanation",
+        session_id: await sessionId(),
       });
+      setNoteDone(true);
       setSaved({ ok: true, text: "Saved to your notes." });
     } catch (e) {
-      const err = e instanceof ApiError ? e : undefined;
-      setSaved({ ok: false, text: err?.code === "offline" ? "Saving needs internet. Try again when you are online." : `${err?.message || "Could not save the note."} You can try again.` });
+      fail(e);
+    }
+    setSaving(false);
+  }
+
+  /** "Mark as doubt": the chosen line itself, kept as an open doubt. It does not need the explanation to have loaded. */
+  async function markDoubt() {
+    if (saving || doubted) return;
+    setSaving("doubt");
+    setSaved(undefined);
+    try {
+      await api.addNote({ text: pick.text.slice(0, 2000), kind: "doubt", source_block_id: pick.blockId, concept_id: conceptId, source, session_id: await sessionId() });
+      setDoubted(true);
+      setSaved({ ok: true, text: "Marked as a doubt. Find it in Notes under Doubts." });
+    } catch (e) {
+      fail(e);
     }
     setSaving(false);
   }
@@ -99,6 +138,7 @@ export function ExplainSheet({
             </div>
           )}
           {!loading && res.error && <ErrorBox error={res.error} />}
+          {saved && <p role="status" className={`motion-enter mt-3 font-body text-sm ${saved.ok ? "text-title" : "text-[#b42318]"}`}>{saved.text}</p>}
           {d && (
             <div className="motion-enter">
               <SourceLabel label={d.label} />
@@ -117,15 +157,15 @@ export function ExplainSheet({
                   </ul>
                 </div>
               )}
-              {saved && <p role="status" className={`motion-enter mt-3 font-body text-sm ${saved.ok ? "text-title" : "text-[#b42318]"}`}>{saved.text}</p>}
             </div>
           )}
         </div>
         <div className="mt-3 flex flex-col">
           {MODES.map((m) => (
-            <SheetItem key={m.mode} icon={ICONS[m.mode]} label={m.label} disabled={loading} pressed={mode === m.mode} onClick={() => { setSaved(undefined); setMode(m.mode); }} />
+            <SheetItem key={m.mode} icon={ICONS[m.mode]} label={m.label} disabled={loading} pressed={mode === m.mode} onClick={() => { setSaved(undefined); setNoteDone(false); setMode(m.mode); }} />
           ))}
-          <SheetItem icon={ICONS.save} label={saving ? "Saving…" : "Save as note"} disabled={!d || saving || !!saved?.ok} onClick={save} />
+          <SheetItem icon={ICONS.save} label={saving === "note" ? "Saving…" : "Save to note"} disabled={!d || !!saving || noteDone} onClick={save} />
+          <SheetItem icon={ICONS.doubt} label={saving === "doubt" ? "Saving…" : doubted ? "Marked as doubt" : "Mark as doubt"} disabled={!!saving || doubted} onClick={markDoubt} />
           <SheetItem icon={ICONS.report} label="Report a problem" disabled={!d} onClick={() => setReport(true)} />
         </div>
       </BottomSheet>

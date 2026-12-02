@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api, type S } from "@/src/lib/api";
 import { useLoad } from "@/src/lib/useLoad";
@@ -9,6 +10,7 @@ const MINUTES = [15, 25, 45, 60];
 
 /** Study timer (POST /sessions, GET /sessions/current, pause/resume/end). The server keeps the time; max 60 minutes. */
 export function TimerScreen() {
+  const router = useRouter();
   const cur = useLoad(async () => ({ ...(await api.currentSession()), at: Date.now() }), []);
   const [view, setView] = useState<{ s: S["SessionView"] | null; at: number }>();
   const s = view !== undefined ? view.s : (cur.data?.session ?? null);
@@ -31,6 +33,7 @@ export function TimerScreen() {
       else {
         setView({ s: null, at: Date.now() });
         setEnded(v);
+        router.push(`/timer/note/${v.id}`); // the session is over: show its short note
       }
     } catch (e) {
       setErr(e as ApiError);
@@ -90,6 +93,9 @@ export function TimerScreen() {
         <p role="status" className="motion-enter mb-4 font-body text-sm text-title">
           Session {ended.status === "completed" ? "finished" : "ended"}: {Math.round(ended.active_seconds / 60)} minutes of study.
         </p>
+      )}
+      {ended && !s && (
+        <div className="mb-4"><MainButton href={`/timer/note/${ended.id}`}>See your short note</MainButton></div>
       )}
       {s ? (
         <div className="motion-enter flex flex-col items-center gap-2 py-6">

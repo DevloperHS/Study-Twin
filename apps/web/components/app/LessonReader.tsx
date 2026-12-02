@@ -173,6 +173,7 @@ export function LessonReader({ conceptId }: { conceptId: string }) {
         <ExplainSheet
           pick={ask}
           conceptId={conceptId}
+          source={pen ? "pencil" : "tap"}
           blockText={(id) => {
             const b = blocks.find((x) => x.id === id);
             return b ? `Block ${b.position}: ${b.body.slice(0, 48)}${b.body.length > 48 ? "…" : ""}` : "Lesson block";
@@ -309,18 +310,23 @@ function highlight(pick: Pick, b: S["BlockOut"]): Hl | undefined {
   return { start: pick.start, end: pick.end };
 }
 
-/** lesson_block_opened, once per block, when at least half of it has been on screen. */
+/** lesson_block_opened, once per block, when at least half of it has been on screen. It carries the running study
+ * session (if any), so the session's short note can say what was studied. */
 function useBlockOpenedEvents(conceptId: string, blocks: S["BlockOut"][]) {
   const seen = useRef(new Set<string>());
   useEffect(() => {
     if (!blocks.length || typeof IntersectionObserver === "undefined") return;
+    const session = Promise.resolve()
+      .then(() => api.currentSession())
+      .then((r) => r.session?.id ?? null)
+      .catch(() => null);
     const io = new IntersectionObserver(
       (es) =>
         es.forEach((e) => {
           const id = (e.target as HTMLElement).dataset.block!;
           if (e.isIntersecting && !seen.current.has(id)) {
             seen.current.add(id);
-            sendEvent({ type: "lesson_block_opened", concept_id: conceptId, details: { block_id: id } });
+            void session.then((sid) => sendEvent({ type: "lesson_block_opened", concept_id: conceptId, ...(sid ? { session_id: sid } : {}), details: { block_id: id } }));
           }
         }),
       { threshold: 0.5 },

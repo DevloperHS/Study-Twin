@@ -91,7 +91,7 @@ export function QuizScreen({
   useEffect(() => {
     flush.current = (finished: boolean) => {
       if (sent.current || !timer.current) return;
-      const body = buildQuizRun(timer.current, slug, questions.length, finished);
+      const body = buildQuizRun(timer.current, slug, questions.length, finished, undefined, Object.fromEntries(questions.map((x) => [x.id, x.stem])));
       if (!body) return;
       sent.current = true;
       void sendQuizRun(body, send);

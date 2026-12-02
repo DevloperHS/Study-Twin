@@ -5,22 +5,24 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import Engine, insert, select, update
+from datetime import UTC, datetime, timedelta
+
+from sqlalchemy import Engine, func, insert, select, update
 from sqlalchemy.orm import Session
 
 from common.errors import ApiError
 from content_topic.chapters import get_chapter
 from content_topic.ids import chapter_uuid
-from db.models import Concept, LessonBlock, SavedNote
+from db.models import Concept, LessonBlock, Question, SavedNote, StudySession
 from db.scope import scoped
 from db.session import student_session
 from events_audit import record_event
-from events_audit.events import NoteSaved
+from events_audit.events import DoubtMarked, NoteSaved
 from llm import contains_personal_data
-from search.schemas import NoteIn, NoteOut, NotePatch
+from search.schemas import STATUS_KINDS, NoteIn, NoteKind, NoteOut, NotePatch, NoteStatus
 
-BLOCK_KIND_TO_NOTE_KIND = {"formula": "formula", "diagram": "diagram"}
 LIST_LIMIT = 500
+MAX_NOTES_PER_DAY = 200  # new notes in any 24 hours, per student
 PENDING_SCAN = 200
 
 
@@ -32,7 +34,8 @@ def _columns():
     return (
         SavedNote.id, SavedNote.source_block_id, SavedNote.concept_id, SavedNote.selected_text,
         SavedNote.note_text, SavedNote.created_at, SavedNote.embedding.is_not(None).label("has_embedding"),
-        Concept.subject, Concept.chapter, LessonBlock.kind.label("block_kind"),
+        SavedNote.kind, SavedNote.source, SavedNote.status, SavedNote.ai_generated, SavedNote.question_id,
+        SavedNote.session_id, Concept.subject, Concept.chapter,
     )
 
 
@@ -40,7 +43,6 @@ def _select(student_id: uuid.UUID):
     stmt = (
         select(*_columns()).select_from(SavedNote)
         .outerjoin(Concept, Concept.id == SavedNote.concept_id)  # row-level security hides unapproved concepts
-        .outerjoin(LessonBlock, LessonBlock.id == SavedNote.source_block_id)
     )
     return scoped(stmt, SavedNote, student_id)
 
@@ -55,7 +57,8 @@ def _view(row) -> NoteOut:
     return NoteOut(
         id=row.id, source_block_id=row.source_block_id, concept_id=row.concept_id,
         chapter_id=chapter_uuid(row.subject, row.chapter) if row.subject else None,
-        kind=BLOCK_KIND_TO_NOTE_KIND.get(row.block_kind, "explanation"),
+        kind=row.kind, source=row.source, status=row.status, ai_generated=row.ai_generated,
+        question_id=row.question_id, session_id=row.session_id,
         text=row.selected_text, note=row.note_text, created_at=row.created_at,
         embedding_status=status, embedding_pending=status == "pending",
     )
@@ -88,18 +91,71 @@ def _source(session: Session, body: NoteIn) -> uuid.UUID | None:
     return concept_id
 
 
+def _check_session(session: Session, student_id: uuid.UUID, session_id: uuid.UUID | None) -> None:
+    if session_id is None:
+        return
+    found = session.scalar(scoped(select(StudySession.id).where(StudySession.id == session_id),
+                                  StudySession, student_id))
+    if found is None:
+        raise ApiError(422, "unknown_session", "That study session was not found.")
+
+
+def _question_concept(session: Session, question_id: uuid.UUID | None) -> uuid.UUID | None:
+    """A question note points at an approved question and takes its concept. No answer key is read."""
+    if question_id is None:
+        return None
+    concept_id = session.scalar(select(Question.concept_id).where(Question.id == question_id,
+                                                                  Question.status == "approved"))
+    if concept_id is None:
+        raise ApiError(422, "unknown_question", "That question is not available.")
+    return concept_id
+
+
+def _check_daily_cap(session: Session, student_id: uuid.UUID) -> None:
+    since = datetime.now(UTC) - timedelta(hours=24)
+    made = session.scalar(scoped(select(func.count()).select_from(SavedNote), SavedNote, student_id)
+                          .where(SavedNote.created_at >= since))
+    if made >= MAX_NOTES_PER_DAY:
+        raise ApiError(429, "too_many_notes", "You have saved a lot of notes today. Try again tomorrow.")
+
+
+def _kind(session: Session, body: NoteIn) -> str:
+    """A plain explanation saved from a formula or diagram block keeps that block's kind, as before."""
+    if body.kind == "explanation" and body.source_block_id:
+        block_kind = session.scalar(select(LessonBlock.kind).where(LessonBlock.id == body.source_block_id))
+        if block_kind in ("formula", "diagram"):
+            return block_kind
+    return body.kind
+
+
 def create_note(engine: Engine, student_id: uuid.UUID, body: NoteIn) -> NoteOut:
     with student_session(engine, student_id) as session:
         concept_id = _source(session, body)
+        question_concept = _question_concept(session, body.question_id)
+        concept_id = concept_id or question_concept
+        _check_session(session, student_id, body.session_id)
+        if body.kind == "question":  # one note per student and question: saving it again returns the first one
+            existing = session.scalar(scoped(select(SavedNote.id), SavedNote, student_id)
+                                      .where(SavedNote.kind == "question", SavedNote.question_id == body.question_id))
+            if existing is not None:
+                return _view(session.execute(_select(student_id).where(SavedNote.id == existing)).one())
+        _check_daily_cap(session, student_id)
+        kind = _kind(session, body)
         note_id = session.scalar(
             insert(SavedNote).returning(SavedNote.id).values(
                 student_id=student_id, source_block_id=body.source_block_id, concept_id=concept_id,
-                selected_text=body.text, note_text=body.note,
+                selected_text=body.text, note_text=body.note, kind=kind, source=body.source,
+                status=body.status, ai_generated=body.ai_generated, question_id=body.question_id,
+                session_id=body.session_id,
             )
         )
         # No note id in the details: a uuid ending in 12 digits reads as a phone number to the privacy guard.
         record_event(session, student_id, NoteSaved(type="note_saved", concept_id=concept_id,
-                                                    details={"kind": body.kind}))
+                                                    session_id=body.session_id, details={"kind": kind}))
+        if kind == "doubt":  # ids and counts only: the selected line is never put in an event
+            record_event(session, student_id, DoubtMarked(
+                type="doubt_marked", concept_id=concept_id, session_id=body.session_id,
+                details={"source": body.source}))
         return _view(session.execute(_select(student_id).where(SavedNote.id == note_id)).one())
 
 
@@ -113,10 +169,17 @@ def get_note(engine: Engine, student_id: uuid.UUID, note_id: uuid.UUID) -> NoteO
 
 def list_notes(
     engine: Engine, student_id: uuid.UUID, *, chapter_id: uuid.UUID | None = None,
-    concept_id: uuid.UUID | None = None,
+    concept_id: uuid.UUID | None = None, kind: NoteKind | None = None, status: NoteStatus | None = None,
+    session_id: uuid.UUID | None = None,
 ) -> list[NoteOut]:
     with student_session(engine, student_id) as session:
         stmt = _select(student_id)
+        if kind:
+            stmt = stmt.where(SavedNote.kind == kind)
+        if status:
+            stmt = stmt.where(SavedNote.status == status)
+        if session_id:
+            stmt = stmt.where(SavedNote.session_id == session_id)
         if concept_id:
             stmt = stmt.where(SavedNote.concept_id == concept_id)
         if chapter_id:
@@ -130,15 +193,24 @@ def list_notes(
 
 def edit_note(engine: Engine, student_id: uuid.UUID, note_id: uuid.UUID, patch: NotePatch) -> NoteOut:
     """Changes the text and drops the old vector in the same statement: a stale vector never survives."""
-    values = {"embedding": None}
+    values: dict = {}
+    if patch.text is not None or patch.note is not None:
+        values["embedding"] = None  # the words changed; a status change alone keeps the vector
     if patch.text is not None:
         values["selected_text"] = patch.text
     if patch.note is not None:
         values["note_text"] = patch.note
+    if patch.status is not None:
+        values["status"] = patch.status
     with student_session(engine, student_id) as session:
-        found = session.scalar(scoped(update(SavedNote), SavedNote, student_id)
-                               .where(SavedNote.id == note_id).values(**values).returning(SavedNote.id))
+        stmt = scoped(update(SavedNote), SavedNote, student_id).where(SavedNote.id == note_id)
+        if patch.status is not None:
+            stmt = stmt.where(SavedNote.kind.in_(STATUS_KINDS))
+        found = session.scalar(stmt.values(**values).returning(SavedNote.id))
         if found is None:
+            exists = session.scalar(scoped(select(SavedNote.id), SavedNote, student_id).where(SavedNote.id == note_id))
+            if exists is not None:  # it is there, but is not a doubt or a question
+                raise ApiError(422, "no_status", "Only doubt and question notes have a status.")
             raise _not_found()
         return _view(session.execute(_select(student_id).where(SavedNote.id == note_id)).one())
 

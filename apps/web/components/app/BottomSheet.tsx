@@ -159,5 +159,7 @@ export const ICONS = {
   example: ic("M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"),
   explain: ic("M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"),
   save: ic("M6 3h12v18l-6-4-6 4z"),
+  doubt: ic("M4 4h16v12H9l-5 4zM12 8.5v3M12 13.5h.01"),
   report: ic("M5 21V4M5 4h11l-2 4 2 4H5"),
+  download: ic("M12 4v11M7 11l5 5 5-5M5 20h14"),
 };

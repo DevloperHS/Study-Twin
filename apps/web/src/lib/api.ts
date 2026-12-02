@@ -16,6 +16,8 @@ import { accessToken, resetSession, SessionError } from "./session";
 export type S = components["schemas"];
 export type SubjectName = "Physics" | "Chemistry" | "Maths" | "Biology";
 /** `mode` and `level` have server defaults (explain, standard). */
+/** `note`, `source` and `ai_generated` have server defaults ("", manual, false). */
+export type NoteBody = Omit<S["NoteIn"], "note" | "source" | "ai_generated"> & Partial<Pick<S["NoteIn"], "note" | "source" | "ai_generated">>;
 export type ExplainBody = Omit<S["ExplainRequest"], "mode" | "level"> & Partial<Pick<S["ExplainRequest"], "mode" | "level">>;
 
 export class ApiError extends Error {
@@ -134,6 +136,25 @@ export async function request<T>(method: string, path: string, body?: unknown, q
   return (await res.json()) as T;
 }
 
+/** GET that answers plain text (the Markdown export). Same sign-in, offline and error handling as `request`. */
+async function requestText(path: string, query?: Query): Promise<string> {
+  if (isOffline()) throw new ApiError(0, "offline", "You're offline. This needs internet.");
+  let token: string;
+  try {
+    token = await accessToken();
+  } catch {
+    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
+  }
+  let res: Response;
+  try {
+    res = await fetch(BASE + path + qs(query), { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  } catch {
+    throw new ApiError(0, "offline", "Could not reach the server. Check your internet and try again.");
+  }
+  if (!res.ok) throw await parseError(res);
+  return res.text();
+}
+
 const get = <T>(p: string, q?: Query) => request<T>("GET", p, undefined, q);
 const post = <T>(p: string, b?: unknown) => request<T>("POST", p, b ?? {});
 const put = <T>(p: string, b: unknown) => request<T>("PUT", p, b);
@@ -172,11 +193,15 @@ export const api = {
   explain: (body: ExplainBody) => post<S["ExplainResponse"]>("/explain", body),
 
   /* ---------------- notes & search ---------------- */
-  addNote: (body: S["NoteIn"]) => post<S["NoteOut"]>("/notes", body),
-  notes: (q?: { chapter_id?: string; concept_id?: string }) => get<S["NoteList"]>("/notes", q),
+  addNote: (body: NoteBody) => post<S["NoteOut"]>("/notes", body),
+  notes: (q?: { chapter_id?: string; concept_id?: string; kind?: S["NoteOut"]["kind"]; status?: "open" | "resolved"; session_id?: string }) => get<S["NoteList"]>("/notes", q),
   note: (id: string) => get<S["NoteOut"]>(`/notes/${enc(id)}`),
   editNote: (id: string, body: S["NotePatch"]) => patch<S["NoteOut"]>(`/notes/${enc(id)}`, body),
   deleteNote: (id: string) => del<void>(`/notes/${enc(id)}`),
+  /** One study session's short note, built by the API from that session's events and notes (no AI). */
+  shortNote: (sessionId: string) => get<S["ShortNote"]>(`/sessions/${enc(sessionId)}/short-note`),
+  /** The same note as Markdown text, for the Export button. */
+  shortNoteMarkdown: (sessionId: string) => requestText(`/sessions/${enc(sessionId)}/short-note`, { format: "markdown" }),
   search: (q: { q: string; subject?: string; chapter_id?: string; type?: string; limit?: number }) => get<S["SearchResponse"]>("/search", q),
 
   /* ---------------- revision ---------------- */
