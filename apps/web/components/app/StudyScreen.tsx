@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useNotesSignals } from "@/src/behaviour/useNotesSignals";
@@ -41,7 +42,24 @@ export function StudyScreen({ slug, title, src }: { slug: string; title: string;
   if (run) return <Studying title={title} src={src} run={run} onDone={(o) => router.replace(`/study/${slug}/quiz?time=${o}`)} />;
 
   return (
-    <Screen title={title} back="/home">
+    <Screen
+      title={title}
+      back="/home"
+      footer={
+        <div className="flex justify-end">
+          <Link
+            href="/notes"
+            aria-label="Notes"
+            className="press flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-brand shadow-[0_3px_10px_rgba(0,0,0,0.18)] outline-offset-4 focus-visible:outline-3 focus-visible:outline-brand"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+              <path d="M14 3v5h5M9 13h6M9 17h4" />
+            </svg>
+          </Link>
+        </div>
+      }
+    >
       <div className="flex min-h-full flex-col items-center justify-center px-2 py-8 text-center">
         <h2 className="font-display text-[26px] leading-8 font-bold text-title">How long do you want to study?</h2>
         <p className="mt-3 font-body text-[15px] leading-6 text-muted">Tap a time. The notes open with a timer.</p>
