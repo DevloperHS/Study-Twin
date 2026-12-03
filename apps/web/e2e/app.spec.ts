@@ -325,6 +325,16 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   await s.check();
 });
 
+test("study: the notes icon at the bottom of the time picker opens the notes page", async ({ page }) => {
+  const s = await setup(page);
+  await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
+  await page.goto("/study/magnetism");
+  await expect(page.getByText("How long do you want to study?")).toBeVisible();
+  await page.getByRole("link", { name: "Notes" }).click();
+  await expect(page).toHaveURL(/\/notes$/);
+  await s.check();
+});
+
 test("study: Finish now ends the session as interrupted and opens the quiz", async ({ page }) => {
   await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
