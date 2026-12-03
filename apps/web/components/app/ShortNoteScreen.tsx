@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api } from "@/src/lib/api";
 import { saveFile } from "@/src/lib/download";
@@ -12,6 +12,9 @@ import { Card, Chip, Empty, ErrorBox, Loading, MainButton, Screen, SecondaryButt
 /** "Your short note": one study session on one screen (GET /sessions/{id}/short-note), with Edit, Export and Done. */
 export function ShortNoteScreen({ sessionId }: { sessionId: string }) {
   const router = useRouter();
+  // After a chapter study session the note comes first and "Start quiz" goes on (?next=). Only quiz pages of this app are allowed.
+  const nextParam = useSearchParams().get("next");
+  const next = nextParam && /^\/study\/[\w-]+\/quiz(\?[\w=&]*)?$/.test(nextParam) ? nextParam : undefined;
   const note = useLoad(() => api.shortNote(sessionId), [sessionId]);
   const [busy, setBusy] = useState<"markdown" | "pdf">();
   const [menu, setMenu] = useState(false);
@@ -98,7 +101,7 @@ export function ShortNoteScreen({ sessionId }: { sessionId: string }) {
         <div className="flex flex-col gap-2">
           <div className="flex gap-2">
             <SecondaryButton onClick={() => router.push("/notes")}>Edit</SecondaryButton>
-            <MainButton href="/home">Done</MainButton>
+            <MainButton href={next ?? "/home"}>{next ? "Start quiz" : "Done"}</MainButton>
           </div>
         </div>
       }

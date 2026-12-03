@@ -15,7 +15,7 @@ export type StudyOutcome = "completed" | "early" | "unsaved" | "failed";
 
 /**
  * Chapter study: tap a time (15 min, 25 min or 1 hour) → the notes open with a timer (POST /sessions; the server keeps the time) →
- * when time is up the session ends as completed, with "Finish now" as interrupted, and the quiz opens.
+ * when time is up the session ends as completed, with "Finish now" as interrupted, and the session's short note opens, then the quiz.
  * Leaving the notes another way (Back) ends the server session as interrupted, so none is left running.
  */
 export function StudyScreen({ slug, title, src }: { slug: string; title: string; src: string }) {
@@ -39,7 +39,13 @@ export function StudyScreen({ slug, title, src }: { slug: string; title: string;
     setBusy(false);
   }
 
-  if (run) return <Studying title={title} src={src} run={run} onDone={(o) => router.replace(`/study/${slug}/quiz?time=${o}`)} />;
+  // The study session is over: its short note opens first (when the time was saved), then "Start quiz" goes on to the quiz.
+  function finished(o: StudyOutcome) {
+    const quiz = `/study/${slug}/quiz?time=${o}`;
+    router.replace(run?.id && (o === "completed" || o === "early") ? `/timer/note/${run.id}?next=${encodeURIComponent(quiz)}` : quiz);
+  }
+
+  if (run) return <Studying title={title} src={src} run={run} onDone={finished} />;
 
   return (
     <Screen

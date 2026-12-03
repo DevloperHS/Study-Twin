@@ -300,6 +300,7 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   const s = await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
   await page.route(THREE, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
+  await page.route("**/api/v1/sessions/*/short-note", (r) => r.fulfill({ status: 200, json: { session_id: "s1", minutes: 5, studied: [], explained: [], doubts: [], struggled_questions: [], weak_concepts: [], due_next: [] } }));
   await page.clock.install();
   await page.goto("/home");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Physics");
@@ -319,6 +320,9 @@ test("home shows only chapters; a chapter → pick a time → notes with a timer
   const end = page.waitForRequest((r) => /\/api\/v1\/sessions\/[^/]+\/end$/.test(r.url()));
   await page.clock.fastForward("25:05");
   expect(body(await end)).toEqual({ outcome: "completed" });
+  await expect(page).toHaveURL(/\/timer\/note\/[^/?]+\?next=/); // the session's short note opens first, not the quiz
+  await expect(page.getByRole("heading", { name: "Your short note" })).toBeVisible();
+  await page.getByRole("link", { name: "Start quiz" }).click();
   await expect(page).toHaveURL(/\/study\/electrostatics\/quiz\?time=completed$/);
   await expect(page.getByText("Time is up. Your study time was saved.")).toBeVisible();
   await expect(page.getByText(/^Question 1 of \d+/)).toBeVisible();
@@ -339,11 +343,15 @@ test("study: Finish now ends the session as interrupted and opens the quiz", asy
   await setup(page);
   await page.addInitScript(() => localStorage.setItem("studytwin.subject", "Physics"));
   await page.route(THREE, (r) => r.fulfill({ path: "e2e/fixtures/three.min.js", contentType: "text/javascript" }));
+  await page.route("**/api/v1/sessions/*/short-note", (r) => r.fulfill({ status: 200, json: { session_id: "s1", minutes: 5, studied: [], explained: [], doubts: [], struggled_questions: [], weak_concepts: [], due_next: [] } }));
   await page.goto("/study/magnetism");
   await page.getByRole("button", { name: "Start 25 minutes" }).click();
   const end = page.waitForRequest((r) => /\/api\/v1\/sessions\/[^/]+\/end$/.test(r.url()));
   await page.getByRole("button", { name: "Finish now" }).click();
   expect(body(await end)).toEqual({ outcome: "interrupted" }); // ending early is not a completed session
+  await expect(page).toHaveURL(/\/timer\/note\/[^/?]+\?next=/); // the session's short note opens first, not the quiz
+  await expect(page.getByRole("heading", { name: "Your short note" })).toBeVisible();
+  await page.getByRole("link", { name: "Start quiz" }).click();
   await expect(page).toHaveURL(/\/study\/magnetism\/quiz\?time=early$/);
   await expect(page.getByText("You finished early. Your study time so far was saved.")).toBeVisible();
   // One question at a time: pick an option, see whether it was right and why, then go on.

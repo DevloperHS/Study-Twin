@@ -7,7 +7,7 @@ vi.mock("@/src/lib/api", async (orig) => {
   const real = await orig<typeof import("@/src/lib/api")>();
   return { ...real, api: m };
 });
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), usePathname: () => "/timer/note/s1" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), back: vi.fn() }), useSearchParams: () => new URLSearchParams(), usePathname: () => "/timer/note/s1" }));
 
 import { ShortNoteScreen } from "@/components/app/ShortNoteScreen";
 
