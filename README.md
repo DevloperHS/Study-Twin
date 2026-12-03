@@ -267,6 +267,7 @@ Generated content is marked `checks_passed`. It becomes visible to students only
 ## Documentation
 
 - [Product requirements (PRD v7)](docs/PRD-v7.md)
+- [Architecture](docs/ARCHITECTURE.md): how the web app, API, database and AI fit together
 - [Per-component specs](docs/specs/) with routes, JSON shapes and design notes
 - [Blockers and owner tasks](BLOCKERS.md) and [build status](STATUS.md)
 - [Competitor analysis](docs/competitor.md) (working draft)
