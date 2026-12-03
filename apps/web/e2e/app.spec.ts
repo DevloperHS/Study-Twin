@@ -221,6 +221,14 @@ test("study timer: start with a goal, pause, resume, end", async ({ page }) => {
   await s.check();
 });
 
+test("study timer: the notes icon opens the notes page", async ({ page }) => {
+  const s = await setup(page);
+  await page.goto("/timer");
+  await page.getByRole("link", { name: "Notes" }).click();
+  await expect(page).toHaveURL(/\/notes$/);
+  await s.check();
+});
+
 test("settings: subject, question frequency, export and delete confirm", async ({ page }) => {
   const s = await setup(page);
   await page.goto("/settings");
