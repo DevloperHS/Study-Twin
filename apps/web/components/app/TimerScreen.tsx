@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApiError, api, type S } from "@/src/lib/api";
@@ -65,6 +66,11 @@ export function TimerScreen() {
     <Screen
       title="Study timer"
       back="/home"
+      right={
+        <Link href="/notes" aria-label="Notes" className="press flex size-12 shrink-0 items-center justify-center rounded-full text-xl outline-offset-[-6px] focus-visible:outline-3 focus-visible:outline-brand">
+          <span aria-hidden="true">📝</span>
+        </Link>
+      }
       footer={
         s ? (
           <div className="flex gap-2">
