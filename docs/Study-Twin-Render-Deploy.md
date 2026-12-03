@@ -9,7 +9,7 @@ Ye guide repo owner (`DevloperHS`) ya deploy karne wale ke liye hai.
 - Database/Auth: Supabase project `study-material`
 - Config: root mein `render.yaml` (push ho chuki hai, commit `7af98ac`)
 
-> **Note:** `render.yaml` code files dekhe bina likhi gayi thi. `app.main:app` aur env variable names assumptions hain. Step 1 se pehle confirm karein.
+> **Note:** `render.yaml` code files dekhe bina likhi gayi thi. `env variable names assumptions hain (start command ab `app:app` hai, kyunki API ki file `apps/api/app.py` hai). Step 1 se pehle confirm karein.
 
 ## 1. Deploy se pehle check
 
@@ -67,7 +67,7 @@ Rules:
 | `password authentication failed` | Galat password/username, ya special characters | Pooler string dobara copy karein; password ke `@ # %` ko URL-encode karein |
 | `Could not parse SQLAlchemy URL` / driver error | URL prefix code ke driver se match nahi | Code ke hisaab se `postgresql://`, `postgresql+psycopg://` ya `postgresql+asyncpg://` |
 | Alembic `invalid interpolation syntax` | URL mein `%` | `alembic/env.py` mein URL set karte waqt `%` ko `%%` karein |
-| `Could not import module "app.main"` | Start command ka path galat | Section 1 se sahi path nikalein |
+| `Could not import module "app.main"` | Start command mein `app.main:app` tha, sahi `app:app` hai (file `apps/api/app.py`) | `render.yaml` mein `uvicorn app:app` rakhein |
 | `uv sync --frozen` fail | `uv.lock` missing ya purani | `uv lock` chala kar commit karein; uv workspace ho to Root Directory aur commands adjust karein |
 | `uvicorn` ya `alembic` not found | Dependency list mein nahi | `apps/api` mein `uv add uvicorn alembic`, phir commit |
 | Python version error | Version mismatch | `apps/api/.python-version` ya `PYTHON_VERSION` env (poora version, jaise `3.12.8`) set karein |

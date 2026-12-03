@@ -5,13 +5,21 @@ services:
     plan: free
     rootDir: apps/api
     buildCommand: uv sync --frozen
-    startCommand: uv run alembic upgrade head && uv run uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    startCommand: uv run alembic upgrade head && uv run uvicorn app:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APP_DATABASE_URL
+        sync: false
+      - key: APP_DB_PASSWORD
+        sync: false
+      - key: ANON_ID_SALT
+        generateValue: true
+      - key: GEMINI_API_KEY
         sync: false
 
   - type: web
