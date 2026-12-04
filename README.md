@@ -1,21 +1,41 @@
-# Study Twin
+<p align="center">
+  <img src="docs/assets/logo.png" alt="Study Twin logo" width="120">
+</p>
 
-**Learn forward, fix backward.** A study app for JEE and NEET aspirants that keeps a memory of every concept you learn, finds the real cause of your mistakes, and brings weak concepts back at the right time while you keep moving ahead.
+<h1 align="center">Study Twin</h1>
 
-![Status](https://img.shields.io/badge/status-prototype-orange)
-![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white)
-![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?logo=sqlalchemy&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![pgvector](https://img.shields.io/badge/pgvector-HNSW-336791)
-![Google Gemini](https://img.shields.io/badge/Google%20Gemini-free%20tier-4285F4?logo=googlegemini&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-pytest%20%2B%20Hypothesis-0A9EDC?logo=pytest&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-PWA-000000?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-45ba4b?logo=playwright&logoColor=white)
+<p align="center"><b>Learn forward, fix backward.</b> A study app for JEE and NEET aspirants that keeps a memory of every concept you learn, finds the real cause of your mistakes, and brings weak concepts back at the right time while you keep moving ahead.</p>
+
+<p align="center">
+  <a href="https://study-twin-web-x7zm.onrender.com/"><b>Live app</b></a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#getting-started">Run it locally</a> ·
+  <a href="docs/PRD-v7.md">Product spec</a> ·
+  <a href=".kiro/specs/">Kiro specs</a>
+</p>
+
+> The live app runs on a free tier, so the first request after a quiet period can take up to a minute to wake. Open it on a phone, or a phone-sized window.
+
+<p align="center">
+
+![Status](https://img.shields.io/badge/status-prototype-orange) ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![Pydantic](https://img.shields.io/badge/Pydantic-v2-E92063?logo=pydantic&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.0-D71F00?logo=sqlalchemy&logoColor=white) ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white) ![pgvector](https://img.shields.io/badge/pgvector-HNSW-336791) ![Google Gemini](https://img.shields.io/badge/Google%20Gemini-free%20tier-4285F4?logo=googlegemini&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white) ![Tests](https://img.shields.io/badge/tests-pytest%20%2B%20Hypothesis-0A9EDC?logo=pytest&logoColor=white) ![Next.js](https://img.shields.io/badge/Next.js-PWA-000000?logo=nextdotjs&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white) ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-06B6D4?logo=tailwindcss&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-45ba4b?logo=playwright&logoColor=white)
+
+</p>
+
+## Contents
+
+- [Description](#description)
+- [Screenshots](#screenshots)
+- [How it works](#how-it-works)
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Documentation](#documentation)
+- [Built with Kiro and submission checklist](#built-with-kiro-and-submission-checklist)
+- [Final thoughts](#final-thoughts)
+- [License](#license)
+
 
 ---
 
@@ -51,6 +71,40 @@ Assess -> Overview -> Learn -> Interact -> Test -> Diagnose -> Revise -> Progres
 The AI never grades, never changes a score and never decides mastery. If it is slow or out of quota, the app shows the written lesson explanation.
 
 The full product spec is in [docs/PRD-v7.md](docs/PRD-v7.md).
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/assets/05-home.png" alt="Home with Due today"><br><sub>Home, with what is due today</sub></td>
+    <td align="center"><img src="docs/assets/09-lesson.png" alt="Lesson reader"><br><sub>Lesson reader</sub></td>
+    <td align="center"><img src="docs/assets/10-explain-sheet.png" alt="Select to explain"><br><sub>Select any text to explain it</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/assets/13-root-cause.png" alt="Root-cause walk"><br><sub>Root-cause walk</sub></td>
+    <td align="center"><img src="docs/assets/14-notes.png" alt="Notes"><br><sub>Notes and doubts</sub></td>
+    <td align="center"><img src="docs/assets/19-notes-book-magnetism.png" alt="Interactive notes book"><br><sub>Interactive notes book</sub></td>
+  </tr>
+</table>
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    P["Phone-first web app<br/>Next.js PWA"] -->|"Bearer token"| A["API<br/>FastAPI"]
+    S["Supabase Auth"] -->|"signs the token"| P
+    A --> C["core: BKT, forgetting,<br/>root-cause walk (plain code)"]
+    A --> D[("PostgreSQL + pgvector<br/>row-level security")]
+    A -->|"LLMClient"| G["Gemini<br/>explains approved text only"]
+    B["Content pipeline<br/>validate, generate, check"] --> R{"A person approves"}
+    R --> D
+```
+
+More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -172,13 +226,15 @@ uv run --env-file ../../.env alembic upgrade head
 > phone sends the run in the background) and the tailoring has nothing to work from. Check where you are, and move up:
 >
 > ```bash
-> uv run --env-file ../../.env alembic current    # should print 0016 (head)
+> uv run --env-file ../../.env alembic current    # should print 0018 (head)
 > uv run --env-file ../../.env alembic upgrade head
 > ```
 >
 > `0014` and `0015` are the Session Short Note (`0015` lets a struggled chapter-quiz question be saved too): doubt and question notes, their status and where they came from, and the
 > `doubt_marked` and `short_note_generated` events. It only adds columns, indexes and checks, and never removes data. Without
 > it, saving a note or opening a short note fails.
+>
+> `0017` and `0018` fix search by meaning on Supabase, where the pgvector operators live in the `extensions` schema: `0017` puts it on the app role's search path and `0018` gives the app role `USAGE` on it. Without them `GET /search` answers HTTP 500. Both can be run again.
 >
 > `0016` adds the grading lookup function `answer_key_for()`. It used to be a second migration numbered `0009`, which alembic
 > could not run (two heads: `alembic upgrade head` refused), so some databases never got the function and answering a
@@ -275,6 +331,21 @@ Generated content is marked `checks_passed`. It becomes visible to students only
 
 ---
 
+## Built with Kiro and submission checklist
+
+Each component was written spec first. The specs and the steering notes are in [`.kiro/`](.kiro/) at the root of the repository: [`.kiro/specs/`](.kiro/specs/) has one spec per component (requirements, design, tasks) and [`.kiro/steering/`](.kiro/steering/) holds the product rules, the tech choices and the folder layout. The same specs are also in [docs/specs/](docs/specs/).
+
+| Requirement | Where |
+|---|---|
+| Public GitHub repository | this repository |
+| Open source license, visible in the About section | [MIT](LICENSE) |
+| `/.kiro` directory at the root, not in `.gitignore` | [`.kiro/`](.kiro/) |
+| Two separate folders for the two apps | [`apps/api`](apps/api) and [`apps/web`](apps/web) |
+| Source, assets and instructions to run it | [Getting started](#getting-started) |
+| Working app to try | [study-twin-web-x7zm.onrender.com](https://study-twin-web-x7zm.onrender.com/) |
+
+---
+
 ## Final thoughts
 
 Study Twin is a working **prototype**. The backend and the phone-first web app are built and tested end to end against a real database: the learner model, assessment, diagnosis, revision, explanations, notes and search, with more than 1,000 backend tests and over 200 browser tests.
@@ -294,8 +365,6 @@ Study Twin is a working **prototype**. The backend and the phone-first web app a
 - Claims about learning gain are deliberately absent. They need real students to be measured first.
 
 **Next steps:** generate and review the remaining chapters, set up Supabase, test on real phones, and deploy.
-
-**License:** not chosen yet.
 
 ---
 
