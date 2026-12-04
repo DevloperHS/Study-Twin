@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins, Roboto } from "next/font/google";
 import { Suspense } from "react";
+import { InstallBanner } from "@/components/InstallBanner";
 import { RegisterServiceWorker } from "@/components/RegisterServiceWorker";
 import { RouteFocus } from "@/components/RouteFocus";
 import "katex/dist/katex.min.css";
@@ -25,7 +26,10 @@ export const metadata: Metadata = {
   description: "Learn forward, fix backward. A study companion for JEE and NEET.",
   applicationName: "Study Twin",
   appleWebApp: { capable: true, title: "Study Twin", statusBarStyle: "default" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [{ url: "/icons/icon.svg", type: "image/svg+xml" }],
+    apple: "/icons/apple-touch-icon.png",
+  },
 };
 
 export const viewport: Viewport = {
@@ -40,6 +44,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${poppins.variable} ${roboto.variable} antialiased`}>
       <body>
         {children}
+        <InstallBanner />
         <RegisterServiceWorker />
         {/* usePathname suspends on routes whose params are only known at request time (cacheComponents). */}
         <Suspense fallback={null}>
