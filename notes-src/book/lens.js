@@ -104,7 +104,7 @@
  pill.addEventListener('contextmenu',function(e){e.preventDefault()});
  pill.querySelector('.pa').addEventListener('click',function(){var a=this;if(!pillSel||a.disabled)return;var id=noteOut('add',pillSel.t);if(!id)return pillSay(a,false,'Open this in the app to save notes');
   a.disabled=true;clearTimeout(pillOff);pill.querySelector('.ph').textContent='Adding…';
-  var wait=setTimeout(function(){delete PEND[id];a.disabled=false;pillSay(a,false,'Could not save. Try again')},6000);
+  var wait=setTimeout(function(){delete PEND[id];a.disabled=false;pillSay(a,false,'Could not save. Try again')},20000);
   PEND[id]=function(d){clearTimeout(wait);a.disabled=false;pillSay(a,!!d.ok,d.ok?(d.dup?'Already in your notes':'Added to notes'):'Could not save. Try again')}});
  (function(){var h=pill.querySelector('.ph'),go=function(){if(pillSel)openLens(pillSel.t,pillSel.blk||0,pillSel.eq)};
   h.addEventListener('pointerdown',function(){clearTimeout(pillT);pillT=setTimeout(go,420)});['pointerup','pointercancel','pointerleave'].forEach(function(n){h.addEventListener(n,function(){clearTimeout(pillT)})});h.addEventListener('click',go)})();
