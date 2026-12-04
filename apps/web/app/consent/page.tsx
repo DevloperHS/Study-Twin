@@ -72,10 +72,6 @@ export default function ConsentPage() {
               ))}
             </ul>
           </Card>
-          <Card className="bg-page">
-            <p className="font-display text-sm font-semibold text-brand">About AI</p>
-            <p className="mt-1 font-body text-sm leading-5 text-title">{p.ai_notice}</p>
-          </Card>
           <p className="font-body text-sm leading-5 text-muted">{p.rights_notice}</p>
           <p className="font-body text-xs text-muted">Policy version {p.version}</p>
           {err && <ErrorBox error={err} />}

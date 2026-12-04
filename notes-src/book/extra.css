@@ -105,6 +105,29 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 /* ---- Lens: hold a word and slide to select; a shutter explains it from this chapter ---- */
 .page{-webkit-touch-callout:none}
 .page ::selection{background:rgba(11,104,95,.22)}
+/* A touch screen keeps only the app's own selection (the browser's long-press selection is held off); the chosen words are painted with the page highlight. */
+#stack.nosel .page,#stack.nosel .page *{-webkit-user-select:none;user-select:none}
+::highlight(lens-sel){background:rgba(11,104,95,.22)}
+/* The small + tooltip over selected text: + adds it to the notes, holding the hint opens the Lens. */
+#lplus{position:absolute;z-index:15;display:flex;align-items:center;gap:2px;padding:4px 12px 4px 4px;background:#fffdf7;border:1px solid #e5e0d4;border-radius:999px;box-shadow:0 8px 22px rgba(60,45,15,.22);font-family:var(--sans);opacity:0;transform:translateY(6px) scale(.96);transition:opacity .16s ease,transform .16s ease;--ax:50%}
+#lplus.below{transform:translateY(-6px) scale(.96)}
+#lplus.up{opacity:1;transform:none}
+#lplus[hidden]{display:none}
+#lplus::after{content:'';position:absolute;left:var(--ax);bottom:-6px;width:10px;height:10px;margin-left:-5px;background:#fffdf7;border-right:1px solid #e5e0d4;border-bottom:1px solid #e5e0d4;transform:rotate(45deg)}
+#lplus.below::after{bottom:auto;top:-6px;transform:rotate(225deg)}
+#lplus button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lplus .pa{width:40px;height:40px;flex:0 0 40px;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(11,104,95,.35);transition:background .15s}
+#lplus .pa[hidden]{display:none}
+#lplus .pa:disabled{opacity:.6;cursor:default}
+#lplus .ph{border:0;background:none;padding:10px 4px 10px 8px;min-height:40px;font:600 12.5px var(--sans);color:#4a4338;white-space:nowrap;touch-action:none;-webkit-user-select:none;user-select:none}
+#lplus.done .pa{background:#16794c}
+#lplus.bad .pa{background:#b42318}
+#lens .lsave{margin:-4px 0 8px;font:600 12px var(--sans);color:var(--acc)}
+#lens .lsave[hidden]{display:none}
+#lens .lqr{position:sticky;top:0;z-index:3;display:flex;align-items:flex-start;gap:10px;margin:0 0 10px;padding:2px 0 8px;background:#fff}
+#lens .lqr .lq{flex:1;min-width:0;margin:0}
+#lens .ladd{flex:0 0 36px;width:36px;height:36px;margin-top:-2px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(11,104,95,.3);-webkit-tap-highlight-color:transparent}
+#lens .ladd:disabled{opacity:.6;cursor:default}
 #lens{position:absolute;left:0;right:0;bottom:0;z-index:14;max-height:62%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.16);padding:6px 18px max(16px,env(safe-area-inset-bottom));font-family:var(--sans);transform:translateY(100%);transition:transform .22s cubic-bezier(.22,.8,.24,1)}
 #lens.up{transform:none}
 #lens[hidden]{display:none}

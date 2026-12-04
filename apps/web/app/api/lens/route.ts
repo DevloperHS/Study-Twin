@@ -105,23 +105,46 @@ async function answer(req: Request): Promise<Response> {
     }
   }
 
+  // A student can close the Lens (or select again) while Gemini is still answering: the client then drops the
+  // connection. Stop reading Gemini at once and never write to a closed stream.
+  let gone = false;
+  let upstream: ReadableStreamDefaultReader<Uint8Array> | undefined;
   const out = new ReadableStream<Uint8Array>({
     async start(ctrl) {
-      ctrl.enqueue(enc.encode(LENS_START));
+      const put = (b: Uint8Array) => {
+        if (gone) return;
+        try {
+          ctrl.enqueue(b);
+        } catch {
+          gone = true;
+        }
+      };
+      put(enc.encode(LENS_START));
       try {
         const stream = await streamGeminiWithFallback(text, key, [model, small, ...FALLBACK_MODELS], fetch, opts);
-        const reader = stream.getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
+        upstream = stream.getReader();
+        if (gone) await upstream.cancel().catch(() => {});
+        for (; !gone; ) {
+          const { done, value } = await upstream.read();
           if (done) break;
-          ctrl.enqueue(value);
+          put(value);
         }
-        ctrl.enqueue(enc.encode(LENS_END));
+        put(enc.encode(LENS_END));
       } catch (e) {
-        const f = failure(e);
-        ctrl.enqueue(enc.encode(LENS_ERR + JSON.stringify({ code: f.code, message: f.message })));
+        if (!gone) {
+          const f = failure(e);
+          put(enc.encode(LENS_ERR + JSON.stringify({ code: f.code, message: f.message })));
+        }
       }
-      ctrl.close();
+      if (!gone) {
+        try {
+          ctrl.close();
+        } catch {}
+      }
+    },
+    cancel() {
+      gone = true;
+      upstream?.cancel().catch(() => {});
     },
   });
   return new Response(out, {

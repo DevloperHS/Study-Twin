@@ -14,7 +14,7 @@ export function ShortNoteScreen({ sessionId }: { sessionId: string }) {
   const router = useRouter();
   // After a chapter study session the note comes first and "Start quiz" goes on (?next=). Only quiz pages of this app are allowed.
   const nextParam = useSearchParams().get("next");
-  const next = nextParam && /^\/study\/[\w-]+\/quiz(\?[\w=&]*)?$/.test(nextParam) ? nextParam : undefined;
+  const next = nextParam && /^\/study\/[\w-]+\/quiz(\?[\w=&-]*)?$/.test(nextParam) ? nextParam : undefined;
   const note = useLoad(() => api.shortNote(sessionId), [sessionId]);
   const [busy, setBusy] = useState<"markdown" | "pdf">();
   const [menu, setMenu] = useState(false);

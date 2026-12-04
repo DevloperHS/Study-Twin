@@ -1,7 +1,9 @@
 // Receives what the notes books report about a page (time on page, slider releases, 3D drags, taps, explain opens)
-// and sends it as notes_activity learning signals. Signals only: never a score, never a verdict. A book sends counts
-// and page numbers, so nothing typed, selected or positioned ever reaches this file.
+// and sends it as notes_activity learning signals. Signals only: never a score, never a verdict. The signals are
+// counts and page numbers, so nothing typed, selected or positioned reaches them. Separately, a book may ask to keep
+// a note (the words the student chose to add or send to the Lens, or a page title): book-notes.ts validates and saves it.
 import type { components } from "@/src/lib/api-types";
+import { toBookNotes, type BookNote, type SaveResult } from "./book-notes";
 
 type NotesEvent = components["schemas"]["NotesActivity"];
 
@@ -35,6 +37,7 @@ export function attachNotesBridge(
   origin: string,
   send: (e: NotesEvent) => void,
   conceptId?: string,
+  onNote?: (note: BookNote, book: string) => Promise<SaveResult>,
 ): () => void {
   const onMessage = (ev: Event) => {
     const m = ev as MessageEvent;
@@ -42,6 +45,14 @@ export function attachNotesBridge(
     const f = frame();
     if (!f || m.source !== f) return;
     for (const e of toNotesEvents(m.data)) send(conceptId ? { ...e, concept_id: conceptId } : e);
+    if (!onNote) return;
+    const book = (m.data as { book?: string } | null)?.book ?? "";
+    for (const n of toBookNotes(m.data)) {
+      // The book hears back whether its note was kept (the + tooltip and the Lens show it).
+      void onNote(n, book).then((r) => {
+        if (n.id > 0) f.postMessage({ source: "studytwin-app", type: "note-result", id: n.id, ok: r.ok, dup: !!r.dup }, origin);
+      });
+    }
   };
   win.addEventListener("message", onMessage);
   return () => win.removeEventListener("message", onMessage);

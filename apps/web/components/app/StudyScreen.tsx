@@ -41,7 +41,7 @@ export function StudyScreen({ slug, title, src }: { slug: string; title: string;
 
   // The study session is over: its short note opens first (when the time was saved), then "Start quiz" goes on to the quiz.
   function finished(o: StudyOutcome) {
-    const quiz = `/study/${slug}/quiz?time=${o}`;
+    const quiz = `/study/${slug}/quiz?time=${o}${run?.id ? `&session=${run.id}` : ""}`;
     router.replace(run?.id && (o === "completed" || o === "early") ? `/timer/note/${run.id}?next=${encodeURIComponent(quiz)}` : quiz);
   }
 

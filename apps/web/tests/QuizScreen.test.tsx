@@ -39,6 +39,26 @@ describe("QuizScreen", () => {
     expect(screen.getByText("Quiz not ready yet")).toBeInTheDocument();
   });
 
+  it("after the last question goes on to the short note of the study session it follows", () => {
+    const send = vi.fn().mockResolvedValue({});
+    render(<QuizScreen slug="x" title="Test" bank={bank} send={send} sessionId="31fb0c02-faeb-4872-93b1-e5e9a1b1e144" />);
+    fireEvent.click(screen.getByRole("button", { name: /2/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByRole("button", { name: /4/ }));
+    fireEvent.click(screen.getByRole("button", { name: "See score" }));
+    expect(screen.getByRole("link", { name: "See your short note" })).toHaveAttribute("href", "/timer/note/31fb0c02-faeb-4872-93b1-e5e9a1b1e144");
+    expect(screen.queryByRole("link", { name: "Back to chapters" })).toBeNull();
+  });
+
+  it("without a study session the score screen still goes back to the chapters", () => {
+    render(<QuizScreen slug="x" title="Test" bank={bank} send={vi.fn().mockResolvedValue({})} />);
+    fireEvent.click(screen.getByRole("button", { name: /2/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Next question" }));
+    fireEvent.click(screen.getByRole("button", { name: /4/ }));
+    fireEvent.click(screen.getByRole("button", { name: "See score" }));
+    expect(screen.getByRole("link", { name: "Back to chapters" })).toBeInTheDocument();
+  });
+
   it("confirms the study time was saved on the first question", () => {
     render(<QuizScreen slug="x" title="Test" bank={bank} studied="completed" />);
     expect(screen.getByText("Time is up. Your study time was saved.")).toBeInTheDocument();
