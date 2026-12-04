@@ -111,8 +111,8 @@ def real():
     mp = pytest.MonkeyPatch()
     try:
         version = conn.execute(text("SELECT version_num FROM alembic_version")).scalar()
-        assert version in ("0013", "0014", "0015", "0016", "0017"), f"unexpected alembic version {version}"
-        if version != "0017":
+        assert version in ("0013", "0014", "0015", "0016", "0017", "0018"), f"unexpected alembic version {version}"
+        if version != "0018":
             cfg = Config(str(API_DIR / "alembic.ini"))
             cfg.set_main_option("script_location", str(API_DIR / "db" / "migrations"))
             cfg.attributes["connection"] = conn
