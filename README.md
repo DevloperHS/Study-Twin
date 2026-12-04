@@ -348,12 +348,12 @@ Each component was written spec first. The specs and the steering notes are in [
 
 ## Final thoughts
 
-Study Twin is a working **prototype**. The backend and the phone-first web app are built and tested end to end against a real database: the learner model, assessment, diagnosis, revision, explanations, notes and search, with more than 1,000 backend tests and over 200 browser tests.
+Study Twin is a working **prototype**, deployed on Render with Supabase for the database and sign-in. The backend and the phone-first web app are built and tested end to end against a real database: the learner model, assessment, diagnosis, revision, explanations, notes and search, with more than 1,000 backend tests and over 200 browser tests.
 
 **Not finished yet**
 
-- **Content:** one of twelve Maths concepts is generated, and none is approved, so a student sees no lessons until a person approves some. Physics, Chemistry and Biology chains are not started.
-- **Real sign-in** needs a Supabase project. Until then the app stops at a configuration message.
+- **Content:** one chapter of Maths (differentiation) has lessons and questions, and four of its concepts are approved in the live database. The chapter files in this repository are marked `checks_passed`, so a fresh import shows no lessons until a person approves them. The rest of the Maths chain and the Physics, Chemistry and Biology lesson chains are not started. Five Physics and Maths chapters (Electrostatics, Magnetism, Newton's Laws, Solid State and 3D Geometry) are available as interactive notes books.
+- **Sign-in** needs a Supabase project. Without one the app stops at a configuration message.
 - Still to do from the PRD's release checks: the human spot check of questions, the real-phone test on an iPhone and an Android, and the AI cost check.
 - A few small gaps between the web app and the API are listed in [STATUS.md](STATUS.md).
 
@@ -364,7 +364,7 @@ Study Twin is a working **prototype**. The backend and the phone-first web app a
 - **Legal review** of India's data-protection rules, and of the AI provider's terms for the intended users, is needed before any public launch.
 - Claims about learning gain are deliberately absent. They need real students to be measured first.
 
-**Next steps:** generate and review the remaining chapters, set up Supabase, test on real phones, and deploy.
+**Next steps:** generate and review the remaining chapters and test on real phones.
 
 ---
 
