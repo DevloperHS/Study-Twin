@@ -333,7 +333,9 @@ Generated content is marked `checks_passed`. It becomes visible to students only
 
 ## Built with Kiro and submission checklist
 
-Each component was written spec first. The specs and the steering notes are in [`.kiro/`](.kiro/) at the root of the repository: [`.kiro/specs/`](.kiro/specs/) has one spec per component (requirements, design, tasks) and [`.kiro/steering/`](.kiro/steering/) holds the product rules, the tech choices and the folder layout. The same specs are also in [docs/specs/](docs/specs/).
+Kiro was used for the development of the whole project: the API, the database layer, the content pipeline and the phone-first web app. Each component was written spec first. The specs and the steering notes are in [`.kiro/`](.kiro/) at the root of the repository: [`.kiro/specs/`](.kiro/specs/) has one spec per component (requirements, design, tasks) and [`.kiro/steering/`](.kiro/steering/) holds the product rules, the tech choices and the folder layout. The same specs are also in [docs/specs/](docs/specs/).
+
+Claude was used only on the side, to track down problems specific to the development machine's operating system (Windows ports, paths and line endings, for example). It did not write the app.
 
 | Requirement | Where |
 |---|---|
