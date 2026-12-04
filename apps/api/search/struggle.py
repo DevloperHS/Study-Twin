@@ -11,6 +11,7 @@ SLOW_MS or longer. (The app has no hint button yet; when it does, a used hint be
 from __future__ import annotations
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -32,6 +33,21 @@ def _open_session_id(session: Session, student_id: uuid.UUID) -> uuid.UUID | Non
     return session.scalar(
         scoped(select(StudySession.id), StudySession, student_id)
         .where(StudySession.status.in_(("active", "paused"))).order_by(StudySession.started_at.desc()).limit(1))
+
+
+QUIZ_AFTER_SESSION = timedelta(hours=2)
+
+
+def _quiz_session_id(session: Session, student_id: uuid.UUID) -> uuid.UUID | None:
+    """The session a chapter-quiz note belongs to: the running one, else the study session that just ended (the quiz comes
+    right after it, once its short note was shown), so the short note after the quiz lists these questions."""
+    running = _open_session_id(session, student_id)
+    if running is not None:
+        return running
+    return session.scalar(
+        scoped(select(StudySession.id), StudySession, student_id)
+        .where(StudySession.ended_at.is_not(None), StudySession.ended_at >= datetime.now(UTC) - QUIZ_AFTER_SESSION)
+        .order_by(StudySession.ended_at.desc()).limit(1))
 
 
 def after_answer(session: Session, student_id: uuid.UUID, question_id: uuid.UUID, *, correct: bool,
@@ -77,12 +93,13 @@ def after_quiz_answer(session: Session, student_id: uuid.UUID, *, chapter_id: st
     # A right answer is only a struggle when it was very slow; old wrong answers must not reopen a note just solved.
     if not struggled(skipped=False, wrong_count=0 if correct else wrong_count, response_ms=answer_ms) or not stem or not stem.strip():
         return
+    sid = _quiz_session_id(session, student_id)
     session.execute(pg_insert(SavedNote).values(
         student_id=student_id, selected_text=stem.strip(), note_text="", kind="question", source="quiz", status="open",
-        ai_generated=False, quiz_key=key, session_id=_open_session_id(session, student_id),
+        ai_generated=False, quiz_key=key, session_id=sid,
     ).on_conflict_do_update(
         index_elements=["student_id", "quiz_key"], index_where=text("kind = 'question' AND quiz_key IS NOT NULL"),
-        set_={"status": "open"},
+        set_={"status": "open", **({"session_id": sid} if sid else {})},  # struggled again: it moves to the latest session
     ))
 
 

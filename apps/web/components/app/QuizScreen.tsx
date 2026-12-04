@@ -18,6 +18,7 @@ const STUDIED: Record<StudyOutcome, string> = {
   unsaved: "You studied without saving the time.",
   failed: "Your study time could not be saved this time.",
 };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isOutcome = (v: string | null): v is StudyOutcome => v !== null && v in STUDIED;
 
 /**
@@ -25,7 +26,10 @@ const isOutcome = (v: string | null): v is StudyOutcome => v !== null && v in ST
  * what the student did in this chapter, or the fixed order when there is nothing to tailor from.
  */
 export function QuizRoute(props: { slug: string; title: string }) {
-  const t = useSearchParams().get("time");
+  const params = useSearchParams();
+  const t = params.get("time");
+  const sess = params.get("session");
+  const sessionId = sess && UUID.test(sess) ? sess : undefined;
   const plan = useQuizPlan(props.slug);
   if (!plan)
     return (
@@ -35,7 +39,7 @@ export function QuizRoute(props: { slug: string; title: string }) {
         </p>
       </Screen>
     );
-  return <QuizScreen {...props} bank={plan.questions} reasons={plan.reasons} summary={plan.summary} studied={isOutcome(t) ? t : undefined} />;
+  return <QuizScreen {...props} bank={plan.questions} reasons={plan.reasons} summary={plan.summary} studied={isOutcome(t) ? t : undefined} sessionId={sessionId} />;
 }
 
 /** Text with inline formulas in $...$ drawn with KaTeX. */
@@ -71,6 +75,7 @@ export function QuizScreen({
   send,
   reasons,
   summary,
+  sessionId,
 }: {
   slug: string;
   title: string;
@@ -81,6 +86,8 @@ export function QuizScreen({
   reasons?: Record<string, string>;
   /** One line about how the quiz was put together, for the first question. */
   summary?: string;
+  /** The study session this quiz follows. When set, the score screen goes on to that session's short note. */
+  sessionId?: string;
 }) {
   const questions = bank ?? quizBank(slug);
   const timer = useRef<QuizTimer | null>(null);
@@ -120,6 +127,8 @@ export function QuizScreen({
   useEffect(() => () => flush.current(false), []);
 
   const back = <MainButton href="/home">Back to chapters</MainButton>;
+  // After a quiz that follows a study session, the short note opens again: the questions struggled with are listed there.
+  const afterQuiz = sessionId ? <MainButton href={`/timer/note/${sessionId}`}>See your short note</MainButton> : back;
 
   if (questions.length === 0)
     return (
@@ -131,7 +140,7 @@ export function QuizScreen({
   if (done) {
     const score = Object.values(right).filter(Boolean).length;
     return (
-      <Screen title={`Quiz: ${title}`} back="/home" footer={back}>
+      <Screen title={`Quiz: ${title}`} back="/home" footer={afterQuiz}>
         <Card className="motion-enter">
           <p className="font-display text-xs font-bold tracking-[0.08em] text-brand uppercase">Your score</p>
           <p role="status" className="mt-1 font-display text-3xl font-bold text-title">
