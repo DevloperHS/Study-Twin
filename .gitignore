@@ -19,8 +19,10 @@ test-results/
 *.log
 .DS_Store
 docs/prompt.txt
-.kiro/cache/
 content_build/.cache/
 
 # Android builds (made in a Codespace, downloaded to a phone; never committed)
 *.apk
+
+# project-local tools (Render CLI)
+.tools/

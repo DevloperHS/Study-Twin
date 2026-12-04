@@ -118,6 +118,7 @@ tests/e2e/            Playwright tests on the real stack, including the loop tes
 content/              chapter files (lessons, questions, answer keys, sources)
 content_build/        chapter-building pipeline
 docs/                 PRD and per-component specs
+.kiro/                specs and steering used with Kiro
 ```
 
 ---
@@ -295,3 +296,9 @@ Study Twin is a working **prototype**. The backend and the phone-first web app a
 **Next steps:** generate and review the remaining chapters, set up Supabase, test on real phones, and deploy.
 
 **License:** not chosen yet.
+
+---
+
+## License
+
+MIT. See [LICENSE](LICENSE).
