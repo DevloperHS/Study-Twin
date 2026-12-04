@@ -12,7 +12,7 @@ const note = (o: object = {}) => ({ id: 1, kind: "add", page: 3, text: "electric
 
 describe("toBookNotes", () => {
   it("accepts a note request from a book", () => {
-    expect(toBookNotes(msg([note()]))).toEqual([{ id: 1, kind: "add", page: 3, text: "electric dipole", title: "Electrostatics", secs: 0 }]);
+    expect(toBookNotes(msg([note()]))).toEqual([{ id: 1, kind: "add", page: 3, text: "electric dipole", title: "Electrostatics", secs: 0, formula: false }]);
   });
   it("keeps the seconds of a page note, clamped", () => {
     expect(toBookNotes(msg([note({ kind: "page", id: 0, secs: 99999 })]))[0].secs).toBe(1800);
@@ -35,6 +35,12 @@ describe("toNoteBody", () => {
   it("keeps a Lens question as an open doubt and says where it came from", () => {
     const [n] = toBookNotes(msg([note({ kind: "lens" })]));
     expect(toNoteBody(n, "electrostatics", "s1")).toEqual({ text: "electric dipole", note: "Electrostatics · page 3", kind: "doubt", source: "tap", session_id: "s1" });
+  });
+  it("keeps a chosen formula as a formula note, and a Lens question on it as a doubt", () => {
+    const [f] = toBookNotes(msg([note({ text: "dE=1/(4 pi r^2)", formula: true })]));
+    expect(toNoteBody(f, "electrostatics", null)).toMatchObject({ kind: "formula", text: "dE=1/(4 pi r^2)" });
+    const [l] = toBookNotes(msg([note({ kind: "lens", formula: true })]));
+    expect(toNoteBody(l, "electrostatics", null).kind).toBe("doubt");
   });
   it("keeps a page read for a while as a reading note", () => {
     const [n] = toBookNotes(msg([note({ kind: "page", text: "Electric Dipole", secs: 42 })]));

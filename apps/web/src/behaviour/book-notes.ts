@@ -5,7 +5,7 @@ import { api } from "@/src/lib/api";
 
 export const BOOK_NOTE_KINDS = ["add", "lens", "page"] as const;
 export type BookNoteKind = (typeof BOOK_NOTE_KINDS)[number];
-export type BookNote = { id: number; kind: BookNoteKind; page: number; text: string; title: string; secs: number };
+export type BookNote = { id: number; kind: BookNoteKind; page: number; text: string; title: string; secs: number; formula: boolean };
 export type SaveResult = { ok: boolean; dup?: boolean };
 
 const BOOK = /^[a-z0-9][a-z0-9._-]{0,79}$/;
@@ -17,7 +17,7 @@ export function toBookNotes(data: unknown): BookNote[] {
   const out: BookNote[] = [];
   for (const n of data.notes.slice(0, 5)) {
     if (!isObj(n)) continue;
-    const { id, kind, page, text, title, secs } = n;
+    const { id, kind, page, text, title, secs, formula } = n;
     if (!Number.isInteger(id) || (id as number) < 0 || (id as number) > 1e9) continue;
     if (!(BOOK_NOTE_KINDS as readonly unknown[]).includes(kind)) continue;
     if (!Number.isInteger(page) || (page as number) < 1 || (page as number) > 999) continue;
@@ -29,6 +29,7 @@ export function toBookNotes(data: unknown): BookNote[] {
       text: text.replace(/\s+/g, " ").trim().slice(0, 600),
       title: typeof title === "string" ? title.replace(/\s+/g, " ").trim().slice(0, 120) : "",
       secs: Number.isInteger(secs) && (secs as number) > 0 ? Math.min(1800, secs as number) : 0,
+      formula: formula === true,
     });
   }
   return out;
@@ -65,7 +66,8 @@ export function toNoteBody(n: BookNote, book: string, sessionId: string | null) 
   return {
     text: n.text,
     note: n.kind === "page" && n.secs ? `${where} · read for ${mins(n.secs)}` : where,
-    kind: n.kind === "lens" ? ("doubt" as const) : ("explanation" as const),
+    // A Lens question is a doubt (a formula too); a chosen formula is kept as a formula note.
+    kind: n.kind === "lens" ? ("doubt" as const) : n.formula ? ("formula" as const) : ("explanation" as const),
     source: "tap" as const,
     session_id: sessionId,
   };

@@ -208,6 +208,10 @@ table.tb th,table.tb td{border-bottom-color:#efe9dc}
 #lplus.bad .pa{background:#b42318}
 #lens .lsave{margin:-4px 0 8px;font:600 12px var(--sans);color:var(--acc)}
 #lens .lsave[hidden]{display:none}
+#lens .lqr{display:flex;align-items:flex-start;gap:10px;margin:0 0 10px}
+#lens .lqr .lq{flex:1;min-width:0;margin:0}
+#lens .ladd{flex:0 0 36px;width:36px;height:36px;margin-top:-2px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 6px rgba(11,104,95,.3);-webkit-tap-highlight-color:transparent}
+#lens .ladd:disabled{opacity:.6;cursor:default}
 #lens{position:absolute;left:0;right:0;bottom:0;z-index:14;max-height:62%;overflow-y:auto;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.16);padding:6px 18px max(16px,env(safe-area-inset-bottom));font-family:var(--sans);transform:translateY(100%);transition:transform .22s cubic-bezier(.22,.8,.24,1)}
 #lens.up{transform:none}
 #lens[hidden]{display:none}
@@ -926,7 +930,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
   hidePill();
   if(ctx&&ctx.abort)ctx.abort.abort();
   ctx={sel:sel,blockId:blockId,turns:[],abort:null,t:now};
-  lens.innerHTML='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p><p class="lsave" hidden></p>'+
+  lens.innerHTML='<button type="button" class="lh" aria-label="Make the panel bigger or smaller"></button><div class="lqr"><p class="lq">“'+esc(sel.length>140?sel.slice(0,140)+'…':sel)+'”</p>'+(framed()?'<button type="button" class="ladd" aria-label="Add to notes">'+PLUS+'</button>':'')+'</div><p class="lsave" hidden></p>'+
    '<div class="lthread" aria-live="polite"></div>'+
    '<form class="lask"><input type="text" maxlength="500" enterkeyhint="send" placeholder="Ask a doubt about this…" aria-label="Ask a doubt about this"><button type="submit" class="lsend" aria-label="Ask">'+SEND+'</button></form>';
   lens.classList.remove('big');lens.hidden=false;lens.scrollTop=0;requestAnimationFrame(function(){lens.classList.add('up')});
@@ -935,7 +939,10 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
   inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')closeLens()});
   form.onsubmit=function(e){e.preventDefault();if(ctx.abort){ctx.abort.abort();return}var q=inp.value.trim();if(!q)return;inp.value='';ask(q,false)};
   var sv=lens.querySelector('.lsave');
-  if(!eq){var nid=noteOut('lens',sel);if(nid)PEND[nid]=function(d){if(!d.ok||ctx.sel!==sel)return;sv.textContent=d.dup?'Already in your notes':'Saved to your notes as a doubt';sv.hidden=false}}
+  var pay=savePayload(blockId,sel),nid=noteOut('lens',pay.t,pay.f);if(nid)PEND[nid]=function(d){if(!d.ok||ctx.sel!==sel)return;sv.textContent=d.dup?'Already in your notes':'Saved to your notes as a doubt';sv.hidden=false};
+  var ad=lens.querySelector('.ladd');if(ad)ad.onclick=function(){var id=noteOut('add',pay.t,pay.f);if(!id)return;ad.disabled=true;sv.hidden=false;sv.textContent='Adding…';
+   var wait=setTimeout(function(){delete PEND[id];ad.disabled=false;sv.textContent='Could not save. Try again'},20000);
+   PEND[id]=function(d){clearTimeout(wait);ad.disabled=false;if(d.ok){ad.innerHTML=TICK;sv.textContent=d.dup?'Already in your notes':'Added to your notes'}else sv.textContent='Could not save. Try again'}};
   ask(AUTO,true)}
  function token(){try{var a=JSON.parse(localStorage.getItem('studytwin.auth')||'null');return a&&(a.access_token||(a.currentSession&&a.currentSession.access_token))||''}catch(e){return''}}
  function setBusy(on){var b=lens.querySelector('.lsend');if(!b)return;b.innerHTML=on?STOPI:SEND;b.setAttribute('aria-label',on?'Stop':'Ask');b.classList.toggle('stop',on)}
@@ -985,7 +992,9 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  var NID=0,PEND={};
  function framed(){return window.parent!==window}
  function bookTitle(){return document.title.replace(/\s*[\u2014-]\s*Class.*$/,'')}
- function noteOut(kind,text){if(!framed())return 0;var id=++NID;try{window.parent.postMessage({source:'studytwin-notes',book:BOOK,notes:[{id:id,kind:kind,page:cur+1,text:String(text).slice(0,600),title:bookTitle()}]},location.origin)}catch(e){return 0}return id}
+ function noteOut(kind,text,formula){if(!framed())return 0;var id=++NID;try{window.parent.postMessage({source:'studytwin-notes',book:BOOK,notes:[{id:id,kind:kind,page:cur+1,text:String(text).slice(0,600),title:bookTitle(),formula:!!formula}]},location.origin)}catch(e){return 0}return id}
+ /* What is kept for a selection: the words, or for a formula block its TeX (not the words "this formula"). */
+ function savePayload(blockId,sel){var b=document.querySelector('[data-r="'+blockId+'"]');if(b&&b.classList.contains('eq')&&b.getAttribute('data-tex'))return{t:b.getAttribute('data-tex'),f:true};return{t:sel,f:false}}
  window.addEventListener('message',function(e){if(e.origin!==location.origin||e.source!==window.parent)return;var d=e.data;if(!d||d.source!=='studytwin-app'||d.type!=='note-result')return;var f=PEND[d.id];if(f){delete PEND[d.id];f(d)}});
  /* The small + tooltip: shown over selected text. + adds it to the notes; holding it (or the hint) opens the Lens. */
  var PLUS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
@@ -995,7 +1004,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  var pillSel=null,pillT=null,pillOff=null;
  function hidePill(){clearTimeout(pillT);clearTimeout(pillOff);pill.hidden=true;pill.classList.remove('up','done','bad');pillSel=null}
  function showPill(rect,text,eq){if(!lens.hidden||!rect||!text)return;hidePill();pillSel={t:text,eq:eq};
-  var a=pill.querySelector('.pa'),h=pill.querySelector('.ph');a.hidden=!framed()||!!eq;a.innerHTML=PLUS;a.setAttribute('aria-label','Add to notes');h.textContent='Hold to explain';
+  var a=pill.querySelector('.pa'),h=pill.querySelector('.ph');a.hidden=!framed();a.innerHTML=PLUS;a.setAttribute('aria-label','Add to notes');h.textContent='Hold to explain';
   pill.hidden=false;var sr=stack.getBoundingClientRect(),w=pill.offsetWidth,ph=pill.offsetHeight,x=rect.left+rect.width/2-sr.left-w/2,y=rect.top-sr.top-ph-12,below=false;
   if(y<8){y=rect.bottom-sr.top+14;below=true}x=Math.max(8,Math.min(sr.width-w-8,x));
   pill.style.left=x+'px';pill.style.top=y+'px';pill.style.setProperty('--ax',Math.max(14,Math.min(w-14,rect.left+rect.width/2-sr.left-x))+'px');pill.classList.toggle('below',below);
@@ -1003,7 +1012,7 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  function pillSay(a,ok,msg){a.innerHTML=ok?TICK:PLUS;pill.classList.toggle('done',ok);pill.classList.toggle('bad',!ok);pill.querySelector('.ph').textContent=msg;a.setAttribute('aria-label',msg);clearTimeout(pillOff);pillOff=setTimeout(hidePill,ok?1600:2600)}
  pill.addEventListener('pointerdown',function(e){e.stopPropagation();e.preventDefault()});pill.addEventListener('mousedown',function(e){e.preventDefault()});
  pill.addEventListener('contextmenu',function(e){e.preventDefault()});
- pill.querySelector('.pa').addEventListener('click',function(){var a=this;if(!pillSel||a.disabled)return;var id=noteOut('add',pillSel.t);if(!id)return pillSay(a,false,'Open this in the app to save notes');
+ pill.querySelector('.pa').addEventListener('click',function(){var a=this;if(!pillSel||a.disabled)return;var pay=savePayload(pillSel.blk,pillSel.t),id=noteOut('add',pay.t,pay.f);if(!id)return pillSay(a,false,'Open this in the app to save notes');
   a.disabled=true;clearTimeout(pillOff);pill.querySelector('.ph').textContent='Adding…';
   var wait=setTimeout(function(){delete PEND[id];a.disabled=false;pillSay(a,false,'Could not save. Try again')},20000);
   PEND[id]=function(d){clearTimeout(wait);a.disabled=false;pillSay(a,!!d.ok,d.ok?(d.dup?'Already in your notes':'Added to notes'):'Could not save. Try again')}});
@@ -1023,13 +1032,18 @@ function bondsOf(pts,len,tol){var out=[];for(var i=0;i<pts.length;i++)for(var j=
  function unpaint(){try{if(window.CSS&&CSS.highlights)CSS.highlights.delete('lens-sel')}catch(e){}}
  function caret(x,y){if(document.caretRangeFromPoint)return document.caretRangeFromPoint(x,y);var p=document.caretPositionFromPoint&&document.caretPositionFromPoint(x,y);if(!p)return null;var r=document.createRange();r.setStart(p.offsetNode,p.offset);return r}
  function wordAt(r){if(!r||r.startContainer.nodeType!==3)return r;var t=r.startContainer.data,i=r.startOffset,a=i,z=i;while(a>0&&/\w/.test(t[a-1]))a--;while(z<t.length&&/\w/.test(t[z]))z++;var w=document.createRange();w.setStart(r.startContainer,a);w.setEnd(r.startContainer,z);return w}
- function selText(rng){var f=rng.cloneContents();f.querySelectorAll&&f.querySelectorAll('.katex-mathml').forEach(function(n){n.remove()});var d=document.createElement('div');d.appendChild(f);return d.textContent.replace(/\s+/g,' ').trim()}
+ function selText(rng){var f=rng.cloneContents();f.querySelectorAll&&f.querySelectorAll('[data-tex]').forEach(function(n){n.replaceWith('$'+n.getAttribute('data-tex')+'$')});f.querySelectorAll&&f.querySelectorAll('.katex-mathml').forEach(function(n){n.remove()});var d=document.createElement('div');d.appendChild(f);return d.textContent.replace(/\s+/g,' ').trim()}
+ function onGlyph(x,y){var r=caret(x,y);if(!r||r.startContainer.nodeType!==3||!r.startContainer.parentElement||!r.startContainer.parentElement.closest('[data-r]'))return false;var t=r.startContainer,o=r.startOffset,k,rg=document.createRange();
+  for(k=Math.max(0,o-1);k<=Math.min(t.data.length-1,o);k++){rg.setStart(t,k);rg.setEnd(t,k+1);var rs=rg.getClientRects();for(var i=0;i<rs.length;i++){var q=rs[i];if(x>=q.left-1&&x<=q.right+1&&y>=q.top-1&&y<=q.bottom+1)return true}}return false}
  var hold=null,selecting=null;
  stack.addEventListener('pointerdown',function(e){
   lastType=e.pointerType||'mouse';if(lastType==='touch'){lastTouchAt=Date.now();touchOn()}
-  if(!pill.contains(e.target))hidePill();
-  if(!lens.hidden&&!lens.contains(e.target)){closeLens()}
+  var closing=false;
+  if(!pill.contains(e.target)){closing=!pill.hidden;hidePill()}
+  if(!lens.hidden&&!lens.contains(e.target)){closeLens();closing=true}
+  if(closing&&e.target.closest&&e.target.closest('.page')){e.stopPropagation();return} // closing the Lens or tooltip must not also turn the page
   if(fl||e.button>0||!e.target.closest||!e.target.closest('.page')||e.target.closest('.cv,.fig,input,select,button,label,#menu,#mb'))return;
+  if(lastType==='mouse'&&onGlyph(e.clientX,e.clientY))e.stopPropagation(); // pressing on a word is a selection (also at the page edges), never a page turn
   var x=e.clientX,y=e.clientY,el=e.target;clearTimeout(hold&&hold.t);
   hold={x:x,y:y,t:setTimeout(function(){var r=wordAt(caret(x,y));var blk=el.closest('[data-r]');if(!r||!blk)return;
    var tch=lastType==='touch';selecting={a:r,blk:blk,id:e.pointerId,touch:tch,cur:r};if(tch)paint(r);else{var s=window.getSelection();s.removeAllRanges();s.addRange(r)}if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}},420)}},true);
